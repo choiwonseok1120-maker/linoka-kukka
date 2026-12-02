@@ -33,3 +33,27 @@ const io = new IntersectionObserver((entries) => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
 }, { rootMargin: '0px 0px -10% 0px' });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Instagram 最新3件（insta/insta.json があれば差し替え、無ければ仮の写真のまま）
+const insta = document.querySelector('.insta[data-feed]');
+if (insta) {
+  fetch(insta.dataset.feed, { cache: 'no-cache' })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(data => {
+      const posts = (data.posts || []).slice(0, 3);
+      if (posts.length < 3) return;
+      const grid = insta.querySelector('.insta__grid');
+      const base = insta.dataset.feed.replace(/insta\.json$/, '');
+      grid.replaceChildren(...posts.map(p => {
+        const a = document.createElement('a');
+        a.href = p.permalink; a.target = '_blank'; a.rel = 'noopener';
+        if (p.video) a.className = 'is-video';
+        const img = document.createElement('img');
+        img.src = base + p.image; img.loading = 'lazy';
+        img.alt = (p.caption || grid.dataset.alt).slice(0, 80);
+        a.append(img);
+        return a;
+      }));
+    })
+    .catch(() => {});
+}

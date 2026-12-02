@@ -7,3 +7,4 @@ desktop.ini
 .claude/settings.local.json
 # 依存関係（今は使っていません）
 node_modules/
+site/insta/
