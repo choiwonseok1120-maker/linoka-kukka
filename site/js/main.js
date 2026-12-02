@@ -71,7 +71,7 @@ tabs.forEach(tab => tab.addEventListener('click', () => {
 }));
 
 // ギャラリー：タップで拡大（左右で前後の写真）
-const zooms = document.querySelectorAll('.gallery .zoom');
+const zooms = document.querySelectorAll('.gallery .zoom, .styles .zoom');
 if (zooms.length && window.HTMLDialogElement) {
   const t = { ja: ['閉じる', '前の写真', '次の写真'], ko: ['닫기', '이전 사진', '다음 사진'], en: ['Close', 'Previous photo', 'Next photo'] }[document.documentElement.lang] || ['Close', 'Prev', 'Next'];
   const lb = document.createElement('dialog');
@@ -88,7 +88,7 @@ if (zooms.length && window.HTMLDialogElement) {
     cap.innerHTML = fig.querySelector('figcaption').innerHTML + `<small>${idx + 1} / ${list.length}</small>`;
   };
   zooms.forEach(z => z.addEventListener('click', () => {
-    list = [...z.closest('.gallery__scroll').querySelectorAll('.zoom')];
+    list = [...z.closest('.gallery__scroll, .styles__grid').querySelectorAll('.zoom')];
     show(list.indexOf(z)); lb.showModal();
   }));
   lb.querySelector('.lb-close').onclick = () => lb.close();
