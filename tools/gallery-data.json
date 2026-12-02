@@ -1,0 +1,526 @@
+{
+  "_note": "ギャラリーの写真リスト（旧Wixサイト gallery1 / blank / blank-4 から取得）。写真を追加・並べ替えたらこのファイルを編集して node tools/build-gallery.js を実行。",
+  "albums": [
+    {
+      "slug": "finland",
+      "source": "https://www.linoka.jp/gallery1",
+      "title": {
+        "ja": "フィンランド時代のLINOKA Kukka",
+        "ko": "핀란드 시절의 LINOKA Kukka",
+        "en": "LINOKA Kukka in Finland"
+      },
+      "tab": {
+        "ja": "フィンランド時代",
+        "ko": "핀란드 시절",
+        "en": "Finland"
+      },
+      "desc": {
+        "ja": "ヘルシンキのフラワーショップと、各国大使館での装花・デモンストレーション",
+        "ko": "헬싱키의 플라워숍과 각국 대사관 꽃장식·데먼스트레이션",
+        "en": "Our flower shop in Helsinki, and embassy decorations and demonstrations"
+      },
+      "groups": [
+        {
+          "slug": "us-embassy",
+          "place": {
+            "ja": "在フィンランド アメリカ大使館",
+            "ko": "주핀란드 미국 대사관",
+            "en": "U.S. Embassy in Finland"
+          },
+          "label": {
+            "ja": "Mac大使ご夫妻の離任式装花",
+            "ko": "Mac 대사 부부 이임식 꽃장식",
+            "en": "Farewell flowers for Ambassador Mac"
+          },
+          "ids": [
+            "2d5e8a_4d499e23e9d74d65960aa9edc4f6447a",
+            "2d5e8a_ffde7ff6d0be41efaeb09ed64cd359f6",
+            "2d5e8a_6194c55ddaf94532afafd1b45b8fc08c",
+            "2d5e8a_6470019312ce4106bd847f61056773f2",
+            "2d5e8a_1378bdff7d594636b326727b2f552876",
+            "2d5e8a_59a31d5e40864603bbe832039fe6cf09",
+            "2d5e8a_6ad325ed1ae44693b7c96b2ead43e613",
+            "2d5e8a_ad8c4099cb604430a6597a78a3b02ad2",
+            "2d5e8a_2c96dbb8b5a341f395e9ff1b38d8d29f",
+            "2d5e8a_09480e4fcd564ba1b37323fe72103902",
+            "2d5e8a_0a2790534b584043aadf57f436428ace",
+            "2d5e8a_f256d686a36447ddbc1eef1ef8fedbae",
+            "2d5e8a_d4dce3aabcb54e9484e44bcb97481403"
+          ]
+        },
+        {
+          "slug": "uk-embassy",
+          "place": {
+            "ja": "在フィンランド 英国大使館",
+            "ko": "주핀란드 영국 대사관",
+            "en": "British Embassy in Finland"
+          },
+          "label": {
+            "ja": "Xmasデモンストレーション",
+            "ko": "크리스마스 데먼스트레이션",
+            "en": "Christmas demonstration"
+          },
+          "ids": [
+            "2d5e8a_643ce41358b448d1b5b9de2060d87736",
+            "2d5e8a_cf39d070f3094fc0bce7132964470884",
+            "2d5e8a_9441cff6390a40a3be860855aa307728",
+            "2d5e8a_9c6b93cdb0df4bd9a999fe423bb0b17c",
+            "2d5e8a_cd4f3a45ddba41dcb3fbd94303f2bdd4",
+            "2d5e8a_4e265e6d222b415691cbdf4e570cd82f",
+            "2d5e8a_5fc4277bcf924c789b70409ebf60e665",
+            "2d5e8a_0d159523e277489ba64ac2bb6bbd1d22",
+            "2d5e8a_bb489dfcb52e400cb3fa8ed4c335315c",
+            "2d5e8a_17b30c241bdc4ea3b57192ed6afe94dd",
+            "2d5e8a_2743322060a748e38ee99cbb89e6d3fa",
+            "2d5e8a_682009f12e8a4e08b18b812c7d1f584a",
+            "2d5e8a_915a2782c06b494d99beef3a30ebf6d7"
+          ]
+        },
+        {
+          "slug": "flower-shop",
+          "place": {
+            "ja": "フィンランドのフラワーショップ",
+            "ko": "핀란드의 플라워숍",
+            "en": "Our flower shop in Finland"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "2d5e8a_6fad87d9fd294918b965785d92bf17bb",
+            "2d5e8a_9c27099cc9484e5480cd4827b5ff5a1c",
+            "2d5e8a_7b3b09e22f0c4009a866c778541adcdf",
+            "2d5e8a_f72894ec4fe846f9aae7d74eb76b33a7",
+            "2d5e8a_ae1583964ad249dcb20135ae6ba45e78",
+            "2d5e8a_e98cbf4618164f06926ffddffabfae58",
+            "2d5e8a_f64a6066407e4ccc9fa22fcd986fca93",
+            "2d5e8a_8fc3a39eba074bbe92401323fc7fd622",
+            "2d5e8a_55f3f2a71f474e43869be032ccbe1bdc",
+            "2d5e8a_84490b9a8d6f4b0c8b0fd17c410e66b2",
+            "2d5e8a_4cbf1aaef6c14e5f84a2e22f5c50444e",
+            "2d5e8a_a21a68891d1247caaf41f1f9dca0e894",
+            "2d5e8a_b21d323d619e4a3f8ed91cd3065c9122",
+            "2d5e8a_a838fd00d5934343a6d144ada1a6da60",
+            "2d5e8a_8e5a768f79784f86ae4663220f7302cc",
+            "2d5e8a_59dc62cee105493cba93161afdcf1f6e",
+            "2d5e8a_0588623258894c4caeb8e2e227a51da1",
+            "2d5e8a_71b777c597d24921b19217d8c460bcb8",
+            "2d5e8a_d083b6a631eb4b2580dab66ddf472107",
+            "2d5e8a_abf768062c2f4858a67a9fe1e8db7bd4",
+            "2d5e8a_d6f18ea88f94406c9901d71825434329",
+            "2d5e8a_4a8ee8cbb36d4be89c9f10455b280a82",
+            "2d5e8a_02a175b3b632483cbaceb7fb5c87f304",
+            "2d5e8a_bd86b9eb50ca4d5181c0d30278cfe74e",
+            "2d5e8a_1c19eb609b704310a4c5306e8ceab19e",
+            "2d5e8a_c7a6a85aec61401c927cce57901e410c",
+            "2d5e8a_f442dd4ae83b46288d36378c394c8210",
+            "2d5e8a_e30daf0fb73f400b966ee00d0ca1ef96"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "bluff18",
+      "source": "https://www.linoka.jp/blank",
+      "title": {
+        "ja": "横浜山手西洋館 ブラフ18番館",
+        "ko": "요코하마 야마테 서양관 브라프 18번관",
+        "en": "Bluff No.18, Yamate Western Houses, Yokohama"
+      },
+      "tab": {
+        "ja": "ブラフ18番館",
+        "ko": "브라프 18번관",
+        "en": "Bluff No.18"
+      },
+      "desc": {
+        "ja": "世界のクリスマス2018　全館装飾担当「フィンランドのクリスマス」",
+        "ko": "세계의 크리스마스 2018 · 전관 장식 담당 「핀란드의 크리스마스」",
+        "en": "Christmas Around the World 2018 — whole-house decoration, “A Finnish Christmas”"
+      },
+      "groups": [
+        {
+          "slug": "outside",
+          "place": {
+            "ja": "外観・エントランス",
+            "ko": "외관·현관",
+            "en": "Exterior & entrance"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "7f1d58_ba2f42ab0a3146e497b4a70b8b038285",
+            "7f1d58_f66a83a4eadf40cc99ab4a0b9f302f3f",
+            "2d5e8a_508bfa636d6645dc82861162ce9374d0",
+            "7f1d58_4c3ada43d03d43f0bf5eddda5aa3b094"
+          ]
+        },
+        {
+          "slug": "salon",
+          "place": {
+            "ja": "サロン",
+            "ko": "살롱",
+            "en": "Salon"
+          },
+          "label": {
+            "ja": "雪と氷の世界",
+            "ko": "눈과 얼음의 세계",
+            "en": "A world of snow and ice"
+          },
+          "ids": [
+            "2d5e8a_0ff48a5b900f445db9e869b1507d65e0",
+            "2d5e8a_17a4c920a1be47e4ac8a347805b82e53",
+            "7f1d58_0e4a9ebfbf7f4002bc0ef020093f24cc",
+            "2d5e8a_f6cd307373784646acc61174323b6d1f",
+            "2d5e8a_ab80369e70ec4f25800b950099eab447",
+            "2d5e8a_3c4b49e5398d4e3188037213c0ade14f",
+            "7f1d58_9a551c0114274e8e8d33e761bbbbe21d",
+            "2d5e8a_b2651aa2e4f24ab2aa84e586ff8c90c6",
+            "2d5e8a_f601eae4d9244f91b05870f69f68ec33~mv2_d_1500_2000_s_2.jpg",
+            "2d5e8a_71d09a189fd948eabdd0bdcb943d2980~mv2_d_1500_2000_s_2.jpg",
+            "2d5e8a_bc69ecf85c054148817fc35bcd1596fa~mv2_d_1500_2000_s_2.jpg"
+          ]
+        },
+        {
+          "slug": "dining",
+          "place": {
+            "ja": "ダイニングルーム",
+            "ko": "다이닝룸",
+            "en": "Dining room"
+          },
+          "label": {
+            "ja": "Xmasディナー",
+            "ko": "크리스마스 디너",
+            "en": "Christmas dinner"
+          },
+          "ids": [
+            "2d5e8a_410cd33fbd9b4f79b7698dd154c89514",
+            "2d5e8a_1cb693c2b4b24c948fab3595bb25dd71",
+            "2d5e8a_12b6044bcc1540d182264b5e563f5fc1",
+            "7f1d58_7ca5d5ccbcd34aada462eee6934989c0",
+            "7f1d58_7dce5260befc4b97a78b4b61ed0aa659",
+            "2d5e8a_9627e17865464adaa2b38a5f6100ac54",
+            "7f1d58_1e2bc71579484b23bf54536b00a5fc47",
+            "7f1d58_712e9091b0f443c1a124741a6104a5da",
+            "7f1d58_7d478bf4a344408ea3d5eb3921bef3fc",
+            "7f1d58_b030d7a0bc28438ca796626581effc8d",
+            "2d5e8a_e1b59e869a394b66b4c346b8dcc49155"
+          ]
+        },
+        {
+          "slug": "living",
+          "place": {
+            "ja": "リビングルーム",
+            "ko": "리빙룸",
+            "en": "Living room"
+          },
+          "label": {
+            "ja": "森のヨウル",
+            "ko": "숲의 요울(크리스마스)",
+            "en": "Joulu in the forest"
+          },
+          "ids": [
+            "2d5e8a_a4ff780bd6a347519d77208e14acff62",
+            "2d5e8a_6ba53e18148846f99d5be2ba6c71e701",
+            "2d5e8a_5b12051889014cce9caf5dbab1e67e6b~mv2_d_1500_2000_s_2.jpg",
+            "2d5e8a_41fb782246764bb79d170d9a00635f15~mv2_d_1500_2000_s_2.jpg",
+            "7f1d58_2e51a64edb434553ae2326aa614438ee",
+            "7f1d58_ede81c6d9f264ffd92a294a8285809c8",
+            "2d5e8a_1d27f652e1da4c2a8606eb771e4bb404"
+          ]
+        },
+        {
+          "slug": "stairs",
+          "place": {
+            "ja": "階段・踊り場",
+            "ko": "계단·층계참",
+            "en": "Staircase & landing"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "7f1d58_005375d175bb4e75bb5fc6b6fa94752e",
+            "2d5e8a_007714db049b44fcb863f2e12c0f3dfc",
+            "2d5e8a_5db8e8cdfb9047babc091dfe08439dac",
+            "7f1d58_390601469da643fc8980def5d225ca91",
+            "2d5e8a_ea38eb5f8fcc475dbc431fbe0bd79146~mv2_d_1500_2000_s_2.jpg",
+            "2d5e8a_917f72bd4b0f4f5589b7d3836be42854~mv2_d_1500_2000_s_2.jpg",
+            "7f1d58_8af9eac0ddb04b85b31bb4d8d3bb3694"
+          ]
+        },
+        {
+          "slug": "2f-lounge",
+          "place": {
+            "ja": "2F 談話室",
+            "ko": "2층 담화실",
+            "en": "2F lounge"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "2d5e8a_3604db53ed934df687be170482b338d3",
+            "2d5e8a_0d5c1f5841f240c0926ba57cc46491cd~mv2_d_1500_2000_s_2.jpg",
+            "2d5e8a_a851bd63fc15429ab8d9caff7767dbac~mv2_d_1500_2000_s_2.jpg"
+          ]
+        },
+        {
+          "slug": "2f-reading",
+          "place": {
+            "ja": "2F 閲覧室",
+            "ko": "2층 열람실",
+            "en": "2F reading room"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "2d5e8a_b709681218bc4641b5bbd5ccdb9cb61f",
+            "2d5e8a_b03b42582b504f5cad2b6d81c9a98227",
+            "2d5e8a_913b5985c64c4cfca25f5c073665f870~mv2_d_1500_2000_s_2.jpg"
+          ]
+        },
+        {
+          "slug": "2f-bedroom",
+          "place": {
+            "ja": "2F 寝室",
+            "ko": "2층 침실",
+            "en": "2F bedroom"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "2d5e8a_e1ef7694135848ffa45faa3e09df668b~mv2_d_1500_2000_s_2.jpg",
+            "2d5e8a_1043d085baa646e49739839d5fc746a3~mv2_d_1500_2000_s_2.jpg",
+            "2d5e8a_296e0a1a0371419e898274a07cafc51f",
+            "2d5e8a_957e196e9d184fb9a4ebc98965327c0d~mv2_d_1500_2000_s_2.jpg",
+            "7f1d58_498e3b324ba249c29fc5543430352173",
+            "2d5e8a_52b8022f76d4413b8ae06f77c164fadb~mv2_d_1500_2000_s_2.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "berrick",
+      "source": "https://www.linoka.jp/blank-4",
+      "title": {
+        "ja": "横浜山手西洋館 ベーリックホール",
+        "ko": "요코하마 야마테 서양관 베릭홀",
+        "en": "Berrick Hall, Yamate Western Houses, Yokohama"
+      },
+      "tab": {
+        "ja": "ベーリックホール",
+        "ko": "베릭홀",
+        "en": "Berrick Hall"
+      },
+      "desc": {
+        "ja": "世界のクリスマス2010　全館装飾担当「フィンランドのクリスマス」",
+        "ko": "세계의 크리스마스 2010 · 전관 장식 담당 「핀란드의 크리스마스」",
+        "en": "Christmas Around the World 2010 — whole-house decoration, “A Finnish Christmas”"
+      },
+      "groups": [
+        {
+          "slug": "outside",
+          "place": {
+            "ja": "アウトサイド",
+            "ko": "외관",
+            "en": "Outside"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "2d5e8a_412a5e31585f4e738175c51cc0a2ea20",
+            "2d5e8a_d31c81c7084946a09cef3de478ab14a6",
+            "2d5e8a_3e3c1c505fa149c68ff003df334b8648",
+            "2d5e8a_c24042b84f094c81b6cad696f668d67d",
+            "2d5e8a_0d47e098da1c4033bce6de51a82ab6f1",
+            "7f1d58_a7d829cc614347e58ed4e011324e5f35",
+            "7f1d58_8d2e538d6d7a4aceb79ebf14604783bd",
+            "7f1d58_5bde342cfd214bbda8c7c5c650fa8419",
+            "7f1d58_635f5d0a28b64eb183dd78187e19db22",
+            "7f1d58_3f60293383fa4d26b1d3bf48ed256bdb",
+            "7f1d58_d9835915c4c7429a944f8c97a4419802"
+          ]
+        },
+        {
+          "slug": "dining",
+          "place": {
+            "ja": "ダイニングルーム",
+            "ko": "다이닝룸",
+            "en": "Dining room"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "7f1d58_4f63698e0c8949dab683a71185019394",
+            "7f1d58_b71192cb07e9419781b7c378b1a16be4",
+            "7f1d58_0db6b32bdbf54d2c9708ffc5916cb1ff",
+            "7f1d58_1cc108ea7ff14dbebb27b5f4ab7050a8",
+            "7f1d58_b31f1e3023be48fdac78026dceae7264",
+            "7f1d58_6f924c2d47584d9f8244e6039e46bfca",
+            "7f1d58_452bf43f0fb64cf59b7d224eca0a95c8",
+            "7f1d58_fbde4c6877b742a6916a5ee36056f39e",
+            "7f1d58_b0f59fe64dfc4d6db590dcfd26613028",
+            "7f1d58_ba21e5bb597246099f697faf35a7671c",
+            "7f1d58_45b9427df760406bb44ea2abdc720774",
+            "7f1d58_6731c4d77d984ce5b901c9310a7a25cc",
+            "7f1d58_d50dc400a76f4912bca44fa8122186ec",
+            "7f1d58_527cf919f0a546bf8804614f3692f10b",
+            "7f1d58_11ae22d1647e46bcaf7e7a8aa98fd0ec"
+          ]
+        },
+        {
+          "slug": "palm-room",
+          "place": {
+            "ja": "パームルーム",
+            "ko": "팜룸",
+            "en": "Palm room"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "7f1d58_872d8a1c8745453492c21fb54658da6a",
+            "7f1d58_262234af4b2949889e01e6805578b5fd",
+            "7f1d58_6ea1707d8a794b53a95cd720c1825d2b",
+            "7f1d58_704f9f3e3b70443db6459e366af3a211",
+            "7f1d58_22c47e267c984580a345af15217a9b1a",
+            "7f1d58_522ff52ea1b04ad2b2dddc2139f6bf8b",
+            "7f1d58_60da0f6c9e42450199d96492ae9f5787"
+          ]
+        },
+        {
+          "slug": "living",
+          "place": {
+            "ja": "リビングルーム",
+            "ko": "리빙룸",
+            "en": "Living room"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "7f1d58_a97f58d064954556a715cb13591354a4",
+            "7f1d58_ddb47a00f3a6421fb59519ef56049d2c",
+            "7f1d58_9612612d05cc42b1bbf9521affbebd65",
+            "7f1d58_ea1c02865b4f43cc8218e30991e3cdcb",
+            "7f1d58_11f525ea396b4e9bb641bc547146a73e",
+            "7f1d58_5654961ff0be4d9ca986ad82c21814ce",
+            "7f1d58_ba50887c31b544f99a01c375fb5b2ab0"
+          ]
+        },
+        {
+          "slug": "entrance",
+          "place": {
+            "ja": "玄関ホール＆階段",
+            "ko": "현관 홀 & 계단",
+            "en": "Entrance hall & stairs"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "7f1d58_efa0f5b13db349f7bc7a218ed6a16e7c",
+            "7f1d58_cd11e039c97542629e0eab19b9aeffa3",
+            "7f1d58_8468418558ba4f83b7ea70ed071491a8",
+            "7f1d58_ce7c7fbd656b4e6db853c65171cf9a7a",
+            "7f1d58_b2b5d88449d34a908c9ce33ed938b383",
+            "7f1d58_7d0d8a4924164f6ab531eb08ac493507",
+            "7f1d58_c96ac468fe5a4ed2877b3bb491415fa8",
+            "7f1d58_bba095845581417e87f03f3eb4294103",
+            "7f1d58_a9316cddfb3941b9ad72430fb851372c",
+            "7f1d58_6047dc47f75f4e709ad7f158466bb122",
+            "7f1d58_e5f13da685da409aa61d3f0dbb403d35"
+          ]
+        },
+        {
+          "slug": "2f-kids-room",
+          "place": {
+            "ja": "2F 子供部屋",
+            "ko": "2층 아이 방",
+            "en": "2F children’s room"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "7f1d58_5c4a1973ea194bf1ae254479978493dd",
+            "7f1d58_10645eeccb304029828c153d26268cac",
+            "7f1d58_e8dec735bec84e30a8d1c52deefc17b3",
+            "7f1d58_4c1247aa4a4542d399147b1c4d372188",
+            "7f1d58_21f1bee2efe94b30b76ee2aa57f5ee13",
+            "7f1d58_c589503fb2b940d79a54cca30607a346"
+          ]
+        },
+        {
+          "slug": "guest-room",
+          "place": {
+            "ja": "ゲストルーム",
+            "ko": "게스트룸",
+            "en": "Guest room"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "7f1d58_c45862b682724d57baea3af13d544f4d",
+            "7f1d58_dc4771b0cce643ac8f0fb3edbc975016",
+            "7f1d58_4de2a421acc34ceda9fe11cbfeac24b3"
+          ]
+        },
+        {
+          "slug": "sun-porch",
+          "place": {
+            "ja": "サンポーチ",
+            "ko": "선포치",
+            "en": "Sun porch"
+          },
+          "label": {
+            "ja": "",
+            "ko": "",
+            "en": ""
+          },
+          "ids": [
+            "7f1d58_febf9ae295bd4ab6be3deac0ddeec1ce",
+            "7f1d58_d6887f40e9e046fdb1140237b393c396",
+            "7f1d58_875451a0b0e641898515758674d95165",
+            "7f1d58_d472120fa7754a378d51052e7d758e94",
+            "7f1d58_e17e5f198bdc46c3a6cc251121fa942c",
+            "7f1d58_d8db43f92700466cb09ca17c75a9a00d",
+            "7f1d58_64f4e9ff9c4e4f618e083f742c8dcb37"
+          ]
+        }
+      ]
+    }
+  ]
+}

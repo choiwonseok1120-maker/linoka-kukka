@@ -182,7 +182,7 @@ p { margin: 0 0 1em; }
 }
 .gallery__scroll::-webkit-scrollbar { display: none; }
 .gallery__scroll figure { flex: 0 0 72%; margin: 0; scroll-snap-align: center; }
-.gallery__scroll img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
+.gallery__scroll img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
 .gallery__scroll figcaption { font-size: 12px; color: var(--muted); padding-top: 10px; line-height: 1.6; }
 .gallery__scroll figcaption b { display: block; color: var(--blue); font-weight: 500; letter-spacing: .04em; }
 .swipe-hint { text-align: center; font-size: 11px; color: var(--muted); letter-spacing: .2em; margin-top: 16px; }
@@ -335,4 +335,71 @@ html[lang="en"] .steps h4, html[lang="en"] .access address { font-size: 18px; }
 @media (min-width: 768px) {
   .insta { padding-bottom: 80px; }
   .insta__grid { gap: 12px; }
+}
+
+/* ---------- アクセス：教室の写真 ---------- */
+.studio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 32px; }
+.studio img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; background: var(--ice); }
+.studio__main { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .studio { grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 48px; }
+  .studio__main { grid-column: 1; grid-row: 1 / 3; aspect-ratio: auto; }
+}
+
+/* ---------- ギャラリー：アルバム切り替え＆拡大表示 ---------- */
+.albums { display: flex; gap: 8px; padding: 0 var(--pad); margin-bottom: 24px; overflow-x: auto; scrollbar-width: none; }
+.albums::-webkit-scrollbar { display: none; }
+.albums button {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 13px; letter-spacing: .04em; cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+}
+.albums button small { font-size: 10px; color: var(--muted); }
+.albums button[aria-selected="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.albums button[aria-selected="true"] small { color: #a9c6ea; }
+.album__head { padding: 0 var(--pad); margin-bottom: 16px; }
+.album__head h3 { font-size: 15px; font-weight: 500; color: var(--blue); letter-spacing: .04em; }
+.album__head p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.gallery .zoom { display: block; width: 100%; padding: 0; border: 0; background: var(--ice); border-radius: 4px; overflow: hidden; cursor: zoom-in; }
+.gallery .zoom img { display: block; border-radius: 0; transition: transform .6s ease; }
+.gallery .zoom:hover img { transform: scale(1.04); }
+.swipe-hint span { margin-left: 12px; letter-spacing: .06em; }
+
+.lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(15, 24, 38, .94); color: #fff; }
+.lightbox::backdrop { background: rgba(15, 24, 38, .6); }
+.lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.lightbox img { max-width: 100%; max-height: calc(100dvh - 140px); object-fit: contain; }
+.lightbox p { font-size: 13px; text-align: center; padding: 14px var(--pad) 0; line-height: 1.6; }
+.lightbox p b { display: block; color: #a9c6ea; font-weight: 500; }
+.lightbox p small { display: block; color: #8b9bb0; margin-top: 4px; font-size: 11px; letter-spacing: .1em; }
+.lightbox button { position: absolute; border: 0; background: rgba(255,255,255,.12); color: #fff; width: 44px; height: 44px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+.lightbox .lb-close { top: 14px; right: 14px; }
+.lightbox .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
+.lightbox .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
+
+/* ---------- プロフィール：メッセージ＆活動年表 ---------- */
+.profile__h { font-size: 15px; font-weight: 500; color: var(--blue); letter-spacing: .08em; margin: 48px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.profile__h small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 4px; letter-spacing: .04em; }
+.message p { font-size: 14px; line-height: 2; margin: 0 0 1em; }
+.message .more summary, .history summary { cursor: pointer; list-style: none; }
+.message .more summary::-webkit-details-marker, .history summary::-webkit-details-marker { display: none; }
+.message .more summary { display: inline-block; font-size: 12.5px; color: var(--accent); letter-spacing: .1em; padding: 6px 0; border-bottom: 1px solid var(--lake); }
+.message .more summary::after { content: " ＋"; }
+.message .more[open] summary { display: none; }
+.history details { border-bottom: 1px solid var(--line); }
+.history summary { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 4px; font-family: var(--serif-en); font-size: 18px; color: var(--ink); letter-spacing: .06em; }
+.history summary small { font-family: inherit; font-size: 11px; color: var(--muted); letter-spacing: .04em; margin: 0 auto 0 12px; }
+.history summary::after { content: "＋"; font-size: 14px; color: var(--accent); margin-left: 12px; }
+.history details[open] summary::after { content: "－"; }
+.history dl { margin: 0; padding: 0 4px 20px; }
+.history dt { font-family: var(--serif-en); font-size: 15px; color: var(--accent); letter-spacing: .08em; margin-top: 16px; }
+.history dd { margin: 4px 0 0; }
+.history ul { list-style: none; margin: 0; padding: 0; }
+.history li { position: relative; padding: 5px 0 5px 14px; font-size: 13px; line-height: 1.75; }
+.history li::before { content: ""; position: absolute; left: 0; top: 14px; width: 5px; height: 5px; border-radius: 50%; background: var(--lake); }
+@media (min-width: 768px) {
+  .message p { font-size: 15px; }
+  .history dl { display: grid; grid-template-columns: 120px 1fr; column-gap: 24px; }
+  .history dt { margin-top: 18px; }
+  .history dd { margin-top: 14px; }
 }
