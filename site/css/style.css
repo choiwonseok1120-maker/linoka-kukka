@@ -479,3 +479,8 @@ html[lang="en"] .steps h4, html[lang="en"] .access address { font-size: 18px; }
 .line-modal__sub { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 12px; }
 .line-modal__sub button, .line-modal__sub a { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .line-modal__note { font-size: 11px; color: var(--muted); margin: 10px 0 0; line-height: 1.6; }
+
+/* ---------- 趣味のコース：写真の下に小さく2枚 ---------- */
+.card__thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.card__thumbs img { height: auto; }
+@media (min-width: 768px) { .card__thumbs { gap: 12px; margin-top: 12px; } }
