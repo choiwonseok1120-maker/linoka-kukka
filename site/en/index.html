@@ -39,10 +39,10 @@
 
 <nav class="nav" id="nav" aria-label="Main menu">
   <ul>
-    <li><a href="#about"><span>01</span>About LINOKA</a></li>
-    <li><a href="#school"><span>02</span>Flower School</a></li>
-    <li><a href="#wedding"><span>03</span>Wedding</a></li>
-    <li><a href="#offering"><span>04</span>Memorial Flowers</a></li>
+    <li><a href="#school"><span>01</span>Flower School</a></li>
+    <li><a href="#wedding"><span>02</span>Wedding</a></li>
+    <li><a href="#offering"><span>03</span>Memorial Flowers</a></li>
+    <li><a href="#about"><span>04</span>About LINOKA</a></li>
     <li><a href="#gallery"><span>05</span>Gallery</a></li>
     <li><a href="#profile"><span>06</span>Profile</a></li>
     <li><a href="#access"><span>07</span>Access</a></li>
@@ -67,33 +67,8 @@
     <h1>Flower design,<br>learned from<br>the forests of Finland</h1>
     <p class="hero__lead">Bespoke flowers for every moment in life — weddings, celebrations and remembrance. Made only for you.</p>
   </div>
-  <a href="#about" class="scroll-hint" aria-label="Scroll down">Scroll</a>
-</section>
-
-<section class="news reveal">
-  <h2 class="label">News</h2>
-  <ul class="news__list">
-    <li><a href="#school"><time>2025</time>LINOKA 20th anniversary events &amp; lessons</a></li>
-    <li><a href="#school"><time>NEW</time>Hobby Course trial lessons now open</a></li>
-    <li><a href="https://calendar.google.com/calendar/embed?src=k.henttinen%40gmail.com&ctz=Asia%2FTokyo" target="_blank" rel="noopener"><time>Calendar</time>View the lesson schedule</a></li>
-  </ul>
-</section>
-
-<section class="about section" id="about">
-  <div class="section__head reveal">
-    <p class="eyebrow">About</p>
-    <h2>Japan's only<br>Finnish-style<br>flower design school</h2>
-  </div>
-  <div class="about__body reveal">
-    <p>LINOKA Kukka is a Nordic flower school born in Helsinki, Finland. Founded in 2005, it moved to Tokyo in 2014.</p>
-    <p>Drawing on training at Finland's national master florist school and years of work in Helsinki, we teach natural, stylish arrangements that settle gently into any room.</p>
-    <p>Whether you want to work with flowers, open a school of your own, or simply learn at your own pace, we offer a monthly hobby course as well as fully private one-to-one lessons.</p>
-  </div>
-  <ul class="facts reveal">
-    <li><strong>2005</strong><span>Founded in Helsinki</span></li>
-    <li><strong>20<small>yrs</small></strong><span>Of Nordic design</span></li>
-    <li><strong>16</strong><span>Branch schools</span></li>
-  </ul>
+  <div class="hero-ribbon" aria-hidden="true"><div class="hero-ribbon__track"><img src="../img/shop/white-art.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/pink-bouquet.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/orange-basket.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/lily-of-the-valley.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/coral-cake.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/purple-bouquet.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/orchid.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/garden.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/white-art.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/pink-bouquet.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/orange-basket.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/lily-of-the-valley.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/coral-cake.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/purple-bouquet.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/orchid.jpg" alt="" width="360" height="450" loading="lazy"><img src="../img/shop/garden.jpg" alt="" width="360" height="450" loading="lazy"></div></div>
+  <a href="#school" class="scroll-hint" aria-label="Scroll down">Scroll</a>
 </section>
 
 <section class="services section" id="school">
@@ -135,7 +110,7 @@
   </article>
 
   <div class="links reveal">
-    <a href="#contact" class="link-row"><span>Book a trial lesson or workshop</span><i>→</i></a>
+    <a data-line="lesson" href="#contact" class="link-row"><span>Book a trial lesson or workshop</span><i>→</i></a>
     <a href="branch.html" class="link-row"><span>Branch schools of the Nordic Flower Design Association</span><i>→</i></a>
   </div>
 </section>
@@ -180,7 +155,7 @@
     <li><b>05</b><div><h4>Delivery</h4><p>Within Tokyo we deliver directly to the venue. Further away, we ship in a dedicated box.</p></div></li>
   </ol>
   <p class="wedding__close reveal">Once your dress is decided, let’s design it together.</p>
-  <a href="#contact" class="btn btn--line reveal">Ask about wedding flowers</a>
+  <a href="#contact" data-line="wedding" class="btn btn--line reveal">Ask about wedding flowers</a>
 </section>
 
 <section class="feature feature--wa section" id="offering">
@@ -195,7 +170,33 @@
   </div>
   <p class="reveal">Japanese arrangements rooted in Ikenobo ikebana, designed in rikka and shoka styles for temple halls, columbaria and waiting rooms.</p>
   <p class="reveal">Our premium artificial flowers look just like fresh ones, last for years without watering, and are safe for anyone with pollen or scent allergies.</p>
-  <a href="#contact" class="btn btn--line reveal">Request a quote</a>
+  <a href="#contact" data-line="offering" class="btn btn--line reveal">Request a quote</a>
+</section>
+
+<section class="about section" id="about">
+  <div class="section__head reveal">
+    <p class="eyebrow">About</p>
+    <h2>Japan's only<br>Finnish-style<br>flower design school</h2>
+  </div>
+  <div class="about__body reveal">
+    <p>LINOKA Kukka is a Nordic flower school born in Helsinki, Finland. Founded in 2005, it moved to Tokyo in 2014.</p>
+    <p>Drawing on training at Finland's national master florist school and years of work in Helsinki, we teach natural, stylish arrangements that settle gently into any room.</p>
+    <p>Whether you want to work with flowers, open a school of your own, or simply learn at your own pace, we offer a monthly hobby course as well as fully private one-to-one lessons.</p>
+  </div>
+  <ul class="facts reveal">
+    <li><strong>2005</strong><span>Founded in Helsinki</span></li>
+    <li><strong>20<small>yrs</small></strong><span>Of Nordic design</span></li>
+    <li><strong>16</strong><span>Branch schools</span></li>
+  </ul>
+</section>
+
+<section class="news reveal">
+  <h2 class="label">News</h2>
+  <ul class="news__list">
+    <li><a href="#school"><time>2025</time>LINOKA 20th anniversary events &amp; lessons</a></li>
+    <li><a href="#school"><time>NEW</time>Hobby Course trial lessons now open</a></li>
+    <li><a href="https://calendar.google.com/calendar/embed?src=k.henttinen%40gmail.com&ctz=Asia%2FTokyo" target="_blank" rel="noopener"><time>Calendar</time>View the lesson schedule</a></li>
+  </ul>
 </section>
 
 <section class="gallery section" id="gallery">
@@ -590,7 +591,7 @@
 
 <div class="cta-bar">
   <a href="https://lin.ee/BamOBTk" target="_blank" rel="noopener">LINE</a>
-  <a href="#contact" class="cta-bar__main">Book a trial</a>
+  <a data-line="lesson" href="#contact" class="cta-bar__main">Book a trial</a>
   <a href="https://www.instagram.com/linoka_kukka/" target="_blank" rel="noopener">Instagram</a>
 </div>
 

@@ -39,10 +39,10 @@
 
 <nav class="nav" id="nav" aria-label="メインメニュー">
   <ul>
-    <li><a href="#about"><span>About</span>LINOKAについて</a></li>
     <li><a href="#school"><span>School</span>フラワースクール</a></li>
     <li><a href="#wedding"><span>Wedding</span>ブライダル</a></li>
     <li><a href="#offering"><span>Offering</span>お供え花</a></li>
+    <li><a href="#about"><span>About</span>LINOKAについて</a></li>
     <li><a href="#gallery"><span>Gallery</span>ギャラリー</a></li>
     <li><a href="#profile"><span>Profile</span>プロフィール</a></li>
     <li><a href="#access"><span>Access</span>アクセス</a></li>
@@ -68,35 +68,8 @@
     <h1>森の植物たちが<br>教えてくれた、<br>北欧フィンランドの<br>フラワーデザイン</h1>
     <p class="hero__lead">ワンランク上のオーダーメイドフラワー。<br>冠婚葬祭すべてのライフイベントに、<br>貴方だけのお花で寄り添います。</p>
   </div>
-  <a href="#about" class="scroll-hint" aria-label="下へスクロール">Scroll</a>
-</section>
-
-<!-- お知らせ -->
-<section class="news reveal">
-  <h2 class="label">News</h2>
-  <ul class="news__list">
-    <li><a href="#school"><time>2025</time>LINOKA 20周年記念イベント・レッスン開催</a></li>
-    <li><a href="#school"><time>NEW</time>趣味のコース 体験レッスン受付中</a></li>
-    <li><a href="https://calendar.google.com/calendar/embed?src=k.henttinen%40gmail.com&ctz=Asia%2FTokyo" target="_blank" rel="noopener"><time>Calendar</time>レッスンスケジュールを見る</a></li>
-  </ul>
-</section>
-
-<!-- LINOKAについて -->
-<section class="about section" id="about">
-  <div class="section__head reveal">
-    <p class="eyebrow">About</p>
-    <h2>国内唯一の<br>北欧フィンランドスタイル<br>フラワーデザインスクール</h2>
-  </div>
-  <div class="about__body reveal">
-    <p>LINOKA Kukkaは、フィンランド・ヘルシンキで生まれた北欧スタイルのフラワースクールです。2005年にスタートし、2014年に東京へ場所を移しました。</p>
-    <p>本場フィンランドの国立花卉芸術学校マスターフローリスト科で学んだ知識と現地での経験をいかして、お部屋にそっとなじむ、ナチュラルでスタイリッシュな作品をご紹介しています。</p>
-    <p>「お花の仕事をしたい」「スクールを開きたい」「自分のペースで学びたい」――そんな思いに寄り添えるよう、趣味のコースのほか、完全プライベートのマンツーマンレッスンもご用意しています。</p>
-  </div>
-  <ul class="facts reveal">
-    <li><strong>2005</strong><span>ヘルシンキで創業</span></li>
-    <li><strong>20<small>年</small></strong><span>北欧デザインの実績</span></li>
-    <li><strong>16<small>校</small></strong><span>国内外の支部認定校</span></li>
-  </ul>
+  <div class="hero-ribbon" aria-hidden="true"><div class="hero-ribbon__track"><img src="img/shop/white-art.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/pink-bouquet.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/orange-basket.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/lily-of-the-valley.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/coral-cake.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/purple-bouquet.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/orchid.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/garden.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/white-art.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/pink-bouquet.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/orange-basket.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/lily-of-the-valley.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/coral-cake.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/purple-bouquet.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/orchid.jpg" alt="" width="360" height="450" loading="lazy"><img src="img/shop/garden.jpg" alt="" width="360" height="450" loading="lazy"></div></div>
+  <a href="#school" class="scroll-hint" aria-label="下へスクロール">Scroll</a>
 </section>
 
 <!-- サービス -->
@@ -139,7 +112,7 @@
   </article>
 
   <div class="links reveal">
-    <a href="#contact" class="link-row"><span>体験レッスン・ワークショップのお申込み</span><i>→</i></a>
+    <a data-line="lesson" href="#contact" class="link-row"><span>体験レッスン・ワークショップのお申込み</span><i>→</i></a>
     <a href="branch.html" class="link-row"><span>北欧フラワーデザイン協会 支部認定校一覧</span><i>→</i></a>
   </div>
 </section>
@@ -185,7 +158,7 @@
     <li><b>05</b><div><h4>納品</h4><p>都内は式場まで直接お届けいたします。遠方の場合は専用BOXにて配送いたします。</p></div></li>
   </ol>
   <p class="wedding__close reveal">ウエディングドレスが決まったら、ご一緒にデザインを決めていきましょう。</p>
-  <a href="#contact" class="btn btn--line reveal">ウエディングのご相談はこちら</a>
+  <a href="#contact" data-line="wedding" class="btn btn--line reveal">ウエディングのご相談はこちら</a>
 </section>
 
 <!-- お供え花 -->
@@ -201,7 +174,35 @@
   </div>
   <p class="reveal">池坊の生け花の技術を取り入れた和のアレンジを、お寺のご本堂・納骨堂・待合室などに立花調・生花調でご提案しています。</p>
   <p class="reveal">高級アーティフィシャルフラワーは生花と見間違えるほど美しく、数年飾れて水替えも不要。花粉や香りのアレルギーが心配な方にも安心です。</p>
-  <a href="#contact" class="btn btn--line reveal">お見積・ご相談はこちら</a>
+  <a href="#contact" data-line="offering" class="btn btn--line reveal">お見積・ご相談はこちら</a>
+</section>
+
+<!-- LINOKAについて -->
+<section class="about section" id="about">
+  <div class="section__head reveal">
+    <p class="eyebrow">About</p>
+    <h2>国内唯一の<br>北欧フィンランドスタイル<br>フラワーデザインスクール</h2>
+  </div>
+  <div class="about__body reveal">
+    <p>LINOKA Kukkaは、フィンランド・ヘルシンキで生まれた北欧スタイルのフラワースクールです。2005年にスタートし、2014年に東京へ場所を移しました。</p>
+    <p>本場フィンランドの国立花卉芸術学校マスターフローリスト科で学んだ知識と現地での経験をいかして、お部屋にそっとなじむ、ナチュラルでスタイリッシュな作品をご紹介しています。</p>
+    <p>「お花の仕事をしたい」「スクールを開きたい」「自分のペースで学びたい」――そんな思いに寄り添えるよう、趣味のコースのほか、完全プライベートのマンツーマンレッスンもご用意しています。</p>
+  </div>
+  <ul class="facts reveal">
+    <li><strong>2005</strong><span>ヘルシンキで創業</span></li>
+    <li><strong>20<small>年</small></strong><span>北欧デザインの実績</span></li>
+    <li><strong>16<small>校</small></strong><span>国内外の支部認定校</span></li>
+  </ul>
+</section>
+
+<!-- お知らせ -->
+<section class="news reveal">
+  <h2 class="label">News</h2>
+  <ul class="news__list">
+    <li><a href="#school"><time>2025</time>LINOKA 20周年記念イベント・レッスン開催</a></li>
+    <li><a href="#school"><time>NEW</time>趣味のコース 体験レッスン受付中</a></li>
+    <li><a href="https://calendar.google.com/calendar/embed?src=k.henttinen%40gmail.com&ctz=Asia%2FTokyo" target="_blank" rel="noopener"><time>Calendar</time>レッスンスケジュールを見る</a></li>
+  </ul>
 </section>
 
 <!-- ギャラリー -->
@@ -600,7 +601,7 @@
 <!-- スマホ用 固定ボタン -->
 <div class="cta-bar">
   <a href="https://lin.ee/BamOBTk" target="_blank" rel="noopener">LINE</a>
-  <a href="#contact" class="cta-bar__main">体験レッスン予約</a>
+  <a data-line="lesson" href="#contact" class="cta-bar__main">体験レッスン予約</a>
   <a href="https://www.instagram.com/linoka_kukka/" target="_blank" rel="noopener">Instagram</a>
 </div>
 
