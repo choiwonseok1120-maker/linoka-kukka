@@ -241,7 +241,7 @@ const ERAS = [
     ]],
     ['1985–1998', [
       ['1996〜1998年　オランダに移住し3店舗のフラワーショップに勤務。ウィム・ハゼラー氏＆ニコ・クラーバー氏に師事、インターナショナルダッチフローリスト ディプロマ取得', '1996~1998년 네덜란드로 이주해 플라워숍 3곳에서 근무. 빔 하젤러 씨 & 니코 클라버 씨에게 사사, 인터내셔널 더치 플로리스트 디플로마 취득', '1996–1998: Moved to the Netherlands and worked at three flower shops, studying under Wim Hazeler and Nico Klaver; earned the International Dutch Florist diploma'],
-      ['1995年　単身渡英。ジェーン・パッカーフラワースクール ロンドン校にて全コース修了、ディプロマ取得。ハムステッド語学学校卒', '1995년 홀로 영국으로. 제인 패커 플라워 스쿨 런던 교에서 전 과정 수료, 디플로마 취득. 햄스테드 어학원 졸업', '1995: Moved to England alone; completed every course at the Jane Packer Flower School in London (diploma) and graduated from a language school in Hampstead'],
+      ['1994年　単身渡英。ジェーン・パッカーフラワースクール ロンドン校にて全コース修了、ディプロマ取得。ハムステッド語学学校卒', '1994년 홀로 영국으로. 제인 패커 플라워 스쿨 런던 교에서 전 과정 수료, 디플로마 취득. 햄스테드 어학원 졸업', '1994: Moved to England alone; completed every course at the Jane Packer Flower School in London (diploma) and graduated from a language school in Hampstead'],
       ['1985年〜　心斎橋大丸のフラワーショップ「ブーケ」に勤務。高島屋大阪店のフラワーショップに10年間勤務し、店長・チーフコーディネーターを務める', '1985년~ 신사이바시 다이마루 플라워숍 「부케」 근무. 다카시마야 오사카점 플라워숍에서 10년간 점장·치프 코디네이터', 'From 1985: Worked at the flower shop “Bouquet” in Daimaru Shinsaibashi, then ten years as manager and chief coordinator of the flower shop at Takashimaya Osaka'],
     ]],
     ['1978', [
