@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LINOKA Kukka｜北欧フィンランドスタイルのフラワースクール（東京・台東区）</title>
 <meta name="description" content="国内唯一の北欧フィンランドスタイル フラワーデザインスクール LINOKA Kukka。趣味のコース、ディプロマコース、ウエディングブーケ、お供え花のオーダーメイド。東京都台東区・新御徒町駅A4出口 徒歩30秒。">
+<meta name="keywords" content="花屋,フラワースクール,フラワーアレンジメント教室,ギフトショップ,ウエディングブーケ,ウエディングフラワー,誕生日プレゼント,お祝い花,お供え花,北欧,フィンランド,台東区,御徒町,新御徒町">
 <meta name="theme-color" content="#f3f6fa">
 <meta property="og:title" content="LINOKA Kukka｜北欧フラワーデザイン">
 <meta property="og:description" content="森の植物たちが教えてくれた、北欧フィンランドのフラワーデザイン。">
@@ -18,6 +19,36 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": [
+  "Florist",
+  "EducationalOrganization"
+ ],
+ "name": "LINOKA Kukka 北欧フラワーデザイン協会",
+ "alternateName": "LINOKA Kukka",
+ "description": "国内唯一の北欧フィンランドスタイル フラワーデザインスクール＆ショップ。趣味のコース、ディプロマコース、ウエディングブーケ、ギフト、お供え花のオーダーメイド。",
+ "url": "https://choiwonseok1120-maker.github.io/linoka-kukka/",
+ "image": "https://choiwonseok1120-maker.github.io/linoka-kukka/img/og.jpg",
+ "address": {
+  "@type": "PostalAddress",
+  "postalCode": "111-0056",
+  "addressRegion": "東京都",
+  "addressLocality": "台東区",
+  "streetAddress": "小島2-21-16 3F",
+  "addressCountry": "JP"
+ },
+ "foundingDate": "2005",
+ "keywords": "花屋,フラワースクール,フラワーアレンジメント教室,ギフトショップ,ウエディングブーケ,ウエディングフラワー,誕生日プレゼント,お祝い花,お供え花,北欧,フィンランド,台東区,御徒町,新御徒町",
+ "sameAs": [
+  "https://www.instagram.com/linoka_kukka/",
+  "https://www.youtube.com/channel/UCydC-E3VYQ3R5_TUUlK60ww",
+  "https://twitter.com/linokakukka",
+  "https://lin.ee/BamOBTk"
+ ]
+}
+</script>
 </head>
 <body>
 
@@ -207,7 +238,7 @@
 <section class="news reveal">
   <h2 class="label">News</h2>
   <ul class="news__list">
-    <li><a href="#school"><time>2025</time>LINOKA 20周年記念イベント・レッスン開催</a></li>
+    <li><a href="#access"><time>2027</time>スタジオをリニューアルしました</a></li>
     <li><a href="#school"><time>NEW</time>趣味のコース 体験レッスン受付中</a></li>
     <li><a href="https://calendar.google.com/calendar/embed?src=k.henttinen%40gmail.com&ctz=Asia%2FTokyo" target="_blank" rel="noopener"><time>Calendar</time>レッスンスケジュールを見る</a></li>
   </ul>
@@ -530,6 +561,7 @@
   <address class="reveal">
     〒111-0056<br>東京都台東区小島2-21-16　3F<br><span class="muted">（セブンイレブンビル 3階）</span>
   </address>
+  <p class="hours reveal"><b>営業時間</b>ご予約制です。レッスンや打ち合わせの日時は、ご都合に合わせて柔軟に調整いたします。お気軽にご相談ください。</p>
   <div class="map reveal">
     <iframe src="https://www.google.com/maps?q=%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8F%B0%E6%9D%B1%E5%8C%BA%E5%B0%8F%E5%B3%B62-21-16&output=embed" loading="lazy" title="LINOKA Kukkaの地図" referrerpolicy="no-referrer-when-downgrade"></iframe>
   </div>
@@ -566,12 +598,10 @@
   <div class="section__head reveal">
     <p class="eyebrow">Contact</p>
     <h2>お問い合わせ＆<br>コースお申し込み</h2>
-    <p class="sub">内容を確認後、改めてご連絡いたします。お急ぎの方はLINEが便利です。</p>
+    <p class="sub">入力した内容は、送信ボタンを押すとLINEにそのまま入ります。LINEで送るだけで相談チャットが始まります。</p>
   </div>
   <a href="https://lin.ee/BamOBTk" target="_blank" rel="noopener" class="btn btn--line-app reveal">LINEで問い合わせる</a>
-
-  <!-- TODO: action を送信先サービス（Formspree など）のURLに差し替える -->
-  <form class="form reveal" action="#" method="POST">
+  <form class="form reveal" action="#" method="POST" data-line-form>
     <label>お問い合わせ事項<span class="req">必須</span>
       <select name="type" required>
         <option value="">選択してください</option>
@@ -584,10 +614,11 @@
       </select>
     </label>
     <label>お名前<span class="req">必須</span><input name="name" autocomplete="name" required></label>
-    <label>メールアドレス<span class="req">必須</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label>
+    <label>メールアドレス<input type="email" name="email" autocomplete="email" inputmode="email"></label>
     <label>電話番号<input type="tel" name="tel" autocomplete="tel" inputmode="tel"></label>
     <label>内容<textarea name="message" rows="5"></textarea></label>
-    <button type="submit" class="btn btn--block">送信する</button>
+    <p class="form__consent">入力いただいた内容はお問い合わせへの回答のためだけに使用し、第三者に提供することはありません。</p>
+    <button type="submit" class="btn btn--block btn--line-submit">LINEで送信する</button>
   </form>
 </section>
 
@@ -603,6 +634,7 @@
     <a href="https://www.youtube.com/channel/UCydC-E3VYQ3R5_TUUlK60ww" target="_blank" rel="noopener">YouTube</a>
     <a href="https://twitter.com/linokakukka" target="_blank" rel="noopener">X</a>
   </div>
+  <ul class="tags-seo"><li>#花屋</li><li>#フラワースクール</li><li>#ギフトショップ</li><li>#ウエディングフラワー</li><li>#ウエディングブーケ</li><li>#誕生日プレゼント</li><li>#お祝い花</li><li>#お供え花</li><li>#北欧フラワー</li><li>#台東区</li><li>#御徒町</li></ul>
   <small>© LINOKA Kukka</small>
 </footer>
 

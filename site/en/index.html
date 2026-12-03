@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LINOKA Kukka | Finnish-Style Flower Design School in Tokyo</title>
 <meta name="description" content="Japan's only Finnish-style flower design school. Hobby and diploma courses, bespoke wedding bouquets and memorial flowers. 30 seconds from Shin-Okachimachi Station, Taito-ku, Tokyo.">
+<meta name="keywords" content="florist,flower shop,flower school,flower arrangement class,gift shop,wedding flowers,wedding bouquet,birthday gift,celebration flowers,memorial flowers,Nordic,Finnish,Tokyo,Taito">
 <meta name="theme-color" content="#f3f6fa">
 <meta property="og:title" content="LINOKA Kukka | Nordic Flower Design">
 <meta property="og:description" content="Flower design from the forests of Finland.">
@@ -19,6 +20,36 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": [
+  "Florist",
+  "EducationalOrganization"
+ ],
+ "name": "LINOKA Kukka 北欧フラワーデザイン協会",
+ "alternateName": "LINOKA Kukka",
+ "description": "Japan’s only Nordic Finnish-style flower design school and shop: hobby and diploma courses, bespoke wedding bouquets, gifts and memorial flowers.",
+ "url": "https://choiwonseok1120-maker.github.io/linoka-kukka/en/",
+ "image": "https://choiwonseok1120-maker.github.io/linoka-kukka/img/og.jpg",
+ "address": {
+  "@type": "PostalAddress",
+  "postalCode": "111-0056",
+  "addressRegion": "東京都",
+  "addressLocality": "台東区",
+  "streetAddress": "小島2-21-16 3F",
+  "addressCountry": "JP"
+ },
+ "foundingDate": "2005",
+ "keywords": "florist,flower shop,flower school,flower arrangement class,gift shop,wedding flowers,wedding bouquet,birthday gift,celebration flowers,memorial flowers,Nordic,Finnish,Tokyo,Taito",
+ "sameAs": [
+  "https://www.instagram.com/linoka_kukka/",
+  "https://www.youtube.com/channel/UCydC-E3VYQ3R5_TUUlK60ww",
+  "https://twitter.com/linokakukka",
+  "https://lin.ee/BamOBTk"
+ ]
+}
+</script>
 </head>
 <body>
 
@@ -201,7 +232,7 @@
 <section class="news reveal">
   <h2 class="label">News</h2>
   <ul class="news__list">
-    <li><a href="#school"><time>2025</time>LINOKA 20th anniversary events &amp; lessons</a></li>
+    <li><a href="#access"><time>2027</time>Our studio has been renewed</a></li>
     <li><a href="#school"><time>NEW</time>Hobby Course trial lessons now open</a></li>
     <li><a href="https://calendar.google.com/calendar/embed?src=k.henttinen%40gmail.com&ctz=Asia%2FTokyo" target="_blank" rel="noopener"><time>Calendar</time>View the lesson schedule</a></li>
   </ul>
@@ -521,6 +552,7 @@
   <address class="reveal">
     3F, 2-21-16 Kojima, Taito-ku,<br>Tokyo 111-0056<br><span class="muted">東京都台東区小島2-21-16 3F（7-Eleven building）</span>
   </address>
+  <p class="hours reveal"><b>Opening hours</b>By appointment. We arrange lesson and consultation times flexibly to suit you, so feel free to ask.</p>
   <div class="map reveal">
     <iframe src="https://www.google.com/maps?q=%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8F%B0%E6%9D%B1%E5%8C%BA%E5%B0%8F%E5%B3%B62-21-16&hl=en&output=embed" loading="lazy" title="Map to LINOKA Kukka" referrerpolicy="no-referrer-when-downgrade"></iframe>
   </div>
@@ -556,12 +588,12 @@
   <div class="section__head reveal">
     <p class="eyebrow">Contact</p>
     <h2>Contact &amp;<br>course applications</h2>
-    <p class="sub">We'll get back to you after reviewing your message. For a quicker reply, LINE is easiest.</p>
+    <p class="sub">When you press send, your details go straight into LINE. Just send it there and your chat with us begins.</p>
   </div>
   <a href="https://lin.ee/BamOBTk" target="_blank" rel="noopener" class="btn btn--line-app reveal">Message us on LINE</a>
 
   <!-- TODO: replace action with the form service URL (e.g. Formspree) -->
-  <form class="form reveal" action="#" method="POST">
+  <form class="form reveal" action="#" method="POST" data-line-form>
     <input type="hidden" name="lang" value="en">
     <label>Inquiry type<span class="req">Required</span>
       <select name="type" required>
@@ -575,10 +607,11 @@
       </select>
     </label>
     <label>Name<span class="req">Required</span><input name="name" autocomplete="name" required></label>
-    <label>Email<span class="req">Required</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label>
+    <label>Email<input type="email" name="email" autocomplete="email" inputmode="email"></label>
     <label>Phone<input type="tel" name="tel" autocomplete="tel" inputmode="tel"></label>
     <label>Message<textarea name="message" rows="5"></textarea></label>
-    <button type="submit" class="btn btn--block">Send</button>
+    <p class="form__consent">We use your details only to reply to your inquiry and never share them with third parties.</p>
+    <button type="submit" class="btn btn--block btn--line-submit">Send via LINE</button>
   </form>
 </section>
 
@@ -594,6 +627,7 @@
     <a href="https://www.youtube.com/channel/UCydC-E3VYQ3R5_TUUlK60ww" target="_blank" rel="noopener">YouTube</a>
     <a href="https://twitter.com/linokakukka" target="_blank" rel="noopener">X</a>
   </div>
+  <ul class="tags-seo"><li>#FlowerShop</li><li>#FlowerSchool</li><li>#GiftShop</li><li>#WeddingFlowers</li><li>#WeddingBouquet</li><li>#BirthdayGift</li><li>#NordicFlowers</li><li>#TokyoFlorist</li></ul>
   <small>© LINOKA Kukka</small>
 </footer>
 
