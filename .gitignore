@@ -9,3 +9,9 @@ desktop.ini
 node_modules/
 site/insta/
 archive/gallery-original/
+# 영상 편집기: 개인 목소리·키·캐시
+video-editor/.env
+video-editor/voice.json
+video-editor/voice/
+video-editor/.cache/
+__pycache__/

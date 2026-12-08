@@ -1,0 +1,25 @@
+{
+  "_설명": "keywords: 자막(또는 대본)에 이 단어가 나오면 그 순간 효과음을 넣습니다. 효과음 이름: whoosh, pop, ding, tada, boom, click 또는 sfx 폴더에 넣은 파일 이름",
+  "volume": 0.45,
+  "min_interval": 1.5,
+  "cut_sound": "whoosh",
+  "cut_sound_volume": 0.5,
+  "cut_min_removed": 1.0,
+  "cut_min_spacing": 6.0,
+  "keywords": {
+    "짜잔": "tada",
+    "완성": "tada",
+    "축하": "tada",
+    "대박": "boom",
+    "충격": "boom",
+    "포인트": "ding",
+    "중요": "ding",
+    "꿀팁": "ding",
+    "첫 번째": "pop",
+    "두 번째": "pop",
+    "세 번째": "pop",
+    "마지막으로": "pop",
+    "그런데": "click",
+    "?": "pop"
+  }
+}

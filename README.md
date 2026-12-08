@@ -12,6 +12,7 @@
 | `site/branch.html` | 지부 인정교 목록 (ko/en 폴더에도 있음) |
 | `site/css/style.css` | 디자인 (맨 위 `:root` 에서 색상 변경) |
 | `site/js/main.js` | 메뉴·스크롤 동작 |
+| `video-editor/` | 영상 자동 편집기 (무음 컷·자막·효과음·내 목소리 내레이션) — 사용법은 그 폴더의 README |
 
 ## 미리보기 (내 컴퓨터)
 ```
