@@ -1,8 +1,9 @@
 """내 목소리로 대본 읽기 (보이스 클로닝 TTS).
 
-방식 2가지:
-  elevenlabs : ElevenLabs 서비스 (한국어 품질 가장 좋음, 유료 Starter 요금제 이상, 인터넷 필요)
-  xtts       : 내 컴퓨터에서 무료로 (coqui-tts 설치 필요, 그래픽카드 있으면 빠름)
+방식 3가지:
+  chatterbox : 무료 (기본). 내 컴퓨터에서 실행, MIT 라이선스라 유튜브 수익화 등 상업 이용 가능
+  xtts       : 무료. 내 컴퓨터에서 실행, 단 비상업 라이선스(CPML)
+  elevenlabs : 유료 서비스 (Starter 요금제 이상, 인터넷 필요)
 설정은 voice.json 에 저장됩니다.
 """
 import hashlib
@@ -39,7 +40,7 @@ def load_config():
         return json.load(f)
 
 
-def setup(samples, backend="elevenlabs", name="내 목소리"):
+def setup(samples, backend="chatterbox", name="내 목소리"):
     for s in samples:
         if not os.path.exists(s):
             sys.exit(f"[오류] 파일이 없습니다: {s}")
@@ -62,6 +63,8 @@ def setup(samples, backend="elevenlabs", name="내 목소리"):
             sys.exit(f"[오류] 목소리 등록 실패 ({r.status_code}): {r.text[:500]}")
         cfg["voice_id"] = r.json()["voice_id"]
         cfg["model"] = "eleven_multilingual_v2"
+    elif backend == "chatterbox":
+        cfg["reference"] = _make_reference(kept[0])
     elif backend != "xtts":
         sys.exit(f"[오류] 모르는 방식: {backend}")
     with open(CONFIG, "w", encoding="utf-8") as f:
@@ -69,14 +72,34 @@ def setup(samples, backend="elevenlabs", name="내 목소리"):
     print(f"목소리 등록 완료 ({backend}). 설정: {CONFIG}")
 
 
+def _make_reference(src):
+    """chatterbox 는 10초 남짓한 샘플 하나를 씀: 앞 무음을 빼고 15초만 잘라 저장."""
+    from . import ff
+    ref = os.path.join(VOICE_DIR, "reference.wav")
+    ff.run(["ffmpeg", "-i", src, "-vn", "-ac", "1", "-ar", "24000",
+            "-af", "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm",
+            "-t", "15", ref])
+    print(f"  기준 목소리 샘플 → {ref}  (다른 부분을 쓰고 싶으면 이 파일을 바꿔 넣으세요)")
+    return ref
+
+
+def _device():
+    import torch
+    if torch.cuda.is_available():
+        return "cuda"
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 class Speaker:
     def __init__(self):
         self.cfg = load_config()
-        self._xtts = None
+        self._model = None
 
     def _cache_path(self, text):
         key = json.dumps([self.cfg["backend"], self.cfg.get("voice_id"), self.cfg.get("model"),
-                          self.cfg.get("samples"), text], ensure_ascii=False)
+                          self.cfg.get("samples"), self.cfg.get("reference"), text], ensure_ascii=False)
         os.makedirs(CACHE_DIR, exist_ok=True)
         ext = ".mp3" if self.cfg["backend"] == "elevenlabs" else ".wav"
         return os.path.join(CACHE_DIR, hashlib.sha1(key.encode()).hexdigest() + ext)
@@ -88,8 +111,11 @@ class Speaker:
             return out
         root, ext = os.path.splitext(out)
         tmp = root + ".part" + ext
-        if self.cfg["backend"] == "elevenlabs":
+        backend = self.cfg["backend"]
+        if backend == "elevenlabs":
             self._eleven(text, prev_text, next_text, tmp)
+        elif backend == "chatterbox":
+            self._chatterbox(text, tmp)
         else:
             self._local(text, tmp)
         os.replace(tmp, out)
@@ -112,8 +138,22 @@ class Speaker:
         with open(out, "wb") as f:
             f.write(r.content)
 
+    def _chatterbox(self, text, out):
+        if self._model is None:
+            try:
+                from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+            except ImportError:
+                sys.exit("[오류] 무료 목소리(chatterbox)는 추가 설치가 필요합니다:  pip install chatterbox-tts")
+            dev = _device()
+            print(f"  Chatterbox 모델 불러오는 중 ({dev}) — 처음 한 번은 다운로드로 오래 걸립니다")
+            self._model = ChatterboxMultilingualTTS.from_pretrained(device=dev)
+        ref = self.cfg.get("reference") or self.cfg["samples"][0]
+        wav = self._model.generate(text, language_id="ko", audio_prompt_path=ref)
+        from . import ff
+        ff.save_wav(out, wav.squeeze().detach().cpu().numpy(), sr=self._model.sr)
+
     def _local(self, text, out):
-        if self._xtts is None:
+        if self._model is None:
             try:
                 import torch
                 from TTS.api import TTS
@@ -122,6 +162,6 @@ class Speaker:
             os.environ.setdefault("COQUI_TOS_AGREED", "1")
             dev = "cuda" if torch.cuda.is_available() else "cpu"
             print(f"  XTTS 모델 불러오는 중 ({dev}) — 처음 한 번은 다운로드(약 2GB)")
-            self._xtts = TTS("tts_models/multilingual/multi-dataset/xtts_v2").to(dev)
-        self._xtts.tts_to_file(text=text, speaker_wav=self.cfg["samples"],
+            self._model = TTS("tts_models/multilingual/multi-dataset/xtts_v2").to(dev)
+        self._model.tts_to_file(text=text, speaker_wav=self.cfg["samples"],
                                language="ko", file_path=out)

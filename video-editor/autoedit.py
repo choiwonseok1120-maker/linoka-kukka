@@ -46,8 +46,8 @@ def main():
 
     v = sub.add_parser("voice-setup", help="내 목소리 등록 (처음 한 번)")
     v.add_argument("samples", nargs="+", help="내 목소리 녹음 파일 (1~3분, 잡음 없이)")
-    v.add_argument("--backend", choices=["elevenlabs", "xtts"], default="elevenlabs",
-                   help="elevenlabs(유료·고품질, 기본) / xtts(무료·내 컴퓨터)")
+    v.add_argument("--backend", choices=["chatterbox", "xtts", "elevenlabs"], default="chatterbox",
+                   help="chatterbox(무료, 기본) / xtts(무료, 비상업용) / elevenlabs(유료)")
     v.add_argument("--name", default="내 목소리")
 
     n = sub.add_parser("narrate", help="대본을 내 목소리로 읽은 영상 만들기")

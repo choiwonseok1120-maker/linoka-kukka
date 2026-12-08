@@ -56,26 +56,32 @@ python autoedit.py edit 영상.mp4 --srt 영상_편집.srt
 
 ### 3-1. 목소리 등록 (처음 한 번)
 
-조용한 곳에서 **1~3분 정도** 평소 말투로 녹음한 파일(mp3, wav, m4a 등)을 준비하세요. 여러 개도 됩니다.
+조용한 곳에서 평소 말투로 **30초~1분 정도** 녹음한 파일(mp3, wav, m4a 등)을 준비하세요.
 
-**방법 A. ElevenLabs (추천 · 한국어 품질 가장 좋음 · 유료)**
-1. https://elevenlabs.io 가입 → Starter 요금제 이상 (목소리 복제는 유료 기능)
-2. 프로필 → API Keys 에서 키 만들기
-3. 이 폴더에 `.env` 파일을 만들고 한 줄 적기:
-   ```
-   ELEVENLABS_API_KEY=여기에_키
-   ```
-4. 등록:
-   ```
-   python autoedit.py voice-setup 내목소리.mp3
-   ```
+**방법 A. 무료 — Chatterbox (추천, 기본)**
+```
+pip install chatterbox-tts
+python autoedit.py voice-setup 내목소리.mp3
+```
+- 완전 무료이고 내 컴퓨터에서 실행됩니다 (인터넷은 처음 모델 받을 때만).
+- MIT 라이선스라 **유튜브 수익화 등 상업적 이용도 가능**합니다.
+- 녹음 앞부분 15초를 기준 목소리(`voice/reference.wav`)로 씁니다. 더 잘 녹음된 부분이 있으면 그 파일을 바꿔 넣으세요.
+- NVIDIA 그래픽카드가 있으면 빠르고, Mac(M1~)도 됩니다. 그래픽카드가 없으면 한 문장에 수십 초씩 걸릴 수 있습니다.
+- 설치가 안 되면 Python 3.11 을 쓰세요 (최신 Python 은 아직 지원이 늦을 수 있음).
 
-**방법 B. 내 컴퓨터에서 무료 (XTTS)**
+**방법 B. 무료 — XTTS (비상업용)**
 ```
 pip install "coqui-tts[ko]"
 python autoedit.py voice-setup 내목소리.wav --backend xtts
 ```
-처음 실행 때 모델(약 2GB)을 받습니다. 그래픽카드(NVIDIA)가 없으면 느립니다. 품질은 A 보다 낮습니다.
+라이선스가 비상업용(CPML)이라 수익이 나는 채널에는 쓰지 마세요.
+
+**방법 C. 유료 — ElevenLabs (한국어 자연스러움 최고)**
+무료로 해보고 품질이 아쉬울 때만. https://elevenlabs.io 의 Starter 요금제(월 약 $5) 이상 → API 키를
+이 폴더 `.env` 파일에 `ELEVENLABS_API_KEY=키` 로 적고:
+```
+python autoedit.py voice-setup 내목소리.mp3 --backend elevenlabs
+```
 
 ### 3-2. 대본 쓰기
 
@@ -103,7 +109,7 @@ python autoedit.py narrate 대본.txt --audio-only            # 목소리 mp3 + 
 → `대본_내레이션.mp4` 와 `대본_내레이션.srt`.
 배경 영상이 내레이션보다 짧으면 반복, 길면 잘립니다.
 
-한 번 만든 문장은 저장해 두기 때문에, 대본 일부만 고쳐서 다시 실행하면 **바뀐 문장만** 새로 만듭니다 (ElevenLabs 크레딧 절약).
+한 번 만든 문장은 저장해 두기 때문에, 대본 일부만 고쳐서 다시 실행하면 **바뀐 문장만** 새로 만듭니다 (시간·크레딧 절약).
 
 ## 4. 효과음 바꾸기
 
