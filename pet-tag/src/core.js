@@ -48,7 +48,8 @@ export function el(tag, attrs = {}, ...children) {
 export const txt = (v) => {
   if (typeof v !== 'string') return '';
   const s = v.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
-  return /^["'「『(（\[]*\s*(null|undefined|none|nil|nan)\s*["'」』)）\].。]*$/i.test(s) ? '' : s;
+  // 「null」「nullnull」「null null」なども空として扱う
+  return /^(?:[\s"'「『(（\[,、.。」』)）\]]*(?:null|undefined|none|nil|nan))+[\s"'「『(（\[,、.。」』)）\]]*$/i.test(s) ? '' : s;
 };
 
 export function param(name) {

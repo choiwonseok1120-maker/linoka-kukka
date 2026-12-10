@@ -498,3 +498,5 @@ body.no-scroll{overflow:hidden}
 .lost-map h2{margin-top:0}
 .pl-card.flash{animation:plflash 1.6s ease 2}
 @keyframes plflash{50%{box-shadow:0 0 0 4px #f6b26b}}
+.lost-acts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.lost-acts>*{width:100%;margin:0;white-space:nowrap;justify-content:center;text-align:center}

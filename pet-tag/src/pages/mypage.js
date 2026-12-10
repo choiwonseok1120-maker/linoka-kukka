@@ -175,8 +175,7 @@ function lostSwitch(tagId, d) {
         fixPlace(),
         d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
         d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
-        el('div', { class: 'row' }, shareButton({ url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }), poster),
-        off, msg);
+        el('div', { class: 'lost-acts' }, shareButton({ url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }), poster, off), msg);
     } else {
       const open = el('button', { type: 'button', class: 'danger' }, `🚨 ${t('lostOn')}`);
       open.addEventListener('click', () => {
