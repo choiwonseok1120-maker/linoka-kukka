@@ -5,11 +5,12 @@ import {
   signInWithPopup, signOut,
 } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
-import { app, LOCAL, el, $, showMessage } from './core.js';
+import { app, LOCAL, el, $, showMessage, t, has, lang } from './core.js';
 
 export * from './core.js';
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+auth.languageCode = lang; // パスワード再設定メールなどの言語
 
 if (LOCAL) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
@@ -23,53 +24,42 @@ export function currentUser() {
   });
 }
 
-const AUTH_ERRORS = {
-  'auth/invalid-email': 'メールアドレスの形式が正しくありません。',
-  'auth/missing-password': 'パスワードを入力してください。',
-  'auth/weak-password': 'パスワードは6文字以上にしてください。',
-  'auth/email-already-in-use': 'このメールアドレスはすでに登録されています。「ログイン」を選んでください。',
-  'auth/invalid-credential': 'メールアドレスまたはパスワードが違います。',
-  'auth/wrong-password': 'メールアドレスまたはパスワードが違います。',
-  'auth/user-not-found': 'このメールアドレスは登録されていません。「新規登録」を選んでください。',
-  'auth/too-many-requests': '試行回数が多すぎます。しばらくしてからお試しください。',
-  'auth/popup-closed-by-user': 'ログインがキャンセルされました。',
-};
-export const authError = (e) => AUTH_ERRORS[e?.code] || `エラーが発生しました（${e?.code || e?.message || e}）`;
+export const authError = (e) => (has(e?.code) ? t(e.code) : t('authUnknown', { code: e?.code || e?.message || e }));
 
 // ログインフォームを描画し、ログインできたら resolve する
-export function loginBox(container, { title = 'ログイン' } = {}) {
+export function loginBox(container, { title = t('login') } = {}) {
   return new Promise((resolve) => {
     const msg = el('div');
     const email = el('input', { type: 'email', name: 'email', autocomplete: 'email', required: true });
     const pass = el('input', { type: 'password', name: 'password', autocomplete: 'current-password', minlength: 6, required: true });
     let mode = 'login';
-    const submit = el('button', { type: 'submit', class: 'primary' }, 'ログイン');
-    const toggle = el('button', { type: 'button', class: 'link' }, 'はじめての方は新規登録');
+    const submit = el('button', { type: 'submit', class: 'primary' }, t('login'));
+    const toggle = el('button', { type: 'button', class: 'link' }, t('toSignup'));
     toggle.addEventListener('click', () => {
       mode = mode === 'login' ? 'signup' : 'login';
-      submit.textContent = mode === 'login' ? 'ログイン' : '新規登録してログイン';
-      toggle.textContent = mode === 'login' ? 'はじめての方は新規登録' : 'すでに登録済みの方はログイン';
+      submit.textContent = mode === 'login' ? t('login') : t('signupLogin');
+      toggle.textContent = mode === 'login' ? t('toSignup') : t('toLogin');
       pass.setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
       showMessage(msg, '');
     });
-    const reset = el('button', { type: 'button', class: 'link' }, 'パスワードを忘れた方');
+    const reset = el('button', { type: 'button', class: 'link' }, t('forgot'));
     reset.addEventListener('click', async () => {
-      if (!email.value) return showMessage(msg, 'メールアドレスを入力してから押してください。');
-      try { await sendPasswordResetEmail(auth, email.value); showMessage(msg, '再設定のメールを送りました。', 'ok'); }
+      if (!email.value) return showMessage(msg, t('forgotNeedEmail'));
+      try { await sendPasswordResetEmail(auth, email.value); showMessage(msg, t('resetSent'), 'ok'); }
       catch (e) { showMessage(msg, authError(e)); }
     });
-    const google = el('button', { type: 'button', class: 'google' }, 'Google でログイン');
+    const google = el('button', { type: 'button', class: 'google' }, t('google'));
     google.addEventListener('click', async () => {
       try { const r = await signInWithPopup(auth, new GoogleAuthProvider()); resolve(r.user); }
       catch (e) { showMessage(msg, authError(e)); }
     });
     const form = el('form', { class: 'card' },
       el('h2', {}, title),
-      el('label', {}, 'メールアドレス', email),
-      el('label', {}, 'パスワード（6文字以上）', pass),
+      el('label', {}, t('email'), email),
+      el('label', {}, t('password'), pass),
       submit, msg,
       el('p', { class: 'row' }, toggle, reset),
-      el('p', { class: 'or' }, 'または'),
+      el('p', { class: 'or' }, t('or')),
       google);
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
@@ -95,7 +85,7 @@ export function accountBar(user) {
   const bar = $('#account');
   if (!bar) return;
   if (!user) { bar.replaceChildren(); return; }
-  const out = el('button', { type: 'button', class: 'link' }, 'ログアウト');
+  const out = el('button', { type: 'button', class: 'link' }, t('logout'));
   out.addEventListener('click', async () => { await signOut(auth); location.href = '/'; });
-  bar.replaceChildren(el('a', { href: '/mypage' }, 'マイページ'), ' ', out);
+  bar.replaceChildren(el('a', { href: '/mypage' }, t('mypage')), ' ', out);
 }

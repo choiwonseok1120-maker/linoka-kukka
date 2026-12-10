@@ -1,5 +1,8 @@
 // 共通（軽量）：Firebase の初期化、写真 URL、画面部品
 import { initializeApp } from 'firebase/app';
+import './i18n.js';
+
+export * from './i18n.js';
 
 export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 

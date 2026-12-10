@@ -26,7 +26,7 @@ const browser = await chromium.launch();
 const phone = devices['iPhone 13'];
 const errors = [];
 async function newPage() {
-  const ctx = await browser.newContext({ ...phone });
+  const ctx = await browser.newContext({ ...phone, locale: 'ja-JP' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   return page;
@@ -84,6 +84,23 @@ const bytes = imgs[0][1];
 assert.ok(bytes <= 280 * 1024, `photo ${bytes} bytes`);
 await shot(finder, '2-public');
 step(`公開ページ：名前・迷子表示・電話・写真（幅 ${imgs[0][0]}px、${Math.round(bytes / 1024)}KB）`);
+
+// 4b. 言語：韓国語の端末では韓国語、選ぶと英語に切り替わる
+{
+  const ctx = await browser.newContext({ ...phone, locale: 'ko-KR' });
+  const ko = await ctx.newPage();
+  ko.on('pageerror', (e) => errors.push(e.message));
+  await ko.goto(`${BASE}/t/${TAG}`);
+  await ko.getByText('잃어버린 아이입니다').waitFor();
+  await ko.getByRole('link', { name: /전화하기/ }).waitFor();
+  await shot(ko, '2-public-ko');
+  await ko.selectOption('select.lang', 'en');
+  await ko.getByText('This pet is lost').waitFor();
+  await ko.goto(`${BASE}/`);
+  await ko.getByRole('heading', { name: 'QR code pet ID tag' }).waitFor();
+  await ctx.close();
+  step('言語：韓国語の端末は韓国語、英語に切り替えると次の画面も英語');
+}
 
 // 5. 他人は編集できない
 const other = await newPage();

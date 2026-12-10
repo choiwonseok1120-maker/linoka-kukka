@@ -3,24 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QR 迷子札</title>
+<title data-i18n="homeTitle">QR 迷子札</title>
 <link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/index.js"></script>
 </head>
 <body>
-<header class="top"><a class="logo" href="/">🐾 迷子札</a><nav><a href="/mypage">マイページ</a></nav></header>
+<header class="top"><a class="logo" href="/">🐾 <span data-i18n="brand">迷子札</span></a><nav><a href="/mypage" data-i18n="mypage">マイページ</a></nav></header>
 <main id="main">
-<h1>QR コードの迷子札</h1>
-<p>迷子札の QR コードを読み取ると、その子の写真とプロフィール、飼い主への連絡方法が表示されます。見つけてくださった方はログイン不要です。</p>
+<h1 data-i18n="homeH1">QR コードの迷子札</h1>
+<p data-i18n="homeLead">迷子札の QR コードを読み取ると、その子の写真とプロフィール、飼い主への連絡方法が表示されます。見つけてくださった方はログイン不要です。</p>
 <div class="card">
-<h2>飼い主の方へ</h2>
+<h2 data-i18n="homeOwners">飼い主の方へ</h2>
 <ol>
-<li>同封のカードにある「タグ番号」と「登録コード」を用意します。</li>
-<li>下の「迷子札を登録する」から、ログインして登録します。</li>
-<li>写真（最大5枚）とプロフィール、連絡先を入力して保存します。</li>
+<li data-i18n="homeStep1">同封のカードにある「タグ番号」と「登録コード」を用意します。</li>
+<li data-i18n="homeStep2">下の「迷子札を登録する」から、ログインして登録します。</li>
+<li data-i18n="homeStep3">写真（最大5枚）とプロフィール、連絡先を入力して保存します。</li>
 </ol>
-<p>引っ越しや電話番号が変わったときも、内容を変えるだけで迷子札はそのまま使えます。迷子になったときは「迷子モード」をオンにしてください。</p>
-<a class="btn primary" href="/register">迷子札を登録する</a>
-<a class="btn" href="/mypage">マイページ（編集）</a>
+<p data-i18n="homeNote">引っ越しや電話番号が変わったときも、内容を変えるだけで迷子札はそのまま使えます。迷子になったときは「迷子モード」をオンにしてください。</p>
+<a class="btn primary" href="/register" data-i18n="homeRegister">迷子札を登録する</a>
+<a class="btn" href="/mypage" data-i18n="homeEdit">マイページ（編集）</a>
 </div>
 </main>
 </body>
