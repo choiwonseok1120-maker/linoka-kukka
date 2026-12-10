@@ -5,7 +5,7 @@ export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 
 async function loadConfig() {
   if (LOCAL) {
-    return { projectId: 'demo-pettag', apiKey: 'demo-key', authDomain: 'localhost', storageBucket: 'demo-pettag.appspot.com' };
+    return { projectId: 'demo-pettag', apiKey: 'demo-key', authDomain: 'localhost' };
   }
   // Firebase Hosting が自動で用意する設定ファイル
   const res = await fetch('/__/firebase/init.json');
@@ -14,12 +14,12 @@ async function loadConfig() {
 
 const config = await loadConfig();
 export const app = initializeApp(config);
-export const bucket = config.storageBucket;
 
-// 写真の公開 URL（保存場所のパスから作る）
-export function photoUrl(path) {
-  const base = LOCAL ? 'http://127.0.0.1:9199' : 'https://firebasestorage.googleapis.com';
-  return `${base}/v0/b/${bucket}/o/${encodeURIComponent(path)}?alt=media`;
+// 写真はデータベースの photos/{写真ID} に JPEG のまま入っている（無料プランで使えるように）
+// 読み込んだ写真データを <img> で表示できる URL にする
+export function photoSrc(snap) {
+  if (!snap?.exists()) return '';
+  return URL.createObjectURL(new Blob([snap.data().jpeg.toUint8Array()], { type: 'image/jpeg' }));
 }
 
 // ---------- 画面部品 ----------

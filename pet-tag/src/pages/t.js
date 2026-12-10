@@ -1,7 +1,7 @@
 // 公開プロフィール：/t/{タグ番号}（QR を読み取ると開く画面）
 // 見つけた人が開く画面なので、軽量版のデータベース読み込み（firestore/lite）を使う
 import { getFirestore, connectFirestoreEmulator, doc, getDoc } from 'firebase/firestore/lite';
-import { app, LOCAL, el, $, photoUrl } from '../core.js';
+import { app, LOCAL, el, $, photoSrc } from '../core.js';
 
 const db = getFirestore(app);
 if (LOCAL) connectFirestoreEmulator(db, '127.0.0.1', 8080);
@@ -20,8 +20,11 @@ function row(label, value) {
 
 function render(p) {
   document.title = `${p.name}｜迷子札`;
-  const photos = (p.photos || []).map((path, i) =>
-    el('img', { src: photoUrl(path), alt: `${p.name}の写真${i + 1}`, loading: i === 0 ? 'eager' : 'lazy' }));
+  const photos = (p.photos || []).map((id, i) => {
+    const img = el('img', { alt: `${p.name}の写真${i + 1}` });
+    getDoc(doc(db, 'photos', id)).then((s) => { img.src = photoSrc(s); }).catch(() => img.remove());
+    return img;
+  });
 
   const contacts = [
     p.phone && el('a', { class: 'btn call', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, `電話する（${p.phone}）`),

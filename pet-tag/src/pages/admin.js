@@ -144,6 +144,7 @@ function lookup() {
     const release = el('button', { type: 'button', class: 'danger' }, '飼い主の登録を解除する');
     release.addEventListener('click', async () => {
       if (!confirm('登録を解除すると、同じ登録コードで別の方が登録できるようになります。公開ページも削除します。よろしいですか？')) return;
+      for (const ph of (p.exists() && p.data().photos) || []) await deleteDoc(doc(db, 'photos', ph)).catch(() => {});
       await deleteDoc(doc(db, 'profiles', id));
       await deleteDoc(doc(db, 'owners', id));
       out.replaceChildren(el('p', { class: 'msg ok' }, '解除しました。'));

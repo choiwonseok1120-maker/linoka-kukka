@@ -1,6 +1,6 @@
 // マイページ：自分が登録した迷子札の一覧
 import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
-import { db, el, $, requireLogin, accountBar, photoUrl } from '../app.js';
+import { db, el, $, requireLogin, accountBar, photoSrc } from '../app.js';
 
 const main = $('#main');
 
@@ -11,8 +11,9 @@ async function start() {
   const items = await Promise.all(owned.docs.map(async (o) => {
     const p = await getDoc(doc(db, 'profiles', o.id));
     const d = p.exists() ? p.data() : null;
+    const first = d?.photos?.[0] ? photoSrc(await getDoc(doc(db, 'photos', d.photos[0])).catch(() => null)) : '';
     return el('li', { class: 'tag-item' },
-      d?.photos?.[0] ? el('img', { src: photoUrl(d.photos[0]), alt: '' }) : el('span', { class: 'noimg' }, '写真なし'),
+      first ? el('img', { src: first, alt: '' }) : el('span', { class: 'noimg' }, '写真なし'),
       el('div', {},
         el('strong', {}, d?.name || '（未入力）'),
         d?.lost ? el('span', { class: 'badge' }, '迷子モード') : null,

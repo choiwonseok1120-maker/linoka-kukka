@@ -7,9 +7,8 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where,
-  writeBatch, serverTimestamp,
+  writeBatch, serverTimestamp, Bytes,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getBytes, deleteObject } from 'firebase/storage';
 
 let env;
 
@@ -17,13 +16,11 @@ before(async () => {
   env = await initializeTestEnvironment({
     projectId: 'demo-pettag',
     firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
-    storage: { rules: readFileSync('storage.rules', 'utf8'), host: '127.0.0.1', port: 9199 },
   });
 });
 after(async () => { await env.cleanup(); });
 beforeEach(async () => {
   await env.clearFirestore();
-  await env.clearStorage();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, 'admins/admin1'), {});
@@ -36,11 +33,11 @@ beforeEach(async () => {
 });
 
 const db = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
-const st = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).storage();
 const claim = (uid, tagId, code) =>
   setDoc(doc(db(uid), `owners/${tagId}`), { uid, claimCode: code, claimedAt: serverTimestamp() });
 const profile = (extra = {}) => ({ name: 'モカ', photos: [], updatedAt: serverTimestamp(), ...extra });
-const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+const jpeg = Bytes.fromUint8Array(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]));
+const photo = (tagId, extra = {}) => ({ tagId, jpeg, createdAt: serverTimestamp(), ...extra });
 
 test('正しい登録コードで登録できる', async () => {
   await assertSucceeds(claim('alice', 'TAG1', 'CODE1'));
@@ -136,15 +133,20 @@ test('管理者は飼い主を変更・解除できる', async () => {
   await assertFails(updateDoc(doc(db('alice'), 'owners/TAG1'), { uid: 'alice2' }));
 });
 
-test('写真：飼い主だけアップロード・削除でき、誰でも見られる', async () => {
+test('写真：飼い主だけ追加・削除でき、誰でも1件見られる（一覧・書き換え不可）', async () => {
   await claim('alice', 'TAG1', 'CODE1');
-  const meta = { contentType: 'image/jpeg' };
-  await assertSucceeds(uploadBytes(ref(st('alice'), 'pets/TAG1/abcdef1.jpg'), jpeg, meta));
-  await assertSucceeds(getBytes(ref(st(null), 'pets/TAG1/abcdef1.jpg')));
-  await assertFails(uploadBytes(ref(st('bob'), 'pets/TAG1/abcdef2.jpg'), jpeg, meta));
-  await assertFails(deleteObject(ref(st('bob'), 'pets/TAG1/abcdef1.jpg')));
-  await assertFails(uploadBytes(ref(st('alice'), 'pets/TAG2/abcdef3.jpg'), jpeg, meta));
-  await assertFails(uploadBytes(ref(st('alice'), 'pets/TAG1/abcdef4.png'), jpeg, { contentType: 'image/png' }));
-  await assertFails(uploadBytes(ref(st('alice'), 'pets/TAG1/big12345.jpg'), new Uint8Array(1600 * 1024), meta));
-  await assertSucceeds(deleteObject(ref(st('alice'), 'pets/TAG1/abcdef1.jpg')));
+  await assertSucceeds(setDoc(doc(db('alice'), 'photos/P1'), photo('TAG1')));
+  await assertSucceeds(getDoc(doc(db(null), 'photos/P1')));
+  await assertFails(getDocs(collection(db(null), 'photos')));
+  await assertFails(setDoc(doc(db('bob'), 'photos/P2'), photo('TAG1')));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P3'), photo('TAG2')));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P1'), photo('TAG1')));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P4'), photo('TAG1', { jpeg: 'not-bytes' })));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P5'), photo('TAG1', { extra: 1 })));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P6'),
+    photo('TAG1', { jpeg: Bytes.fromUint8Array(new Uint8Array(301 * 1024)) })));
+  await assertFails(deleteDoc(doc(db('bob'), 'photos/P1')));
+  await assertSucceeds(deleteDoc(doc(db('admin1'), 'photos/P1')));
+  await assertSucceeds(setDoc(doc(db('alice'), 'photos/P7'), photo('TAG1')));
+  await assertSucceeds(deleteDoc(doc(db('alice'), 'photos/P7')));
 });

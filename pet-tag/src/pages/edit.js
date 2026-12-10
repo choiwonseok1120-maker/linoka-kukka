@@ -1,27 +1,30 @@
 // プロフィールの編集：/edit?t={タグ番号}
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytes, deleteObject } from 'firebase/storage';
+import { doc, getDoc, setDoc, deleteDoc, serverTimestamp, Bytes } from 'firebase/firestore';
 import {
-  db, storage, el, $, param, requireLogin, accountBar, showMessage, photoUrl, randomId, normalizeCode,
+  db, el, $, param, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode,
 } from '../app.js';
 
 const MAX_PHOTOS = 5;
 const main = $('#main');
 const tagId = normalizeCode(param('t'));
 
-// 写真を縮小して JPEG にする（長い辺 1280px）
+const MAX_BYTES = 280 * 1024; // 1枚の上限（データベースのルールでも 300KB まで）
+
+// 写真を縮小して JPEG にする（長い辺 1280px、280KB 以下）
 async function shrink(file) {
   const img = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(img.width * scale);
-  canvas.height = Math.round(img.height * scale);
-  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-  for (const q of [0.82, 0.7, 0.55]) {
-    const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', q));
-    if (blob.size < 600 * 1024) return blob;
+  for (const side of [1280, 1024, 800]) {
+    const scale = Math.min(1, side / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    for (const q of [0.8, 0.68, 0.55]) {
+      const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', q));
+      if (blob.size <= MAX_BYTES) return blob;
+    }
   }
-  return new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.45));
+  throw new Error('too large');
 }
 
 const FIELDS = [
@@ -73,7 +76,9 @@ async function start() {
   };
 
   // 写真
-  let photos = (p.photos || []).map((path) => ({ path }));
+  let photos = await Promise.all((p.photos || []).map(async (id) => ({
+    id, src: photoSrc(await getDoc(doc(db, 'photos', id)).catch(() => null)),
+  })));
   const removed = [];
   const grid = el('div', { class: 'photo-grid' });
   const fileInput = el('input', { type: 'file', accept: 'image/*', multiple: true, class: 'hidden' });
@@ -82,9 +87,10 @@ async function start() {
   const photoMsg = el('div');
   function drawPhotos() {
     grid.replaceChildren(...photos.map((ph, i) => {
-      const src = ph.blob ? URL.createObjectURL(ph.blob) : photoUrl(ph.path);
+      ph.src ||= URL.createObjectURL(ph.blob);
+      const { src } = ph;
       const del = el('button', { type: 'button', class: 'del', 'aria-label': `写真${i + 1}を削除` }, '×');
-      del.addEventListener('click', () => { if (ph.path) removed.push(ph.path); photos.splice(i, 1); drawPhotos(); });
+      del.addEventListener('click', () => { if (ph.id) removed.push(ph.id); photos.splice(i, 1); drawPhotos(); });
       const first = i > 0 ? el('button', { type: 'button', class: 'first' }, '先頭へ') : null;
       first?.addEventListener('click', () => { photos.unshift(...photos.splice(i, 1)); drawPhotos(); });
       return el('figure', {}, el('img', { src, alt: `写真${i + 1}` }), del, first);
@@ -134,23 +140,25 @@ async function start() {
     save.disabled = true;
     showMessage(msg, '保存しています…', 'ok');
     try {
-      const paths = [];
+      const ids = [];
       for (const ph of photos) {
-        if (ph.path) { paths.push(ph.path); continue; }
-        const path = `pets/${tagId}/${randomId(12)}.jpg`;
-        await uploadBytes(ref(storage, path), ph.blob, { contentType: 'image/jpeg', cacheControl: 'public, max-age=86400' });
-        ph.path = path;
-        delete ph.blob;
-        paths.push(path);
+        if (!ph.id) {
+          const id = randomId(20);
+          const jpeg = Bytes.fromUint8Array(new Uint8Array(await ph.blob.arrayBuffer()));
+          await setDoc(doc(db, 'photos', id), { tagId, jpeg, createdAt: serverTimestamp() });
+          ph.id = id;
+          delete ph.blob;
+        }
+        ids.push(ph.id);
       }
-      const data = { photos: paths, lost: lost.checked, updatedAt: serverTimestamp() };
+      const data = { photos: ids, lost: lost.checked, updatedAt: serverTimestamp() };
       for (const k of Object.keys(inputs)) {
         const v = inputs[k].value.trim();
         if (v) data[k] = v;
       }
       if (lostMessage.value.trim()) data.lostMessage = lostMessage.value.trim();
       await setDoc(doc(db, 'profiles', tagId), data);
-      for (const path of removed.splice(0)) await deleteObject(ref(storage, path)).catch(() => {});
+      for (const id of removed.splice(0)) await deleteDoc(doc(db, 'photos', id)).catch(() => {});
       showMessage(msg, '保存しました。', 'ok');
       drawPhotos();
     } catch (e) {

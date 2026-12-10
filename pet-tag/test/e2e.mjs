@@ -75,11 +75,13 @@ await finder.getByRole('heading', { name: 'モカ' }).waitFor();
 await finder.getByText('迷子になっています').waitFor();
 const tel = await finder.getByRole('link', { name: /電話する/ }).getAttribute('href');
 assert.equal(tel, 'tel:09012345678');
-const imgs = await finder.$$eval('.photos img', (els) => Promise.all(els.map((i) => i.decode().then(() => [i.naturalWidth, i.src]))));
+await finder.waitForFunction(() => [...document.querySelectorAll('.photos img')].every((i) => i.src));
+const imgs = await finder.$$eval('.photos img', (els) => Promise.all(els.map((i) => i.decode()
+  .then(() => fetch(i.src)).then((r) => r.blob()).then((b) => [i.naturalWidth, b.size]))));
 assert.equal(imgs.length, 2);
 assert.ok(imgs[0][0] > 0 && imgs[0][0] <= 1280, `photo width ${imgs[0][0]}`);
-const bytes = (await (await fetch(imgs[0][1])).arrayBuffer()).byteLength;
-assert.ok(bytes < 600 * 1024, `photo ${bytes} bytes`);
+const bytes = imgs[0][1];
+assert.ok(bytes <= 280 * 1024, `photo ${bytes} bytes`);
 await shot(finder, '2-public');
 step(`公開ページ：名前・迷子表示・電話・写真（幅 ${imgs[0][0]}px、${Math.round(bytes / 1024)}KB）`);
 
