@@ -12,7 +12,6 @@ const main = $('#main');
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 const today = day();
 const yesterday = day(new Date(Date.now() - 864e5));
-const CARE = [['a', '🍚'], ['b', '💧'], ['c', '🚶'], ['d', '🎾'], ['e', '🪥'], ['f', '🌙']];
 const LEVELS = [[0, '🌱'], [100, '🐾'], [300, '🏡'], [1000, '🦸']];
 
 async function start() {
@@ -136,29 +135,6 @@ async function start() {
     return card('📣', t('msShareT'), slides.length > 1 ? `👉 ${t('msShareSwipe', { n: slides.length })}` : '', '+20P', done, el('div', {}, strip, dots));
   };
 
-  // 今日のお世話：ごはん・水・散歩・遊び・お手入れ・夜ごはん。1つ +2P。時間帯でいまやることを光らせる
-  const care = () => {
-    const done = m.careDay === today ? m.care || '' : '';
-    const h = new Date().getHours();
-    const now = h < 11 ? 'a' : h < 17 ? 'c' : 'f';
-    const btns = CARE.map(([k, icon]) => {
-      const on = done.includes(k);
-      const b = el('button', { type: 'button', class: `care-b${on ? ' on' : ''}${!on && k === now ? ' now' : ''}`, 'aria-pressed': String(on) },
-        el('span', { class: 'care-i' }, on ? '✅' : icon), el('span', {}, t(`care_${k}`)));
-      if (!on) {
-        b.addEventListener('click', async () => {
-          b.disabled = true;
-          b.classList.add('pop');
-          save({ careDay: today, care: [...new Set(done + k)].sort().join('') }, 2).catch(fail(b));
-        });
-      }
-      return b;
-    });
-    const n = done.length;
-    return card('🧺', t('careT'), n === CARE.length ? `🎉 ${t('careAll')}` : t('careS', { n, all: CARE.length }), `+2P × ${CARE.length}`, n === CARE.length,
-      el('div', { class: 'care-grid' }, btns));
-  };
-
   const fail = (b) => (e) => { console.error(e); b.disabled = false; alert(`${t('saveFailed')} (${e?.code || e})`); };
 
   const draw = async () => {
@@ -173,7 +149,7 @@ async function start() {
           el('div', { class: 'ms-pt' }, `${m.points} P`),
           nextAt ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (m.points - LEVELS[lv][0]) / (nextAt - LEVELS[lv][0]) * 100)}%` })) : null,
           nextAt ? el('span', { class: 'small' }, t('msNext', { n: nextAt - m.points })) : null)),
-      check(), care(), quiz(), await share(),
+      check(), quiz(), await share(),
       el('p', { class: 'small' }, t('msNote')));
   };
   draw();
