@@ -271,7 +271,7 @@ await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor()
 await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
 await shot(owner, '1e-mission');
 await owner.goto(`${BASE}/`);
-await owner.getByRole('link', { name: /今日のミッション/ }).click();
+await owner.locator('.tabbar a[href="/mission"]').click();
 await owner.waitForURL(/\/mission$/);
 step('下のタブ：迷子・発見（最後に見た場所）・地図（病院・地域の言葉で検索）・ミッション（出席・クイズ・シェアでポイント）');
 
