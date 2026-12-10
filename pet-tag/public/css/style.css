@@ -483,3 +483,11 @@ body.no-scroll{overflow:hidden}
 .fact .fact-do{color:#4a6b24;font-weight:600}
 .fact-src a{color:inherit}
 .fact-net{margin:12px 0 0;padding:12px;border-radius:14px;background:#eef4e2;font-weight:600;font-size:14px}
+.lost.mini .mini-msg{font-size:11px;margin:4px 0 6px;color:#fff;opacity:.95}
+.mini-map svg{width:100%;height:auto;display:block;border-radius:10px}
+.mini-contact{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed #ddd3c2}
+.mini-contact>b{grid-column:1/-1;font-size:11px}
+.mini-contact .mini-call{grid-column:1/-1}
+.mini-sub{font-size:11px;padding:5px;min-height:0;text-align:center}
+.mini-share{margin-top:8px;background:#fff;border-radius:12px;padding:8px;display:grid;gap:3px;font-size:11px}
+.mini-near b{color:#2f6b47;font-size:16px}

@@ -128,6 +128,8 @@ const D = {
   previewH: ['見つけた人にはこう見えます', '발견한 사람에게는 이렇게 보여요', 'What the finder sees'],
   sampleName: ['モカ', '모카', 'Mocha'],
   sampleInfo: ['トイプードル・3歳・東京都世田谷区', '토이푸들 · 3살 · 도쿄도 세타가야구', 'Toy poodle · 3 yrs · Setagaya, Tokyo'],
+  sampleLostMsg: ['12月10日の夕方、駒沢公園の近くではぐれました。', '12월 10일 저녁, 공원 근처에서 잃어버렸어요.', 'Went missing near the park on the evening of Dec 10.'],
+  sampleNear: ['は家の近くで見つかります', '의 아이가 집 근처에서 발견돼요', 'are found near home'],
   sampleCall: ['電話する', '전화하기', 'Call'],
   ctaH: ['迷子札が届いたら', '이름표를 받으면', 'When your tag arrives'],
   ctaText: ['同封のカードの「タグ番号」と「登録コード」で、すぐに登録できます。', '함께 든 카드의 「태그 번호」와 「등록 코드」로 바로 등록할 수 있어요.', 'Register it with the tag number and code on the card inside.'],
