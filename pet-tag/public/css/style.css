@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:#f6f3ee;color:#2b2a28;font:16px/1.7 "Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 a{color:#4a6b24}
 .top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid rgba(0,0,0,.06);position:sticky;top:0;z-index:5}
@@ -333,7 +334,7 @@ select.region{display:block;width:100%;margin:6px 0 10px;font:inherit;font-size:
 .qz-review details{background:#fff;border:1px solid #eee5d4;border-radius:14px;padding:10px 12px;margin:0 0 6px}
 .qz-review summary{cursor:pointer;font-weight:700;line-height:1.4}
 .qz-review p{margin:6px 0 0}
-.qz-board+.primary{width:100%;margin-top:14px}
+.qz-board~button{width:100%;margin:10px 0 0}
 .mission-card .qz-board{margin-top:8px}
 /* クイズ管理 */
 .qa-list{display:grid;gap:4px;margin:8px 0}

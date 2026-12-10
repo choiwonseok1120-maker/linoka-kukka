@@ -269,4 +269,6 @@ test('ミッション：クイズの点数と○×を保存できる', async () 
   const m = { points: 17, streak: 1, quizDay: '2026-12-10', quizScore: 6, quizMarks: 'OOOOOO', updatedAt: serverTimestamp() };
   await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), m));
   await assertFails(setDoc(doc(db('alice'), 'missions/alice'), { ...m, quizMarks: 'O'.repeat(11) }));
+  await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), { ...m, quizRound: 2 }));
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), { ...m, quizRound: 6 }));
 });

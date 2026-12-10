@@ -1,12 +1,12 @@
 // 퀴즈 문제(quiz/*.jsonl)를 Firestore quiz/q0001… 에 넣는다. 公開時に GitHub Actions から実行。
-// - 이미 있는 문서는 덮어쓰지 않는다 (관리자 페이지에서 고친 내용을 지키기 위해)
+// - 관리자 페이지에서 고친 문서는 덮어쓰지 않는다 (자동으로 넣은 문서만 새 버전으로 바꾼다)
 // - config/quiz.seed 가 SEED_VERSION 이상이면 아무것도 하지 않는다
 // - 3문제씩 묶음(블록)으로 섞어서, 매일 보이는 6문제(연속 2블록)에 어려운 문제(lv3)가 1~2개 들어가게 한다
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'quiz');
 const qid = (n) => `q${String(n).padStart(4, '0')}`;
 const tri = ([ja, ko, en]) => ({ ja, ko, en });
@@ -30,32 +30,39 @@ export function loadQuestions() {
     for (const line of readFileSync(join(DIR, f), 'utf8').split('\n')) {
       if (!line.trim()) continue;
       const [lv, emoji, q, o, a, w] = JSON.parse(line);
-      out.push({ lv, emoji, q: tri(q), o: o.map(tri), a, w: tri(w), on: true });
+      out.push({ lv, emoji, q: tri(q), o: o.map(tri), a, w: tri(w), on: true, funny: f.includes('funny') });
     }
   }
   return out;
 }
 
-// 블록(3문제)마다 어려운 문제는 최대 1개, 어려운 문제가 없는 블록은 띄엄띄엄 배치
+// 블록(3문제)마다 어려운 문제는 최대 1개, 웃긴 문제도 최대 1개.
+// 그래서 하루 6문제(연속 2블록)에는 어려운 문제 1~2개, 웃긴 문제 0~2개, 나머지는 헷갈리는 보통 문제.
 export function orderQuestions(all) {
   const r = rng(20261210);
   const hard = shuffle(all.filter((x) => x.lv >= 3), r);
-  const easy = shuffle(all.filter((x) => x.lv < 3), r);
+  const funny = shuffle(all.filter((x) => x.lv < 3 && x.funny), r);
+  const normal = shuffle(all.filter((x) => x.lv < 3 && !x.funny), r);
   const blocks = Math.ceil(all.length / 3);
-  const noHard = Math.max(0, blocks - hard.length); // 어려운 문제 없는 블록 수
+  const noHard = Math.max(0, blocks - hard.length);
   const gap = noHard ? Math.floor(blocks / noHard) : Infinity;
   const out = [];
-  let e = 0;
   let h = 0;
+  let f = 0;
+  let n = 0;
+  let due = 0; // 웃긴 문제를 넣을 차례 (블록마다 조금씩 쌓인다)
   for (let b = 0; b < blocks; b++) {
     const skip = noHard && b % gap === gap - 1 && Math.floor(b / gap) < noHard;
     const blk = [];
     if (!skip && h < hard.length) blk.push(hard[h++]);
-    while (blk.length < 3 && e < easy.length) blk.push(easy[e++]);
+    due += funny.length / blocks;
+    if (due >= 1 && !blk.some((x) => x.funny) && f < funny.length) { blk.push(funny[f++]); due -= 1; }
+    while (blk.length < 3 && n < normal.length) blk.push(normal[n++]);
+    while (blk.length < 3 && f < funny.length) blk.push(funny[f++]);
     while (blk.length < 3 && h < hard.length) blk.push(hard[h++]);
     out.push(...shuffle(blk, r));
   }
-  return out;
+  return out.map(({ funny: _, ...q }) => q);
 }
 
 export async function seedQuiz(db, FieldValue, log = console.log) {
@@ -67,20 +74,26 @@ export async function seedQuiz(db, FieldValue, log = console.log) {
   }
   const qs = orderQuestions(loadQuestions());
   const refs = qs.map((_, i) => db.doc(`quiz/${qid(i + 1)}`));
+  // 관리자가 고친 문제는 덮어쓰지 않는다.
+  // 자동으로 넣은 문제는 seed 번호가 있다 (v1 문제는 seed 가 없으므로, v1 을 넣은 시각 근처의 것만 자동 문제로 본다)
+  const snapsAll = [];
+  for (let i = 0; i < refs.length; i += 400) snapsAll.push(...(await db.getAll(...refs.slice(i, i + 400))));
+  const times = snapsAll.filter((s) => s.exists && !s.data().seed && s.data().updatedAt).map((s) => s.data().updatedAt.toMillis());
+  const v1At = times.length ? Math.min(...times) : 0;
+  const auto = (s) => !s.exists || s.data().seed || (v1At && s.data().updatedAt?.toMillis() <= v1At + 10 * 60e3);
   let wrote = 0;
+  let kept = 0;
   for (let i = 0; i < refs.length; i += 400) {
-    const part = refs.slice(i, i + 400);
-    const snaps = await db.getAll(...part);
     const b = db.batch();
-    snaps.forEach((s, k) => {
-      if (s.exists) return; // 관리자가 고친 문제는 그대로
-      b.set(part[k], { ...qs[i + k], updatedAt: FieldValue.serverTimestamp() });
+    for (let k = i; k < Math.min(i + 400, refs.length); k++) {
+      if (!auto(snapsAll[k])) { kept++; continue; }
+      b.set(refs[k], { ...qs[k], seed: SEED_VERSION, updatedAt: FieldValue.serverTimestamp() });
       wrote++;
-    });
+    }
     await b.commit();
   }
   await cfgRef.set({ count: Math.max(cfg.count || 0, qs.length), seed: SEED_VERSION });
-  log(`quiz: wrote ${wrote}/${qs.length}`);
+  log(`quiz: wrote ${wrote}/${qs.length}, kept ${kept} edited`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

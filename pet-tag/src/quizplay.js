@@ -13,7 +13,7 @@ function picture(db, q) {
 }
 
 // 1問ずつ出して、最後に採点表。onDone(marks) は最後まで答えたときに1回だけ呼ぶ
-export function playQuiz(db, questions, { onDone, practice = false } = {}) {
+export function playQuiz(db, questions, { onDone, practice = false, next: nextRound } = {}) {
   const marks = [];
   const picked = [];
   const close = el('button', { type: 'button', class: 'v-close', 'aria-label': t('close') }, '✕');
@@ -44,7 +44,11 @@ export function playQuiz(db, questions, { onDone, practice = false } = {}) {
       why.hidden = false; submit.hidden = true; next.hidden = false;
       next.focus();
     };
-    q.o.forEach((o, j) => {
+    // 選択肢は毎回まぜる（正解がいつも同じ位置にならないように）
+    const order = q.o.map((_, j) => j);
+    for (let k = order.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [order[k], order[r]] = [order[r], order[k]]; }
+    order.forEach((j) => {
+      const o = q.o[j];
       const b = el('button', { type: 'button', 'data-j': j }, L(o));
       b.addEventListener('click', () => {
         if (!multi) { chosen.add(j); judge(); return; }
@@ -72,7 +76,12 @@ export function playQuiz(db, questions, { onDone, practice = false } = {}) {
   const finish = () => {
     if (!practice) onDone?.(marks);
     body.replaceChildren(scoreBoard(questions, marks, { picked, practice }));
-    const done = el('button', { type: 'button', class: 'primary' }, t('close'));
+    if (nextRound && !practice) {
+      const more = el('button', { type: 'button', class: 'primary' }, `▶ ${nextRound.label}`);
+      more.addEventListener('click', () => { close.click(); nextRound.go(); });
+      body.append(more);
+    }
+    const done = el('button', { type: 'button', class: nextRound && !practice ? '' : 'primary' }, t('close'));
     done.addEventListener('click', () => close.click());
     body.append(done);
     pop.scrollTop = 0;

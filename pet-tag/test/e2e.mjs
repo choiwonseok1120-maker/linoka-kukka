@@ -147,35 +147,44 @@ await owner.getByText('0 P').waitFor();
 await owner.getByRole('button', { name: '出席する' }).click();
 await owner.getByText('10 P').waitFor();
 await owner.getByText('連続 1日').waitFor();
-// クイズ：今日の6問を全部正解 → 2P×6 + 5P = 17P
+// クイズ：1セット6問を全部正解 → 2P×6 + 5P = 17P。続けて2セット目も（1日5セットまで）
 const allQ = orderQuestions(loadQuestions());
 const now = new Date();
-const start = ((Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5)) * 3) % allQ.length;
-const todayQ = Array.from({ length: 6 }, (_, k) => allQ[(start + k) % allQ.length]);
+const dayN = Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5);
+const setOf = (round) => Array.from({ length: 6 }, (_, k) => allQ[(dayN * 3 + round * 120 + k) % allQ.length]);
+async function solve(qs, shotName) {
+  for (const [i, q] of qs.entries()) {
+    await owner.locator('.qz-q', { hasText: q.q.ja }).waitFor();
+    assert.doesNotMatch(await owner.locator('.qz-body').innerText(), /null|undefined/);
+    if (q.lv >= 3) await owner.locator('.qz-hard').waitFor();
+    assert.equal(await owner.locator('.qz-pop button.qz-next:visible').count(), q.a.length > 1 ? 1 : 0);
+    if (i === 0 && shotName) await shot(owner, shotName, false);
+    const opts = owner.locator('.qz-pop .quiz-opts button');
+    for (const j of q.a) await opts.filter({ hasText: q.o[j].ja }).first().click();
+    if (q.a.length > 1) await owner.getByRole('button', { name: `${q.a.length}つ選んで答える` }).click();
+    await owner.locator('.qz-why').getByText('正解').first().waitFor();
+    await owner.getByRole('button', { name: i < 5 ? '次の問題 →' : '採点表を見る' }).click();
+  }
+  await owner.locator('.qz-pop').getByText('6問中 6問 正解').waitFor();
+  await owner.locator('.qz-pop').getByText('+17P もらいました').waitFor();
+}
 await owner.getByText(/むずかしい問題 [12]問/).waitFor();
 await owner.getByRole('button', { name: '▶ 6問にチャレンジ' }).click();
-for (const [i, q] of todayQ.entries()) {
-  await owner.locator('.qz-q', { hasText: q.q.ja }).waitFor();
-  assert.doesNotMatch(await owner.locator('.qz-body').innerText(), /null|undefined/);
-  if (q.lv >= 3) await owner.locator('.qz-hard').waitFor();
-  if (i === 0) await shot(owner, '1e-quiz', false);
-  const opts = owner.locator('.qz-pop .quiz-opts button');
-  for (const j of q.a) await opts.filter({ hasText: q.o[j].ja }).first().click();
-  if (q.a.length > 1) await owner.getByRole('button', { name: `${q.a.length}つ選んで答える` }).click();
-  await owner.locator('.qz-why').getByText('正解').first().waitFor();
-  await owner.getByRole('button', { name: i < 5 ? '次の問題 →' : '採点表を見る' }).click();
-}
-await owner.locator('.qz-pop').getByText('6問中 6問 正解').waitFor();
-await owner.locator('.qz-pop').getByText('+17P もらいました').waitFor();
+
+await solve(setOf(0), '1e-quiz');
 await shot(owner, '1e-score', false);
-await owner.locator('.qz-pop button.primary', { hasText: '閉じる' }).click();
-await owner.getByText(/^27 P$/).waitFor();
+await owner.locator('.qz-pop').getByRole('button', { name: '▶ 次の6問へ（2／5セット）' }).click();
+await solve(setOf(1));
+await owner.locator('.qz-pop .qz-board ~ button', { hasText: '閉じる' }).click();
+await owner.getByText(/^44 P$/).waitFor();
+await owner.getByRole('button', { name: '▶ 次の6問へ（3／5セット）' }).waitFor();
 await owner.getByText('「モカ」を探しています', { exact: false }).waitFor();
 await owner.getByRole('button', { name: '📤 シェアする' }).click();
-await owner.getByText(/^47 P$/).waitFor();
+await owner.getByText(/^64 P$/).waitFor();
 await owner.reload();
-await owner.getByText(/^47 P$/).waitFor();
+await owner.getByText(/^64 P$/).waitFor();
 await owner.getByText('6問中 6問 正解').waitFor();
+await owner.getByRole('button', { name: '▶ 次の6問へ（3／5セット）' }).waitFor();
 await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
 await shot(owner, '1e-mission');
 await owner.goto(`${BASE}/`);

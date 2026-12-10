@@ -1,7 +1,7 @@
 // /mission：今日のミッション（出席・クイズ・迷子のシェア）とポイント
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, t } from '../app.js';
-import { todaysQuiz } from '../quizdb.js';
+import { todaysQuiz, dayNo, ROUNDS } from '../quizdb.js';
 import { playQuiz, scoreBoard, quizPoints } from '../quizplay.js';
 import { shareLink } from '../share.js';
 import { lostProfiles } from '../lostlist.js';
@@ -36,26 +36,41 @@ async function start() {
     return card('📅', t('msCheckT'), t('msCheckS', { n: m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0 }), '+10P', done, b);
   };
 
-  // クイズ（1日6問・毎日3問ずつ入れかわる）
-  const questions = await todaysQuiz(db).catch(() => []);
+  // クイズ（1セット6問・1日5セットまで。毎日3問ずつ入れかわる）
+  const roundsDone = () => (m.quizDay === today ? m.quizRound || 1 : 0);
+  let questions = await todaysQuiz(db, dayNo(), roundsDone() % ROUNDS).catch(() => []);
+  let lastQs = roundsDone() ? await todaysQuiz(db, dayNo(), roundsDone() - 1).catch(() => []) : [];
+  let ready = Promise.resolve();
+  const play = () => {
+    const r = roundsDone();
+    const qs = questions;
+    playQuiz(db, qs, {
+      onDone: (marks) => {
+        lastQs = qs;
+        // 次のセットを先に読みこんでから保存（画面の描き直しで新しいセットが出るように）
+        ready = (r + 1 < ROUNDS ? todaysQuiz(db, dayNo(), r + 1).catch(() => []) : Promise.resolve([]))
+          .then((n) => { if (n.length) questions = n; })
+          .then(() => save({ quizDay: today, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks)))
+          .catch((e) => { console.error(e); alert(`${t('saveFailed')} (${e?.code || e})`); });
+      },
+      next: r + 1 < ROUNDS ? { label: t('qzNextSet', { r: r + 2, n: ROUNDS }), go: () => ready.then(play) } : null,
+    });
+  };
   const quiz = () => {
-    const done = m.quizDay === today;
+    const r = roundsDone();
     if (!questions.length) return card('🧠', t('msQuizT'), t('qzNone'), '', false, el('span'));
-    const hard = questions.filter((q) => q.lv >= 3).length;
-    const sub = el('p', {}, t('qzSub', { n: questions.length, h: hard }));
-    if (done) {
-      const marks = [...(m.quizMarks || '')].map((c) => c === 'O');
+    const marks = [...(r ? m.quizMarks || '' : '')].map((c) => c === 'O');
+    const board = marks.length && marks.length === lastQs.length ? scoreBoard(lastQs, marks, { open: false }) : null;
+    if (r >= ROUNDS) {
       const again = el('button', { type: 'button' }, `🔁 ${t('qzAgain')}`);
-      again.addEventListener('click', () => playQuiz(db, questions, { practice: true }));
-      return card('🧠', t('msQuizT'), t('qzDoneSub'), '', true,
-        el('div', {}, marks.length === questions.length ? scoreBoard(questions, marks, { open: false }) : null, again));
+      again.addEventListener('click', () => playQuiz(db, lastQs, { practice: true }));
+      return card('🧠', t('msQuizT'), t('qzDoneSub'), '', true, el('div', {}, board, again));
     }
-    const b = el('button', { type: 'button', class: 'primary' }, `▶ ${t('qzStart')}`);
-    b.addEventListener('click', () => playQuiz(db, questions, {
-      onDone: (marks) => save({ quizDay: today, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks))
-        .catch((e) => { console.error(e); alert(`${t('saveFailed')} (${e?.code || e})`); }),
-    }));
-    return card('🧠', t('msQuizT'), '', t('qzPts'), false, el('div', {}, sub, b));
+    const hard = questions.filter((q) => q.lv >= 3).length;
+    const sub = el('p', {}, t('qzSub', { n: questions.length, h: hard, r: r + 1, max: ROUNDS }));
+    const b = el('button', { type: 'button', class: 'primary' }, `▶ ${r ? t('qzNextSet', { r: r + 1, n: ROUNDS }) : t('qzStart')}`);
+    b.addEventListener('click', play);
+    return card('🧠', t('msQuizT'), '', t('qzPts'), false, el('div', {}, board, sub, b));
   };
 
   // 迷子のシェア（近くに迷子がいなければ、멍켓 を知らせる）
