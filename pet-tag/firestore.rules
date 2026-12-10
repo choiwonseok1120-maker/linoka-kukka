@@ -52,7 +52,7 @@ service cloud.firestore {
           'name', 'species', 'breed', 'sex', 'birthday', 'area', 'ownerName',
           'likes', 'personality', 'medical', 'vet', 'microchip',
           'phone', 'line', 'email', 'letter',
-          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'lostLat', 'lostLng', 'reunited', 'foundAt', 'photos', 'updatedAt'])
+          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'lostLat', 'lostLng', 'lostDate', 'reunited', 'foundAt', 'photos', 'updatedAt'])
         && str(d.name, 40)
         && optStr(d, 'species', 20)
         && optStr(d, 'breed', 60)
@@ -76,6 +76,7 @@ service cloud.firestore {
         && optStr(d, 'lostPlace', 100)
         && (!('lostLat' in d) || (d.lostLat is number && d.lostLat >= -90 && d.lostLat <= 90))
         && (!('lostLng' in d) || (d.lostLng is number && d.lostLng >= -180 && d.lostLng <= 180))
+        && (!('lostDate' in d) || (d.lostDate is string && d.lostDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
         && (!('reunited' in d) || d.reunited is bool)
         && (!('foundAt' in d) || d.foundAt is timestamp)
         && d.photos is list && d.photos.size() <= 5

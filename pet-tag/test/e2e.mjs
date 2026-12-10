@@ -150,6 +150,7 @@ step('地域：迷子の場所を東京都に → 東京都に住む人のマイ
 await owner.goto(`${BASE}/lost`);
 await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
 await owner.getByText('東京都 · 駒沢オリンピック公園').waitFor();
+await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).getByText(/から · 1日目$/).waitFor();
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '迷子・発見');
 await shot(owner, '1c-lost');
 // 探している子の地図は「迷子・発見」に。ピンは写真

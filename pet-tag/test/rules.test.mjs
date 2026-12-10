@@ -65,6 +65,8 @@ test('登録済みのタグは他の人が登録し直せない', async () => {
 test('飼い主はプロフィールを作成・更新できる', async () => {
   await claim('alice', 'TAG1', 'CODE1');
   await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, phone: '090' })));
+  await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, lostDate: '2026-12-10' })));
+  await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, lostDate: 'yesterday' })));
   await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ name: 'モカちゃん' })));
 });
 

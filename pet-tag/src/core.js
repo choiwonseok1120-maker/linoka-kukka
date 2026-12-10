@@ -1,6 +1,6 @@
 // 共通（軽量）：Firebase の初期化、写真 URL、画面部品
 import { initializeApp } from 'firebase/app';
-import './i18n.js';
+import { lang, t } from './i18n.js';
 
 export * from './i18n.js';
 
@@ -51,6 +51,19 @@ export const txt = (v) => {
   // 「null」「nullnull」「null null」なども空として扱う
   return /^(?:[\s"'「『(（\[,、.。」』)）\]]*(?:null|undefined|none|nil|nan))+[\s"'「『(（\[,、.。」』)）\]]*$/i.test(s) ? '' : s;
 };
+
+// 잃어버린 날과 며칠째인지（lostDate が無い古いデータは更新日で）
+export const todayStr = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+export function lostSince(p) {
+  let d = /^\d{4}-\d{2}-\d{2}$/.test(p?.lostDate || '') ? p.lostDate : '';
+  if (!d && p?.updatedAt?.toDate) { const u = p.updatedAt.toDate(); d = new Date(u - u.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
+  if (!d) return '';
+  const [y, m, dd] = d.split('-').map(Number);
+  const day = new Date(y, m - 1, dd);
+  const n = Math.max(1, Math.floor((new Date(new Date().toDateString()) - day) / 864e5) + 1);
+  const date = new Intl.DateTimeFormat(lang === 'ja' ? 'ja-JP' : lang === 'ko' ? 'ko-KR' : 'en-US', { month: 'long', day: 'numeric', ...(y !== new Date().getFullYear() ? { year: 'numeric' } : {}) }).format(day);
+  return t('lostSince', { date, n });
+}
 
 export function param(name) {
   return new URLSearchParams(location.search).get(name);

@@ -2,7 +2,7 @@
 import {
   getFirestore, connectFirestoreEmulator, collection, query, where, limit, getDocs, getDoc, doc,
 } from 'firebase/firestore/lite';
-import { app, LOCAL, el, photoSrc, t, txt } from './core.js';
+import { app, LOCAL, el, photoSrc, t, txt, lostSince } from './core.js';
 import { regionSelect, regionName } from './regions.js';
 
 let db;
@@ -65,6 +65,7 @@ export async function showLostList(box, { full = false } = {}) {
       el('div', { class: 'lc-body' },
         el('b', {}, p.name),
         p.lostRegion || p.area ? el('span', { class: 'small' }, `📍 ${[regionName(p.lostRegion) || p.area, p.lostPlace].filter(Boolean).join(' · ')}`) : null,
+        lostSince(p) ? el('span', { class: 'small lc-since' }, `📅 ${lostSince(p)}`) : null,
         txt(p.lostMessage) ? el('p', {}, txt(p.lostMessage)) : null));
   });
   const filter = regionSelect(localStorage.getItem('region') || '', { emptyLabel: t('regionAll') });

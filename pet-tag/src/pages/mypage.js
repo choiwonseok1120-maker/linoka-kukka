@@ -3,6 +3,7 @@ import {
   collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp, limit,
 } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t, txt, param } from '../app.js';
+import { lostSince, todayStr } from '../core.js';
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
 import { placePicker, hasGeo } from '../geo.js';
@@ -139,19 +140,21 @@ function lostSwitch(tagId, d) {
           const pick = placePicker({ lat: d.lostLat, lng: d.lostLng, hint: d.lostPlace ? `${d.lostPlace} ${regionName(d.lostRegion)}` : regionName(d.lostRegion), onName: (n) => { if (!pl.value.trim()) pl.value = n; } });
           const mt = el('textarea', { maxlength: 500, placeholder: t('lostPlaceholder') });
           mt.value = txt(d.lostMessage);
+          const dt = el('input', { type: 'date', max: todayStr(), value: d.lostDate || '' });
           const save = el('button', { type: 'button', class: 'primary' }, t('geoSaveBtn'));
           save.addEventListener('click', async () => {
             save.disabled = true;
             const g = pick.value();
             const v = pl.value.trim();
             const m = mt.value.trim();
+            const ld = /^\d{4}-\d{2}-\d{2}$/.test(dt.value) ? dt.value : '';
             try {
-              await updateDoc(ref, { lostMessage: m || deleteField(), lostPlace: v || deleteField(), lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(), updatedAt: serverTimestamp() });
-              Object.assign(d, { lostMessage: m, lostPlace: v, lostLat: g?.lat, lostLng: g?.lng });
+              await updateDoc(ref, { lostDate: ld || deleteField(), lostMessage: m || deleteField(), lostPlace: v || deleteField(), lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(), updatedAt: serverTimestamp() });
+              Object.assign(d, { lostDate: ld, lostMessage: m, lostPlace: v, lostLat: g?.lat, lostLng: g?.lng });
               draw();
             } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); save.disabled = false; }
           });
-          w.replaceChildren(el('label', {}, t('lostWhat'), mt), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), pick.box), el('label', {}, t('lostPlace'), pl), save);
+          w.replaceChildren(el('label', {}, t('lostDateL'), dt), el('label', {}, t('lostWhat'), mt), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), pick.box), el('label', {}, t('lostPlace'), pl), save);
         });
         return w;
       };
@@ -170,6 +173,7 @@ function lostSwitch(tagId, d) {
       });
       box.replaceChildren(
         el('strong', {}, `🚨 ${t('lostOnNow')}`),
+        lostSince(d) ? el('p', { class: 'small' }, `📅 ${lostSince(d)}`) : null,
         txt(d.lostMessage) ? el('p', {}, txt(d.lostMessage)) : null,
         d.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${d.lostPlace}`) : null,
         fixPlace(),
@@ -185,6 +189,7 @@ function lostSwitch(tagId, d) {
         const place = el('input', { maxlength: 100, placeholder: t('lostPlacePh') });
         place.value = d.lostPlace || '';
         const pick = placePicker({ lat: d.lostLat, lng: d.lostLng, hint: regionName(region.value), onName: (n) => { if (!place.value.trim()) place.value = n; } });
+        const date = el('input', { type: 'date', max: todayStr(), value: todayStr() });
         const pub = el('input', { type: 'checkbox' });
         pub.checked = true;
         const go = el('button', { type: 'button', class: 'danger' }, t('lostOnGo'));
@@ -193,17 +198,18 @@ function lostSwitch(tagId, d) {
           const v = text.value.trim();
           const pl = place.value.trim();
           const g = pick.value();
+          const ld = /^\d{4}-\d{2}-\d{2}$/.test(date.value) ? date.value : todayStr();
           try {
             await updateDoc(ref, {
-              lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(), lostPlace: pl || deleteField(),
+              lostDate: ld, lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(), lostPlace: pl || deleteField(),
               lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(),
               reunited: false, foundAt: deleteField(), updatedAt: serverTimestamp(),
             });
-            Object.assign(d, { lost: true, lostPublic: pub.checked, lostRegion: region.value, lostMessage: v, lostPlace: pl, lostLat: g?.lat, lostLng: g?.lng });
+            Object.assign(d, { lostDate: ld, lost: true, lostPublic: pub.checked, lostRegion: region.value, lostMessage: v, lostPlace: pl, lostLat: g?.lat, lostLng: g?.lng });
             draw();
           } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); go.disabled = false; }
         });
-        box.replaceChildren(el('label', {}, t('lostWhere'), region), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), el('p', { class: 'small' }, t('geoWhy')), pick.box),
+        box.replaceChildren(el('label', {}, t('lostDateL'), date), el('label', {}, t('lostWhere'), region), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), el('p', { class: 'small' }, t('geoWhy')), pick.box),
           el('label', {}, t('lostPlace'), place), el('label', {}, t('lostWhat'), text),
           el('label', { class: 'check' }, pub, t('lostPublicCheck')), go, msg);
       });

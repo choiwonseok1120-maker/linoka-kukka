@@ -4,7 +4,7 @@ import { hasGeo, showPin, gmapUrl } from '../geo.js';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, addDoc, collection, serverTimestamp,
 } from 'firebase/firestore/lite';
-import { app, LOCAL, el, $, photoSrc, t, txt } from '../core.js';
+import { app, LOCAL, el, $, photoSrc, t, txt, lostSince } from '../core.js';
 import { gallery } from '../gallery.js';
 import { shareButton } from '../share.js';
 
@@ -130,6 +130,7 @@ function render(p) {
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),
       el('p', {}, txt(p.lostMessage) || t('lostDefault')),
+      lostSince(p) ? el('p', { class: 'small' }, `📅 ${lostSince(p)}`) : null,
       p.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${p.lostPlace}`) : null,
       hasGeo(p) ? seenMap(p) : null,
       contacts.length ? null : el('p', { class: 'small' }, t('noContactHint'))) : null,

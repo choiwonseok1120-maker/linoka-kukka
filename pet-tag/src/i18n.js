@@ -327,6 +327,8 @@ const D = {
   mapOpen: ['Google マップで開く ↗', 'Google 지도에서 열기 ↗', 'Open in Google Maps ↗'],
   mapOpenApp: ['Google マップで開く（お店の情報・電話・口コミ）', '구글 지도에서 열기 (업체 정보·전화·리뷰)', 'Open in Google Maps (info, phone, reviews)'],
   mapTapHint: ['お店の情報や電話番号は、地図の下のボタンから Google マップで見られます。', '업체 정보와 전화번호는 지도 아래 버튼을 눌러 구글 지도에서 볼 수 있어요.', 'Tap the button below the map to see each place’s details in Google Maps.'],
+  lostSince: ['{date}から · {n}日目', '{date}부터 · {n}일째', 'Missing since {date} · day {n}'],
+  lostDateL: ['いなくなった日', '잃어버린 날', 'Date they went missing'],
   map_all: ['すべて', '전체', 'All'],
   map_grooming: ['トリミング', '미용', 'Grooming'],
   map_hotel: ['ペットホテル', '애견 호텔', 'Pet hotels'],
