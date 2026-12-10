@@ -7,10 +7,9 @@ import {
 import { db, el, t, currentUser, requireLogin, showMessage, txt } from '../app.js';
 import { regionSelect, regionName } from '../regions.js';
 import { placePicker, gmapUrl, round } from '../geo.js';
-import { KINDS, BIZ, placeIcon } from '../placekinds.js';
+import { KINDS, BIZ, placeIcon, icon as kindIcon, iconPicker } from '../placekinds.js';
 
 const box = document.querySelector('#places-app');
-const icon = placeIcon;
 const kindLabel = (p) => (p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`));
 const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const dist = (a, b) => {
@@ -59,7 +58,7 @@ function card(d, { manage = false } = {}) {
   if (manage || admin) acts.append(...manageButtons(d));
   const st = p.status !== 'live' ? el('span', { class: `pl-st ${p.status}` }, t(`plSt_${p.status}`)) : null;
   return el('article', { class: `pl-card${p.kind === 'biz' ? ' biz' : ''}`, 'data-id': d.id },
-    el('div', { class: 'pl-head' }, el('span', { class: 'pl-ic' }, icon(p)),
+    el('div', { class: 'pl-head' }, el('span', { class: `pl-ic k-${p.kind}` }, placeIcon(p)),
       el('div', {}, el('span', { class: 'pl-kind' }, kindLabel(p)), el('b', {}, p.name)), st),
     ...lines, acts);
 }
@@ -121,10 +120,8 @@ async function openForm(isBiz, edit = null) {
   if (!u) return;
   if (!user) { user = u; await refresh(); }
   const p = edit ? edit.data() : {};
-  const kindSel = el('select', { name: 'kind' }, ...KINDS.filter(([k]) => k !== 'biz').map(([k, i]) => el('option', { value: k }, `${i} ${t(`pl_${k}`)}`)));
-  const bizSel = el('select', { name: 'biz' }, ...BIZ.map(([k, i]) => el('option', { value: k }, `${i} ${t(`biz_${k}`)}`)));
-  kindSel.value = p.kind && p.kind !== 'biz' ? p.kind : (kind && kind !== 'biz' ? kind : 'offleash');
-  bizSel.value = p.biz || 'funeral';
+  const kindSel = iconPicker('kind', KINDS.filter((k) => k !== 'biz'), (k) => t(`pl_${k}`), p.kind && p.kind !== 'biz' ? p.kind : (kind && kind !== 'biz' ? kind : 'offleash'));
+  const bizSel = iconPicker('biz', BIZ, (k) => t(`biz_${k}`), p.biz || 'funeral');
   const name = el('input', { name: 'name', maxlength: 60, required: true, value: p.name || '' });
   const reg = regionSelect(p.region || region.value || '', { emptyLabel: t('regionPick') });
   const addr = el('input', { name: 'addr', maxlength: 120, value: p.addr || '', placeholder: t('plAddrPh') });
@@ -146,7 +143,7 @@ async function openForm(isBiz, edit = null) {
   const form = el('form', { class: 'card pl-form' },
     el('h2', {}, isBiz ? `🏢 ${t('plBizH')}` : `＋ ${t('plAddH')}`),
     el('p', { class: 'small' }, t(isBiz ? 'plBizHelp' : 'plAddHelp')),
-    isBiz ? el('label', {}, t('plBizType'), bizSel) : el('label', {}, t('plKind'), kindSel),
+    el('div', { class: 'pl-pick' }, el('span', { class: 'pl-pick-l' }, isBiz ? t('plBizType') : t('plKind')), isBiz ? bizSel : kindSel),
     el('label', {}, t('plName'), name),
     el('label', {}, t('plRegion'), reg),
     el('label', {}, t('plAddr'), addr),
@@ -208,8 +205,9 @@ async function refresh() {
   mineBox.replaceChildren(...(mine.length ? [el('h2', {}, t('plMineH')), ...mine.map((d) => card(d, { manage: true }))] : []));
 }
 
-chips.append(...[['', '✨'], ...KINDS].map(([k, i]) => {
-  const c = el('button', { type: 'button', class: 'chip', 'data-k': k }, `${i} ${k ? t(`pl_${k}`) : t('plAll')}`);
+chips.className = 'chip-grid';
+chips.append(...['', ...KINDS].map((k) => {
+  const c = el('button', { type: 'button', class: `gchip k-${k || 'all'}`, 'data-k': k }, kindIcon(k || 'all'), el('span', {}, k ? t(`pl_${k}`) : t('plAll')));
   c.addEventListener('click', () => { kind = k; draw(); });
   return c;
 }));

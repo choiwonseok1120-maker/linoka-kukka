@@ -226,6 +226,10 @@ test('プッシュ通知の端末：本人だけ登録・削除でき、他人�
   await assertFails(setDoc(doc(db('alice'), 'config/push'), { vapidKey: 'x' }));
   await assertSucceeds(setDoc(doc(db('admin1'), 'config/push'), { vapidKey: 'x' }));
   await assertSucceeds(getDoc(doc(db(null), 'config/push')));
+  await assertFails(setDoc(doc(db('alice'), 'config/maps'), { key: 'x' }));
+  await assertSucceeds(setDoc(doc(db('admin1'), 'config/maps'), { key: 'AIza' }));
+  await assertFails(setDoc(doc(db('admin1'), 'config/maps'), { key: 'AIza', other: 1 }));
+  await assertSucceeds(getDoc(doc(db(null), 'config/maps')));
 });
 
 test('ミッション：本人だけ読み書きでき、ポイントは1回に30まで・マイナス不可', async () => {

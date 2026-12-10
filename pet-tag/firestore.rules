@@ -205,6 +205,13 @@ service cloud.firestore {
         && str(request.resource.data.vapidKey, 200);
     }
 
+    // config/maps：Google マップの鍵（ブラウザ用 API キー・リファラー制限つき。秘密ではない）。管理画面から設定
+    match /config/maps {
+      allow get: if true;
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['key'])
+        && str(request.resource.data.key, 100);
+    }
+
     match /config/bootstrap {
       allow get: if signedIn();
       allow create: if signedIn()

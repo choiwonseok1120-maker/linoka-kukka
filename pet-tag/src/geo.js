@@ -1,5 +1,25 @@
-// 地図（OpenStreetMap + Leaflet）：迷子の場所をピンで決める・見せる
-import { el, t, lang } from './core.js';
+// 地図（Leaflet）：迷子の場所をピンで決める・見せる
+// 管理画面で Google マップの鍵（ブラウザ用 API キー）が設定されていれば Google マップの地図、なければ OpenStreetMap
+import { getFirestore, doc, getDoc } from 'firebase/firestore';
+import { app, el, t, lang } from './core.js';
+
+// Google Maps JavaScript API を1回だけ読みこむ（鍵がなければ null）
+let gm;
+function google() {
+  const read = getDoc(doc(getFirestore(app), 'config', 'maps')).then((s) => s.data()?.key || '').catch((e) => { console.warn('maps key', e); return ''; });
+  gm ??= Promise.race([read, new Promise((ok) => { setTimeout(() => { console.warn('maps key timeout'); ok(''); }, 3000); })]).then((key) => {
+    if (!key) return null;
+    if (window.google?.maps?.Map) return window.google;
+    return new Promise((ok) => {
+      window.__gmReady = () => ok(window.google);
+      const sc = el('script', { async: '', src: `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&language=${lang}&region=JP&loading=async&callback=__gmReady` });
+      sc.addEventListener('error', () => ok(null));
+      document.head.append(sc);
+      setTimeout(() => ok(window.google?.maps?.Map ? window.google : null), 12000);
+    });
+  });
+  return gm;
+}
 
 let L;
 async function leaflet() {
@@ -17,9 +37,16 @@ export const gmapUrl = (lat, lng) => `https://www.google.com/maps/search/?api=1&
 export async function baseMap(node, { center = [35.681, 139.767], zoom = 12, still = false } = {}) {
   const L = await leaflet();
   const map = L.map(node, { center, zoom, zoomControl: !still, dragging: !still, scrollWheelZoom: false, tap: !still, doubleClickZoom: !still, touchZoom: !still, attributionControl: true });
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-  }).addTo(map);
+  const g = await google();
+  if (g) {
+    const { default: GoogleMutant } = await import('leaflet.gridlayer.googlemutant');
+    new GoogleMutant({ type: 'roadmap', maxZoom: 20 }).addTo(map);
+    node.classList.add('is-google');
+  } else {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+    }).addTo(map);
+  }
   setTimeout(() => map.invalidateSize(), 50);
   return map;
 }
@@ -28,8 +55,18 @@ export const pinIcon = (L, img) => L.divIcon({
   className: 'geo-pin', html: img || '<span>📍</span>', iconSize: img ? [46, 56] : [34, 34], iconAnchor: img ? [23, 56] : [17, 32], popupAnchor: img ? [0, -50] : [0, -28],
 });
 
-// 場所の名前で探す（OpenStreetMap の Nominatim）。押したときだけ1回
+// 場所の名前で探す（Google の鍵があれば Google、なければ OpenStreetMap の Nominatim）。押したときだけ1回
 export async function searchPlace(q) {
+  const g = await google();
+  if (g) {
+    const { results } = await new g.maps.Geocoder().geocode({ address: q, language: lang, region: 'jp' }).catch(() => ({ results: [] }));
+    if (results?.length) {
+      return results.slice(0, 6).map((x) => ({
+        lat: x.geometry.location.lat(), lng: x.geometry.location.lng(),
+        name: x.address_components?.[0]?.long_name || x.formatted_address, full: x.formatted_address,
+      }));
+    }
+  }
   const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=${lang}&q=${encodeURIComponent(q)}`;
   const r = await fetch(u, { headers: { Accept: 'application/json' } });
   if (!r.ok) throw new Error(r.status);
@@ -111,14 +148,19 @@ export async function showPin(node, lat, lng, img) {
 // items: [{ at: [lat, lng], node: () => HTMLElement, pop: () => HTMLElement }]
 export function clusterPins(L, map, items, { px = 52 } = {}) {
   const layer = L.layerGroup().addTo(map);
+  let last = '';
   const draw = () => {
-    layer.clearLayers();
     const groups = [];
     for (const it of items) {
       const p = map.latLngToLayerPoint(it.at);
       const g = groups.find((x) => x.p.distanceTo(p) < px);
       if (g) g.list.push(it); else groups.push({ p, list: [it] });
     }
+    // 묶음이 그대로면 다시 그리지 않는다（開いている吹き出しが閉じないように）
+    const sig = groups.map((g) => g.list.map((i) => items.indexOf(i)).join(',')).join('|') + (map.getZoom() >= 18 ? '!' : '');
+    if (sig === last) return;
+    last = sig;
+    layer.clearLayers();
     for (const { list } of groups) {
       const [head] = list;
       const n = list.length - 1;

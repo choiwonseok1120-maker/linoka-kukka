@@ -49,7 +49,8 @@ export const txt = (v) => {
   if (typeof v !== 'string') return '';
   const s = v.normalize('NFKC').replace(/[\p{Cf}\p{Cc}\u034f\u115f\u1160\u3164\uffa0]/gu, (c) => (c === '\n' ? c : '')).trim();
   // 글자·숫자만 남겨서「null」「nullnull」「"null"」などなら空（見えない文字がついていても）
-  const core = s.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  // 見た目が同じ文字（I・1・| → l、全角など）もそろえてから比べる
+  const core = s.replace(/[^\p{L}\p{N}|]/gu, '').toLowerCase().replace(/[i1|ıіӏ]/g, 'l').replace(/[υս]/g, 'u').replace(/[ո]/g, 'n');
   return core && /^(null|undefined|none|nil|nan)+$/.test(core) ? '' : s;
 };
 

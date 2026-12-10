@@ -6,7 +6,7 @@ import { db, el, t, lang } from '../app.js';
 import { regionSelect, regionName } from '../regions.js';
 import { JP, KR } from '../regiondata.js';
 import { baseMap, gmapUrl, clusterPins } from '../geo.js';
-import { placeIcon } from '../placekinds.js';
+import { placeIcon, icon } from '../placekinds.js';
 
 const box = document.querySelector('#map-app');
 // 探す言葉は、その地域の国の言葉にする（日本の地域なら日本語、韓国なら韓国語）。地域を選ばなければ東京
@@ -29,7 +29,7 @@ const openLink = el('a', { class: 'small', target: '_blank', rel: 'noopener' }, 
 const big = el('div', { class: 'geo-big' });
 const hint = el('p', { class: 'small' });
 const add = el('a', { class: 'btn primary map-add', href: '/places' }, `＋ ${t('mapAdd')}`);
-let lmap; let L; let pinsNow;
+let lmap; let L; let pinsNow; let loading;
 const show = (q) => {
   frame.hidden = false; big.hidden = true; add.hidden = true;
   hint.textContent = t('mapTapHint');
@@ -58,14 +58,18 @@ function draw() {
   const here = places.filter((d) => !code || d.data().region === code);
   hint.textContent = here.length ? t('mapPlacesHint') : t('mapPlacesNone');
   openLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(code ? regionName(code) : t('mapHome'))}`;
-  if (!lmap) return;
+  // 地図は見えるようになってから作る（隠れたまま作るとピンの位置がずれる）
+  if (!lmap) {
+    loading ??= (async () => { L = (await import('leaflet')).default; lmap = await baseMap(big, { zoom: 11 }); })().then(() => { if (mode === 'places') draw(); });
+    return;
+  }
   lmap.invalidateSize();
   if (pinsNow) { lmap.off('zoomend', pinsNow.redraw); pinsNow.layer.remove(); }
   const items = here.map((d) => {
     const p = d.data();
     return {
       at: [p.lat, p.lng],
-      node: () => el('div', { class: `ep ${p.kind}` }, el('span', {}, placeIcon(p))),
+      node: () => el('div', { class: `ep ${p.kind}` }, placeIcon(p)),
       pop: () => el('div', { class: 'geo-pop' },
         el('span', { class: 'small' }, p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`)),
         el('b', {}, p.name),
@@ -79,13 +83,12 @@ function draw() {
   pinsNow = clusterPins(L, lmap, items);
 }
 
-for (const [k, icon] of [['all', '✨'], ['hospital', '🏥'], ['night', '🌙'], ['grooming', '✂️'], ['hotel', '🏨'], ['cafe', '☕'], ['park', '🌳'], ['shelter', '🏫'], ['places', '🐾']]) {
-  const c = el('button', { type: 'button', class: 'chip', 'data-k': k }, `${icon} ${t(`map_${k}`)}`);
+chips.className = 'chip-grid five';
+for (const [k, ic] of [['all', 'all'], ['hospital', 'vet'], ['night', 'moon'], ['grooming', 'grooming'], ['hotel', 'hotel'], ['cafe', 'cafe'], ['park', 'park'], ['shelter', 'home'], ['places', 'paw']]) {
+  const c = el('button', { type: 'button', class: 'gchip', 'data-k': k }, icon(ic), el('span', {}, t(`map_${k}`)));
   c.addEventListener('click', () => { mode = k; draw(); });
   chips.append(c);
 }
 region.addEventListener('change', draw);
 box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, big, el('div', { class: 'map-foot' }, add, openLink));
-L = (await import('leaflet')).default;
-lmap = await baseMap(big, { zoom: 11 });
 draw();

@@ -6,18 +6,29 @@ import { shareLink } from './share.js';
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
 export function picture(db, q) {
-  const box = el('div', { class: 'qz-pic' }, q.emoji ? el('span', { class: 'qz-emoji' }, q.emoji) : null);
-  if (q.art && !q.img) {
-    const im = el('img', { src: `/img/quiz/${q.art}.webp`, alt: '' });
-    im.addEventListener('load', () => box.replaceChildren(im));
-  }
-  if (q.img) quizImage(db, q.img).then((src) => { if (src) box.replaceChildren(el('img', { src, alt: '' })); });
+  const emoji = () => (q.emoji ? el('span', { class: 'qz-emoji' }, q.emoji) : '');
+  // 絵があるときは絵だけを出す（読みこむまでは空の枠。先に絵文字がちらっと出ないように）
+  const box = el('div', { class: 'qz-pic' }, q.art || q.img ? '' : emoji());
+  const show = (src) => {
+    const im = el('img', { src, alt: '', decoding: 'async' });
+    const put = () => box.replaceChildren(im);
+    if (im.complete && im.naturalWidth) put();
+    else { im.addEventListener('load', put); im.addEventListener('error', () => box.replaceChildren(emoji())); }
+  };
+  if (q.img) quizImage(db, q.img).then((src) => (src ? show(src) : q.art ? show(`/img/quiz/${q.art}.webp`) : box.replaceChildren(emoji())));
+  else if (q.art) show(`/img/quiz/${q.art}.webp`);
   if (!q.emoji && !q.img && !q.art) box.hidden = true;
   return box;
 }
 
+// 次の問題の絵を先に読みこんでおく
+export function preloadArt(questions) {
+  for (const q of questions || []) if (q.art && !q.img) { const i = new Image(); i.src = `/img/quiz/${q.art}.webp`; }
+}
+
 // 1問ずつ出して、最後に採点表。onDone(marks) は最後まで答えたときに1回だけ呼ぶ
 export function playQuiz(db, questions, { onDone, practice = false, next: nextRound, firstOrder, firstPick } = {}) {
+  preloadArt(questions);
   const marks = [];
   const picked = [];
   const close = el('button', { type: 'button', class: 'v-close', 'aria-label': t('close') }, '✕');
