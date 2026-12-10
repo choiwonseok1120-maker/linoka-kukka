@@ -40,7 +40,7 @@ service cloud.firestore {
           'name', 'species', 'breed', 'sex', 'birthday', 'area', 'ownerName',
           'likes', 'personality', 'medical', 'vet', 'microchip',
           'phone', 'line', 'email', 'letter',
-          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'photos', 'updatedAt'])
+          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'reunited', 'foundAt', 'photos', 'updatedAt'])
         && str(d.name, 40)
         && optStr(d, 'species', 20)
         && optStr(d, 'breed', 60)
@@ -61,6 +61,8 @@ service cloud.firestore {
         && (!('lost' in d) || d.lost is bool)
         && (!('lostPublic' in d) || d.lostPublic is bool)
         && optStr(d, 'lostRegion', 10)
+        && (!('reunited' in d) || d.reunited is bool)
+        && (!('foundAt' in d) || d.foundAt is timestamp)
         && d.photos is list && d.photos.size() <= 5
         && d.updatedAt == request.time;
     }
@@ -84,6 +86,26 @@ service cloud.firestore {
                         && existsAfter(/databases/$(database)/documents/config/bootstrap))
                     || isAdmin();
       allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    // pushTokens/{token}：近所の迷子のお知らせ（プッシュ通知）を受け取る端末。本人だけ書ける。送るのはサーバー
+    match /pushTokens/{token} {
+      allow get, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'region', 'lang', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && (resource == null || resource.data.uid == request.auth.uid)
+        && str(request.resource.data.region, 10)
+        && str(request.resource.data.lang, 5)
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // config/push：プッシュ通知の公開鍵（VAPID 公開鍵・秘密ではない）。管理画面から設定
+    match /config/push {
+      allow get: if true;
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['vapidKey'])
+        && str(request.resource.data.vapidKey, 200);
     }
 
     match /config/bootstrap {
@@ -124,7 +146,8 @@ service cloud.firestore {
     match /profiles/{tagId} {
       allow get: if true;
       // 一覧は「迷子中で、トップページへの掲載に同意した子」だけ
-      allow list: if resource.data.lost == true && resource.data.lostPublic == true;
+      // 一覧は「掲載に同意した子」で、迷子中か「再会できた」子だけ
+      allow list: if resource.data.lostPublic == true && (resource.data.lost == true || resource.data.reunited == true);
       allow create, update: if isOwner(tagId) && validProfile(request.resource.data);
       allow delete: if isOwner(tagId) || isAdmin();
     }

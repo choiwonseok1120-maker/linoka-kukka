@@ -194,6 +194,30 @@ await owner.locator('.badge', { hasText: '迷子モード' }).waitFor();
 await owner.getByText('発見位置 1件').waitFor();
 step('マイページに登録した迷子札が表示される');
 
+// 6b. プッシュ通知の準備（鍵あり）→ 説明とボタンが出る
+await env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), 'config/push'), { vapidKey: 'BTEST' });
+});
+await owner.reload();
+await owner.getByRole('button', { name: '🔔 近所の迷子のお知らせを受け取る' }).waitFor();
+const home2 = await newPage();
+await home2.goto(`${BASE}/`);
+await home2.getByText('近所へ自動でお知らせ').waitFor();
+step('プッシュ通知：鍵が設定されると、マイページにボタン・トップに説明');
+
+// 6c. 再会：迷子モードをオフ → お祝い → 公開ページとトップに「再会できた」
+await owner.getByRole('button', { name: '見つかったのでオフにする' }).click();
+await owner.getByText('おかえり、モカ！').waitFor();
+await owner.getByText('東京都のみなさんにも「再会できました！ありがとう」が届きます。').waitFor();
+await owner.getByRole('button', { name: 'よかった！' }).click();
+await finder.goto(`${BASE}/t/${TAG}`);
+await finder.getByText('🎉 モカはおうちに帰りました！').waitFor();
+assert.equal(await finder.getByText('迷子になっています').count(), 0);
+await home2.reload();
+await home2.locator('#reunited-list .lost-card', { hasText: 'モカ' }).waitFor();
+assert.equal(await home2.locator('#lost-list .lost-card').count(), 0);
+step('再会：お祝い画面・公開ページに「おうちに帰りました」・トップの「再会できた子たち」');
+
 // 7. 管理画面：最初の管理者 → 発行
 const admin = await newPage();
 await admin.goto(`${BASE}/admin`);

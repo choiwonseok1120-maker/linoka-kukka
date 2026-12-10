@@ -6,6 +6,7 @@ import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t } from '.
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
 import { regionSelect, regionName } from '../regions.js';
+import { pushBox, updatePushRegion } from '../push.js';
 
 const main = $('#main');
 
@@ -45,6 +46,23 @@ async function start() {
 
 let myRegion = '';
 
+// 再会のお祝い：みんなにお礼が届いたことを伝える
+function celebrate(d) {
+  const close = el('button', { type: 'button', class: 'primary' }, t('reuniteClose'));
+  const pop = el('div', { class: 'celebrate' },
+    el('div', { class: 'cel-card' },
+      el('div', { class: 'cel-emoji' }, '🎉🐾🎉'),
+      el('h2', {}, t('reuniteH', { name: d.name })),
+      el('p', {}, t('reuniteText')),
+      d.reunited && d.lostRegion ? el('p', { class: 'small' }, t('reuniteSent', { region: regionName(d.lostRegion) })) : null,
+      close));
+  for (let i = 0; i < 40; i++) {
+    pop.append(el('i', { class: 'confetti', style: `left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.5}s;background:hsl(${Math.random() * 360},80%,60%)` }));
+  }
+  close.addEventListener('click', () => pop.remove());
+  document.body.append(pop);
+}
+
 // 住んでいる地域：同じ地域で迷子になった子がここに出る
 async function nearbyBox(user) {
   const box = el('section', { class: 'card nearby' });
@@ -73,12 +91,15 @@ async function nearbyBox(user) {
       await setDoc(doc(db, 'members', user.uid), { region: sel.value, updatedAt: serverTimestamp() });
       myRegion = sel.value;
       localStorage.setItem('region', sel.value);
+      await updatePushRegion(user, myRegion);
       showMessage(msg, t('regionSaved'), 'ok');
       draw();
     } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
   });
   await draw();
   box.append(el('h2', {}, `🏠 ${t('nearbyH')}`), el('label', {}, t('myRegion'), sel), msg, list);
+  const push = await pushBox(user, () => myRegion);
+  if (push) box.append(push);
   return box;
 }
 
@@ -93,7 +114,11 @@ function lostSwitch(tagId, d, photo) {
       const off = el('button', { type: 'button' }, t('lostOff'));
       off.addEventListener('click', async () => {
         off.disabled = true;
-        try { await updateDoc(ref, { lost: false, lostPublic: false, updatedAt: serverTimestamp() }); d.lost = false; d.lostPublic = false; draw(); }
+        try {
+          await updateDoc(ref, { lost: false, reunited: !!d.lostPublic, foundAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          d.lost = false; d.reunited = !!d.lostPublic; draw();
+          celebrate(d);
+        }
         catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); off.disabled = false; }
       });
       box.className = 'lost-switch on';
@@ -124,7 +149,8 @@ function lostSwitch(tagId, d, photo) {
           const v = text.value.trim();
           try {
             await updateDoc(ref, {
-              lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(), updatedAt: serverTimestamp(),
+              lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(),
+              reunited: false, foundAt: deleteField(), updatedAt: serverTimestamp(),
             });
             Object.assign(d, { lost: true, lostPublic: pub.checked, lostRegion: region.value, lostMessage: v });
             draw();

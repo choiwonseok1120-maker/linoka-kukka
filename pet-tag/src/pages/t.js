@@ -87,6 +87,8 @@ function render(p) {
 
   main.replaceChildren(...[
     DEMO ? el('div', { class: 'demo-banner' }, t('demoBanner')) : null,
+    !p.lost && p.reunited && Date.now() - (p.foundAt?.toMillis?.() || 0) < 30 * 864e5
+      ? el('div', { class: 'reunited' }, el('strong', {}, `🎉 ${t('reunitedBanner', { name: p.name })}`), el('p', {}, t('reunitedThanks'))) : null,
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),
       el('p', {}, p.lostMessage || t('lostDefault')),

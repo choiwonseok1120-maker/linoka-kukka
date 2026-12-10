@@ -5,9 +5,42 @@ import {
 import { app, LOCAL, el, photoSrc, t } from './core.js';
 import { regionSelect, regionName } from './regions.js';
 
-export async function showLostList(box) {
-  const db = getFirestore(app);
+let db;
+function init() {
+  if (db) return;
+  db = getFirestore(app);
   if (LOCAL) connectFirestoreEmulator(db, '127.0.0.1', 8080);
+}
+
+// プッシュ通知の準備ができていれば、説明に「近所へ自動でお知らせ」を出す
+export async function showPushInfo() {
+  init();
+  const s = await getDoc(doc(db, 'config', 'push')).catch(() => null);
+  if (s?.data()?.vapidKey) document.querySelectorAll('.push-only').forEach((n) => { n.hidden = false; });
+}
+
+// 再会できた子たち（30日以内）
+export async function showReunited(box) {
+  init();
+  const snap = await getDocs(query(collection(db, 'profiles'), where('reunited', '==', true), where('lostPublic', '==', true), limit(30)));
+  const docs = snap.docs.filter((d) => Date.now() - (d.data().foundAt?.toMillis?.() || 0) < 30 * 864e5)
+    .sort((a, b) => b.data().foundAt.toMillis() - a.data().foundAt.toMillis());
+  if (!docs.length) return;
+  box.replaceChildren(
+    el('h2', {}, `🎉 ${t('reunitedListH')}`),
+    el('p', { class: 'small' }, t('reunitedListHelp')),
+    el('div', { class: 'lost-cards' }, docs.map((d) => {
+      const p = d.data();
+      const img = el('img', { alt: '', loading: 'lazy' });
+      if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((x) => { img.src = photoSrc(x); }).catch(() => {});
+      return el('a', { class: 'lost-card found', href: `/t/${d.id}` }, el('div', { class: 'lc-img' }, img),
+        el('div', { class: 'lc-body' }, el('b', {}, `${p.name} 🏠`), el('p', {}, t('reunitedCard'))));
+    })));
+  box.hidden = false;
+}
+
+export async function showLostList(box) {
+  init();
   const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), limit(30)));
   if (snap.empty) return;
   const docs = snap.docs.sort((a, b) => (b.data().updatedAt?.toMillis?.() || 0) - (a.data().updatedAt?.toMillis?.() || 0));

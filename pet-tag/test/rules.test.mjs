@@ -202,3 +202,25 @@ test('住んでいる地域：本人だけ読み書きでき、地域ごとの�
   const q = query(collection(db('alice'), 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), where('lostRegion', '==', 'JP-13'));
   assert.equal((await assertSucceeds(getDocs(q))).size, 1);
 });
+
+test('再会：掲載に同意した「再会できた」子は一覧に出せる', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: false, lostPublic: true, reunited: true, foundAt: serverTimestamp() })));
+  const q = query(collection(db(null), 'profiles'), where('reunited', '==', true), where('lostPublic', '==', true));
+  assert.equal((await assertSucceeds(getDocs(q))).size, 1);
+  await assertFails(getDocs(query(collection(db(null), 'profiles'), where('reunited', '==', true))));
+  await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ foundAt: 'today' })));
+});
+
+test('プッシュ通知の端末：本人だけ登録・削除でき、他人のものは読めない／公開鍵は管理者だけ設定', async () => {
+  const tok = (uid, extra = {}) => ({ uid, region: 'JP-13', lang: 'ja', updatedAt: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(db('alice'), 'pushTokens/T1'), tok('alice')));
+  await assertFails(setDoc(doc(db('bob'), 'pushTokens/T1'), tok('bob')));
+  await assertFails(setDoc(doc(db('bob'), 'pushTokens/T2'), tok('alice')));
+  await assertFails(getDoc(doc(db('bob'), 'pushTokens/T1')));
+  await assertFails(getDocs(collection(db('alice'), 'pushTokens')));
+  await assertSucceeds(deleteDoc(doc(db('alice'), 'pushTokens/T1')));
+  await assertFails(setDoc(doc(db('alice'), 'config/push'), { vapidKey: 'x' }));
+  await assertSucceeds(setDoc(doc(db('admin1'), 'config/push'), { vapidKey: 'x' }));
+  await assertSucceeds(getDoc(doc(db(null), 'config/push')));
+});

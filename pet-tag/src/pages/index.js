@@ -32,4 +32,10 @@ document.querySelector('.preview-tap')?.addEventListener('click', openDemo);
 
 // いま探している子たち（あれば表示）
 const lostBox = document.querySelector('#lost-list');
-if (lostBox) import('../lostlist.js').then((m) => m.showLostList(lostBox)).catch((e) => console.error(e));
+if (lostBox) {
+  import('../lostlist.js').then((m) => Promise.all([
+    m.showLostList(lostBox),
+    m.showReunited(document.querySelector('#reunited-list')),
+    m.showPushInfo(),
+  ])).catch((e) => console.error(e));
+}

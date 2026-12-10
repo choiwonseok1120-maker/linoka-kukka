@@ -14,3 +14,10 @@ await build({
   chunkNames: 'chunks/[name]-[hash]',
   logLevel: 'info',
 });
+
+// サーバー（functions）でも地域名を使うのでコピーする
+import { copyFileSync, existsSync } from 'node:fs';
+if (existsSync('functions')) copyFileSync('src/regiondata.js', 'functions/regiondata.js');
+
+// プッシュ通知の Service Worker（ページと別に1ファイル）
+await build({ entryPoints: ['src/sw.js'], outfile: 'public/sw.js', bundle: true, minify: true, format: 'iife', logLevel: 'warning' });

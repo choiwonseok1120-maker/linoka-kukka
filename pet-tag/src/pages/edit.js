@@ -149,9 +149,7 @@ async function start() {
       // 迷子モードはマイページで切り替える。いまの状態をそのまま残す
       const cur = (await getDoc(doc(db, 'profiles', tagId)).catch(() => null))?.data() || {};
       const data = { photos: ids, lost: !!cur.lost, updatedAt: serverTimestamp() };
-      if (cur.lostMessage) data.lostMessage = cur.lostMessage;
-      if (cur.lostPublic) data.lostPublic = true;
-      if (cur.lostRegion) data.lostRegion = cur.lostRegion;
+      for (const k of ['lostMessage', 'lostPublic', 'lostRegion', 'reunited', 'foundAt']) if (k in cur) data[k] = cur[k];
       for (const k of Object.keys(inputs)) {
         const v = inputs[k].value.trim();
         if (v) data[k] = v;

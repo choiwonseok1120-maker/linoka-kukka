@@ -231,3 +231,30 @@ body.no-scroll{overflow:hidden}
 .nearby h2{font-size:18px}
 .nearby-alert{background:#fdecea;color:#b3261e;font-weight:800;border-radius:12px;padding:10px 12px;margin:10px 0}
 select.region{width:100%;margin:6px 0 10px}
+/* 迷子モードの説明 */
+.mode-lead{color:#6b6257;font-size:14px;margin:0 0 12px}
+.mode-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.mode-list li{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 2px 10px rgba(80,60,30,.08)}
+.mode-list li[hidden]{display:none}
+.mode-list span{font-size:26px;line-height:1.2}
+.mode-list b{display:block;font-size:15px}
+.mode-list p{margin:2px 0 0;font-size:13px;color:#6b6257;line-height:1.6}
+.mode-list .alert-item{background:#fdecea;border:1px solid #f1b0a8}
+.mode-list .alert-item b{color:#b3261e}
+.net{margin-top:14px;background:#2f6b4f;color:#fff;border-radius:18px;padding:16px}
+.net b{font-size:17px;display:block}
+.net p{margin:6px 0 0;font-size:14px;line-height:1.7;opacity:.95}
+/* 再会 */
+.reunited{background:#eaf6ee;border:1px solid #9fd0ae;border-radius:16px;padding:14px;margin-bottom:12px}
+.reunited strong{color:#2f6b4f;font-size:18px;display:block}
+.reunited p{margin:4px 0 0}
+.reunited-list h2{color:#2f6b4f}
+.lost-card.found{border-color:#9fd0ae}
+.push-box{margin-top:12px;border-top:1px dashed #e6dccd;padding-top:12px}
+.push-on{color:#2f6b4f;font-weight:800}
+.celebrate{position:fixed;inset:0;z-index:150;background:rgba(20,18,16,.6);display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}
+.cel-card{position:relative;z-index:2;background:#fff;border-radius:24px;padding:24px 20px;text-align:center;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.cel-emoji{font-size:44px}
+.cel-card h2{margin:8px 0;color:#2f6b4f}
+.confetti{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall 3s linear infinite;z-index:1}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}

@@ -1,6 +1,6 @@
 // 管理画面：タグ番号と登録コードの発行、QR の書き出し、飼い主の確認
 import {
-  doc, getDoc, writeBatch, serverTimestamp, collection, query, where, getDocs, deleteDoc,
+  doc, getDoc, setDoc, writeBatch, serverTimestamp, collection, query, where, getDocs, deleteDoc,
 } from 'firebase/firestore';
 import qrcode from 'qrcode-generator';
 import { zip } from '../zip.js';
@@ -281,7 +281,24 @@ async function start() {
       el('p', {}, t('bootstrapText')), btn));
     return;
   }
-  main.replaceChildren(el('h1', {}, t('adminH1')), generator(), history(), lookup(), addAdmin());
+  main.replaceChildren(el('h1', {}, t('adminH1')), generator(), history(), lookup(), pushSetting(), addAdmin());
+}
+
+// プッシュ通知の公開鍵（Firebase コンソール → プロジェクトの設定 → Cloud Messaging → ウェブプッシュ証明書）
+function pushSetting() {
+  const key = el('input', { name: 'vapid', autocomplete: 'off', placeholder: 'B...' });
+  const msg = el('div');
+  getDoc(doc(db, 'config', 'push')).then((s) => { key.value = s.data()?.vapidKey || ''; }).catch(() => {});
+  const form = el('form', { class: 'card' },
+    el('h2', {}, `🔔 ${t('pushSetH')}`),
+    el('p', { class: 'small' }, t('pushSetHelp')),
+    el('label', {}, t('pushSetKey'), key), el('button', { type: 'submit' }, t('save')), msg);
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    try { await setDoc(doc(db, 'config', 'push'), { vapidKey: key.value.trim() }); showMessage(msg, t('saved'), 'ok'); }
+    catch (e) { showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
+  });
+  return form;
 }
 
 function addAdmin() {

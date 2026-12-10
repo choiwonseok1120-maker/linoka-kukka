@@ -4,6 +4,7 @@
 # 必要な設定（GitHub の Settings → Secrets and variables → Actions）:
 #   Secrets  : FIREBASE_SERVICE_ACCOUNT（サービスアカウントの JSON キーの中身）
 #   Variables: FIREBASE_PROJECT_ID（Firebase のプロジェクト ID）
+#              FIREBASE_PUSH = on（Blaze プランにしたら。近所の迷子のお知らせ（functions）も公開する）
 name: Deploy pet-tag to Firebase
 
 on:
@@ -39,12 +40,15 @@ jobs:
         run: npm test
       - name: ビルド
         run: npm run build
+      - name: プッシュ通知のサーバー（functions）の準備
+        if: ${{ vars.FIREBASE_PUSH == 'on' }}
+        run: npm ci --prefix functions
       - name: Firebase に公開
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          npx firebase deploy --non-interactive --project "${{ vars.FIREBASE_PROJECT_ID }}" --only hosting,firestore
+          npx firebase deploy --non-interactive --project "${{ vars.FIREBASE_PROJECT_ID }}" --only "hosting,firestore${{ vars.FIREBASE_PUSH == 'on' && ',functions' || '' }}"
           node scripts/test-tag.mjs "${{ vars.FIREBASE_PROJECT_ID }}"
           rm -f "$RUNNER_TEMP/sa.json"
