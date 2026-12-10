@@ -1,10 +1,11 @@
-// 迷子チラシ（1080×1350 の画像）をスマホの中だけで作る。SNS に載せたり印刷したりできる
+// 迷子チラシ（A4 の縦長・1200×1697）をスマホの中だけで作る。印刷にも SNS にも使える
 import qrcode from 'qrcode-generator';
 import { el, t } from './core.js';
 import { toast } from './share.js';
 
-const W = 1080;
-const H = 1350;
+const W = 1200;
+const H = 1697;
+const M = 60; // 左右の余白
 const FONT = '"Noto Sans JP","Noto Sans KR","Hiragino Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 
 function wrap(ctx, text, maxW, maxLines) {
@@ -14,15 +15,10 @@ function wrap(ctx, text, maxW, maxLines) {
     for (const ch of para) {
       if (ctx.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch.trimStart(); } else cur += ch;
     }
-    lines.push(cur);
+    if (cur) lines.push(cur);
   }
   if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = `${lines[maxLines - 1].slice(0, -1)}…`; }
   return lines;
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
 }
 
 function loadImage(src) {
@@ -35,64 +31,95 @@ function loadImage(src) {
   });
 }
 
-export async function drawPoster({ name, info, message, phone, photo, url }) {
+// 写真を枠いっぱいに（はみ出しは切り取る）角丸で描く
+function photoBox(ctx, img, x, y, w, h, r) {
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
+  ctx.fillStyle = '#eee6da'; ctx.fillRect(x, y, w, h);
+  if (img) {
+    const s = Math.max(w / img.width, h / img.height);
+    ctx.drawImage(img, x + (w - img.width * s) / 2, y + (h - img.height * s) / 2, img.width * s, img.height * s);
+  }
+  ctx.restore();
+}
+
+// data: { name, info, region, message, features, phone, photos: [url...], url }
+export async function drawPoster(data) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#fffaf3'; ctx.fillRect(0, 0, W, H);
 
   // 上の赤い帯
-  ctx.fillStyle = '#d93a2b'; ctx.fillRect(0, 0, W, 200);
+  ctx.fillStyle = '#d93a2b'; ctx.fillRect(0, 0, W, 180);
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `900 92px ${FONT}`;
-  ctx.fillText(t('posterTitle'), W / 2, 104, W - 80);
+  ctx.font = `900 84px ${FONT}`;
+  ctx.fillText(t('posterTitle'), W / 2, 96, W - 2 * M);
 
-  // 写真
-  const img = await loadImage(photo);
-  const px = 60; const py = 240; const pw = W - 120; const ph = 600;
-  ctx.save(); roundRect(ctx, px, py, pw, ph, 36); ctx.clip();
-  ctx.fillStyle = '#eee6da'; ctx.fillRect(px, py, pw, ph);
-  if (img) {
-    const s = Math.max(pw / img.width, ph / img.height);
-    const w = img.width * s; const h = img.height * s;
-    ctx.drawImage(img, px + (pw - w) / 2, py + (ph - h) / 2, w, h);
-  }
-  ctx.restore();
-
-  // 名前・情報・状況
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#2b2620';
-  ctx.font = `800 84px ${FONT}`; ctx.fillText(name || '', 60, 940, 700);
-  ctx.font = `500 36px ${FONT}`; ctx.fillStyle = '#6b6257';
-  if (info) ctx.fillText(info, 60, 995, 700);
-  ctx.font = `500 34px ${FONT}`; ctx.fillStyle = '#3d362e';
-  wrap(ctx, message, 680, 4).forEach((line, i) => ctx.fillText(line, 60, 1055 + i * 46));
-
-  // 電話
-  if (phone) {
-    ctx.fillStyle = '#2f6b4f'; roundRect(ctx, 60, 1220, 680, 90, 45); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `800 46px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(`☎ ${phone}`, 400, 1266, 640);
+  // 写真：大きな1枚＋下に小さな写真を並べる（枚数に合わせて幅を変える）
+  const imgs = (await Promise.all((data.photos || []).slice(0, 5).map(loadImage))).filter(Boolean);
+  const top = 210; const gap = 18; const thumbH = 250;
+  const thumbs = imgs.slice(1);
+  const mainH = thumbs.length ? 600 : 600 + gap + thumbH;
+  photoBox(ctx, imgs[0], M, top, W - 2 * M, mainH, 32);
+  if (thumbs.length) {
+    const tw = (W - 2 * M - gap * (thumbs.length - 1)) / thumbs.length;
+    thumbs.forEach((im, i) => photoBox(ctx, im, M + i * (tw + gap), top + mainH + gap, tw, thumbH, 22));
   }
 
-  // QR（読み取ると公開ページ）
+  // QR（右側）
+  const qSize = 230; const qx = W - M - qSize; const qy = 1110;
   const q = qrcode(0, 'M');
-  q.addData(url); q.make();
-  const n = q.getModuleCount(); const size = 250; const cell = size / (n + 8);
-  const qx = W - 60 - size; const qy = 930;
-  ctx.fillStyle = '#fff'; roundRect(ctx, qx, qy, size, size, 18); ctx.fill();
+  q.addData(data.url); q.make();
+  const n = q.getModuleCount(); const cell = qSize / (n + 6);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(qx, qy, qSize, qSize, 18); ctx.fill();
+  ctx.strokeStyle = '#e6dccd'; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = '#000';
   for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
-    if (q.isDark(r, col)) ctx.fillRect(qx + (col + 4) * cell, qy + (r + 4) * cell, Math.ceil(cell), Math.ceil(cell));
+    if (q.isDark(r, col)) ctx.fillRect(qx + (col + 3) * cell, qy + (r + 3) * cell, Math.ceil(cell), Math.ceil(cell));
   }
-  ctx.fillStyle = '#6b6257'; ctx.font = `600 24px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  wrap(ctx, t('posterScan'), size + 20, 2).forEach((line, i) => ctx.fillText(line, qx + size / 2, qy + size + 36 + i * 30));
+  ctx.fillStyle = '#6b6257'; ctx.font = `700 24px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(t('posterScan'), qx + qSize / 2, qy + qSize + 34, qSize + 40);
+
+  // 文字（左側）
+  const tw = qx - M - 30;
+  let y = 1175;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#2b2620'; ctx.font = `800 80px ${FONT}`;
+  ctx.fillText(data.name || '', M, y, tw);
+  y += 54;
+  ctx.fillStyle = '#6b6257'; ctx.font = `500 32px ${FONT}`;
+  for (const line of wrap(ctx, data.info, tw, 2)) { ctx.fillText(line, M, y); y += 42; }
+  if (data.region) { ctx.fillStyle = '#b3261e'; ctx.font = `700 30px ${FONT}`; ctx.fillText(`📍 ${data.region}`, M, y); y += 42; }
+
+  const section = (label, color, text, lines) => {
+    if (!text) return;
+    y += 14;
+    ctx.fillStyle = color; ctx.font = `800 26px ${FONT}`;
+    ctx.fillText(label, M, y); y += 40;
+    ctx.fillStyle = '#3d362e'; ctx.font = `500 30px ${FONT}`;
+    for (const line of wrap(ctx, text, y < qy + qSize + 50 ? tw : W - 2 * M, lines)) {
+      if (y > H - 135) break; // 電話の帯に重ならないように
+      ctx.fillText(line, M, y); y += 40;
+    }
+  };
+  section(t('posterLostLabel'), '#b3261e', data.message, 3);
+  section(t('posterFeatLabel'), '#2f6b4f', data.features, 3);
+
+  // 電話（いちばん下）
+  if (data.phone) {
+    const by = H - 110;
+    ctx.fillStyle = '#2f6b4f'; ctx.beginPath(); ctx.roundRect(M, by, W - 2 * M, 84, 42); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 46px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`☎ ${data.phone}`, W / 2, by + 44, W - 2 * M - 40);
+  }
   return c;
 }
 
 // 作った画像を全画面で見せて、保存・共有できるようにする
 export async function openPoster(data) {
   const canvas = await drawPoster(data);
-  const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.9));
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.92));
   const url = URL.createObjectURL(blob);
   const file = new File([blob], `${data.name || 'poster'}.jpg`, { type: 'image/jpeg' });
   const close = el('button', { type: 'button', class: 'v-close', 'aria-label': 'close' }, '×');

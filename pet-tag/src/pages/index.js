@@ -39,3 +39,9 @@ if (lostBox) {
     m.showPushInfo(),
   ])).catch((e) => console.error(e));
 }
+
+// ログイン中なら、登録中の子を表示（ログインしていなければ何もしない）
+const heroBtns = document.querySelector('.hero-btns');
+if (heroBtns) {
+  import('../myhero.js').then((m) => m.showMyPets(heroBtns)).catch((e) => console.error(e));
+}

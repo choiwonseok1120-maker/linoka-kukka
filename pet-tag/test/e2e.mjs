@@ -86,16 +86,21 @@ await owner.getByText('トップページの「いま探している子たち」
 await owner.getByRole('button', { name: '🖼 迷子チラシ画像を作る' }).click();
 await owner.locator('.poster-pop img').waitFor();
 const posterW = await owner.locator('.poster-pop img').evaluate((i) => i.decode().then(() => i.naturalWidth));
-assert.equal(posterW, 1080);
+assert.equal(posterW, 1200);
 await shot(owner, '1b-poster');
 await owner.locator('.poster-pop .v-close').click();
+// トップ：ログイン中なら登録中の子と「もう1匹登録する」
+await owner.goto(`${BASE}/`);
+await owner.getByText('登録中の子（1）').waitFor();
+await owner.locator('.my-pet', { hasText: 'モカ' }).waitFor();
+await owner.getByRole('link', { name: '＋ もう1匹登録する' }).waitFor();
 const top = await newPage();
 await top.goto(`${BASE}/`);
 await top.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
 await top.locator('#lost-list .lost-card').first().click();
 await top.waitForURL(/\/t\/TESTTAG2$/);
 await top.getByRole('button', { name: '📤 この子の情報をシェア' }).waitFor();
-step('迷子チラシ画像（1080px）・トップに掲載・公開ページにシェアボタン');
+step('迷子チラシ画像（A4・1200px）・トップに掲載・公開ページにシェアボタン');
 
 // 3b-3. 住んでいる地域を選ぶと、同じ地域の迷子がマイページに出る
 await owner.goto(`${BASE}/mypage`);

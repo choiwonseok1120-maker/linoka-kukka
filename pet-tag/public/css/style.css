@@ -258,3 +258,11 @@ select.region{width:100%;margin:6px 0 10px}
 .cel-card h2{margin:8px 0;color:#2f6b4f}
 .confetti{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall 3s linear infinite;z-index:1}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* トップ：登録中の子 */
+.my-pets-h{font-weight:800;margin:4px 0 8px;color:#2f6b4f}
+.my-pets{display:grid;gap:8px;margin-bottom:12px}
+.my-pet{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 12px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(80,60,30,.10);text-align:left}
+.my-pet img,.mp-noimg{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none;background:#eee6da;display:grid;place-items:center;font-size:24px}
+.my-pet>div{flex:1;min-width:0}
+.my-pet b{display:block;font-size:17px}
+.mp-ok{font-size:12px;color:#2f6b4f;font-weight:700;white-space:nowrap}

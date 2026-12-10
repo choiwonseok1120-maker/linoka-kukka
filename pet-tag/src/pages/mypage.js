@@ -31,7 +31,7 @@ async function start() {
         el('div', { class: 'row' },
           el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
           el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage'))),
-        lostSwitch(o.id, d, first)));
+        lostSwitch(o.id, d)));
   }));
   main.replaceChildren(
     el('h1', {}, t('mypage')),
@@ -104,7 +104,7 @@ async function nearbyBox(user) {
 }
 
 // 迷子モード：登録・プロフィール保存のあとで、ここから切り替える
-function lostSwitch(tagId, d, photo) {
+function lostSwitch(tagId, d) {
   const box = el('div', { class: 'lost-switch' });
   if (!d) { box.append(el('p', { class: 'small' }, t('lostNeedProfile'))); return box; }
   const msg = el('div');
@@ -124,10 +124,18 @@ function lostSwitch(tagId, d, photo) {
       box.className = 'lost-switch on';
       const url = `${location.origin}/t/${tagId}`;
       const poster = el('button', { type: 'button' }, `🖼 ${t('posterBtn')}`);
-      poster.addEventListener('click', () => openPoster({
-        name: d.name, info: [d.breed || d.species, d.area].filter(Boolean).join(' · '),
-        message: d.lostMessage, phone: d.phone, photo, url,
-      }));
+      poster.addEventListener('click', async () => {
+        poster.disabled = true;
+        const photos = await Promise.all((d.photos || []).slice(0, 5).map(async (id) => photoSrc(await getDoc(doc(db, 'photos', id)).catch(() => null))));
+        await openPoster({
+          name: d.name,
+          info: [d.species, d.breed, d.sex, d.birthday].filter(Boolean).join(' · '),
+          region: [regionName(d.lostRegion), d.area].filter(Boolean).join(' · '),
+          message: d.lostMessage,
+          features: [d.personality, d.medical && `⚠ ${d.medical}`].filter(Boolean).join('\n'),
+          phone: d.phone, photos: photos.filter(Boolean), url,
+        }).finally(() => { poster.disabled = false; });
+      });
       box.replaceChildren(
         el('strong', {}, `🚨 ${t('lostOnNow')}`),
         d.lostMessage ? el('p', {}, d.lostMessage) : null,
