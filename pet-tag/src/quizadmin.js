@@ -49,7 +49,7 @@ export function quizAdmin(db) {
     list.replaceChildren(...snap.docs.map((d) => {
       const q = d.data();
       const row = el('button', { type: 'button', class: `qa-row${q.on === false ? ' off' : ''}` },
-        el('span', { class: 'qa-no' }, d.id.replace(/^q0*/, '')), el('span', {}, LV[q.lv] || ''), el('span', {}, q.emoji || (q.img ? '🖼' : '')),
+        el('span', { class: 'qa-no' }, d.id.replace(/^q0*/, '')), el('span', {}, LV[q.lv] || ''), el('span', {}, q.img || q.art ? '🖼' : q.emoji || ''),
         el('span', { class: 'qa-text' }, L(q.q)));
       row.addEventListener('click', () => edit(d.id, q));
       return row;
@@ -120,6 +120,7 @@ export function quizAdmin(db) {
       const data = { lv: +lv.value, q: read(qq), o, a, w: read(ww), on: on.checked, updatedAt: serverTimestamp() };
       if (emoji.value.trim()) data.emoji = emoji.value.trim();
       if (img) data.img = img;
+      if (q.art && !img) data.art = q.art; // 用意された挿絵はそのまま残す（写真を載せたら写真が優先）
       if (!Object.keys(data.q).length || o.some((x) => !Object.keys(x).length)) return showMessage(fmMsg, t('qaNeedText'));
       if (!a.length || a.length >= o.length) return showMessage(fmMsg, t('qaNeedRight'));
       save.disabled = true;

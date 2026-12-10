@@ -19,5 +19,8 @@ await build({
 import { copyFileSync, existsSync } from 'node:fs';
 if (existsSync('functions')) copyFileSync('src/regiondata.js', 'functions/regiondata.js');
 
+// 地図（Leaflet）の見た目
+copyFileSync('node_modules/leaflet/dist/leaflet.css', 'public/css/leaflet.css');
+
 // プッシュ通知の Service Worker（ページと別に1ファイル）
 await build({ entryPoints: ['src/sw.js'], outfile: 'public/sw.js', bundle: true, minify: true, format: 'iife', logLevel: 'warning' });

@@ -10,7 +10,8 @@
     "deploy": "node build.mjs && firebase deploy"
   },
   "dependencies": {
-    "firebase": "^12.19.0"
+    "firebase": "^12.19.0",
+    "leaflet": "1.9"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

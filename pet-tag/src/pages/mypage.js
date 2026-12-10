@@ -5,6 +5,7 @@ import {
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t, txt, param } from '../app.js';
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
+import { placePicker, hasGeo } from '../geo.js';
 import { regionSelect, regionName } from '../regions.js';
 import { pushBox, updatePushRegion } from '../push.js';
 
@@ -127,6 +128,28 @@ function lostSwitch(tagId, d) {
       });
       box.className = 'lost-switch on';
       const url = `${location.origin}/t/${tagId}`;
+      const fixPlace = () => {
+        const b = el('button', { type: 'button', class: 'geo-fix' }, hasGeo(d) ? `📍 ${t('geoFix')}` : `📍 ${t('geoAdd')}`);
+        const w = el('div', {}, hasGeo(d) ? el('p', { class: 'small' }, `✓ ${t('geoSaved')}`) : null, b);
+        b.addEventListener('click', () => {
+          const pl = el('input', { maxlength: 100, placeholder: t('lostPlacePh') });
+          pl.value = d.lostPlace || '';
+          const pick = placePicker({ lat: d.lostLat, lng: d.lostLng, hint: d.lostPlace ? `${d.lostPlace} ${regionName(d.lostRegion)}` : regionName(d.lostRegion), onName: (n) => { if (!pl.value.trim()) pl.value = n; } });
+          const save = el('button', { type: 'button', class: 'primary' }, t('geoSaveBtn'));
+          save.addEventListener('click', async () => {
+            save.disabled = true;
+            const g = pick.value();
+            const v = pl.value.trim();
+            try {
+              await updateDoc(ref, { lostPlace: v || deleteField(), lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(), updatedAt: serverTimestamp() });
+              Object.assign(d, { lostPlace: v, lostLat: g?.lat, lostLng: g?.lng });
+              draw();
+            } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); save.disabled = false; }
+          });
+          w.replaceChildren(el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), pick.box), el('label', {}, t('lostPlace'), pl), save);
+        });
+        return w;
+      };
       const poster = el('button', { type: 'button' }, `🖼 ${t('posterBtn')}`);
       poster.addEventListener('click', async () => {
         poster.disabled = true;
@@ -144,6 +167,7 @@ function lostSwitch(tagId, d) {
         el('strong', {}, `🚨 ${t('lostOnNow')}`),
         txt(d.lostMessage) ? el('p', {}, txt(d.lostMessage)) : null,
         d.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${d.lostPlace}`) : null,
+        fixPlace(),
         d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
         d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
         el('div', { class: 'row' }, shareButton({ url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }), poster),
@@ -156,6 +180,7 @@ function lostSwitch(tagId, d) {
         const region = regionSelect(d.lostRegion || myRegion, { emptyLabel: t('regionPick') });
         const place = el('input', { maxlength: 100, placeholder: t('lostPlacePh') });
         place.value = d.lostPlace || '';
+        const pick = placePicker({ lat: d.lostLat, lng: d.lostLng, hint: regionName(region.value), onName: (n) => { if (!place.value.trim()) place.value = n; } });
         const pub = el('input', { type: 'checkbox' });
         pub.checked = true;
         const go = el('button', { type: 'button', class: 'danger' }, t('lostOnGo'));
@@ -163,16 +188,19 @@ function lostSwitch(tagId, d) {
           go.disabled = true;
           const v = text.value.trim();
           const pl = place.value.trim();
+          const g = pick.value();
           try {
             await updateDoc(ref, {
               lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(), lostPlace: pl || deleteField(),
+              lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(),
               reunited: false, foundAt: deleteField(), updatedAt: serverTimestamp(),
             });
-            Object.assign(d, { lost: true, lostPublic: pub.checked, lostRegion: region.value, lostMessage: v, lostPlace: pl });
+            Object.assign(d, { lost: true, lostPublic: pub.checked, lostRegion: region.value, lostMessage: v, lostPlace: pl, lostLat: g?.lat, lostLng: g?.lng });
             draw();
           } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); go.disabled = false; }
         });
-        box.replaceChildren(el('label', {}, t('lostWhere'), region), el('label', {}, t('lostPlace'), place), el('label', {}, t('lostWhat'), text),
+        box.replaceChildren(el('label', {}, t('lostWhere'), region), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), el('p', { class: 'small' }, t('geoWhy')), pick.box),
+          el('label', {}, t('lostPlace'), place), el('label', {}, t('lostWhat'), text),
           el('label', { class: 'check' }, pub, t('lostPublicCheck')), go, msg);
       });
       box.className = 'lost-switch';

@@ -1,5 +1,6 @@
 // 公開プロフィール：/t/{タグ番号}（QR を読み取ると開く画面）
 // 見つけた人が開く画面なので、軽量版のデータベース読み込み（firestore/lite）を使う
+import { hasGeo, showPin, gmapUrl } from '../geo.js';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, addDoc, collection, serverTimestamp,
 } from 'firebase/firestore/lite';
@@ -23,6 +24,14 @@ function lineUrl(v) {
 const mapUrl = (lat, lng) => `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
 
 // 見つけた人が「いまの場所」を飼い主に送る
+// 保護者がピンを立てた「いなくなった場所」
+function seenMap(p) {
+  const node = el('div', { class: 'geo-seen' });
+  setTimeout(() => showPin(node, p.lostLat, p.lostLng).catch(console.error), 0);
+  return el('div', { class: 'geo-seen-box' }, el('b', {}, `🗺 ${t('geoSeen')}`), node,
+    el('a', { class: 'btn block', href: gmapUrl(p.lostLat, p.lostLng), target: '_blank', rel: 'noopener' }, `🧭 ${t('geoOpen')}`));
+}
+
 function locationBox(p) {
   const note = el('textarea', { name: 'note', maxlength: 300, rows: 2, placeholder: t('locNotePh') });
   const send = el('button', { type: 'button', class: 'primary loc-btn' }, `📍 ${t('locSend')}`);
@@ -96,6 +105,7 @@ function render(p) {
       el('strong', {}, t('lostTitle')),
       el('p', {}, txt(p.lostMessage) || t('lostDefault')),
       p.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${p.lostPlace}`) : null,
+      hasGeo(p) ? seenMap(p) : null,
       contacts.length ? el('div', { class: 'lost-contact' }, ...contacts.map((c) => c.cloneNode(true)))
         : el('p', { class: 'small' }, t('noContactHint'))) : null,
     photos.length ? gallery(photos) : null,

@@ -2,7 +2,7 @@
 // - 관리자 페이지에서 고친 문서는 덮어쓰지 않는다 (자동으로 넣은 문서만 새 버전으로 바꾼다)
 // - config/quiz.seed 가 SEED_VERSION 이상이면 아무것도 하지 않는다
 // - 3문제씩 묶음(블록)으로 섞어서, 매일 보이는 6문제(연속 2블록)에 어려운 문제(lv3)가 1~2개 들어가게 한다
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -24,14 +24,26 @@ function shuffle(arr, r) {
   return arr;
 }
 
+// 문제 그림: quiz/art.json { "08-care:6": "jump" } → public/img/quiz/jump.webp 가 있을 때만 붙인다
+const ART_DIR = join(DIR, '..', 'public', 'img', 'quiz');
+function loadArt() {
+  const f = join(DIR, 'art.json');
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
+}
+
 export function loadQuestions() {
   const out = [];
+  const art = loadArt();
   for (const f of readdirSync(DIR).filter((f) => f.endsWith('.jsonl')).sort()) {
-    for (const line of readFileSync(join(DIR, f), 'utf8').split('\n')) {
-      if (!line.trim()) continue;
+    const lines = readFileSync(join(DIR, f), 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      if (!line.trim()) return;
       const [lv, emoji, q, o, a, w] = JSON.parse(line);
-      out.push({ lv, emoji, q: tri(q), o: o.map(tri), a, w: tri(w), on: true, funny: f.includes('funny') });
-    }
+      const x = { lv, emoji, q: tri(q), o: o.map(tri), a, w: tri(w), on: true, funny: f.includes('funny') };
+      const id = art[`${f.replace('.jsonl', '')}:${i + 1}`];
+      if (id && existsSync(join(ART_DIR, `${id}.webp`))) x.art = id;
+      out.push(x);
+    });
   }
   return out;
 }
@@ -86,7 +98,12 @@ export async function seedQuiz(db, FieldValue, log = console.log) {
   for (let i = 0; i < refs.length; i += 400) {
     const b = db.batch();
     for (let k = i; k < Math.min(i + 400, refs.length); k++) {
-      if (!auto(snapsAll[k])) { kept++; continue; }
+      if (!auto(snapsAll[k])) {
+        kept++;
+        // 관리자가 고친 문제도 그림만은 붙인다 (그림이 아직 없을 때)
+        if (qs[k].art && !snapsAll[k].data().art && !snapsAll[k].data().img) b.set(refs[k], { art: qs[k].art }, { merge: true });
+        continue;
+      }
       b.set(refs[k], { ...qs[k], seed: SEED_VERSION, updatedAt: FieldValue.serverTimestamp() });
       wrote++;
     }

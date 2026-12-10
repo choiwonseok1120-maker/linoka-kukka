@@ -414,3 +414,23 @@ body.no-scroll{overflow:hidden}
 .sh-dots i{width:7px;height:7px;border-radius:50%;background:#d8cfc0}
 .sh-dots i.on{background:#4a6b24;width:18px;border-radius:4px}
 .ms-card button.primary{width:100%}
+/* 地図のピン（Leaflet） */
+.geo-pick{display:grid;gap:8px}
+.geo-field{display:grid;gap:4px;background:#fff7ee;border:2px solid #f1b0a8;border-radius:16px;padding:12px;margin:4px 0 10px;color:#3b2f22}
+.geo-bar{display:flex;gap:6px}.geo-bar input{flex:1;min-width:0}
+.geo-results{display:grid;gap:4px}
+.geo-r{display:grid;text-align:left;gap:2px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #e5dccd;font-weight:400}
+.geo-r .small{opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.geo-map{height:260px;border-radius:14px;overflow:hidden;background:#e9e4da;z-index:0}
+.geo-big{height:360px;border-radius:18px;overflow:hidden;background:#e9e4da;margin:8px 0 4px;z-index:0}
+.geo-big[hidden]{display:none}
+.geo-seen-box{display:grid;gap:8px;margin:10px 0}
+.geo-seen{height:200px;border-radius:14px;overflow:hidden;background:#e9e4da;z-index:0;border:3px solid #fff}
+.geo-pin{background:none;border:0}
+.geo-pin>span{font-size:30px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.geo-pin .gp{width:46px;height:46px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#c0392b;padding:3px;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.geo-pin .gp.rough{background:#e09a3a;opacity:.85}
+.geo-pin .gp img{width:100%;height:100%;border-radius:50%;object-fit:cover;transform:rotate(45deg);display:block;background:#fff}
+.geo-pop{display:grid;gap:4px;min-width:150px}
+.linkish{background:none;border:0;text-decoration:underline;color:inherit;min-height:0;padding:4px}
+.geo-fix{margin:6px 0}

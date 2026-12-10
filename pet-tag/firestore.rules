@@ -37,11 +37,11 @@ service cloud.firestore {
     }
 
     function validQuiz(d) {
-      return d.keys().hasOnly(['lv', 'emoji', 'img', 'q', 'o', 'a', 'w', 'on', 'updatedAt'])
+      return d.keys().hasOnly(['lv', 'emoji', 'img', 'art', 'q', 'o', 'a', 'w', 'on', 'updatedAt'])
         && d.lv is int && d.lv >= 1 && d.lv <= 3
         && d.q is map && d.o is list && d.o.size() >= 2 && d.o.size() <= 6
         && d.a is list && d.a.size() >= 1 && d.a.size() < d.o.size()
-        && optStr(d, 'emoji', 20) && optStr(d, 'img', 40)
+        && optStr(d, 'emoji', 20) && optStr(d, 'img', 40) && optStr(d, 'art', 40)
         && (!('w' in d) || d.w is map)
         && (!('on' in d) || d.on is bool);
     }
@@ -51,7 +51,7 @@ service cloud.firestore {
           'name', 'species', 'breed', 'sex', 'birthday', 'area', 'ownerName',
           'likes', 'personality', 'medical', 'vet', 'microchip',
           'phone', 'line', 'email', 'letter',
-          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'reunited', 'foundAt', 'photos', 'updatedAt'])
+          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'lostLat', 'lostLng', 'reunited', 'foundAt', 'photos', 'updatedAt'])
         && str(d.name, 40)
         && optStr(d, 'species', 20)
         && optStr(d, 'breed', 60)
@@ -73,6 +73,8 @@ service cloud.firestore {
         && (!('lostPublic' in d) || d.lostPublic is bool)
         && optStr(d, 'lostRegion', 10)
         && optStr(d, 'lostPlace', 100)
+        && (!('lostLat' in d) || (d.lostLat is number && d.lostLat >= -90 && d.lostLat <= 90))
+        && (!('lostLng' in d) || (d.lostLng is number && d.lostLng >= -180 && d.lostLng <= 180))
         && (!('reunited' in d) || d.reunited is bool)
         && (!('foundAt' in d) || d.foundAt is timestamp)
         && d.photos is list && d.photos.size() <= 5

@@ -4,6 +4,7 @@ import { el, t, lang } from '../core.js';
 import { regionSelect, regionName } from '../regions.js';
 import { JP, KR } from '../regiondata.js';
 import { lostProfiles, firstPhoto } from '../lostlist.js';
+import { baseMap, pinIcon, hasGeo, gmapUrl, searchPlace, round } from '../geo.js';
 
 const box = document.querySelector('#map-app');
 // 探す言葉は、その地域の国の言葉にする（日本の地域なら日本語、韓国なら韓国語）
@@ -18,7 +19,12 @@ const idxFor = (code) => (code.startsWith('JP') ? 0 : code.startsWith('KR') ? 1 
 
 const frame = el('iframe', { class: 'map-frame', title: 'Google Maps', loading: 'lazy', referrerpolicy: 'no-referrer-when-downgrade' });
 const openLink = el('a', { class: 'small', target: '_blank', rel: 'noopener' }, t('mapOpen'));
+// 迷子は OpenStreetMap にピン（写真）で。病院などは Google マップの検索
+const big = el('div', { class: 'geo-big' });
+let lmap, L, layer;
+const pins = new Map();
 const show = (q) => {
+  frame.hidden = false; big.hidden = true;
   frame.src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&hl=${lang}&z=13&output=embed`;
   openLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 };
@@ -46,20 +52,53 @@ function draw() {
     hint.textContent = code ? t('mapNoLost', { region: regionName(code) }) : t('lostNone');
     return show(place || t('mapHome'));
   }
-  hint.textContent = t('mapLostHint');
-  const pick = (p) => show([p.lostPlace, placeOf(p) || place].filter(Boolean).join(' ') || t('mapHome'));
+  hint.textContent = t('mapPinHint');
+  frame.hidden = true; big.hidden = false;
+  if (!lmap) return;
+  lmap.invalidateSize();
+  layer.clearLayers(); pins.clear();
+  const textOf = (p) => [p.lostPlace, placeOf(p)].filter(Boolean).join(' ');
+  // ピンのない子は、書いてある場所の名前で大まかに（押したときだけ探す）
+  const pinFor = async (d) => {
+    if (pins.has(d.id)) return pins.get(d.id);
+    const p = d.data();
+    let at = hasGeo(p) ? [p.lostLat, p.lostLng] : null;
+    if (!at && textOf(p)) at = await searchPlace(textOf(p)).then((r) => r[0] && [r[0].lat, r[0].lng]).catch(() => null);
+    if (!at) return null;
+    const img = el('img', { alt: '' });
+    firstPhoto(p, img);
+    const m = L.marker(at, { icon: pinIcon(L, el('div', { class: hasGeo(p) ? 'gp' : 'gp rough' }, img)) }).addTo(layer);
+    m.bindPopup(el('div', { class: 'geo-pop' }, el('b', {}, p.name), el('span', { class: 'small' }, `📍 ${[regionName(p.lostRegion), p.lostPlace].filter(Boolean).join(' · ') || t('mapNoPlace')}`),
+      el('a', { href: `/t/${d.id}` }, `${t('mapProfile')} →`)));
+    pins.set(d.id, m);
+    return m;
+  };
+  const pick = async (d, scroll = true) => {
+    if (scroll) big.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const m = await pinFor(d);
+    const p = d.data();
+    if (m) { lmap.setView(m.getLatLng(), hasGeo(p) ? 16 : 14); m.openPopup(); }
+    openLink.href = hasGeo(p) ? gmapUrl(p.lostLat, p.lostLng) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(textOf(p) || place || t('mapHome'))}`;
+  };
+  const exact = here.filter((d) => hasGeo(d.data()));
+  Promise.all(exact.map(pinFor)).then((ms) => {
+    const ok = ms.filter(Boolean);
+    if (ok.length > 1) lmap.fitBounds(L.featureGroup(ok).getBounds().pad(0.2), { maxZoom: 15 });
+    else if (ok.length) lmap.setView(ok[0].getLatLng(), 15);
+    if (ok.length) { const g = ok[0].getLatLng(); openLink.href = gmapUrl(round(g.lat), round(g.lng)); }
+    else pick(here[0], false);
+  });
   for (const d of here) {
     const p = d.data();
     const img = el('img', { alt: '', loading: 'lazy' });
     firstPhoto(p, img);
     const btn = el('button', { type: 'button' }, `📍 ${t('mapShow')}`);
-    btn.addEventListener('click', () => { pick(p); frame.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    btn.addEventListener('click', () => pick(d));
     lostBox.append(el('div', { class: 'lost-card' }, el('div', { class: 'lc-img' }, img),
       el('div', { class: 'lc-body' }, el('b', {}, p.name),
         el('span', { class: 'small' }, `📍 ${[regionName(p.lostRegion), p.lostPlace].filter(Boolean).join(' · ') || t('mapNoPlace')}`),
         el('div', { class: 'row' }, btn, el('a', { class: 'btn', href: `/t/${d.id}` }, t('mapProfile'))))));
   }
-  pick(here[0].data());
 }
 
 for (const [k, icon] of [['lost', '🐾'], ['hospital', '🏥'], ['night', '🌙'], ['shelter', '🏫'], ['park', '🌳']]) {
@@ -68,5 +107,8 @@ for (const [k, icon] of [['lost', '🐾'], ['hospital', '🏥'], ['night', '🌙
   chips.append(c);
 }
 region.addEventListener('change', draw);
-box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, openLink, lostBox);
+box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, big, openLink, lostBox);
+L = (await import('leaflet')).default;
+lmap = await baseMap(big, { center: lang === 'ko' ? [37.55, 126.99] : [35.68, 139.76], zoom: 11 });
+layer = L.layerGroup().addTo(lmap);
 draw();

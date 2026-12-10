@@ -98,8 +98,14 @@ await owner.getByRole('button', { name: '🚨 迷子モードをオンにする'
 await owner.locator('.lost-switch select.region').selectOption('JP-13');
 await owner.fill('.lost-switch textarea', '駒沢公園の近くではぐれました');
 await owner.fill('.lost-switch input:not([type])', '駒沢オリンピック公園');
+// 地図をタップしてピンを立てる（いなくなった正確な場所）
+await owner.locator('.lost-switch .geo-map.leaflet-container').waitFor();
+await owner.locator('.lost-switch .geo-map').click();
+await owner.locator('.lost-switch .geo-map .geo-pin').waitFor();
+await owner.getByText('ピンの場所を保存します').waitFor();
 await owner.getByRole('button', { name: 'オンにする（公開ページに大きく表示）' }).click();
 await owner.getByText('迷子モード オン：公開ページの一番上に表示中').waitFor();
+await owner.getByText('地図にピンの場所が出ています').waitFor();
 await owner.goto(`${BASE}/edit?t=${TAG}`);
 await owner.fill('input[name=breed]', 'トイプードル');
 await owner.getByRole('button', { name: '保存する' }).click();
@@ -150,8 +156,12 @@ await owner.goto(`${BASE}/map`);
 // 最初は「全体を見る」：迷子の子がすぐ出て、地図にその場所が出る
 assert.equal(await owner.locator('select.region').inputValue(), '');
 await owner.locator('.map-lost .lost-card', { hasText: 'モカ' }).waitFor();
-assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /^https:\/\/www\.google\.com\/maps\?q=.*%E9%A7%92%E6%B2%A2.*output=embed/);
-assert.ok(await owner.locator('iframe.map-frame').isVisible());
+// 迷子はピン（写真）で地図に出る。Google マップで開くリンクは座標
+await owner.locator('.geo-big .geo-pin .gp img[src^="blob:"]').waitFor();
+assert.ok(!(await owner.locator('iframe.map-frame').isVisible()));
+await owner.locator('.map-lost .lost-card', { hasText: 'モカ' }).getByRole('button', { name: '📍 地図で見る' }).click();
+await owner.locator('.geo-pop', { hasText: 'モカ' }).waitFor();
+assert.match(await owner.getByRole('link', { name: /Google マップで開く/ }).first().getAttribute('href'), /query=-?\d+\.\d+,-?\d+\.\d+$/);
 await owner.locator('select.region').selectOption('JP-13');
 await owner.locator('.map-lost .lost-card', { hasText: 'モカ' }).waitFor();
 await owner.getByRole('button', { name: '🏥 動物病院' }).click();
@@ -242,6 +252,8 @@ const finder = await newPage();
 await finder.goto(`${BASE}/t/${TAG}`);
 await finder.getByRole('heading', { name: 'モカ' }).waitFor();
 await finder.getByText('迷子になっています').waitFor();
+await finder.locator('.lost .geo-seen .geo-pin').waitFor();
+assert.match(await finder.getByRole('link', { name: /Google マップで開く・道案内/ }).getAttribute('href'), /query=-?\d+\.\d+,-?\d+\.\d+$/);
 const tel = await finder.getByRole('link', { name: /電話する/ }).first().getAttribute('href');
 assert.equal(tel, 'tel:09012345678');
 await finder.waitForFunction(() => [...document.querySelectorAll('.gallery img')].every((i) => i.src));

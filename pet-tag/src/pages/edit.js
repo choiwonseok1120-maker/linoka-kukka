@@ -179,7 +179,7 @@ async function start() {
       // 迷子モードはマイページで切り替える。いまの状態をそのまま残す
       const cur = (await getDoc(doc(db, 'profiles', tagId)).catch(() => null))?.data() || {};
       const data = { photos: ids, lost: !!cur.lost, updatedAt: serverTimestamp() };
-      for (const k of ['lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'reunited', 'foundAt']) if (k in cur) data[k] = cur[k];
+      for (const k of ['lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'lostLat', 'lostLng', 'reunited', 'foundAt']) if (k in cur) data[k] = cur[k];
       for (const k of Object.keys(inputs)) {
         const v = inputs[k].value.trim();
         if (v) data[k] = v;

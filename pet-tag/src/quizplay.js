@@ -7,6 +7,10 @@ const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
 export function picture(db, q) {
   const box = el('div', { class: 'qz-pic' }, q.emoji ? el('span', { class: 'qz-emoji' }, q.emoji) : null);
+  if (q.art && !q.img) {
+    const im = el('img', { src: `/img/quiz/${q.art}.webp`, alt: '' });
+    im.addEventListener('load', () => box.replaceChildren(im));
+  }
   if (q.img) quizImage(db, q.img).then((src) => { if (src) box.replaceChildren(el('img', { src, alt: '' })); });
   if (!q.emoji && !q.img) box.hidden = true;
   return box;

@@ -1,0 +1,108 @@
+// 地図（OpenStreetMap + Leaflet）：迷子の場所をピンで決める・見せる
+import { el, t, lang } from './core.js';
+
+let L;
+async function leaflet() {
+  if (L) return L;
+  if (!document.querySelector('link[href="/css/leaflet.css"]')) document.head.append(el('link', { rel: 'stylesheet', href: '/css/leaflet.css' }));
+  L = (await import('leaflet')).default;
+  return L;
+}
+
+// 小数5桁 ≒ 1m。それ以上は意味がないので丸める
+export const round = (v) => Math.round(v * 1e5) / 1e5;
+export const hasGeo = (p) => typeof p?.lostLat === 'number' && typeof p?.lostLng === 'number';
+export const gmapUrl = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+export async function baseMap(node, { center = [35.681, 139.767], zoom = 12, still = false } = {}) {
+  const L = await leaflet();
+  const map = L.map(node, { center, zoom, zoomControl: !still, dragging: !still, scrollWheelZoom: false, tap: !still, doubleClickZoom: !still, touchZoom: !still, attributionControl: true });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+  }).addTo(map);
+  setTimeout(() => map.invalidateSize(), 50);
+  return map;
+}
+
+export const pinIcon = (L, img) => L.divIcon({
+  className: 'geo-pin', html: img || '<span>📍</span>', iconSize: img ? [46, 46] : [34, 34], iconAnchor: img ? [23, 46] : [17, 32],
+});
+
+// 場所の名前で探す（OpenStreetMap の Nominatim）。押したときだけ1回
+export async function searchPlace(q) {
+  const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=${lang}&q=${encodeURIComponent(q)}`;
+  const r = await fetch(u, { headers: { Accept: 'application/json' } });
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).map((x) => ({ lat: +x.lat, lng: +x.lon, name: x.name || x.display_name.split(',')[0], full: x.display_name }));
+}
+
+// ピンを決める部品。value() → {lat,lng} か null。onName(name) は検索で選んだ場所の名前
+export function placePicker({ lat, lng, hint = '', onName } = {}) {
+  let pos = typeof lat === 'number' ? { lat, lng } : null;
+  let map, marker;
+  const node = el('div', { class: 'geo-map' });
+  const status = el('p', { class: 'small geo-status' }, pos ? `✓ ${t('geoSet')}` : t('geoNone'));
+  const q = el('input', { type: 'search', maxlength: 100, placeholder: t('geoSearchPh'), enterkeyhint: 'search' });
+  const go = el('button', { type: 'button' }, `🔍 ${t('geoSearch')}`);
+  const here = el('button', { type: 'button' }, `🎯 ${t('geoHere')}`);
+  const clear = el('button', { type: 'button', class: 'linkish' }, t('geoClear'));
+  const list = el('div', { class: 'geo-results' });
+
+  const set = (p, zoom) => {
+    pos = { lat: round(p.lat), lng: round(p.lng) };
+    if (!map) return;
+    if (!marker) {
+      marker = L.marker([pos.lat, pos.lng], { draggable: true, icon: pinIcon(L) }).addTo(map);
+      marker.on('dragend', () => { const g = marker.getLatLng(); pos = { lat: round(g.lat), lng: round(g.lng) }; });
+    } else marker.setLatLng([pos.lat, pos.lng]);
+    if (zoom) map.setView([pos.lat, pos.lng], Math.max(map.getZoom(), zoom));
+    status.textContent = `✓ ${t('geoSet')}`;
+    clear.hidden = false;
+  };
+  const find = async () => {
+    const s = q.value.trim() || hint;
+    if (!s) return q.focus();
+    go.disabled = true;
+    list.replaceChildren(el('p', { class: 'small' }, '…'));
+    try {
+      const rs = await searchPlace(s);
+      list.replaceChildren(...(rs.length ? rs.map((r) => {
+        const b = el('button', { type: 'button', class: 'geo-r' }, el('b', {}, r.name), el('span', { class: 'small' }, r.full));
+        b.addEventListener('click', () => { set(r, 17); list.replaceChildren(); onName?.(r.name); });
+        return b;
+      }) : [el('p', { class: 'small' }, t('geoNoResult'))]));
+    } catch { list.replaceChildren(el('p', { class: 'small' }, t('geoFail'))); }
+    go.disabled = false;
+  };
+  go.addEventListener('click', find);
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); find(); } });
+  here.addEventListener('click', () => {
+    if (!navigator.geolocation) return;
+    here.disabled = true;
+    navigator.geolocation.getCurrentPosition((g) => { set({ lat: g.coords.latitude, lng: g.coords.longitude }, 17); here.disabled = false; },
+      () => { status.textContent = t('geoDenied'); here.disabled = false; }, { enableHighAccuracy: true, timeout: 15000 });
+  });
+  clear.hidden = !pos;
+  clear.addEventListener('click', () => { pos = null; marker?.remove(); marker = null; clear.hidden = true; status.textContent = t('geoNone'); });
+
+  (async () => {
+    let center = pos ? [pos.lat, pos.lng] : null;
+    if (!center && hint) center = await searchPlace(hint).then((r) => r[0] && [r[0].lat, r[0].lng]).catch(() => null);
+    map = await baseMap(node, { center: center || undefined, zoom: pos ? 16 : center ? 12 : 11 });
+    if (pos) set(pos);
+    map.on('click', (e) => set(e.latlng));
+  })();
+
+  const box = el('div', { class: 'geo-pick' },
+    el('div', { class: 'geo-bar' }, q, go), list,
+    el('div', { class: 'row' }, here, clear),
+    node, el('p', { class: 'small' }, t('geoHelp')), status);
+  return { box, value: () => pos };
+}
+
+// 見るだけの小さな地図（ピン1つ）
+export async function showPin(node, lat, lng, img) {
+  const map = await baseMap(node, { center: [lat, lng], zoom: 16 });
+  L.marker([lat, lng], { icon: pinIcon(L, img) }).addTo(map);
+  return map;
+}
