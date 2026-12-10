@@ -92,6 +92,7 @@ function render(p) {
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),
       el('p', {}, p.lostMessage || t('lostDefault')),
+      p.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${p.lostPlace}`) : null,
       shareButton({ url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, 'on-red')) : null,
     photos.length ? gallery(photos) : null,
     el('h1', { class: 'pet-name' }, p.name),

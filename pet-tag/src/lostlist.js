@@ -22,6 +22,7 @@ export async function showPushInfo() {
 // 再会できた子たち（30日以内）
 export async function showReunited(box) {
   init();
+  if (!box) return;
   const snap = await getDocs(query(collection(db, 'profiles'), where('reunited', '==', true), where('lostPublic', '==', true), limit(30)));
   const docs = snap.docs.filter((d) => Date.now() - (d.data().foundAt?.toMillis?.() || 0) < 30 * 864e5)
     .sort((a, b) => b.data().foundAt.toMillis() - a.data().foundAt.toMillis());
@@ -39,10 +40,21 @@ export async function showReunited(box) {
   box.hidden = false;
 }
 
-export async function showLostList(box) {
+export async function lostProfiles(n = 30) {
   init();
-  const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), limit(30)));
-  if (snap.empty) return;
+  const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), limit(n)));
+  return snap.docs.sort((a, b) => (b.data().updatedAt?.toMillis?.() || 0) - (a.data().updatedAt?.toMillis?.() || 0));
+}
+
+export function firstPhoto(p, img) {
+  init();
+  if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((s) => { img.src = photoSrc(s); }).catch(() => {});
+}
+
+export async function showLostList(box, { full = false } = {}) {
+  init();
+  const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), limit(full ? 100 : 30)));
+  if (snap.empty && !full) return;
   const docs = snap.docs.sort((a, b) => (b.data().updatedAt?.toMillis?.() || 0) - (a.data().updatedAt?.toMillis?.() || 0));
   const cards = docs.map((d) => {
     const p = d.data();
@@ -52,11 +64,11 @@ export async function showLostList(box) {
       el('div', { class: 'lc-img' }, img),
       el('div', { class: 'lc-body' },
         el('b', {}, p.name),
-        p.lostRegion || p.area ? el('span', { class: 'small' }, `📍 ${regionName(p.lostRegion) || p.area}`) : null,
+        p.lostRegion || p.area ? el('span', { class: 'small' }, `📍 ${[regionName(p.lostRegion) || p.area, p.lostPlace].filter(Boolean).join(' · ')}`) : null,
         p.lostMessage ? el('p', {}, p.lostMessage) : null));
   });
   const filter = regionSelect(localStorage.getItem('region') || '', { emptyLabel: t('regionAll') });
-  const empty = el('p', { class: 'small', hidden: '' }, t('regionEmpty'));
+  const empty = el('p', { class: 'small', hidden: '' }, cards.length ? t('regionEmpty') : t('lostNone'));
   const apply = () => {
     let n = 0;
     for (const c of cards) { c.hidden = !!filter.value && c.dataset.region !== filter.value; n += c.hidden ? 0 : 1; }
@@ -65,7 +77,7 @@ export async function showLostList(box) {
   };
   filter.addEventListener('change', apply);
   box.replaceChildren(
-    el('h2', {}, `🚨 ${t('lostListH')}`),
+    el(full ? 'h1' : 'h2', {}, `🚨 ${t('lostListH')}`),
     el('p', { class: 'small' }, t('lostListHelp')),
     filter, empty,
     el('div', { class: 'lost-cards' }, cards));

@@ -72,6 +72,7 @@ await owner.goto(`${BASE}/mypage`);
 await owner.getByRole('button', { name: '🚨 迷子モードをオンにする' }).click();
 await owner.locator('.lost-switch select.region').selectOption('JP-13');
 await owner.fill('.lost-switch textarea', '駒沢公園の近くではぐれました');
+await owner.fill('.lost-switch input:not([type])', '駒沢オリンピック公園');
 await owner.getByRole('button', { name: 'オンにする（公開ページに大きく表示）' }).click();
 await owner.getByText('迷子モード オン：公開ページの一番上に表示中').waitFor();
 await owner.goto(`${BASE}/edit?t=${TAG}`);
@@ -112,6 +113,43 @@ await owner.getByText('東京都でいま 1 匹を探しています').waitFor()
 await owner.reload();
 await owner.getByText('東京都でいま 1 匹を探しています').waitFor();
 step('地域：迷子の場所を東京都に → 東京都に住む人のマイページに表示');
+
+// 3b-4. 下のタブ：迷子・発見／地図／ミッション
+await owner.goto(`${BASE}/lost`);
+await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
+await owner.getByText('東京都 · 駒沢オリンピック公園').waitFor();
+assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '迷子・発見');
+await shot(owner, '1c-lost');
+await owner.goto(`${BASE}/map`);
+await owner.locator('select.region').selectOption('JP-13');
+await owner.locator('.map-lost .lost-card', { hasText: 'モカ' }).waitFor();
+assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /maps\.google\.com\/maps\?q=.*%E9%A7%92%E6%B2%A2/);
+await owner.getByRole('button', { name: '🏥 動物病院' }).click();
+assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E5%8B%95%E7%89%A9%E7%97%85%E9%99%A2/);
+await owner.locator('select.region').selectOption('KR-11');
+assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%EB%8F%99%EB%AC%BC%EB%B3%91%EC%9B%90/);
+await owner.locator('select.region').selectOption('JP-13');
+await owner.getByRole('button', { name: '🐾 探している子' }).click();
+await shot(owner, '1d-map');
+await owner.goto(`${BASE}/mission`);
+await owner.getByText('0 P').waitFor();
+await owner.getByRole('button', { name: '出席する' }).click();
+await owner.getByText('10 P').waitFor();
+await owner.getByText('連続 1日').waitFor();
+await owner.locator('.quiz-opts button').first().click();
+await owner.locator('.quiz-why').getByText(/正解|正解は/).waitFor();
+await owner.getByText(/^(20|13) P$/).waitFor();
+await owner.getByText('「モカ」を探しています', { exact: false }).waitFor();
+await owner.getByRole('button', { name: '📤 シェアする' }).click();
+await owner.getByText(/^(40|33) P$/).waitFor();
+await owner.reload();
+await owner.getByText(/^(40|33) P$/).waitFor();
+await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
+await shot(owner, '1e-mission');
+await owner.goto(`${BASE}/`);
+await owner.getByRole('link', { name: /今日のミッション/ }).click();
+await owner.waitForURL(/\/mission$/);
+step('下のタブ：迷子・発見（最後に見た場所）・地図（病院・地域の言葉で検索）・ミッション（出席・クイズ・シェアでポイント）');
 
 // 3c. トップの見本：押すと実際の画面がポップアップ
 const home = await newPage();

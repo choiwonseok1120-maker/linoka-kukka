@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f6f3ee;color:#2b2a28;font:16px/1.7 "Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
-a{color:#2f6b4f}
+a{color:#4a6b24}
 .top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid rgba(0,0,0,.06);position:sticky;top:0;z-index:5}
 .top{gap:10px}
 .logo{font-weight:800;text-decoration:none;color:#2b2a28;margin-right:auto;white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:17px}
@@ -19,11 +19,11 @@ textarea{min-height:6em;resize:vertical}
 label.check{display:flex;gap:8px;align-items:flex-start;color:inherit}
 label.check input{width:auto;margin-top:6px}
 button,.btn{display:inline-block;font:inherit;font-size:15px;padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid #cfc7b8;background:#fff;color:#2b2a28;cursor:pointer;text-decoration:none;text-align:center;margin:4px 4px 4px 0}
-button.primary,.btn.primary{background:#2f6b4f;border-color:#2f6b4f;color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(47,107,79,.25)}
+button.primary,.btn.primary{background:#4a6b24;border-color:#4a6b24;color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(74,107,36,.25)}
 button:active,.btn:active{transform:scale(.98)}
 form>button.primary,.card>.btn.primary{width:100%;margin-top:12px}
 button:disabled{opacity:.5;cursor:default}
-button.link{border:0;background:none;color:#2f6b4f;text-decoration:underline;padding:4px;min-height:0}
+button.link{border:0;background:none;color:#4a6b24;text-decoration:underline;padding:4px;min-height:0}
 button.google{width:100%}
 button.danger{border-color:#c0392b;color:#c0392b}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -49,7 +49,7 @@ button.danger{border-color:#c0392b;color:#c0392b}
 .letter{background:#fff;border-radius:16px;padding:4px 16px 12px;margin:12px 0}
 .letter p{white-space:pre-wrap}
 .contact .btn{display:block;width:100%;margin:8px 0;font-size:17px;font-weight:700}
-.btn.call{background:#2f6b4f;color:#fff;border-color:#2f6b4f}
+.btn.call{background:#4a6b24;color:#fff;border-color:#4a6b24}
 .btn.line{background:#06c755;color:#fff;border-color:#06c755}
 .owner-link{text-align:center;font-size:13px;margin-top:30px}
 /* 編集 */
@@ -69,7 +69,7 @@ body.has-tabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid rgba(0,0,0,.07);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabbar a{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;font-size:11px;font-weight:600;color:#8d877c;text-decoration:none;border-radius:12px}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tabbar a[aria-current=page]{color:#2f6b4f}
+.tabbar a[aria-current=page]{color:#4a6b24}
 .tabbar a[aria-current=page] svg{stroke-width:2.3}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* トップページ */
@@ -86,12 +86,12 @@ body.has-tabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .steps li{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .steps b{font-size:16px}
 .steps p{margin:2px 0 0;font-size:14px;color:#5d5951;line-height:1.6}
-.step-ic{flex:none;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#e7f1eb;color:#2f6b4f;counter-increment:s;position:relative}
+.step-ic{flex:none;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#e7f1eb;color:#4a6b24;counter-increment:s;position:relative}
 .steps li:nth-child(2) .step-ic{background:#fff1e4;color:#d9742f}
 .steps li:nth-child(3) .step-ic{background:#fdecea;color:#c0392b}
 .feats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .feat{background:#fff;border-radius:18px;padding:16px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.feat .ic{width:28px;height:28px;color:#2f6b4f;background:#e7f1eb;border-radius:10px;padding:6px;box-sizing:content-box}
+.feat .ic{width:28px;height:28px;color:#4a6b24;background:#e7f1eb;border-radius:10px;padding:6px;box-sizing:content-box}
 .feat:nth-child(even) .ic{color:#d9742f;background:#fff1e4}
 .feat b{display:block;margin:10px 0 2px;font-size:15px;line-height:1.4}
 .feat p{margin:0;font-size:13px;color:#6b665d;line-height:1.55}
@@ -120,7 +120,7 @@ body.has-tabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .batch summary{cursor:pointer;list-style-position:outside}
 .tag-rows{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px;font-family:ui-monospace,monospace;font-size:14px}
 .pill{font-family:inherit;font-size:11px;border-radius:999px;padding:0 7px;background:#eee;color:#777}
-.pill.on{background:#e7f1eb;color:#2f6b4f}
+.pill.on{background:#e7f1eb;color:#4a6b24}
 /* 発見位置 */
 .loc{border:2px solid #f2c9a7;background:#fffaf4}
 .loc h2{margin-top:0}
@@ -179,7 +179,7 @@ body.no-scroll{overflow:hidden}
 .maker h2{color:inherit}
 .maker p{margin:0 0 8px}
 .maker-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.maker-links a{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:#fff;color:#2f6b4f;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(80,60,30,.10)}
+.maker-links a{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:#fff;color:#4a6b24;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(80,60,30,.10)}
 /* トップ：ふつうの迷子札との比較 */
 .vs-lead{color:#6b6257;font-size:14px;line-height:1.7;margin:0 0 12px}
 .vs table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(80,60,30,.10);font-size:13px;line-height:1.5}
@@ -187,9 +187,9 @@ body.no-scroll{overflow:hidden}
 .vs tbody tr:last-child>*{border-bottom:0}
 .vs tbody th{font-weight:700;color:#3d362e;width:26%}
 .vs td.old{color:#9a9086;width:30%}
-.vs td.new{color:#2f6b4f;font-weight:700;background:#f2f8f4}
+.vs td.new{color:#4a6b24;font-weight:700;background:#f2f8f4}
 .vs thead th{font-size:12px;color:#9a9086}
-.vs thead th.new{color:#fff;background:#2f6b4f}
+.vs thead th.new{color:#fff;background:#4a6b24}
 /* 公開ページ：気をつけてほしいこと */
 .care{background:#fff6e5;border:1px solid #f4c77a;border-radius:14px;padding:12px 14px;margin:4px 0 14px}
 .care strong{display:block;color:#8a5a00;font-size:14px;margin-bottom:4px}
@@ -203,12 +203,12 @@ body.no-scroll{overflow:hidden}
 .lost-switch button.danger{background:#d93a2b;color:#fff;border-color:#d93a2b}
 /* トップ：見本の画面をポップアップで */
 .phone{cursor:pointer;position:relative}
-.preview-tap{display:block;margin:10px auto 0;text-align:center;color:#2f6b4f;font-weight:700;font-size:14px}
+.preview-tap{display:block;margin:10px auto 0;text-align:center;color:#4a6b24;font-weight:700;font-size:14px}
 .demo-pop{position:fixed;inset:0;z-index:100;background:rgba(20,18,16,.75);display:flex;align-items:center;justify-content:center;padding:12px}
 .demo-pop .frame{width:min(390px,100%);height:min(800px,calc(100dvh - 80px));border-radius:36px;border:10px solid #1f1d1a;background:#fff;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .demo-pop iframe{width:100%;height:100%;border:0;display:block}
 .demo-pop .v-close{position:fixed}
-.demo-banner{background:#2f6b4f;color:#fff;text-align:center;font-size:13px;font-weight:700;padding:6px;border-radius:10px;margin-bottom:10px}
+.demo-banner{background:#4a6b24;color:#fff;text-align:center;font-size:13px;font-weight:700;padding:6px;border-radius:10px;margin-bottom:10px}
 .reset-btn{min-height:0;padding:3px 10px;margin:0;font-size:12px;border-radius:8px;border:1px solid #e6a5a0;background:#fff;color:#c0392b}
 /* 共有・迷子チラシ・いま探している子たち */
 .share-btn{width:100%;margin-top:10px}
@@ -230,7 +230,7 @@ body.no-scroll{overflow:hidden}
 /* 近所の迷子 */
 .nearby h2{font-size:18px}
 .nearby-alert{background:#fdecea;color:#b3261e;font-weight:800;border-radius:12px;padding:10px 12px;margin:10px 0}
-select.region{width:100%;margin:6px 0 10px}
+select.region{display:block;width:100%;margin:6px 0 10px;font:inherit;font-size:15px;padding:10px 12px;min-height:44px;border:1px solid #cfc7b8;border-radius:10px;background:#fff;color:inherit}
 /* 迷子モードの説明 */
 .mode-lead{color:#6b6257;font-size:14px;margin:0 0 12px}
 .mode-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
@@ -241,33 +241,68 @@ select.region{width:100%;margin:6px 0 10px}
 .mode-list p{margin:2px 0 0;font-size:13px;color:#6b6257;line-height:1.6}
 .mode-list .alert-item{background:#fdecea;border:1px solid #f1b0a8}
 .mode-list .alert-item b{color:#b3261e}
-.net{margin-top:14px;background:#2f6b4f;color:#fff;border-radius:18px;padding:16px}
+.net{margin-top:14px;background:#4a6b24;color:#fff;border-radius:18px;padding:16px}
 .net b{font-size:17px;display:block}
 .net p{margin:6px 0 0;font-size:14px;line-height:1.7;opacity:.95}
 /* 再会 */
 .reunited{background:#eaf6ee;border:1px solid #9fd0ae;border-radius:16px;padding:14px;margin-bottom:12px}
-.reunited strong{color:#2f6b4f;font-size:18px;display:block}
+.reunited strong{color:#4a6b24;font-size:18px;display:block}
 .reunited p{margin:4px 0 0}
-.reunited-list h2{color:#2f6b4f}
+.reunited-list h2{color:#4a6b24}
 .lost-card.found{border-color:#9fd0ae}
 .push-box{margin-top:12px;border-top:1px dashed #e6dccd;padding-top:12px}
-.push-on{color:#2f6b4f;font-weight:800}
+.push-on{color:#4a6b24;font-weight:800}
 .celebrate{position:fixed;inset:0;z-index:150;background:rgba(20,18,16,.6);display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}
 .cel-card{position:relative;z-index:2;background:#fff;border-radius:24px;padding:24px 20px;text-align:center;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .cel-emoji{font-size:44px}
-.cel-card h2{margin:8px 0;color:#2f6b4f}
+.cel-card h2{margin:8px 0;color:#4a6b24}
 .confetti{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall 3s linear infinite;z-index:1}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 /* トップ：登録中の子 */
-.my-pets-h{font-weight:800;margin:4px 0 8px;color:#2f6b4f}
+.my-pets-h{font-weight:800;margin:4px 0 8px;color:#4a6b24}
 .my-pets{display:grid;gap:8px;margin-bottom:12px}
 .my-pet{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 12px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(80,60,30,.10);text-align:left}
 .my-pet img,.mp-noimg{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none;background:#eee6da;display:grid;place-items:center;font-size:24px}
 .my-pet>div{flex:1;min-width:0}
 .my-pet b{display:block;font-size:17px}
-.mp-ok{font-size:12px;color:#2f6b4f;font-weight:700;white-space:nowrap}
+.mp-ok{font-size:12px;color:#4a6b24;font-weight:700;white-space:nowrap}
 /* インストール */
 .install{text-align:center}
-.inst-icon{border-radius:22px;box-shadow:0 6px 18px rgba(47,107,79,.3);margin:6px auto 10px;display:block}
+.inst-icon{border-radius:22px;box-shadow:0 6px 18px rgba(74,107,36,.3);margin:6px auto 10px;display:block}
 .inst-btn{font-size:18px;padding:16px}
 .inst-steps{text-align:left;margin:10px 0;padding-left:22px;line-height:1.9}
+/* 하단 탭 5개 */
+.tabbar a{min-width:0}
+.tabbar a span{white-space:nowrap;font-size:10.5px}
+/* 오늘의 미션 카드（ホーム） */
+.mission-card{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#eef4e2,#fff8e8);border-radius:18px;padding:14px 16px;margin:14px 0;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(74,107,36,.12)}
+.mc-star{font-size:28px}.mc-txt{flex:1;display:flex;flex-direction:column;font-size:13px;color:#5d5951}.mc-txt b{font-size:16px;color:#2b2a28}.mc-go{font-size:26px;color:#4a6b24}
+/* 미션 화면 */
+.ms-score{display:flex;gap:16px;align-items:center;background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(60,40,20,.06)}
+.ms-lv{font-size:44px;width:72px;height:72px;display:grid;place-items:center;background:#eef4e2;border-radius:50%}
+.ms-score>div:last-child{flex:1}
+.ms-pt{font-size:28px;font-weight:800;color:#4a6b24;line-height:1.2}
+.ms-bar{height:8px;background:#eee8dc;border-radius:99px;overflow:hidden;margin:6px 0 2px}.ms-bar i{display:block;height:100%;background:#4a6b24;border-radius:99px}
+.ms-card .ms-head{display:flex;gap:10px;align-items:center}
+.ms-icon{font-size:26px}.ms-head b{font-size:17px;margin-right:8px}
+.ms-pts{font-size:12px;font-weight:700;color:#e8894a;background:#fff1e4;border-radius:99px;padding:2px 8px}
+.ms-card.done{opacity:.85}.ms-card.done .ms-head b::after{content:" ✓";color:#4a6b24}
+.ms-card>button{width:100%}
+.quiz-opts{display:grid;gap:6px}.quiz-opts button{text-align:left;border-radius:14px;margin:0}
+.quiz-opts button.right{background:#e9f5ee;border-color:#4a6b24;color:#1f5a3d;opacity:1}
+.quiz-opts button.wrong{background:#fdecea;border-color:#c0392b;color:#a3261a;opacity:1}
+.quiz-why{margin-top:10px}
+/* 지도 */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:4px 0}
+.chip{flex:none;border-radius:99px;font-size:14px;padding:6px 12px;min-height:36px;margin:0;background:#fff}
+.chip[aria-pressed=true]{background:#4a6b24;border-color:#4a6b24;color:#fff;font-weight:700}
+.map-frame{width:100%;height:340px;border:0;border-radius:18px;background:#e9e4da;display:block;margin:8px 0 4px}
+.map-frame[hidden]{display:none}
+.map-lost{margin-top:12px}
+.map-lost .lost-card .row .btn,.map-lost .lost-card .row button{font-size:13px;padding:6px 10px;min-height:36px}
+.links{padding-left:4px;list-style:none}.links li{margin:6px 0}
+.checks{padding-left:20px}.checks li{margin:4px 0}
+.lost-steps{padding-left:22px}.lost-steps li{margin:6px 0}
+.lost-help .btn.primary{width:100%}
+.lost-page .lost-cards,.map-lost{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible;scroll-snap-type:none}
+.lost-page .lost-card,.map-lost .lost-card{flex:none}

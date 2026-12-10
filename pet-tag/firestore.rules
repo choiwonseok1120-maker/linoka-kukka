@@ -8,6 +8,7 @@ rules_version = '2';
 // profiles/{tagId}   公開プロフィール（誰でも1件読める・一覧は不可）
 // photos/{photoId}   写真（JPEG・1枚 300KB まで・誰でも1件読める・一覧は不可）
 // sightings/{id}     見つけた人が送った位置（だれでも送れる・見られるのは飼い主と管理者だけ）
+// missions/{uid}     毎日のミッションとポイント（本人だけ）
 // admins/{uid}       管理者
 // config/bootstrap   最初の管理者が登録済みかどうか
 service cloud.firestore {
@@ -40,7 +41,7 @@ service cloud.firestore {
           'name', 'species', 'breed', 'sex', 'birthday', 'area', 'ownerName',
           'likes', 'personality', 'medical', 'vet', 'microchip',
           'phone', 'line', 'email', 'letter',
-          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'reunited', 'foundAt', 'photos', 'updatedAt'])
+          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'reunited', 'foundAt', 'photos', 'updatedAt'])
         && str(d.name, 40)
         && optStr(d, 'species', 20)
         && optStr(d, 'breed', 60)
@@ -61,6 +62,7 @@ service cloud.firestore {
         && (!('lost' in d) || d.lost is bool)
         && (!('lostPublic' in d) || d.lostPublic is bool)
         && optStr(d, 'lostRegion', 10)
+        && optStr(d, 'lostPlace', 100)
         && (!('reunited' in d) || d.reunited is bool)
         && (!('foundAt' in d) || d.foundAt is timestamp)
         && d.photos is list && d.photos.size() <= 5
@@ -74,6 +76,21 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['region', 'updatedAt'])
         && str(request.resource.data.region, 10)
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // missions/{uid}：毎日のミッション（出席・クイズ・シェア）とポイント（本人だけ）
+    match /missions/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'shareDay', 'updatedAt'])
+        && request.resource.data.points is int && request.resource.data.points >= 0
+        && request.resource.data.points <= (resource == null ? 0 : resource.data.points) + 30
+        && request.resource.data.streak is int
+        && optStr(request.resource.data, 'lastCheck', 10)
+        && optStr(request.resource.data, 'quizDay', 10)
+        && optStr(request.resource.data, 'shareDay', 10)
         && request.resource.data.updatedAt == request.time;
     }
 

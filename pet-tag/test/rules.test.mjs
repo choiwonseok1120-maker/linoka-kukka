@@ -224,3 +224,22 @@ test('プッシュ通知の端末：本人だけ登録・削除でき、他人�
   await assertSucceeds(setDoc(doc(db('admin1'), 'config/push'), { vapidKey: 'x' }));
   await assertSucceeds(getDoc(doc(db(null), 'config/push')));
 });
+
+test('ミッション：本人だけ読み書きでき、ポイントは1回に30まで・マイナス不可', async () => {
+  const m = (points, extra = {}) => ({ points, streak: 1, lastCheck: '2026-12-10', updatedAt: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), m(10)));
+  await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), m(30, { quizDay: '2026-12-10' })));
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(100)));
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(-5)));
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(40, { coupon: 'x' })));
+  await assertFails(setDoc(doc(db('bob'), 'missions/alice'), m(10)));
+  await assertFails(getDoc(doc(db('bob'), 'missions/alice')));
+  await assertSucceeds(getDoc(doc(db('alice'), 'missions/alice')));
+  await assertFails(setDoc(doc(db('bob'), 'missions/bob'), m(31)));
+});
+
+test('迷子：最後に見た場所 lostPlace は100文字まで', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, lostPlace: '代々木公園の入口' })));
+  await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lostPlace: 'x'.repeat(101) })));
+});

@@ -130,7 +130,7 @@ function lostSwitch(tagId, d) {
         await openPoster({
           name: d.name,
           info: [d.species, d.breed, d.sex, d.birthday].filter(Boolean).join(' · '),
-          region: [regionName(d.lostRegion), d.area].filter(Boolean).join(' · '),
+          region: [regionName(d.lostRegion), d.lostPlace || d.area].filter(Boolean).join(' · '),
           message: d.lostMessage,
           features: [d.personality, d.medical && `⚠ ${d.medical}`].filter(Boolean).join('\n'),
           phone: d.phone, photos: photos.filter(Boolean), url,
@@ -139,6 +139,7 @@ function lostSwitch(tagId, d) {
       box.replaceChildren(
         el('strong', {}, `🚨 ${t('lostOnNow')}`),
         d.lostMessage ? el('p', {}, d.lostMessage) : null,
+        d.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${d.lostPlace}`) : null,
         d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
         d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
         el('div', { class: 'row' }, shareButton({ url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }), poster),
@@ -149,22 +150,25 @@ function lostSwitch(tagId, d) {
         const text = el('textarea', { maxlength: 500, placeholder: t('lostPlaceholder') });
         text.value = d.lostMessage || '';
         const region = regionSelect(d.lostRegion || myRegion, { emptyLabel: t('regionPick') });
+        const place = el('input', { maxlength: 100, placeholder: t('lostPlacePh') });
+        place.value = d.lostPlace || '';
         const pub = el('input', { type: 'checkbox' });
         pub.checked = true;
         const go = el('button', { type: 'button', class: 'danger' }, t('lostOnGo'));
         go.addEventListener('click', async () => {
           go.disabled = true;
           const v = text.value.trim();
+          const pl = place.value.trim();
           try {
             await updateDoc(ref, {
-              lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(),
+              lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(), lostPlace: pl || deleteField(),
               reunited: false, foundAt: deleteField(), updatedAt: serverTimestamp(),
             });
-            Object.assign(d, { lost: true, lostPublic: pub.checked, lostRegion: region.value, lostMessage: v });
+            Object.assign(d, { lost: true, lostPublic: pub.checked, lostRegion: region.value, lostMessage: v, lostPlace: pl });
             draw();
           } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); go.disabled = false; }
         });
-        box.replaceChildren(el('label', {}, t('lostWhere'), region), el('label', {}, t('lostWhat'), text),
+        box.replaceChildren(el('label', {}, t('lostWhere'), region), el('label', {}, t('lostPlace'), place), el('label', {}, t('lostWhat'), text),
           el('label', { class: 'check' }, pub, t('lostPublicCheck')), go, msg);
       });
       box.className = 'lost-switch';

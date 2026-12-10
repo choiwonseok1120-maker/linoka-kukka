@@ -104,12 +104,12 @@ export async function drawPoster(data) {
     }
   };
   section(t('posterLostLabel'), '#b3261e', data.message, 3);
-  section(t('posterFeatLabel'), '#2f6b4f', data.features, 3);
+  section(t('posterFeatLabel'), '#4a6b24', data.features, 3);
 
   // 電話（いちばん下）
   if (data.phone) {
     const by = H - 110;
-    ctx.fillStyle = '#2f6b4f'; ctx.beginPath(); ctx.roundRect(M, by, W - 2 * M, 84, 42); ctx.fill();
+    ctx.fillStyle = '#4a6b24'; ctx.beginPath(); ctx.roundRect(M, by, W - 2 * M, 84, 42); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = `800 46px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(`☎ ${data.phone}`, W / 2, by + 44, W - 2 * M - 40);
   }
