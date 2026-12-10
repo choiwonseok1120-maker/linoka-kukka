@@ -29,8 +29,10 @@ export const neighborAlert = onDocumentWritten({ document: 'profiles/{tagId}', r
 
   const { tagId } = event.params;
   const owner = (await db.doc(`owners/${tagId}`).get()).data()?.uid;
-  const tokens = (await db.collection('pushTokens').where('region', '==', after.lostRegion).get()).docs
-    .filter((d) => d.data().uid !== owner);
+  // 地域は2つまで登録できる（region・region2）。同じ端末に2回送らない
+  const [a, b] = await Promise.all(['region', 'region2'].map((f) => db.collection('pushTokens').where(f, '==', after.lostRegion).get()));
+  const seen = new Set();
+  const tokens = [...a.docs, ...b.docs].filter((d) => !seen.has(d.id) && seen.add(d.id) && d.data().uid !== owner);
   if (!tokens.length) return;
 
   const byLang = new Map();

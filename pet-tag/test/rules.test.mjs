@@ -194,6 +194,7 @@ test('掲載の同意 lostPublic は true/false だけ', async () => {
 
 test('住んでいる地域：本人だけ読み書きでき、地域ごとの迷子一覧が取れる', async () => {
   await assertSucceeds(setDoc(doc(db('alice'), 'members/alice'), { region: 'JP-13', updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(db('alice'), 'members/alice'), { region: 'JP-13', region2: 'KR-11', updatedAt: serverTimestamp() }));
   await assertSucceeds(getDoc(doc(db('alice'), 'members/alice')));
   await assertFails(getDoc(doc(db('bob'), 'members/alice')));
   await assertFails(setDoc(doc(db('bob'), 'members/alice'), { region: 'JP-13', updatedAt: serverTimestamp() }));

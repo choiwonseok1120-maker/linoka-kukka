@@ -20,6 +20,7 @@ async function start() {
   const owned = await getDocs(query(collection(db, 'owners'), where('uid', '==', user.uid)));
   const me = (await getDoc(doc(db, 'members', user.uid)).catch(() => null))?.data() || {};
   myRegion = me.region || '';
+  myRegion2 = me.region2 || '';
   const items = await Promise.all(owned.docs.map(async (o) => {
     const p = await getDoc(doc(db, 'profiles', o.id));
     const d = p.exists() ? p.data() : null;
@@ -54,6 +55,8 @@ async function start() {
 }
 
 let myRegion = '';
+let myRegion2 = '';
+const myRegions = () => [...new Set([myRegion, myRegion2].filter(Boolean))];
 
 // 반려동물 상식 키우기：今日の1問目をそのまま見せる。押すとミッション画面で答え合わせ → 続き
 async function knowCard(user) {
@@ -98,39 +101,47 @@ function celebrate(d) {
 async function nearbyBox(user) {
   const box = el('section', { class: 'card nearby' });
   const sel = regionSelect(myRegion, { emptyLabel: t('regionPick') });
+  const sel2 = regionSelect(myRegion2, { emptyLabel: t('region2None') });
   const list = el('div');
   const msg = el('div');
   async function draw() {
-    if (!myRegion) { list.replaceChildren(el('p', { class: 'small' }, t('nearbyNoRegion'))); return; }
+    const rs = myRegions();
+    if (!rs.length) { list.replaceChildren(el('p', { class: 'small' }, t('nearbyNoRegion'))); return; }
+    const name = rs.map(regionName).join(' · ');
     const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true),
-      where('lostRegion', '==', myRegion), limit(30))).catch((e) => { console.error(e); return null; });
+      where('lostRegion', 'in', rs), limit(30))).catch((e) => { console.error(e); return null; });
     const docs = snap?.docs || [];
     list.replaceChildren(docs.length
       ? el('div', {},
-        el('p', { class: 'nearby-alert' }, `🚨 ${t('nearbyCount', { region: regionName(myRegion), n: docs.length })}`),
+        el('p', { class: 'nearby-alert' }, `🚨 ${t('nearbyCount', { region: name, n: docs.length })}`),
         el('div', { class: 'lost-cards' }, docs.map((d) => {
           const p = d.data();
           const img = el('img', { alt: '', loading: 'lazy' });
-          if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((s) => { img.src = photoSrc(s); }).catch(() => {});
+          if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((x) => { img.src = photoSrc(x); }).catch(() => {});
           return el('a', { class: 'lost-card', href: `/t/${d.id}` }, el('div', { class: 'lc-img' }, img),
             el('div', { class: 'lc-body' }, el('b', {}, p.name), txt(p.lostMessage) ? el('p', {}, txt(p.lostMessage)) : null));
         })))
-      : el('p', { class: 'small' }, `✓ ${t('nearbyNone', { region: regionName(myRegion) })}`));
+      : el('p', { class: 'small' }, `✓ ${t('nearbyNone', { region: name })}`));
   }
-  sel.addEventListener('change', async () => {
+  const save = async () => {
     try {
-      await setDoc(doc(db, 'members', user.uid), { region: sel.value, updatedAt: serverTimestamp() });
-      myRegion = sel.value;
-      localStorage.setItem('region', sel.value);
-      await updatePushRegion(user, myRegion);
+      const r1 = sel.value || sel2.value;
+      const r2 = sel.value && sel2.value !== sel.value ? sel2.value : '';
+      await setDoc(doc(db, 'members', user.uid), { region: r1, ...(r2 ? { region2: r2 } : {}), updatedAt: serverTimestamp() });
+      myRegion = r1; myRegion2 = r2;
+      sel.value = r1; sel2.value = r2;
+      localStorage.setItem('region', r1);
+      await updatePushRegion(user, myRegions());
       showMessage(msg, t('regionSaved'), 'ok');
       draw();
     } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
-  });
+  };
+  sel.addEventListener('change', save);
+  sel2.addEventListener('change', save);
   await draw();
-  box.append(el('h2', {}, `🏠 ${t('nearbyH')}`), el('label', {}, t('myRegion'), sel), msg, list);
-  const push = await pushBox(user, () => myRegion);
-  if (push) box.append(push);
+  box.append(el('h2', {}, `🏠 ${t('nearbyH')}`), el('p', { class: 'small' }, t('nearbyRegionsHelp')),
+    el('div', { class: 'nearby-sels' }, el('label', {}, t('myRegion'), sel), el('label', {}, t('myRegion2'), sel2)), msg, list);
+  box.append(await pushBox(user, myRegions));
   return box;
 }
 

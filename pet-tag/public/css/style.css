@@ -520,3 +520,9 @@ body.no-scroll{overflow:hidden}
 .know-card .quiz-opts{display:grid;gap:8px}
 .know-card .quiz-opts .btn{background:#fff;text-align:left;justify-content:flex-start;white-space:normal}
 .kc-foot{margin:10px 0 0;text-align:center}
+.nearby-sels{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:560px){.nearby-sels{grid-template-columns:1fr 1fr}}
+.push-box{margin-top:16px;padding:14px;border-radius:16px;background:#f6f3ee}
+.push-head{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+.push-head span{font-size:14px;color:#5d5951}
+.push-soon{margin:0;color:#4a6b24}

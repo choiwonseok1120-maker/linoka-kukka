@@ -138,12 +138,19 @@ step('迷子チラシ画像（A4・1200px）・トップに掲載・公開ペー
 // 3b-3. 住んでいる地域を選ぶと、同じ地域の迷子がマイページに出る
 await owner.goto(`${BASE}/mypage`);
 await owner.getByText('東京都の利用者のマイページにも表示中').waitFor();
-await owner.locator('.nearby select.region').selectOption('JP-27');
+await owner.locator('.nearby select.region').first().selectOption('JP-27');
 await owner.getByText('大阪府でいま探している子はいません。').waitFor();
-await owner.locator('.nearby select.region').selectOption('JP-13');
-await owner.getByText('東京都でいま 1 匹を探しています').waitFor();
+// 地域は2つまで：大阪府＋東京都
+await owner.locator('.nearby select.region').nth(1).selectOption('JP-13');
+await owner.getByText('大阪府 · 東京都でいま 1 匹を探しています').waitFor();
 await owner.reload();
-await owner.getByText('東京都でいま 1 匹を探しています').waitFor();
+await owner.getByText('大阪府 · 東京都でいま 1 匹を探しています').waitFor();
+await owner.locator('.nearby select.region').first().selectOption('JP-13');
+await owner.locator('.nearby select.region').nth(1).selectOption('');
+await owner.getByText(/^🚨 東京都でいま 1 匹を探しています/).waitFor();
+assert.equal(await owner.evaluate(() => localStorage.getItem('region')), 'JP-13');
+// プッシュ通知：できることを説明（鍵の設定前は「まもなく」）
+await owner.locator('.push-box', { hasText: 'スマホにお知らせ（プッシュ通知）' }).waitFor();
 step('地域：迷子の場所を東京都に → 東京都に住む人のマイページに表示');
 
 // 3b-4. 下のタブ：迷子・発見／地図／ミッション
