@@ -132,7 +132,7 @@ function render(p) {
       el('p', {}, txt(p.lostMessage) || t('lostDefault')),
       p.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${p.lostPlace}`) : null,
       hasGeo(p) ? seenMap(p) : null,
-      contacts.length ? el('p', { class: 'small' }, `👇 ${t('contactBelow')}`) : el('p', { class: 'small' }, t('noContactHint'))) : null,
+      contacts.length ? null : el('p', { class: 'small' }, t('noContactHint'))) : null,
     photos.length ? gallery(photos) : null,
     el('h1', { class: 'pet-name' }, p.name),
     p.medical ? el('div', { class: 'care' }, el('strong', {}, '⚠️ ' + t('f_medical')), el('p', {}, p.medical)) : null,
