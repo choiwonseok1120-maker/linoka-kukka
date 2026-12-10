@@ -28,22 +28,21 @@ function csv(rows) {
   return `﻿${rows.map((r) => r.map(esc).join(',')).join('\r\n')}\r\n`;
 }
 
-// 登録カードの QR：読み取るとログイン後すぐ登録（登録済みの飼い主には編集画面）
+// 登録用 URL（番号とコードが入っている。メダルの QR とは別。印刷はしない）
 const regUrl = (base, tagId, code) => `${base}/register?t=${tagId}&c=${code}`;
 
-// 印刷用シート（登録カード用：登録 QR・タグ番号・登録コード）
+// 印刷用シート（同封カード：QR は入れず、タグ番号・登録コード・手順だけ）
 function printSheet(list) {
   const w = window.open('', '_blank');
   if (!w) return alert(t('popupBlocked'));
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${t('printTitle')}</title>
 <style>body{font-family:sans-serif;margin:10mm}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm}
-.c{border:1px dashed #999;padding:3mm;text-align:center;font-size:10pt;break-inside:avoid}.c svg{width:28mm;height:28mm}
-.code{font-family:monospace;font-size:11pt;font-weight:bold}.how{font-size:7.5pt;color:#555;margin-top:1mm}</style><div class="g"></div>`);
+.c{border:1px dashed #999;padding:4mm 3mm;text-align:center;font-size:10pt;break-inside:avoid}
+.code{font-family:monospace;font-size:11pt;font-weight:bold}.how{font-size:7pt;color:#555;margin-top:2mm;line-height:1.4;text-align:left}</style><div class="g"></div>`);
   const g = w.document.querySelector('.g');
   for (const tag of list) {
     const c = w.document.createElement('div');
     c.className = 'c';
-    c.innerHTML = qrSvg(tag.reg);
     for (const [label, val, cls] of [[t('tagNo'), tag.tagId, ''], [t('claimCode'), formatCode(tag.code), 'code']]) {
       const d = w.document.createElement('div');
       d.textContent = `${label}: ${val}`;
@@ -52,7 +51,7 @@ function printSheet(list) {
     }
     const how = w.document.createElement('div');
     how.className = 'how';
-    how.textContent = 'QR: 登録・編集 / 등록·수정 / Register·Edit';
+    how.innerText = 'メダルの QR を読み取り →「登録する」→ このコードを入力\n메달 QR 스캔 → 「등록하기」 → 이 코드 입력\nScan the medal QR → Register → enter this code';
     c.append(how);
     g.append(c);
   }
@@ -68,7 +67,7 @@ async function exportBatch(batchName, baseUrl) {
 function exportButtons(list, batchName) {
   const csvBtn = el('button', { type: 'button' }, t('csvBtn', { n: list.length }));
   csvBtn.addEventListener('click', () => download(`tags-${batchName}.csv`,
-    csv([[t('tagNo'), t('csvUrl'), t('csvRegUrl'), t('claimCode')], ...list.map((x) => [x.tagId, x.url, x.reg, formatCode(x.code)])]), 'text/csv'));
+    csv([[t('tagNo'), t('csvUrl'), t('claimCode')], ...list.map((x) => [x.tagId, x.url, formatCode(x.code)])]), 'text/csv'));
   const printBtn = el('button', { type: 'button' }, t('printBtn'));
   printBtn.addEventListener('click', () => printSheet(list));
   return el('div', { class: 'row' }, csvBtn, printBtn);

@@ -127,19 +127,19 @@ await admin.getByText('3件を発行しました').waitFor();
 const [download] = await Promise.all([admin.waitForEvent('download'), admin.getByRole('button', { name: /CSV をダウンロード/ }).click()]);
 const csvText = readFileSync(await download.path(), 'utf8');
 assert.equal(csvText.trim().split('\n').length, 4);
-const cardUrl = csvText.trim().split('\n')[1].split(',')[2].replace(/"/g, '');
-assert.match(cardUrl, /\/register\?t=[0-9A-Z]{8}&c=[0-9A-Z]{10}$/);
+const [csvTag, , csvCode] = csvText.trim().split('\n')[1].split(',').map((v) => v.replace(/"/g, ''));
+const cardUrl = `${BASE}/register?t=${csvTag}&c=${csvCode.replace('-', '')}`;
 await shot(admin, '3-admin');
 step('管理画面：最初の管理者登録・3件発行・CSV');
 
-// 7b. 登録カードの QR：入力なしで登録 → 2回目は編集画面
+// 7b. 番号とコード入りの登録 URL：入力なしで登録 → 2回目は編集画面
 const buyer = await newPage();
 await buyer.goto(cardUrl.replace(/^https?:\/\/[^/]+/, BASE));
 await signUp(buyer, 'buyer@example.com');
 await buyer.waitForURL(/\/edit\?t=[0-9A-Z]{8}&new=1/);
 await buyer.goto(cardUrl.replace(/^https?:\/\/[^/]+/, BASE));
 await buyer.waitForURL(/\/edit\?t=[0-9A-Z]{8}$/);
-step('登録カードの QR：入力なしで登録、2回目は編集画面が開く');
+step('登録 URL（番号＋コード）：入力なしで登録、2回目は編集画面が開く');
 
 // 8. 2人目は管理者になれない
 await other.goto(`${BASE}/admin`);
