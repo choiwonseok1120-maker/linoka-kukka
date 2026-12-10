@@ -47,9 +47,10 @@ export function el(tag, attrs = {}, ...children) {
 // 保存された文が「null」などの文字だけのときは空として扱う
 export const txt = (v) => {
   if (typeof v !== 'string') return '';
-  const s = v.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
-  // 「null」「nullnull」「null null」なども空として扱う
-  return /^(?:[\s"'「『(（\[,、.。」』)）\]]*(?:null|undefined|none|nil|nan))+[\s"'「『(（\[,、.。」』)）\]]*$/i.test(s) ? '' : s;
+  const s = v.normalize('NFKC').replace(/[\p{Cf}\p{Cc}\u034f\u115f\u1160\u3164\uffa0]/gu, (c) => (c === '\n' ? c : '')).trim();
+  // 글자·숫자만 남겨서「null」「nullnull」「"null"」などなら空（見えない文字がついていても）
+  const core = s.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  return core && /^(null|undefined|none|nil|nan)+$/.test(core) ? '' : s;
 };
 
 // 잃어버린 날과 며칠째인지（lostDate が無い古いデータは更新日で）

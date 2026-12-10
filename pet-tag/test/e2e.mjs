@@ -273,8 +273,13 @@ await shot(owner, '1e-mission');
 assert.equal(await owner.locator('.tabbar a[href="/mission"]').count(), 0);
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), 'マイページ');
 await owner.goto(`${BASE}/mypage`);
-await owner.locator('a.mission-card', { hasText: '今日のミッション' }).click();
+// 「ペットの知識を育てよう」：今日の問題がそのまま見えて、答えを押すとすぐ答え合わせ
+await owner.locator('.know-card h3', { hasText: setOf(2)[0].q.ja }).waitFor();
+await owner.getByText('64 P').waitFor();
+await owner.locator('.know-card .quiz-opts a').first().click();
 await owner.waitForURL(/\/mission$/);
+await owner.locator('.qz-pop .qz-why').waitFor();
+await owner.locator('.qz-pop .v-close').click();
 step('下のタブ：迷子・発見（最後に見た場所）・地図（病院・地域の言葉で検索）・ミッション（出席・クイズ・シェアでポイント）');
 
 // 3c. トップの見本：押すと実際の画面がポップアップ

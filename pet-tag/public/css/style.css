@@ -509,3 +509,14 @@ body.no-scroll{overflow:hidden}
 .gp-n{position:absolute;right:-12px;top:-8px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#fff;color:#c0392b;border:2px solid #c0392b;font:700 13px/22px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:1}
 .geo-pop-list{display:flex;flex-direction:column;gap:10px;max-height:240px;overflow:auto}
 .geo-pop-list .geo-pop+.geo-pop{border-top:1px solid #eee;padding-top:8px}
+.know-card{background:linear-gradient(160deg,#eef4e2,#fff8e8);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 4px 14px rgba(74,107,36,.12)}
+.kc-head{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.kc-ic{font-size:28px}.kc-txt{flex:1;display:flex;flex-direction:column;font-size:13px;color:#5d5951}.kc-txt b{font-size:17px;color:#2b2a28}
+.kc-pt{font-weight:700;color:#4a6b24;background:#fff;border-radius:12px;padding:4px 10px;font-size:14px}
+.kc-q{display:flex;gap:12px;align-items:center;margin:14px 0 10px;background:#fff;border-radius:16px;padding:12px}
+.kc-q .qz-pic{flex:0 0 84px;width:84px;height:84px;margin:0;border-radius:18px;background:#f6f3ee;box-shadow:none}
+.kc-q h3{margin:4px 0 0;font-size:17px;line-height:1.45}
+.kc-tag{display:inline-block;font-size:12px;font-weight:700;color:#c0392b;background:#fdecea;border-radius:10px;padding:2px 8px}
+.know-card .quiz-opts{display:grid;gap:8px}
+.know-card .quiz-opts .btn{background:#fff;text-align:left;justify-content:flex-start;white-space:normal}
+.kc-foot{margin:10px 0 0;text-align:center}

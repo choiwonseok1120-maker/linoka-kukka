@@ -4,6 +4,8 @@ import {
 } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t, txt, param } from '../app.js';
 import { lostSince, todayStr } from '../core.js';
+import { todaysQuiz, dayNo, ROUNDS, L } from '../quizdb.js';
+import { picture, shuffledIdx } from '../quizplay.js';
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
 import { placePicker, hasGeo } from '../geo.js';
@@ -44,8 +46,7 @@ async function start() {
       who: user.email || '',
       how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
     })),
-    el('a', { class: 'mission-card', href: '/mission' }, el('span', { class: 'mc-star' }, '⭐'),
-      el('span', { class: 'mc-txt' }, el('b', {}, t('missionCardT')), el('span', {}, t('missionCardS'))), el('span', { class: 'mc-go' }, '›')),
+    await knowCard(user),
     await nearbyBox(user),
     items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')),
     el('a', { class: 'btn primary', href: '/register' }, items.length ? `＋ ${t('registerMore')}` : t('registerH1'))].filter(Boolean));
@@ -53,6 +54,28 @@ async function start() {
 }
 
 let myRegion = '';
+
+// 반려동물 상식 키우기：今日の1問目をそのまま見せる。押すとミッション画面で答え合わせ → 続き
+async function knowCard(user) {
+  const today = new Date().toLocaleDateString('sv');
+  const m = (await getDoc(doc(db, 'missions', user.uid)).catch(() => null))?.data() || {};
+  const done = m.quizDay === today ? m.quizRound || 1 : 0;
+  const head = (sub) => el('a', { class: 'kc-head', href: '/mission' },
+    el('span', { class: 'kc-ic' }, '🧠'),
+    el('span', { class: 'kc-txt' }, el('b', {}, t('missionCardT')), el('span', {}, sub)),
+    el('span', { class: 'kc-pt' }, `${m.points || 0} P`));
+  if (done >= ROUNDS) return el('section', { class: 'know-card' }, head(t('kcAllDone')));
+  const q = (await todaysQuiz(db, dayNo(), done % ROUNDS).catch(() => []))[0];
+  if (!q) return el('section', { class: 'know-card' }, head(t('missionCardS')));
+  const order = shuffledIdx(q.o.length);
+  return el('section', { class: 'know-card' }, head(done ? t('kcMore') : t('missionCardS')),
+    el('div', { class: 'kc-q' }, picture(db, q), el('div', {},
+      el('span', { class: 'kc-tag' }, `❓ ${t('kcToday')}`),
+      el('h3', {}, L(q.q)))),
+    q.a.length > 1 ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
+    el('div', { class: 'quiz-opts' }, order.map((j) => el('a', { class: 'btn', href: `/mission?pick=${j}&order=${order.join('.')}` }, L(q.o[j])))),
+    el('p', { class: 'small kc-foot' }, t('kcFoot')));
+}
 
 // 再会のお祝い：みんなにお礼が届いたことを伝える
 function celebrate(d) {

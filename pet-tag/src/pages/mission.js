@@ -1,6 +1,6 @@
 // /mission：今日のミッション（出席・クイズ・迷子のシェア）とポイント
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { db, el, $, requireLogin, accountBar, t, photoSrc } from '../app.js';
+import { db, el, $, requireLogin, accountBar, t, photoSrc, param } from '../app.js';
 import { todaysQuiz, dayNo, ROUNDS } from '../quizdb.js';
 import { playQuiz, scoreBoard, quizPoints, picture, shuffledIdx } from '../quizplay.js';
 import { L } from '../quizdb.js';
@@ -138,7 +138,7 @@ async function start() {
     const lv = LEVELS.filter(([p]) => m.points >= p).length - 1;
     const nextAt = LEVELS[lv + 1]?.[0];
     main.replaceChildren(
-      el('h1', {}, `⭐ ${t('msH')}`),
+      el('h1', {}, `🧠 ${t('msH')}`),
       el('div', { class: 'ms-score' },
         el('div', { class: 'ms-lv' }, LEVELS[lv][1]),
         el('div', {},
@@ -146,10 +146,18 @@ async function start() {
           el('div', { class: 'ms-pt' }, `${m.points} P`),
           nextAt ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (m.points - LEVELS[lv][0]) / (nextAt - LEVELS[lv][0]) * 100)}%` })) : null,
           nextAt ? el('span', { class: 'small' }, t('msNext', { n: nextAt - m.points })) : null)),
-      check(), quiz(), await share(),
+      quiz(), check(), await share(),
       el('p', { class: 'small' }, t('msNote')));
   };
-  draw();
+  await draw();
+  // マイページの問題カードから：選んだ答えでそのまま答え合わせ
+  const pick = Number(param('pick'));
+  const order = (param('order') || '').split('.').map(Number);
+  if (param('pick') !== null) {
+    history.replaceState(null, '', '/mission');
+    const q = questions[0];
+    if (q && roundsDone() < ROUNDS && order.length === q.o.length && order.every((j) => j >= 0 && j < q.o.length) && order.includes(pick)) play({ firstOrder: order, firstPick: pick });
+  }
 }
 
 // 出席のコース（7マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
