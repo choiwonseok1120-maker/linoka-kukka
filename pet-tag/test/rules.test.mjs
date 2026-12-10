@@ -1,0 +1,152 @@
+// セキュリティルールのテスト（エミュレーター上で実行）
+// npm test
+import { test, before, after, beforeEach } from 'node:test';
+import { readFileSync } from 'node:fs';
+import {
+  initializeTestEnvironment, assertFails, assertSucceeds,
+} from '@firebase/rules-unit-testing';
+import {
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where,
+  writeBatch, serverTimestamp, Bytes,
+} from 'firebase/firestore';
+
+let env;
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-pettag',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
+  });
+});
+after(async () => { await env.cleanup(); });
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'admins/admin1'), {});
+    await setDoc(doc(db, 'config/bootstrap'), { by: 'admin1' });
+    await setDoc(doc(db, 'tags/TAG1'), { batch: 'b1' });
+    await setDoc(doc(db, 'claims/CODE1'), { tagId: 'TAG1', batch: 'b1' });
+    await setDoc(doc(db, 'tags/TAG2'), { batch: 'b1' });
+    await setDoc(doc(db, 'claims/CODE2'), { tagId: 'TAG2', batch: 'b1' });
+  });
+});
+
+const db = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
+const claim = (uid, tagId, code) =>
+  setDoc(doc(db(uid), `owners/${tagId}`), { uid, claimCode: code, claimedAt: serverTimestamp() });
+const profile = (extra = {}) => ({ name: 'モカ', photos: [], updatedAt: serverTimestamp(), ...extra });
+const jpeg = Bytes.fromUint8Array(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]));
+const photo = (tagId, extra = {}) => ({ tagId, jpeg, createdAt: serverTimestamp(), ...extra });
+
+test('正しい登録コードで登録できる', async () => {
+  await assertSucceeds(claim('alice', 'TAG1', 'CODE1'));
+});
+
+test('ログインしていないと登録できない', async () => {
+  await assertFails(setDoc(doc(db(null), 'owners/TAG1'), { uid: 'x', claimCode: 'CODE1', claimedAt: serverTimestamp() }));
+});
+
+test('間違ったコード・別のタグのコードでは登録できない', async () => {
+  await assertFails(claim('alice', 'TAG1', 'WRONG'));
+  await assertFails(claim('alice', 'TAG1', 'CODE2'));
+});
+
+test('他人になりすまして登録できない', async () => {
+  await assertFails(setDoc(doc(db('alice'), 'owners/TAG1'), { uid: 'bob', claimCode: 'CODE1', claimedAt: serverTimestamp() }));
+});
+
+test('登録済みのタグは他の人が登録し直せない', async () => {
+  await assertSucceeds(claim('alice', 'TAG1', 'CODE1'));
+  await assertFails(claim('bob', 'TAG1', 'CODE1'));
+});
+
+test('飼い主はプロフィールを作成・更新できる', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, phone: '090' })));
+  await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ name: 'モカちゃん' })));
+});
+
+test('飼い主以外はプロフィールを書き換えられない', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await setDoc(doc(db('alice'), 'profiles/TAG1'), profile());
+  await assertFails(setDoc(doc(db('bob'), 'profiles/TAG1'), profile({ name: '乗っ取り' })));
+  await assertFails(setDoc(doc(db(null), 'profiles/TAG1'), profile()));
+  await assertFails(deleteDoc(doc(db('bob'), 'profiles/TAG1')));
+});
+
+test('決められていない項目・長すぎる文・写真6枚は保存できない', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ hacker: 1 })));
+  await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ letter: 'あ'.repeat(2001) })));
+  await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ photos: ['1', '2', '3', '4', '5', '6'] })));
+  await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), { name: 'x', photos: [], updatedAt: new Date(0) }));
+});
+
+test('プロフィールは誰でも1件読めるが一覧は取れない', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await setDoc(doc(db('alice'), 'profiles/TAG1'), profile());
+  await assertSucceeds(getDoc(doc(db(null), 'profiles/TAG1')));
+  await assertFails(getDocs(collection(db(null), 'profiles')));
+  await assertFails(getDocs(collection(db('bob'), 'profiles')));
+});
+
+test('登録コードの一覧・飼い主情報は他人に見えない', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await assertFails(getDocs(collection(db('bob'), 'claims')));
+  await assertFails(getDocs(collection(db(null), 'tags')));
+  await assertFails(getDoc(doc(db('bob'), 'owners/TAG1')));
+  await assertSucceeds(getDoc(doc(db('alice'), 'owners/TAG1')));
+  await assertSucceeds(getDocs(query(collection(db('alice'), 'owners'), where('uid', '==', 'alice'))));
+  await assertFails(getDocs(collection(db('alice'), 'owners')));
+});
+
+test('タグと登録コードを作れるのは管理者だけ', async () => {
+  await assertFails(setDoc(doc(db('alice'), 'tags/NEW'), { batch: 'x' }));
+  await assertFails(setDoc(doc(db('alice'), 'claims/NEWCODE'), { tagId: 'TAG1' }));
+  await assertSucceeds(setDoc(doc(db('admin1'), 'tags/NEW'), { batch: 'x' }));
+  await assertSucceeds(setDoc(doc(db('admin1'), 'claims/NEWCODE'), { tagId: 'NEW' }));
+  await assertSucceeds(getDocs(collection(db('admin1'), 'claims')));
+});
+
+test('最初の管理者登録は一度だけ（2人目は自分で管理者になれない）', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await deleteDoc(doc(ctx.firestore(), 'config/bootstrap'));
+    await deleteDoc(doc(ctx.firestore(), 'admins/admin1'));
+  });
+  const o = db('owner');
+  const first = writeBatch(o);
+  first.set(doc(o, 'admins/owner'), {});
+  first.set(doc(o, 'config/bootstrap'), { by: 'owner' });
+  await assertSucceeds(first.commit());
+
+  const m = db('mallory');
+  const second = writeBatch(m);
+  second.set(doc(m, 'admins/mallory'), {});
+  await assertFails(second.commit());
+  await assertFails(setDoc(doc(db('mallory'), 'admins/mallory'), {}));
+});
+
+test('管理者は飼い主を変更・解除できる', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await assertSucceeds(updateDoc(doc(db('admin1'), 'owners/TAG1'), { uid: 'carol' }));
+  await assertFails(updateDoc(doc(db('alice'), 'owners/TAG1'), { uid: 'alice2' }));
+});
+
+test('写真：飼い主だけ追加・削除でき、誰でも1件見られる（一覧・書き換え不可）', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await assertSucceeds(setDoc(doc(db('alice'), 'photos/P1'), photo('TAG1')));
+  await assertSucceeds(getDoc(doc(db(null), 'photos/P1')));
+  await assertFails(getDocs(collection(db(null), 'photos')));
+  await assertFails(setDoc(doc(db('bob'), 'photos/P2'), photo('TAG1')));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P3'), photo('TAG2')));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P1'), photo('TAG1')));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P4'), photo('TAG1', { jpeg: 'not-bytes' })));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P5'), photo('TAG1', { extra: 1 })));
+  await assertFails(setDoc(doc(db('alice'), 'photos/P6'),
+    photo('TAG1', { jpeg: Bytes.fromUint8Array(new Uint8Array(301 * 1024)) })));
+  await assertFails(deleteDoc(doc(db('bob'), 'photos/P1')));
+  await assertSucceeds(deleteDoc(doc(db('admin1'), 'photos/P1')));
+  await assertSucceeds(setDoc(doc(db('alice'), 'photos/P7'), photo('TAG1')));
+  await assertSucceeds(deleteDoc(doc(db('alice'), 'photos/P7')));
+});

@@ -1,0 +1,131 @@
+rules_version = '2';
+
+// 迷子札（QR タグ）のデータベースのルール
+//
+// tags/{tagId}       タグが存在するか（公開・1件ずつのみ）
+// claims/{code}      登録コード → タグ番号（コードを知っている人だけ1件読める）
+// owners/{tagId}     そのタグの飼い主（本人と管理者だけ読める）
+// profiles/{tagId}   公開プロフィール（誰でも1件読める・一覧は不可）
+// photos/{photoId}   写真（JPEG・1枚 300KB まで・誰でも1件読める・一覧は不可）
+// admins/{uid}       管理者
+// config/bootstrap   最初の管理者が登録済みかどうか
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOwner(tagId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/owners/$(tagId))
+        && get(/databases/$(database)/documents/owners/$(tagId)).data.uid == request.auth.uid;
+    }
+
+    function str(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function optStr(d, k, max) {
+      return !(k in d) || str(d[k], max);
+    }
+
+    function validProfile(d) {
+      return d.keys().hasOnly([
+          'name', 'species', 'breed', 'sex', 'birthday', 'area', 'ownerName',
+          'likes', 'personality', 'medical', 'vet', 'microchip',
+          'phone', 'line', 'email', 'letter',
+          'lost', 'lostMessage', 'photos', 'updatedAt'])
+        && str(d.name, 40)
+        && optStr(d, 'species', 20)
+        && optStr(d, 'breed', 60)
+        && optStr(d, 'sex', 20)
+        && optStr(d, 'birthday', 40)
+        && optStr(d, 'area', 80)
+        && optStr(d, 'ownerName', 60)
+        && optStr(d, 'likes', 300)
+        && optStr(d, 'personality', 300)
+        && optStr(d, 'medical', 300)
+        && optStr(d, 'vet', 200)
+        && optStr(d, 'microchip', 30)
+        && optStr(d, 'phone', 30)
+        && optStr(d, 'line', 200)
+        && optStr(d, 'email', 120)
+        && optStr(d, 'letter', 2000)
+        && optStr(d, 'lostMessage', 500)
+        && (!('lost' in d) || d.lost is bool)
+        && d.photos is list && d.photos.size() <= 5
+        && d.updatedAt == request.time;
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // 最初の1人だけは自分で登録できる（config/bootstrap と同時に作成）
+      allow create: if (signedIn() && request.auth.uid == uid
+                        && !exists(/databases/$(database)/documents/config/bootstrap)
+                        && existsAfter(/databases/$(database)/documents/config/bootstrap))
+                    || isAdmin();
+      allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    match /config/bootstrap {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && existsAfter(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /tags/{tagId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /claims/{code} {
+      // コードを知っている人だけが1件読める（一覧は管理者のみ）
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /owners/{tagId} {
+      allow get: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      // 登録：正しい登録コードを持っていて、まだ誰も登録していないときだけ
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'claimCode', 'claimedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.claimedAt == request.time
+        && request.resource.data.claimCode is string
+        && exists(/databases/$(database)/documents/claims/$(request.resource.data.claimCode))
+        && get(/databases/$(database)/documents/claims/$(request.resource.data.claimCode)).data.tagId == tagId;
+      // 飼い主の変更・登録解除は管理者だけ
+      allow update, delete: if isAdmin();
+    }
+
+    match /profiles/{tagId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isOwner(tagId) && validProfile(request.resource.data);
+      allow delete: if isOwner(tagId) || isAdmin();
+    }
+
+    match /photos/{photoId} {
+      allow get: if true;
+      allow list: if false;
+      // 飼い主だけが自分のタグの写真を追加できる（書き換えはできない・削除のみ）
+      allow create: if isOwner(request.resource.data.tagId)
+        && request.resource.data.keys().hasOnly(['tagId', 'jpeg', 'createdAt'])
+        && request.resource.data.tagId is string
+        && request.resource.data.jpeg is bytes
+        && request.resource.data.jpeg.size() <= 300 * 1024
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isOwner(resource.data.tagId) || isAdmin();
+    }
+  }
+}
