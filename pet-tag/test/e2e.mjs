@@ -277,6 +277,18 @@ await other.goto(`${BASE}/register?t=${TAG}&c=${CODE}`);
 await other.waitForURL(/\/edit\?t=TESTTAG2&new=1/);
 step('管理画面：初期化ボタンで登録を外す → 別のアカウントで登録し直せる');
 
+// 7d. インストール用のリンク /install
+const inst = await newPage();
+await inst.goto(`${BASE}/install`);
+await inst.getByRole('heading', { name: 'Mung Cat をインストール' }).waitFor();
+await inst.getByText('下にスクロールして「ホーム画面に追加」を押す').waitFor();
+const kctx = await browser.newContext({ ...phone, locale: 'ko-KR', userAgent: `${phone.userAgent} KAKAOTALK 10.0.0` });
+const kakao = await kctx.newPage();
+await kakao.route('kakaotalk://**', (r) => r.abort());
+await kakao.goto(`${BASE}/install`);
+assert.match(await kakao.getByRole('link', { name: 'Safari로 열기' }).getAttribute('href'), /^kakaotalk:\/\/web\/openExternal\?url=/);
+step('インストール用リンク：ふつうのブラウザは手順、カカオトーク内は外のブラウザで開き直す');
+
 // 8. 2人目は管理者になれない
 await other.goto(`${BASE}/admin`);
 await other.getByText('管理者ではありません').waitFor();
