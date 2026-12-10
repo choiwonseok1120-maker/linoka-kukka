@@ -38,8 +38,11 @@ function locationBox(p) {
       try {
         if (!DEMO) await addDoc(collection(db, 'sightings'), data);
         const text = t('locSms', { name: p.name, url: mapUrl(lat, lng) }) + (data.note ? `\n${data.note}` : '');
+        const direct = !!(p.phone || p.email || p.line);
         out.replaceChildren(...[
-          el('p', { class: 'msg ok' }, t('locSent')),
+          el('p', { class: 'msg ok' }, t(direct ? 'locSent' : 'locSentOnly')),
+          p.phone ? el('a', { class: 'btn call block', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, t('call', { phone: p.phone })) : null,
+          p.line ? el('a', { class: 'btn line block', href: lineUrl(p.line), target: '_blank', rel: 'noopener' }, t('lineBtn')) : null,
           p.phone ? el('a', { class: 'btn primary block', href: `sms:${p.phone.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(text)}` }, t('locBySms')) : null,
           p.email ? el('a', { class: 'btn block', href: `mailto:${p.email}?subject=${encodeURIComponent(t('mailSubject', { name: p.name }))}&body=${encodeURIComponent(text)}` }, t('locByMail')) : null,
           el('a', { class: 'small', href: mapUrl(lat, lng), target: '_blank', rel: 'noopener' }, t('locMap'))].filter(Boolean));
@@ -93,11 +96,16 @@ function render(p) {
       el('strong', {}, t('lostTitle')),
       el('p', {}, p.lostMessage || t('lostDefault')),
       p.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${p.lostPlace}`) : null,
-      shareButton({ url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, 'on-red')) : null,
+      contacts.length ? el('div', { class: 'lost-contact' }, ...contacts.map((c) => c.cloneNode(true)))
+        : el('p', { class: 'small' }, t('noContactHint'))) : null,
     photos.length ? gallery(photos) : null,
     el('h1', { class: 'pet-name' }, p.name),
     p.medical ? el('div', { class: 'care' }, el('strong', {}, '⚠️ ' + t('f_medical')), el('p', {}, p.medical)) : null,
     p.lost ? locationBox(p) : null,
+    p.lost ? el('section', { class: 'card spread' },
+      el('h2', {}, `📢 ${t('spreadH')}`),
+      el('p', { class: 'small' }, t('spreadHelp')),
+      shareButton({ url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, 'spread-btn', t('spreadBtn'))) : null,
     el('dl', { class: 'info' },
       row(t('f_kind'), [p.species, p.breed].filter(Boolean).join('・')),
       row(t('f_sex'), p.sex),

@@ -106,7 +106,8 @@ await top.goto(`${BASE}/`);
 await top.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
 await top.locator('#lost-list .lost-card').first().click();
 await top.waitForURL(/\/t\/TESTTAG2$/);
-await top.getByRole('button', { name: '📤 この子の情報をシェア' }).waitFor();
+await top.getByRole('button', { name: '📢 まわりの人にシェアする' }).waitFor();
+await top.locator('.lost .lost-contact a.call').waitFor();
 step('迷子チラシ画像（A4・1200px）・トップに掲載・公開ページにシェアボタン');
 
 // 3b-3. 住んでいる地域を選ぶと、同じ地域の迷子がマイページに出る
@@ -237,7 +238,8 @@ step(`公開ページ：名前・迷子表示・電話・写真（幅 ${imgs[0][
   await f.goto(`${BASE}/t/${TAG}`);
   await f.fill('textarea[name=note]', 'コンビニの前で保護しています');
   await f.getByRole('button', { name: /いまの場所を飼い主に知らせる/ }).click();
-  await f.getByText('飼い主に場所を届けました').waitFor();
+  await f.getByText('場所を保存しました。飼い主のマイページに表示されます').waitFor();
+  await f.locator('.loc a.call').waitFor();
   const sms = await f.getByRole('link', { name: 'SMS で場所を送る' }).getAttribute('href');
   assert.match(decodeURIComponent(sms), /^sms:09012345678\?&body=.*maps\?q=35\.646700,139\.653100/s);
   await shot(f, '2-public-loc');

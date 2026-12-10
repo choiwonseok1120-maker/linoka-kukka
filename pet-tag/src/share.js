@@ -9,8 +9,8 @@ export async function shareLink({ url, title, text }) {
   catch { prompt(t('shareCopy'), url); }
 }
 
-export function shareButton(opts, cls = '') {
-  const b = el('button', { type: 'button', class: `share-btn ${cls}` }, `📤 ${t('shareBtn')}`);
+export function shareButton(opts, cls = '', label = '') {
+  const b = el('button', { type: 'button', class: `share-btn ${cls}` }, label || `📤 ${t('shareBtn')}`);
   b.addEventListener('click', () => shareLink(typeof opts === 'function' ? opts() : opts));
   return b;
 }

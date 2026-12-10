@@ -367,3 +367,8 @@ input.qa-jump{width:90px}
 .qr-card .small{word-break:break-all;margin:0}
 .qr-card button{margin:0;width:100%}
 .qr-x{position:absolute;top:6px;right:6px;min-height:0;padding:4px 10px;border:0;background:none;font-size:18px}
+.lost-contact .btn{display:block;width:100%;margin:10px 0 0;font-size:17px;font-weight:700;background:#fff;color:#b3261e;border-color:#fff}
+.lost .small{color:#fff;opacity:.95;margin-top:8px}
+.spread h2{margin-top:0}
+.spread .share-btn{width:100%}
+.loc .btn.block{margin-top:8px}
