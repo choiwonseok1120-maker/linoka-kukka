@@ -137,19 +137,58 @@ function generator() {
   return form;
 }
 
-function reExport() {
-  const batchName = el('input', { name: 'batch', maxlength: 40 });
+// 発行の履歴：まとまりごとの数・発行日・登録済みの数、開くとタグの一覧と書き出し
+function history() {
   const out = el('div');
-  const form = el('form', { class: 'card' },
-    el('h2', {}, t('reH')),
-    el('label', {}, t('batch'), batchName),
-    el('button', { type: 'submit' }, t('load')), out);
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const list = await exportBatch(batchName.value.trim(), location.origin);
-    out.replaceChildren(list.length ? exportButtons(list, batchName.value.trim()) : el('p', {}, t('notFound')));
-  });
-  return form;
+  const reload = el('button', { type: 'button' }, t('histLoad'));
+  const card = el('section', { class: 'card' }, el('h2', {}, t('histH')), reload, out);
+  async function load() {
+    reload.disabled = true;
+    out.replaceChildren(el('p', { class: 'small' }, t('loading')));
+    try {
+      const [tagSnap, ownerSnap] = await Promise.all([getDocs(collection(db, 'tags')), getDocs(collection(db, 'owners'))]);
+      const owned = new Set(ownerSnap.docs.map((d) => d.id));
+      const batches = new Map();
+      for (const d of tagSnap.docs) {
+        const name = d.data().batch || '-';
+        const at = d.data().createdAt?.toDate?.();
+        const b = batches.get(name) || { name, tags: [], first: at };
+        b.tags.push({ tagId: d.id, owned: owned.has(d.id) });
+        if (at && (!b.first || at < b.first)) b.first = at;
+        batches.set(name, b);
+      }
+      const list = [...batches.values()].sort((a, b) => (b.first || 0) - (a.first || 0));
+      if (!list.length) { out.replaceChildren(el('p', {}, t('histEmpty'))); return; }
+      const total = tagSnap.size;
+      const reg = list.reduce((n, b) => n + b.tags.filter((x) => x.owned).length, 0);
+      out.replaceChildren(
+        el('p', { class: 'small' }, t('histTotal', { n: total, r: reg })),
+        ...list.map((b) => {
+          const detail = el('div');
+          const sum = el('summary', {},
+            el('b', {}, b.name), ' ',
+            el('span', { class: 'small' }, `${b.first ? b.first.toLocaleDateString() : ''} · ${t('histCount', { n: b.tags.length, r: b.tags.filter((x) => x.owned).length })}`));
+          const box = el('details', { class: 'batch' }, sum, detail);
+          box.addEventListener('toggle', async () => {
+            if (!box.open || detail.childElementCount) return;
+            detail.append(el('p', { class: 'small' }, t('loading')));
+            const exp = await exportBatch(b.name, location.origin);
+            const rows = b.tags.sort((x, y) => x.tagId.localeCompare(y.tagId)).map((x) => el('li', {},
+              el('a', { href: `/t/${x.tagId}`, target: '_blank' }, x.tagId), ' ',
+              el('span', { class: x.owned ? 'pill on' : 'pill' }, x.owned ? t('histOwned') : t('unclaimed'))));
+            detail.replaceChildren(exportButtons(exp, b.name), el('ul', { class: 'tag-rows' }, rows));
+          });
+          return box;
+        }));
+    } catch (e) {
+      console.error(e);
+      out.replaceChildren(el('p', { class: 'msg error' }, t('loadFailed')));
+    }
+    reload.disabled = false;
+  }
+  reload.addEventListener('click', load);
+  load();
+  return card;
 }
 
 function lookup() {
@@ -206,7 +245,7 @@ async function start() {
       el('p', {}, t('bootstrapText')), btn));
     return;
   }
-  main.replaceChildren(el('h1', {}, t('adminH1')), generator(), reExport(), lookup(), addAdmin());
+  main.replaceChildren(el('h1', {}, t('adminH1')), generator(), history(), lookup(), addAdmin());
 }
 
 function addAdmin() {

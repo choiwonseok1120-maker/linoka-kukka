@@ -115,3 +115,9 @@ body.has-tabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .info{box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .letter{box-shadow:0 1px 2px rgba(0,0,0,.04)}
 @media (min-width:700px){.hero h1{font-size:32px}.feats{grid-template-columns:1fr 1fr 1fr}}
+/* 管理：発行の履歴 */
+.batch{border-top:1px solid #eee5d8;padding:10px 0}
+.batch summary{cursor:pointer;list-style-position:outside}
+.tag-rows{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px;font-family:ui-monospace,monospace;font-size:14px}
+.pill{font-family:inherit;font-size:11px;border-radius:999px;padding:0 7px;background:#eee;color:#777}
+.pill.on{background:#e7f1eb;color:#2f6b4f}

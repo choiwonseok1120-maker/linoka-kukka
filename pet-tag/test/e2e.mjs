@@ -143,8 +143,13 @@ assert.ok(names.includes('list.csv') && names.filter((n) => /^[0-9A-Z]{8}\.svg$/
 const qrUrl = csvText.trim().split('\n')[1].split(',')[1].replace(/"/g, '');
 assert.match(qrUrl, /^HTTP:\/\/127\.0\.0\.1:5000\/T\/[0-9A-Z]{8}$/);
 execFileSync('unzip', ['-o', '-q', zipPath, '-d', process.env.SHOTS || '/tmp']);
+await admin.getByRole('button', { name: '最新にする' }).click();
+await admin.getByText('合計 4個発行・1個登録済み').waitFor();
+await admin.locator('details.batch summary').first().click();
+await admin.locator('details.batch[open] .tag-rows li').nth(2).waitFor();
+assert.equal(await admin.locator('details.batch[open] .tag-rows li').count(), 3);
 await shot(admin, '3-admin');
-step('管理画面：最初の管理者登録・3件発行・CSV');
+step('管理画面：最初の管理者登録・3件発行・CSV・QR 画像 ZIP・発行の履歴');
 
 // 7b. 番号とコード入りの登録 URL：入力なしで登録 → 2回目は編集画面
 const buyer = await newPage();
