@@ -75,6 +75,20 @@ async function start() {
     if (k === 'name') input.required = true;
     if (has(`ph_${k}`)) input.placeholder = t(`ph_${k}`);
     inputs[k] = input;
+    if (k === 'letter') {
+      // 書き方の見本：押すとそのまま入る（入っている文は上書き前に確認）
+      const pick = (n) => {
+        const b = el('button', { type: 'button', class: 'letter-ex' }, `✍️ ${t('letterExBtn', { n })}`);
+        b.addEventListener('click', () => {
+          if (input.value.trim() && !confirm(t('letterExConfirm'))) return;
+          input.value = t(`letterEx${n}`);
+          input.focus();
+        });
+        return b;
+      };
+      return el('label', {}, t(`e_${k}`), input,
+        el('div', { class: 'letter-exs' }, el('span', { class: 'small' }, t('letterExHint')), pick(1), pick(2)));
+    }
     return el('label', {}, t(`e_${k}`), input);
   };
 

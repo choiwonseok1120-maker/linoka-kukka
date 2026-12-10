@@ -247,6 +247,10 @@ step(`公開ページ：名前・迷子表示・電話・写真（幅 ${imgs[0][
   await owner.goto(`${BASE}/edit?t=${TAG}`);
   await owner.getByText('見つけた人から届いた場所（1件）').waitFor();
   await owner.getByText('コンビニの前で保護しています').waitFor();
+  assert.match(await owner.locator('textarea[name=letter]').getAttribute('placeholder'), /^例）/);
+  owner.once('dialog', (d) => d.accept());
+  await owner.getByRole('button', { name: '✍️ 見本 2 を入れる' }).click();
+  assert.match(await owner.locator('textarea[name=letter]').inputValue(), /^5年間、わが子のように/);
   assert.ok(!(await finder.locator('main').innerText()).includes('null'), 'null が表示されている');
 step('発見位置：見つけた人が送信 → SMS の地図リンク → 飼い主の画面に届く');
 }

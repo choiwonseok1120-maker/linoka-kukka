@@ -372,3 +372,6 @@ input.qa-jump{width:90px}
 .spread h2{margin-top:0}
 .spread .share-btn{width:100%}
 .loc .btn.block{margin-top:8px}
+.letter-exs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.letter-exs .small{flex-basis:100%;margin:0}
+.letter-ex{min-height:0;padding:6px 12px;margin:0;font-size:14px;border-radius:999px;background:#fff8e6;border-color:#f0d9a8}

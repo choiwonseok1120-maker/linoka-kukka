@@ -473,6 +473,21 @@ const D = {
   ph_personality: ['例：こわがりなので急につかまえると逃げます。名前を呼んでゆっくり近づいてください', '예: 겁이 많아서 갑자기 잡으려 하면 도망가요. 이름을 부르며 천천히 다가와 주세요', 'e.g. Shy — may run if grabbed. Call their name and approach slowly'],
   e_vet: ['かかりつけの動物病院', '다니는 동물병원', 'Vet clinic'],
   e_microchip: ['マイクロチップ番号', '마이크로칩 번호', 'Microchip number'],
+  ph_letter: [
+    '例）この子は私たちの大切な家族です。見つけてくださって、本当にありがとうございます。',
+    '예시) 이 아이는 저희의 소중한 가족입니다. 찾아주셔서 정말 감사합니다.',
+    'Example: This little one is a precious member of our family. Thank you so much for finding them.'],
+  letterExHint: ['書き方に迷ったら、見本を押してから自分の言葉に直してください。', '어떻게 쓸지 막막하면 예시를 눌러 넣은 뒤 우리 아이 이야기로 고쳐 보세요.', 'Not sure what to write? Tap an example, then make it your own.'],
+  letterExBtn: ['見本 {n} を入れる', '예시 {n} 넣기', 'Use example {n}'],
+  letterExConfirm: ['いま書いてある文を見本に置きかえますか？', '지금 쓴 글을 예시로 바꿀까요?', 'Replace what you wrote with the example?'],
+  letterEx1: [
+    'この子は私たちの大切な家族です。\n知らない場所で、きっと心細い思いをしていると思います。\n見つけてくださって、声をかけてくださって、本当にありがとうございます。\nお手数ですが、上のボタンから連絡をいただけると、すぐに迎えに行きます。',
+    '이 아이는 저희의 소중한 가족입니다.\n낯선 곳에서 많이 무섭고 외로웠을 거예요.\n발견해 주시고 따뜻하게 봐 주셔서 정말 감사합니다.\n번거로우시겠지만 위의 버튼으로 연락 주시면 바로 데리러 가겠습니다.',
+    'This little one is a precious member of our family.\nThey must be scared and lonely in an unfamiliar place.\nThank you so much for finding them and showing kindness.\nPlease contact us with the buttons above and we will come right away.'],
+  letterEx2: [
+    '5年間、わが子のように一緒に暮らしてきた大切な子です。\n外が大好きで人懐っこいので、ときどき好奇心でふらっといなくなってしまいます。\n人を見るとしっぽを振って近づいていくと思いますが、本当はとても寂しがり屋です。\nこの子が無事に家に帰れるよう、少しだけ力を貸してください。心から感謝いたします。',
+    '5년 동안 자식처럼 함께 살아온 소중한 아이입니다.\n바깥 활동을 너무 좋아하고 사람도 좋아해서, 가끔 호기심에 혼자 사라지곤 해요.\n사람을 보면 꼬리를 흔들며 다가가겠지만, 사실은 외로움을 많이 타는 아이예요.\n이 아이가 무사히 집에 돌아올 수 있도록 조금만 힘을 보태 주세요. 진심으로 감사드립니다.',
+    'For five years this little one has lived with us like our own child.\nThey love being outdoors and adore people, so sometimes curiosity leads them away.\nThey may wag their tail and come to you, but they get lonely very easily.\nPlease lend a little help so they can make it home safely. We are truly grateful.'],
   e_letter: ['見つけてくださった方への手紙', '발견해 주신 분께 보내는 편지', 'A letter to whoever finds your pet'],
   e_phone: ['電話番号', '전화번호', 'Phone number'],
   e_line: ['LINE ID または友だち追加 URL', 'LINE ID 또는 친구 추가 URL', 'LINE ID or add-friend URL'],
