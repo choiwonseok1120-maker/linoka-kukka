@@ -9,6 +9,7 @@ rules_version = '2';
 // photos/{photoId}   写真（JPEG・1枚 300KB まで・誰でも1件読める・一覧は不可）
 // sightings/{id}     見つけた人が送った位置（だれでも送れる・見られるのは飼い主と管理者だけ）
 // missions/{uid}     毎日のミッションとポイント（本人だけ）
+// places/{id}       함께 가요：みんなが共有する場所・イベント・業者
 // admins/{uid}       管理者
 // config/bootstrap   最初の管理者が登録済みかどうか
 service cloud.firestore {
@@ -129,6 +130,43 @@ service cloud.firestore {
         && request.resource.data.jpeg is bytes && request.resource.data.jpeg.size() <= 300 * 1024
         && request.resource.data.createdAt == request.time;
       allow delete: if isAdmin();
+    }
+
+    // places/{id}：함께 가요（이벤트・동반 카페・산책 코스・노리드 존・애견 파크・업체 홍보）
+    // ふつうの場所はすぐ公開（status 'live'）、業者（kind 'biz'）は管理者の確認後に公開（'pending' → 'live'）
+    function validPlace(d) {
+      return d.keys().hasOnly(['kind', 'biz', 'name', 'region', 'addr', 'desc', 'url', 'phone', 'lat', 'lng', 'start', 'end', 'uid', 'status', 'createdAt', 'updatedAt'])
+        && d.kind in ['event', 'cafe', 'walk', 'offleash', 'park', 'biz']
+        && (d.kind != 'biz' || (d.biz is string && d.biz in ['funeral', 'grooming', 'hotel', 'vet', 'shop', 'training', 'cafe', 'other']))
+        && str(d.name, 60) && d.name.size() > 0
+        && str(d.region, 10)
+        && optStr(d, 'addr', 120)
+        && optStr(d, 'desc', 600)
+        && (!('url' in d) || (str(d.url, 300) && d.url.matches('https?://.+')))
+        && optStr(d, 'phone', 30)
+        && (!('lat' in d) || (d.lat is number && d.lat >= -90 && d.lat <= 90))
+        && (!('lng' in d) || (d.lng is number && d.lng >= -180 && d.lng <= 180))
+        && (!('start' in d) || (d.start is string && d.start.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        && (!('end' in d) || (d.end is string && d.end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        && d.status in ['live', 'pending', 'hidden']
+        && d.updatedAt == request.time;
+    }
+    match /places/{id} {
+      allow get: if resource.data.status == 'live' || (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow list: if resource.data.status == 'live' || (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create: if signedIn() && validPlace(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == (request.resource.data.kind == 'biz' ? 'pending' : 'live');
+      // 本人が直すとき：業者は再び確認待ちに。管理者が隠したものは隠れたまま
+      allow update: if signedIn() && validPlace(request.resource.data)
+        && ((resource.data.uid == request.auth.uid
+             && request.resource.data.uid == resource.data.uid
+             && request.resource.data.createdAt == resource.data.createdAt
+             && request.resource.data.status == (resource.data.status == 'hidden' ? 'hidden'
+                  : request.resource.data.kind == 'biz' ? 'pending' : 'live'))
+          || isAdmin());
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
     match /admins/{uid} {

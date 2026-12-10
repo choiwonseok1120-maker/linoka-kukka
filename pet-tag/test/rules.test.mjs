@@ -272,3 +272,31 @@ test('ミッション：クイズの点数と○×を保存できる', async () 
   await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), { ...m, quizRound: 2 }));
   await assertFails(setDoc(doc(db('alice'), 'missions/alice'), { ...m, quizRound: 6 }));
 });
+
+test('함께 가요：ふつうの場所はすぐ公開、業者は確認待ち。本人と管理者だけ直せる', async () => {
+  const pl = (extra = {}) => ({ kind: 'offleash', name: '駒沢ドッグラン', region: 'JP-13', uid: 'u1', status: 'live', createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra });
+  await assertFails(setDoc(doc(db(null), 'places/p1'), pl()));
+  await assertFails(setDoc(doc(db('u2'), 'places/p1'), pl())); // 他人の uid
+  await assertSucceeds(setDoc(doc(db('u1'), 'places/p1'), pl({ lat: 35.6, lng: 139.6, url: 'https://example.com' })));
+  await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ url: 'javascript:alert(1)' })));
+  await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ kind: 'biz', biz: 'funeral' }))); // 業者がいきなり公開
+  await assertSucceeds(setDoc(doc(db('u1'), 'places/p2'), pl({ kind: 'biz', biz: 'funeral', status: 'pending' })));
+  await assertFails(setDoc(doc(db('u1'), 'places/p3'), pl({ kind: 'event', start: '12/10' })));
+  await assertSucceeds(setDoc(doc(db('u1'), 'places/p3'), pl({ kind: 'event', start: '2026-12-20', end: '2026-12-21' })));
+  // 一覧：公開中はだれでも、確認待ちは本人と管理者だけ
+  await assertSucceeds(getDocs(query(collection(db(null), 'places'), where('status', '==', 'live'))));
+  await assertFails(getDocs(collection(db('u2'), 'places')));
+  await assertFails(getDoc(doc(db('u2'), 'places/p2')));
+  await assertSucceeds(getDoc(doc(db('u1'), 'places/p2')));
+  await assertSucceeds(getDocs(query(collection(db('u1'), 'places'), where('uid', '==', 'u1'))));
+  await assertSucceeds(getDocs(collection(db('admin1'), 'places')));
+  // 本人は自分で公開にできない・他人は直せない・管理者は公開にできる
+  await assertFails(updateDoc(doc(db('u1'), 'places/p2'), { status: 'live', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db('u2'), 'places/p1'), { name: 'x', updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(db('admin1'), 'places/p2'), { status: 'live', updatedAt: serverTimestamp() }));
+  await assertSucceeds(getDoc(doc(db('u2'), 'places/p2')));
+  await assertSucceeds(updateDoc(doc(db('admin1'), 'places/p1'), { status: 'hidden', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db('u1'), 'places/p1'), { status: 'live', updatedAt: serverTimestamp() }));
+  await assertFails(deleteDoc(doc(db('u2'), 'places/p3')));
+  await assertSucceeds(deleteDoc(doc(db('u1'), 'places/p3')));
+});

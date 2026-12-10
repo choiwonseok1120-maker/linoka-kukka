@@ -434,3 +434,23 @@ body.no-scroll{overflow:hidden}
 .geo-pop{display:grid;gap:4px;min-width:150px}
 .linkish{background:none;border:0;text-decoration:underline;color:inherit;min-height:0;padding:4px}
 .geo-fix{margin:6px 0}
+/* 함께 가요 */
+.pl-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.pl-top button{width:100%}
+.pl-filter{align-items:center;gap:8px;margin:6px 0}.pl-filter select{flex:1;min-width:0}
+.pl-list{display:grid;gap:10px;margin-top:10px}
+.pl-card{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 3px 12px rgba(80,60,30,.1);display:grid;gap:4px}
+.pl-card.biz{border:2px solid #e9d7a8}
+.pl-head{display:flex;gap:10px;align-items:center}.pl-head>div{display:grid;flex:1;min-width:0}
+.pl-ic{font-size:26px;width:44px;height:44px;border-radius:14px;background:#f3efe6;display:grid;place-items:center;flex:none}
+.pl-kind{font-size:12px;color:#7a6f60}.pl-head b{font-size:17px}
+.pl-st{font-size:12px;padding:3px 8px;border-radius:99px;background:#fff1c9;color:#7a5a00}.pl-st.hidden{background:#eee;color:#666}
+.pl-date{font-weight:700;color:#4a6b24;margin:2px 0}
+.pl-desc{white-space:pre-wrap;margin:4px 0}
+.pl-acts .btn,.pl-acts button{font-size:13px;padding:6px 10px;min-height:36px}
+.pl-empty{background:#fff;border-radius:16px;padding:16px;text-align:center}
+.pl-form label{display:grid;gap:4px}.pl-dates label{flex:1}
+.pl-dates[hidden]{display:none}
+.geo-pin .ep{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#4a6b24;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.geo-pin .ep>*,.geo-pin .ep{font-size:20px;line-height:1}
+.geo-pin .ep.event{background:#d9692b}.geo-pin .ep.cafe{background:#8a5a3c}.geo-pin .ep.offleash{background:#2b8a6e}.geo-pin .ep.park{background:#3a7bd5}.geo-pin .ep.biz{background:#9c7a2c}
