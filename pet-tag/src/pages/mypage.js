@@ -3,6 +3,8 @@ import {
   collection, query, where, getDocs, doc, getDoc, updateDoc, deleteField, serverTimestamp,
 } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t } from '../app.js';
+import { shareButton } from '../share.js';
+import { openPoster } from '../poster.js';
 
 const main = $('#main');
 
@@ -25,7 +27,7 @@ async function start() {
         el('div', { class: 'row' },
           el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
           el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage'))),
-        lostSwitch(o.id, d)));
+        lostSwitch(o.id, d, first)));
   }));
   main.replaceChildren(
     el('h1', {}, t('mypage')),
@@ -38,7 +40,7 @@ async function start() {
 }
 
 // 迷子モード：登録・プロフィール保存のあとで、ここから切り替える
-function lostSwitch(tagId, d) {
+function lostSwitch(tagId, d, photo) {
   const box = el('div', { class: 'lost-switch' });
   if (!d) { box.append(el('p', { class: 'small' }, t('lostNeedProfile'))); return box; }
   const msg = el('div');
@@ -48,26 +50,39 @@ function lostSwitch(tagId, d) {
       const off = el('button', { type: 'button' }, t('lostOff'));
       off.addEventListener('click', async () => {
         off.disabled = true;
-        try { await updateDoc(ref, { lost: false, updatedAt: serverTimestamp() }); d.lost = false; draw(); }
+        try { await updateDoc(ref, { lost: false, lostPublic: false, updatedAt: serverTimestamp() }); d.lost = false; d.lostPublic = false; draw(); }
         catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); off.disabled = false; }
       });
       box.className = 'lost-switch on';
-      box.replaceChildren(el('strong', {}, `🚨 ${t('lostOnNow')}`), d.lostMessage ? el('p', {}, d.lostMessage) : null, off, msg);
+      const url = `${location.origin}/t/${tagId}`;
+      const poster = el('button', { type: 'button' }, `🖼 ${t('posterBtn')}`);
+      poster.addEventListener('click', () => openPoster({
+        name: d.name, info: [d.breed || d.species, d.area].filter(Boolean).join(' · '),
+        message: d.lostMessage, phone: d.phone, photo, url,
+      }));
+      box.replaceChildren(
+        el('strong', {}, `🚨 ${t('lostOnNow')}`),
+        d.lostMessage ? el('p', {}, d.lostMessage) : null,
+        d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
+        el('div', { class: 'row' }, shareButton({ url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }), poster),
+        off, msg);
     } else {
       const open = el('button', { type: 'button', class: 'danger' }, `🚨 ${t('lostOn')}`);
       open.addEventListener('click', () => {
         const text = el('textarea', { maxlength: 500, placeholder: t('lostPlaceholder') });
         text.value = d.lostMessage || '';
+        const pub = el('input', { type: 'checkbox' });
+        pub.checked = true;
         const go = el('button', { type: 'button', class: 'danger' }, t('lostOnGo'));
         go.addEventListener('click', async () => {
           go.disabled = true;
           const v = text.value.trim();
           try {
-            await updateDoc(ref, { lost: true, lostMessage: v || deleteField(), updatedAt: serverTimestamp() });
-            d.lost = true; d.lostMessage = v; draw();
+            await updateDoc(ref, { lost: true, lostPublic: pub.checked, lostMessage: v || deleteField(), updatedAt: serverTimestamp() });
+            d.lost = true; d.lostPublic = pub.checked; d.lostMessage = v; draw();
           } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); go.disabled = false; }
         });
-        box.replaceChildren(el('label', {}, t('lostWhat'), text), go, msg);
+        box.replaceChildren(el('label', {}, t('lostWhat'), text), el('label', { class: 'check' }, pub, t('lostPublicCheck')), go, msg);
       });
       box.className = 'lost-switch';
       box.replaceChildren(open, msg);

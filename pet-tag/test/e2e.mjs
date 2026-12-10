@@ -79,6 +79,23 @@ await owner.getByRole('button', { name: '保存する' }).click();
 await owner.getByText('保存しました。').waitFor({ timeout: 20000 });
 step('迷子モードをマイページでオン → 編集で保存しても消えない');
 
+// 3b-2. 迷子チラシ画像・トップの「いま探している子たち」
+await owner.goto(`${BASE}/mypage`);
+await owner.getByText('トップページの「いま探している子たち」に掲載中').waitFor();
+await owner.getByRole('button', { name: '🖼 迷子チラシ画像を作る' }).click();
+await owner.locator('.poster-pop img').waitFor();
+const posterW = await owner.locator('.poster-pop img').evaluate((i) => i.decode().then(() => i.naturalWidth));
+assert.equal(posterW, 1080);
+await shot(owner, '1b-poster');
+await owner.locator('.poster-pop .v-close').click();
+const top = await newPage();
+await top.goto(`${BASE}/`);
+await top.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
+await top.locator('#lost-list .lost-card').first().click();
+await top.waitForURL(/\/t\/TESTTAG2$/);
+await top.getByRole('button', { name: '📤 この子の情報をシェア' }).waitFor();
+step('迷子チラシ画像（1080px）・トップに掲載・公開ページにシェアボタン');
+
 // 3c. トップの見本：押すと実際の画面がポップアップ
 const home = await newPage();
 await home.goto(`${BASE}/`);

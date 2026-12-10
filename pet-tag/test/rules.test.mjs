@@ -2,6 +2,7 @@
 // npm test
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 import {
   initializeTestEnvironment, assertFails, assertSucceeds,
 } from '@firebase/rules-unit-testing';
@@ -169,4 +170,22 @@ test('発見位置：だれでも送れるが、見られるのは飼い主と�
   await assertSucceeds(getDocs(collection(db('admin1'), 'sightings')));
   await assertFails(deleteDoc(doc(db('bob'), 'sightings/S1')));
   await assertSucceeds(deleteDoc(doc(db('alice'), 'sightings/S1')));
+});
+
+test('一覧：迷子中で掲載に同意した子だけ取れる（それ以外の一覧は不可）', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'profiles/TAG1'), { name: 'a', photos: [], lost: true, lostPublic: true });
+    await setDoc(doc(ctx.firestore(), 'profiles/TAG2'), { name: 'b', photos: [], lost: true, lostPublic: false });
+  });
+  const q = query(collection(db(null), 'profiles'), where('lost', '==', true), where('lostPublic', '==', true));
+  const snap = await assertSucceeds(getDocs(q));
+  assert.deepEqual(snap.docs.map((d) => d.id), ['TAG1']);
+  await assertFails(getDocs(query(collection(db(null), 'profiles'), where('lost', '==', true))));
+  await assertFails(getDocs(collection(db(null), 'profiles')));
+});
+
+test('掲載の同意 lostPublic は true/false だけ', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, lostPublic: true })));
+  await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lostPublic: 'yes' })));
 });

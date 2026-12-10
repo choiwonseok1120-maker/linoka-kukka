@@ -40,7 +40,7 @@ service cloud.firestore {
           'name', 'species', 'breed', 'sex', 'birthday', 'area', 'ownerName',
           'likes', 'personality', 'medical', 'vet', 'microchip',
           'phone', 'line', 'email', 'letter',
-          'lost', 'lostMessage', 'photos', 'updatedAt'])
+          'lost', 'lostMessage', 'lostPublic', 'photos', 'updatedAt'])
         && str(d.name, 40)
         && optStr(d, 'species', 20)
         && optStr(d, 'breed', 60)
@@ -59,6 +59,7 @@ service cloud.firestore {
         && optStr(d, 'letter', 2000)
         && optStr(d, 'lostMessage', 500)
         && (!('lost' in d) || d.lost is bool)
+        && (!('lostPublic' in d) || d.lostPublic is bool)
         && d.photos is list && d.photos.size() <= 5
         && d.updatedAt == request.time;
     }
@@ -111,7 +112,8 @@ service cloud.firestore {
 
     match /profiles/{tagId} {
       allow get: if true;
-      allow list: if false;
+      // 一覧は「迷子中で、トップページへの掲載に同意した子」だけ
+      allow list: if resource.data.lost == true && resource.data.lostPublic == true;
       allow create, update: if isOwner(tagId) && validProfile(request.resource.data);
       allow delete: if isOwner(tagId) || isAdmin();
     }

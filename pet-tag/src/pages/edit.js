@@ -150,6 +150,7 @@ async function start() {
       const cur = (await getDoc(doc(db, 'profiles', tagId)).catch(() => null))?.data() || {};
       const data = { photos: ids, lost: !!cur.lost, updatedAt: serverTimestamp() };
       if (cur.lostMessage) data.lostMessage = cur.lostMessage;
+      if (cur.lostPublic) data.lostPublic = true;
       for (const k of Object.keys(inputs)) {
         const v = inputs[k].value.trim();
         if (v) data[k] = v;

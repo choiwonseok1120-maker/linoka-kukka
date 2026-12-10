@@ -5,6 +5,7 @@ import {
 } from 'firebase/firestore/lite';
 import { app, LOCAL, el, $, photoSrc, t } from '../core.js';
 import { gallery } from '../gallery.js';
+import { shareButton } from '../share.js';
 
 const db = getFirestore(app);
 if (LOCAL) connectFirestoreEmulator(db, '127.0.0.1', 8080);
@@ -88,7 +89,8 @@ function render(p) {
     DEMO ? el('div', { class: 'demo-banner' }, t('demoBanner')) : null,
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),
-      el('p', {}, p.lostMessage || t('lostDefault'))) : null,
+      el('p', {}, p.lostMessage || t('lostDefault')),
+      shareButton({ url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, 'on-red')) : null,
     photos.length ? gallery(photos) : null,
     el('h1', { class: 'pet-name' }, p.name),
     p.medical ? el('div', { class: 'care' }, el('strong', {}, '⚠️ ' + t('f_medical')), el('p', {}, p.medical)) : null,

@@ -29,3 +29,7 @@ const phoneEl = document.querySelector('.phone');
 phoneEl?.addEventListener('click', (e) => { if (!e.target.closest('.gallery')) openDemo(); });
 phoneEl?.addEventListener('keydown', (e) => e.key === 'Enter' && openDemo());
 document.querySelector('.preview-tap')?.addEventListener('click', openDemo);
+
+// いま探している子たち（あれば表示）
+const lostBox = document.querySelector('#lost-list');
+if (lostBox) import('../lostlist.js').then((m) => m.showLostList(lostBox)).catch((e) => console.error(e));
