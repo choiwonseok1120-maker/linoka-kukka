@@ -3,7 +3,7 @@ import {
   doc, getDoc, setDoc, deleteDoc, serverTimestamp, Bytes, collection, query, where, getDocs,
 } from 'firebase/firestore';
 import {
-  db, el, $, param, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode, t,
+  db, el, $, param, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode, t, has,
 } from '../app.js';
 
 const MAX_PHOTOS = 5;
@@ -73,6 +73,7 @@ async function start() {
     const input = kind === 'textarea' ? el('textarea', attrs) : el('input', { ...attrs, type: kind === 'input' ? 'text' : kind });
     input.value = p[k] || '';
     if (k === 'name') input.required = true;
+    if (has(`ph_${k}`)) input.placeholder = t(`ph_${k}`);
     inputs[k] = input;
     return el('label', {}, t(`e_${k}`), input);
   };
