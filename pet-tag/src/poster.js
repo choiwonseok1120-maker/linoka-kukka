@@ -31,16 +31,47 @@ function loadImage(src) {
   });
 }
 
-// 写真を枠いっぱいに（はみ出しは切り取る）角丸で描く
+// 写真を切らずに枠の中へ全体を入れる。すき間は同じ写真をぼかして薄く敷く
 function photoBox(ctx, img, x, y, w, h, r) {
   ctx.save();
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
   ctx.fillStyle = '#eee6da'; ctx.fillRect(x, y, w, h);
   if (img) {
-    const s = Math.max(w / img.width, h / img.height);
+    const c = Math.max(w / img.width, h / img.height);
+    ctx.filter = 'blur(28px)';
+    ctx.drawImage(img, x + (w - img.width * c) / 2, y + (h - img.height * c) / 2, img.width * c, img.height * c);
+    ctx.filter = 'none';
+    ctx.fillStyle = 'rgba(255,250,243,.55)'; ctx.fillRect(x, y, w, h);
+    const s = Math.min(w / img.width, h / img.height);
     ctx.drawImage(img, x + (w - img.width * s) / 2, y + (h - img.height * s) / 2, img.width * s, img.height * s);
   }
   ctx.restore();
+}
+
+// 写真の並べ方の候補（x, y, w, h）。1枚：大きく／2枚：左右か上下／3〜5枚：大きな1枚＋下か右に小さく
+function layouts(n, x0, y0, w, h, gap) {
+  if (n <= 1) return [[[x0, y0, w, h]]];
+  if (n === 2) {
+    const cw = (w - gap) / 2; const ch = (h - gap) / 2;
+    return [[[x0, y0, cw, h], [x0 + cw + gap, y0, cw, h]], [[x0, y0, w, ch], [x0, y0 + ch + gap, w, ch]]];
+  }
+  const k = n - 1;
+  const mainH = Math.round(h * 0.64); const th = h - mainH - gap; const tw = (w - gap * (k - 1)) / k;
+  const below = [[x0, y0, w, mainH], ...Array.from({ length: k }, (_, i) => [x0 + i * (tw + gap), y0 + mainH + gap, tw, th])];
+  const mainW = Math.round(w * 0.64); const sw = w - mainW - gap; const sh = (h - gap * (k - 1)) / k;
+  const side = [[x0, y0, mainW, h], ...Array.from({ length: k }, (_, i) => [x0 + mainW + gap, y0 + i * (sh + gap), sw, sh])];
+  return [below, side];
+}
+
+// 写真の形（横長・縦長）を見て、切らずにいちばん大きく見える並べ方を選ぶ（1枚目を重く数える）
+export function photoLayout(imgs, x0, y0, w, h, gap) {
+  const shown = (im, [, , bw, bh]) => (im ? Math.min(bw / im.width, bh / im.height) ** 2 * im.width * im.height : bw * bh * 0.5);
+  let best = null; let bestScore = -1;
+  for (const cand of layouts(Math.max(1, imgs.length), x0, y0, w, h, gap)) {
+    const score = cand.reduce((sum, box, i) => sum + shown(imgs[i], box) * (i === 0 ? 2 : 1), 0);
+    if (score > bestScore) { best = cand; bestScore = score; }
+  }
+  return best;
 }
 
 // data: { name, info, region, message, features, phone, photos: [url...], url }
@@ -56,16 +87,10 @@ export async function drawPoster(data) {
   ctx.font = `900 84px ${FONT}`;
   ctx.fillText(t('posterTitle'), W / 2, 96, W - 2 * M);
 
-  // 写真：大きな1枚＋下に小さな写真を並べる（枚数に合わせて幅を変える）
+  // 写真：切らずに全体を見せる。枚数で並べ方を変える
   const imgs = (await Promise.all((data.photos || []).slice(0, 5).map(loadImage))).filter(Boolean);
-  const top = 210; const gap = 18; const thumbH = 250;
-  const thumbs = imgs.slice(1);
-  const mainH = thumbs.length ? 600 : 600 + gap + thumbH;
-  photoBox(ctx, imgs[0], M, top, W - 2 * M, mainH, 32);
-  if (thumbs.length) {
-    const tw = (W - 2 * M - gap * (thumbs.length - 1)) / thumbs.length;
-    thumbs.forEach((im, i) => photoBox(ctx, im, M + i * (tw + gap), top + mainH + gap, tw, thumbH, 22));
-  }
+  photoLayout(imgs, M, 210, W - 2 * M, 868, 18)
+    .forEach(([x, y, w, h], i) => photoBox(ctx, imgs[i], x, y, w, h, i === 0 ? 32 : 22));
 
   // QR（右側）
   const qSize = 230; const qx = W - M - qSize; const qy = 1110;

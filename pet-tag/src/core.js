@@ -44,6 +44,9 @@ export function el(tag, attrs = {}, ...children) {
   return e;
 }
 
+// 保存された文が「null」などの文字だけのときは空として扱う
+export const txt = (v) => (typeof v === 'string' && !/^\s*(null|undefined)\s*$/i.test(v) ? v.trim() : '');
+
 export function param(name) {
   return new URLSearchParams(location.search).get(name);
 }

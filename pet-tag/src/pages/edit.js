@@ -187,7 +187,8 @@ async function start() {
       await setDoc(doc(db, 'profiles', tagId), data);
       for (const id of removed.splice(0)) await deleteDoc(doc(db, 'photos', id)).catch(() => {});
       showMessage(msg, t('saved'), 'ok');
-      drawPhotos();
+      location.href = `/mypage?saved=${encodeURIComponent(data.name || tagId)}`;
+      return;
     } catch (e) {
       console.error(e);
       showMessage(msg, `${t('saveFailed')} (${e?.code || e?.message || e})`);

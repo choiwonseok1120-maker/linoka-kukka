@@ -87,8 +87,10 @@ if (photo) {
 }
 await shot(owner, '1-edit');
 await owner.getByRole('button', { name: '保存する' }).click();
-await owner.getByText('保存しました。').waitFor({ timeout: 20000 });
-step('プロフィールと写真2枚を保存');
+await owner.waitForURL(/\/mypage$/, { timeout: 20000 });
+await owner.getByText('✅ 「モカ」の内容を保存しました。').waitFor();
+await owner.getByRole('link', { name: '＋ 迷子札をもう1つ登録する' }).waitFor();
+step('プロフィールと写真2枚を保存 → マイページに移動して「保存しました」');
 
 // 3b. 迷子モードはマイページからオンにする
 await owner.goto(`${BASE}/mypage`);
@@ -101,7 +103,7 @@ await owner.getByText('迷子モード オン：公開ページの一番上に�
 await owner.goto(`${BASE}/edit?t=${TAG}`);
 await owner.fill('input[name=breed]', 'トイプードル');
 await owner.getByRole('button', { name: '保存する' }).click();
-await owner.getByText('保存しました。').waitFor({ timeout: 20000 });
+await owner.getByText('✅ 「モカ」の内容を保存しました。').waitFor({ timeout: 20000 });
 step('迷子モードをマイページでオン → 編集で保存しても消えない');
 
 // 3b-2. 迷子チラシ画像・トップの「いま探している子たち」

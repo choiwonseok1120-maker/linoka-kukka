@@ -502,6 +502,8 @@ const D = {
   save: ['保存する', '저장하기', 'Save'],
   saving: ['保存しています…', '저장하고 있습니다…', 'Saving…'],
   saved: ['保存しました。', '저장했습니다.', 'Saved.'],
+  savedGoMy: ['「{name}」の内容を保存しました。', '「{name}」의 내용이 저장되었습니다.', 'Saved "{name}".'],
+  registerMore: ['迷子札をもう1つ登録する', '이름표 추가 등록하기', 'Register another tag'],
   saveFailed: ['保存できませんでした。入力内容と通信状況を確認してください。', '저장하지 못했습니다. 입력 내용과 인터넷 연결을 확인해 주세요.', 'Could not save. Please check your entries and connection.'],
 
   // マイページ

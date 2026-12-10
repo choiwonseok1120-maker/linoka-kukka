@@ -3,7 +3,7 @@
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, addDoc, collection, serverTimestamp,
 } from 'firebase/firestore/lite';
-import { app, LOCAL, el, $, photoSrc, t } from '../core.js';
+import { app, LOCAL, el, $, photoSrc, t, txt } from '../core.js';
 import { gallery } from '../gallery.js';
 import { shareButton } from '../share.js';
 
@@ -94,7 +94,7 @@ function render(p) {
       ? el('div', { class: 'reunited' }, el('strong', {}, `🎉 ${t('reunitedBanner', { name: p.name })}`), el('p', {}, t('reunitedThanks'))) : null,
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),
-      el('p', {}, p.lostMessage || t('lostDefault')),
+      el('p', {}, txt(p.lostMessage) || t('lostDefault')),
       p.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${p.lostPlace}`) : null,
       contacts.length ? el('div', { class: 'lost-contact' }, ...contacts.map((c) => c.cloneNode(true)))
         : el('p', { class: 'small' }, t('noContactHint'))) : null,

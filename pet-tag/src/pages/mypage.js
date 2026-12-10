@@ -2,7 +2,7 @@
 import {
   collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp, limit,
 } from 'firebase/firestore';
-import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t } from '../app.js';
+import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t, txt, param } from '../app.js';
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
 import { regionSelect, regionName } from '../regions.js';
@@ -33,7 +33,10 @@ async function start() {
           el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage'))),
         lostSwitch(o.id, d)));
   }));
-  main.replaceChildren(
+  const saved = param('saved') ? el('p', { class: 'msg ok saved-note' }, `✅ ${t('savedGoMy', { name: param('saved') })}`) : null;
+  if (saved) history.replaceState(null, '', '/mypage');
+  main.replaceChildren(...[
+    saved,
     el('h1', {}, t('mypage')),
     el('p', { class: 'small who' }, t('loggedInAs', {
       who: user.email || '',
@@ -41,7 +44,8 @@ async function start() {
     })),
     await nearbyBox(user),
     items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')),
-    el('a', { class: 'btn primary', href: '/register' }, t('registerH1')));
+    el('a', { class: 'btn primary', href: '/register' }, items.length ? `＋ ${t('registerMore')}` : t('registerH1'))].filter(Boolean));
+  if (saved) scrollTo(0, 0);
 }
 
 let myRegion = '';
@@ -82,7 +86,7 @@ async function nearbyBox(user) {
           const img = el('img', { alt: '', loading: 'lazy' });
           if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((s) => { img.src = photoSrc(s); }).catch(() => {});
           return el('a', { class: 'lost-card', href: `/t/${d.id}` }, el('div', { class: 'lc-img' }, img),
-            el('div', { class: 'lc-body' }, el('b', {}, p.name), p.lostMessage ? el('p', {}, p.lostMessage) : null));
+            el('div', { class: 'lc-body' }, el('b', {}, p.name), txt(p.lostMessage) ? el('p', {}, txt(p.lostMessage)) : null));
         })))
       : el('p', { class: 'small' }, `✓ ${t('nearbyNone', { region: regionName(myRegion) })}`));
   }
@@ -131,14 +135,14 @@ function lostSwitch(tagId, d) {
           name: d.name,
           info: [d.species, d.breed, d.sex, d.birthday].filter(Boolean).join(' · '),
           region: [regionName(d.lostRegion), d.lostPlace || d.area].filter(Boolean).join(' · '),
-          message: d.lostMessage,
+          message: txt(d.lostMessage),
           features: [d.personality, d.medical && `⚠ ${d.medical}`].filter(Boolean).join('\n'),
           phone: d.phone, photos: photos.filter(Boolean), url,
         }).finally(() => { poster.disabled = false; });
       });
       box.replaceChildren(
         el('strong', {}, `🚨 ${t('lostOnNow')}`),
-        d.lostMessage ? el('p', {}, d.lostMessage) : null,
+        txt(d.lostMessage) ? el('p', {}, txt(d.lostMessage)) : null,
         d.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${d.lostPlace}`) : null,
         d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
         d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
@@ -148,7 +152,7 @@ function lostSwitch(tagId, d) {
       const open = el('button', { type: 'button', class: 'danger' }, `🚨 ${t('lostOn')}`);
       open.addEventListener('click', () => {
         const text = el('textarea', { maxlength: 500, placeholder: t('lostPlaceholder') });
-        text.value = d.lostMessage || '';
+        text.value = txt(d.lostMessage);
         const region = regionSelect(d.lostRegion || myRegion, { emptyLabel: t('regionPick') });
         const place = el('input', { maxlength: 100, placeholder: t('lostPlacePh') });
         place.value = d.lostPlace || '';
