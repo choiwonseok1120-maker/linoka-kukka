@@ -2,7 +2,8 @@
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, t } from '../app.js';
 import { todaysQuiz, dayNo, ROUNDS } from '../quizdb.js';
-import { playQuiz, scoreBoard, quizPoints } from '../quizplay.js';
+import { playQuiz, scoreBoard, quizPoints, picture, shuffledIdx } from '../quizplay.js';
+import { L } from '../quizdb.js';
 import { shareLink } from '../share.js';
 import { lostProfiles } from '../lostlist.js';
 import { regionName } from '../regions.js';
@@ -36,15 +37,16 @@ async function start() {
     return card('📅', t('msCheckT'), t('msCheckS', { n: m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0 }), '+10P', done, b);
   };
 
-  // クイズ（1セット6問・1日5セットまで。毎日3問ずつ入れかわる）
+  // クイズ（1セット6問・1日5セットまで。毎日3問ずつ入れかわる。セット数は画面に出さない）
   const roundsDone = () => (m.quizDay === today ? m.quizRound || 1 : 0);
   let questions = await todaysQuiz(db, dayNo(), roundsDone() % ROUNDS).catch(() => []);
   let lastQs = roundsDone() ? await todaysQuiz(db, dayNo(), roundsDone() - 1).catch(() => []) : [];
   let ready = Promise.resolve();
-  const play = () => {
+  const play = (first = {}) => {
     const r = roundsDone();
     const qs = questions;
     playQuiz(db, qs, {
+      ...first,
       onDone: (marks) => {
         lastQs = qs;
         // 次のセットを先に読みこんでから保存（画面の描き直しで新しいセットが出るように）
@@ -53,24 +55,41 @@ async function start() {
           .then(() => save({ quizDay: today, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks)))
           .catch((e) => { console.error(e); alert(`${t('saveFailed')} (${e?.code || e})`); });
       },
-      next: r + 1 < ROUNDS ? { label: t('qzNextSet', { r: r + 2, n: ROUNDS }), go: () => ready.then(play) } : null,
+      next: r + 1 < ROUNDS ? { label: t('qzMore'), go: () => ready.then(() => play()) } : null,
     });
   };
+  // 1問目をカードにそのまま出す：押すとすぐ答え合わせ → 続きは全画面で
+  const teaser = () => {
+    const q = questions[0];
+    const order = shuffledIdx(q.o.length);
+    const opts = el('div', { class: 'quiz-opts' }, order.map((j) => {
+      const b = el('button', { type: 'button' }, L(q.o[j]));
+      b.addEventListener('click', () => play({ firstOrder: order, firstPick: j }));
+      return b;
+    }));
+    return el('div', { class: 'qz-teaser' },
+      el('div', { class: 'qz-t-head' }, picture(db, q),
+        el('div', {}, el('span', { class: 'small' }, `1 / ${questions.length}`),
+          q.lv >= 3 ? el('span', { class: 'qz-hard' }, `🔥 ${t('qzHard')}`) : null,
+          el('h3', { class: 'qz-q' }, L(q.q)))),
+      q.a.length > 1 ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
+      opts);
+  };
+  const lastLine = (marks) => el('div', { class: 'qz-last' },
+    el('span', {}, t('qzLast')), el('b', {}, marks.map((x) => (x ? '⭕' : '❌')).join('')),
+    el('span', { class: 'small' }, `${marks.filter(Boolean).length}/${marks.length} · +${quizPoints(marks)}P`));
   const quiz = () => {
     const r = roundsDone();
     if (!questions.length) return card('🧠', t('msQuizT'), t('qzNone'), '', false, el('span'));
     const marks = [...(r ? m.quizMarks || '' : '')].map((c) => c === 'O');
-    const board = marks.length && marks.length === lastQs.length ? scoreBoard(lastQs, marks, { open: false }) : null;
     if (r >= ROUNDS) {
+      const board = marks.length && marks.length === lastQs.length ? scoreBoard(lastQs, marks, { open: false }) : null;
       const again = el('button', { type: 'button' }, `🔁 ${t('qzAgain')}`);
       again.addEventListener('click', () => playQuiz(db, lastQs, { practice: true }));
-      return card('🧠', t('msQuizT'), t('qzDoneSub'), '', true, el('div', {}, board, again));
+      return card('🧠', t('msQuizT'), t('qzAllDone'), '', true, el('div', {}, board, again));
     }
-    const hard = questions.filter((q) => q.lv >= 3).length;
-    const sub = el('p', {}, t('qzSub', { n: questions.length, h: hard, r: r + 1, max: ROUNDS }));
-    const b = el('button', { type: 'button', class: 'primary' }, `▶ ${r ? t('qzNextSet', { r: r + 1, n: ROUNDS }) : t('qzStart')}`);
-    b.addEventListener('click', play);
-    return card('🧠', t('msQuizT'), '', t('qzPts'), false, el('div', {}, board, sub, b));
+    return card('🧠', r ? t('qzMore') : t('msQuizT'), r ? '' : t('qzHook'), t('qzPts'), false,
+      el('div', {}, marks.length ? lastLine(marks) : null, teaser()));
   };
 
   // 迷子のシェア（近くに迷子がいなければ、멍켓 を知らせる）
@@ -106,7 +125,7 @@ async function start() {
           el('div', { class: 'ms-pt' }, `${m.points} P`),
           nextAt ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (m.points - LEVELS[lv][0]) / (nextAt - LEVELS[lv][0]) * 100)}%` })) : null,
           nextAt ? el('span', { class: 'small' }, t('msNext', { n: nextAt - m.points })) : null)),
-      check(), quiz(), await share(),
+      quiz(), check(), await share(),
       el('p', { class: 'small' }, t('msNote')));
   };
   draw();

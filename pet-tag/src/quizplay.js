@@ -5,7 +5,7 @@ import { shareLink } from './share.js';
 
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
-function picture(db, q) {
+export function picture(db, q) {
   const box = el('div', { class: 'qz-pic' }, q.emoji ? el('span', { class: 'qz-emoji' }, q.emoji) : null);
   if (q.img) quizImage(db, q.img).then((src) => { if (src) box.replaceChildren(el('img', { src, alt: '' })); });
   if (!q.emoji && !q.img) box.hidden = true;
@@ -13,7 +13,7 @@ function picture(db, q) {
 }
 
 // 1問ずつ出して、最後に採点表。onDone(marks) は最後まで答えたときに1回だけ呼ぶ
-export function playQuiz(db, questions, { onDone, practice = false, next: nextRound } = {}) {
+export function playQuiz(db, questions, { onDone, practice = false, next: nextRound, firstOrder, firstPick } = {}) {
   const marks = [];
   const picked = [];
   const close = el('button', { type: 'button', class: 'v-close', 'aria-label': t('close') }, '✕');
@@ -45,8 +45,7 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
       next.focus();
     };
     // 選択肢は毎回まぜる（正解がいつも同じ位置にならないように）
-    const order = q.o.map((_, j) => j);
-    for (let k = order.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [order[k], order[r]] = [order[r], order[k]]; }
+    const order = i === 0 && firstOrder ? firstOrder : shuffledIdx(q.o.length);
     order.forEach((j) => {
       const o = q.o[j];
       const b = el('button', { type: 'button', 'data-j': j }, L(o));
@@ -87,6 +86,14 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
     pop.scrollTop = 0;
   };
   ask(0);
+  // カードの1問目で押した答えをそのまま反映
+  if (firstPick != null) body.querySelector(`.quiz-opts button[data-j="${firstPick}"]`)?.click();
+}
+
+export function shuffledIdx(n) {
+  const order = Array.from({ length: n }, (_, j) => j);
+  for (let k = n - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [order[k], order[r]] = [order[r], order[k]]; }
+  return order;
 }
 
 // 採点表：点数・○×の並び・1問ずつの答えと解説

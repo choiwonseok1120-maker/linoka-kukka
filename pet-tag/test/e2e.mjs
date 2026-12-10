@@ -152,15 +152,23 @@ const allQ = orderQuestions(loadQuestions());
 const now = new Date();
 const dayN = Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5);
 const setOf = (round) => Array.from({ length: 6 }, (_, k) => allQ[(dayN * 3 + round * 120 + k) % allQ.length]);
-async function solve(qs, shotName) {
+async function solve(qs, shotName, fromCard = true) {
+  // 1問目はミッションのカードに出ている：答えを押すと全画面で答え合わせ
+  const q0 = qs[0];
+  if (fromCard) {
+    await owner.locator('.qz-teaser .qz-q', { hasText: q0.q.ja }).waitFor();
+    if (shotName) await shot(owner, `${shotName}-card`, false);
+    await owner.locator('.qz-teaser .quiz-opts button').filter({ hasText: q0.o[q0.a[0]].ja }).first().click();
+  }
   for (const [i, q] of qs.entries()) {
-    await owner.locator('.qz-q', { hasText: q.q.ja }).waitFor();
+    await owner.locator('.qz-pop .qz-q', { hasText: q.q.ja }).waitFor();
     assert.doesNotMatch(await owner.locator('.qz-body').innerText(), /null|undefined/);
-    if (q.lv >= 3) await owner.locator('.qz-hard').waitFor();
-    assert.equal(await owner.locator('.qz-pop button.qz-next:visible').count(), q.a.length > 1 ? 1 : 0);
-    if (i === 0 && shotName) await shot(owner, shotName, false);
+    if (q.lv >= 3) await owner.locator('.qz-pop .qz-hard').waitFor();
     const opts = owner.locator('.qz-pop .quiz-opts button');
-    for (const j of q.a) await opts.filter({ hasText: q.o[j].ja }).first().click();
+    const answers = i === 0 && fromCard ? q.a.slice(1) : q.a;
+    if (i > 0 || !fromCard) assert.equal(await owner.locator('.qz-pop button.qz-next:visible').count(), q.a.length > 1 ? 1 : 0);
+    if (i === 1 && shotName) await shot(owner, shotName, false);
+    for (const j of answers) await opts.filter({ hasText: q.o[j].ja }).first().click();
     if (q.a.length > 1) await owner.getByRole('button', { name: `${q.a.length}つ選んで答える` }).click();
     await owner.locator('.qz-why').getByText('正解').first().waitFor();
     await owner.getByRole('button', { name: i < 5 ? '次の問題 →' : '採点表を見る' }).click();
@@ -168,23 +176,22 @@ async function solve(qs, shotName) {
   await owner.locator('.qz-pop').getByText('6問中 6問 正解').waitFor();
   await owner.locator('.qz-pop').getByText('+17P もらいました').waitFor();
 }
-await owner.getByText(/むずかしい問題 [12]問/).waitFor();
-await owner.getByRole('button', { name: '▶ 6問にチャレンジ' }).click();
+await owner.getByText('知ってる？ 答えだと思うものをタッチ！').waitFor();
 
 await solve(setOf(0), '1e-quiz');
 await shot(owner, '1e-score', false);
-await owner.locator('.qz-pop').getByRole('button', { name: '▶ 次の6問へ（2／5セット）' }).click();
-await solve(setOf(1));
+await owner.locator('.qz-pop').getByRole('button', { name: '▶ クイズをもっと解く' }).click();
+await solve(setOf(1), '', false);
 await owner.locator('.qz-pop .qz-board ~ button', { hasText: '閉じる' }).click();
 await owner.getByText(/^44 P$/).waitFor();
-await owner.getByRole('button', { name: '▶ 次の6問へ（3／5セット）' }).waitFor();
+await owner.locator('.qz-last').getByText('⭕⭕⭕⭕⭕⭕').waitFor();
+await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByText('「モカ」を探しています', { exact: false }).waitFor();
 await owner.getByRole('button', { name: '📤 シェアする' }).click();
 await owner.getByText(/^64 P$/).waitFor();
 await owner.reload();
 await owner.getByText(/^64 P$/).waitFor();
-await owner.getByText('6問中 6問 正解').waitFor();
-await owner.getByRole('button', { name: '▶ 次の6問へ（3／5セット）' }).waitFor();
+await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
 await shot(owner, '1e-mission');
 await owner.goto(`${BASE}/`);
@@ -320,8 +327,11 @@ const [zipDl] = await Promise.all([admin.waitForEvent('download'), admin.getByRo
 const zipPath = await zipDl.path();
 const { execFileSync } = await import('node:child_process');
 const names = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' }).trim().split('\n').sort();
-assert.equal(names.length, 4);
-assert.ok(names.includes('list.csv') && names.filter((n) => /^[0-9A-Z]{8}\.svg$/.test(n)).length === 3, names.join());
+assert.equal(names.length, 7);
+assert.ok(names.includes('list.csv') && names.filter((n) => /^[0-9A-Z]{8}\.png$/.test(n)).length === 3
+  && names.filter((n) => /^svg\/[0-9A-Z]{8}\.svg$/.test(n)).length === 3, names.join());
+const png1 = execFileSync('unzip', ['-p', zipPath, names.find((n) => n.endsWith('.png'))]);
+assert.equal(png1.subarray(1, 4).toString(), 'PNG');
 const qrUrl = csvText.trim().split('\n')[1].split(',')[1].replace(/"/g, '');
 assert.match(qrUrl, /^HTTP:\/\/127\.0\.0\.1:5000\/T\/[0-9A-Z]{8}$/);
 execFileSync('unzip', ['-o', '-q', zipPath, '-d', process.env.SHOTS || '/tmp']);
@@ -333,6 +343,14 @@ assert.equal(await admin.locator('details.batch[open] .tag-rows li').count(), 3)
 await admin.locator('details.batch[open] .code-reveal').first().click();
 assert.match(await admin.locator('details.batch[open] .code-reveal').first().textContent(), /^[0-9A-Z]{5}-[0-9A-Z]{5}$/);
 await shot(admin, '3-admin');
+await admin.locator('details.batch[open] .qr-btn').first().click();
+await admin.locator('.qr-pop img').waitFor();
+assert.ok(await admin.locator('.qr-pop img').evaluate((i) => i.complete && i.naturalWidth > 300));
+await admin.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); }); // 実機の iPhone は共有シート
+const [pngDl] = await Promise.all([admin.waitForEvent('download'), admin.getByRole('button', { name: /PNG/ }).dispatchEvent('click')]);
+assert.equal(readFileSync(await pngDl.path()).subarray(1, 4).toString(), 'PNG');
+await shot(admin, '3-admin-qr');
+await admin.locator('.qr-x').click();
 // クイズの問題：直す・追加する
 const qa = admin.locator('.quiz-admin');
 await qa.getByText('全部で 600問').waitFor();

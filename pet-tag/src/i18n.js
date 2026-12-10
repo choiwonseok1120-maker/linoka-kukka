@@ -151,6 +151,10 @@ const D = {
   mapHome: ['日本', '대한민국', 'Japan'],
   qzStart: ['6問にチャレンジ', '6문제 도전하기', 'Take the 6 questions'],
   qzSub: ['{r}セット目／1日{max}セットまで・{n}問（むずかしい問題 {h}問）', '오늘 {r}번째 세트 / 하루 {max}세트까지 · {n}문제 (고난도 {h}문제)', 'Set {r} of {max} today · {n} questions ({h} hard)'],
+  qzHook: ['知ってる？ 答えだと思うものをタッチ！', '이거 알아요? 정답이다 싶은 걸 바로 눌러보세요!', 'Know this one? Tap your answer!'],
+  qzMore: ['クイズをもっと解く', '퀴즈 더 풀기', 'More quiz'],
+  qzLast: ['さっきの結果', '방금 결과', 'Last set'],
+  qzAllDone: ['今日用意したクイズはすべて解きました！明日もっと楽しいクイズで会いましょう。', '오늘 준비된 퀴즈를 모두 풀었어요! 내일 더 재미있는 퀴즈로 만나요.', "You've solved all of today's quizzes! See you tomorrow with more fun ones."],
   qzNextSet: ['次の6問へ（{r}／{n}セット）', '다음 6문제 풀기 ({r}/{n}세트)', 'Next 6 questions (set {r}/{n})'],
   qzPts: ['1問 2P・全問正解 +5P', '1문제 2P · 만점 +5P', '2P each · +5P for all correct'],
   qzNone: ['クイズを準備中です。', '퀴즈를 준비 중이에요.', 'Quiz coming soon.'],
@@ -330,6 +334,10 @@ const D = {
   sightDel: ['削除', '삭제', 'Delete'],
   sightBadge: ['発見位置 {n}件', '발견 위치 {n}건', '{n} sightings'],
   showCode: ['コードを見る', '코드 보기', 'Show code'],
+  showQr: ['QR を見る', 'QR 보기', 'Show QR'],
+  qrSavePng: ['画像で保存（PNG）', '이미지로 저장 (PNG)', 'Save image (PNG)'],
+  qrSaveSvg: ['刻印用ファイル（SVG）', '각인용 파일 (SVG)', 'Engraving file (SVG)'],
+  qrHold: ['画像を長押ししても保存できます。工場には PNG か SVG を送ってください。', '이미지를 길게 눌러도 저장돼요. 공장에는 PNG나 SVG를 보내면 돼요.', 'You can also long-press the image to save it. Send the PNG or SVG to the factory.'],
 
   // 登録
   registerLogin: ['登録の前にログインしてください', '등록하기 전에 로그인해 주세요', 'Please log in to register'],

@@ -26,6 +26,57 @@ function qrSvg(text) {
   return q.createSvgTag({ cellSize: 10, margin: 40, scalable: true });
 }
 
+// 写真アプリで開ける PNG（スマホのギャラリーは SVG を開けない）。ドットはくっきり描く
+function qrCanvas(text, px = 1200) {
+  const q = qrcode(0, 'M');
+  q.addData(text, /^[0-9A-Z $%*+\-./:]+$/.test(text) ? 'Alphanumeric' : 'Byte');
+  q.make();
+  const n = q.getModuleCount();
+  const cell = Math.floor(px / (n + 8));
+  const size = cell * (n + 8);
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+  g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + 4) * cell, (r + 4) * cell, cell, cell);
+  return c;
+}
+const pngBlob = (text) => new Promise((ok) => qrCanvas(text).toBlob(ok, 'image/png'));
+async function qrPng(text) { return new Uint8Array(await (await pngBlob(text)).arrayBuffer()); }
+
+function saveBlob(name, blob) {
+  const a = el('a', { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
+// QR を画面に大きく出す（長押しで保存・PNG/SVG 保存・共有）
+function showQr(tagId, url) {
+  const img = el('img', { src: qrCanvas(url, 600).toDataURL('image/png'), alt: `QR ${tagId}` });
+  const close = el('button', { type: 'button', class: 'qr-x', 'aria-label': t('close') }, '✕');
+  const png = el('button', { type: 'button', class: 'primary' }, t('qrSavePng'));
+  const svg = el('button', { type: 'button' }, t('qrSaveSvg'));
+  const box = el('div', { class: 'qr-pop', role: 'dialog' },
+    el('div', { class: 'qr-card' }, close, el('b', {}, tagId), img,
+      el('p', { class: 'small' }, url), el('p', { class: 'small' }, t('qrHold')), png, svg));
+  const done = () => box.remove();
+  close.addEventListener('click', done);
+  box.addEventListener('click', (e) => { if (e.target === box) done(); });
+  png.addEventListener('click', async () => {
+    const blob = await pngBlob(url);
+    const file = new File([blob], `${tagId}.png`, { type: 'image/png' });
+    if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    saveBlob(`${tagId}.png`, blob);
+  });
+  svg.addEventListener('click', () => saveBlob(`${tagId}.svg`, new Blob([qrSvg(url)], { type: 'image/svg+xml' })));
+  document.body.append(box);
+}
+
 function download(name, text, type) {
   const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
   document.body.append(a);
@@ -79,12 +130,17 @@ function exportButtons(list, batchName) {
   csvBtn.addEventListener('click', () => download(`tags-${batchName}.csv`,
     csv([[t('tagNo'), t('csvUrl'), t('claimCode')], ...list.map((x) => [x.tagId, x.url, formatCode(x.code)])]), 'text/csv'));
   const zipBtn = el('button', { type: 'button' }, t('zipBtn', { n: list.length }));
-  zipBtn.addEventListener('click', () => {
+  zipBtn.addEventListener('click', async () => {
+    zipBtn.disabled = true;
     const rows = csv([[t('tagNo'), t('csvUrl')], ...list.map((x) => [x.tagId, x.url])]);
+    const pngs = [];
+    for (const x of list) pngs.push({ name: `${x.tagId}.png`, data: await qrPng(x.url) });
     download(`qr-${batchName}.zip`, zip([
       { name: 'list.csv', data: rows },
-      ...list.map((x) => ({ name: `${x.tagId}.svg`, data: qrSvg(x.url) })),
+      ...pngs,
+      ...list.map((x) => ({ name: `svg/${x.tagId}.svg`, data: qrSvg(x.url) })),
     ]), 'application/zip');
+    zipBtn.disabled = false;
   });
   const printBtn = el('button', { type: 'button' }, t('printBtn'));
   printBtn.addEventListener('click', () => printSheet(list));
@@ -194,6 +250,12 @@ function history() {
             detail.append(el('p', { class: 'small' }, t('loading')));
             const exp = await exportBatch(b.name, location.origin);
             const codes = new Map(exp.map((x) => [x.tagId, x.code]));
+            const urls = new Map(exp.map((x) => [x.tagId, x.url]));
+            const qrBtn = (id) => {
+              const btn = el('button', { type: 'button', class: 'code-reveal qr-btn' }, t('showQr'));
+              btn.addEventListener('click', () => showQr(id, urls.get(id) || tagUrl(location.origin, id)));
+              return btn;
+            };
             const resetBtn = (x) => {
               const btn = el('button', { type: 'button', class: 'reset-btn' }, t('resetBtn'));
               btn.addEventListener('click', async () => {
@@ -212,7 +274,7 @@ function history() {
             const rows = b.tags.sort((x, y) => x.tagId.localeCompare(y.tagId)).map((x) => el('li', {},
               el('a', { href: `/t/${x.tagId}`, target: '_blank' }, x.tagId), ' ',
               el('span', { class: x.owned ? 'pill on' : 'pill' }, x.owned ? t('histOwned') : t('unclaimed')), ' ',
-              codes.get(x.tagId) ? codeReveal(codes.get(x.tagId)) : null, ' ',
+              codes.get(x.tagId) ? codeReveal(codes.get(x.tagId)) : null, ' ', qrBtn(x.tagId), ' ',
               x.owned ? resetBtn(x) : null));
             detail.replaceChildren(exportButtons(exp, b.name), el('ul', { class: 'tag-rows' }, rows));
           });
