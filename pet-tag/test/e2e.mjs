@@ -85,6 +85,11 @@ assert.ok(bytes <= 280 * 1024, `photo ${bytes} bytes`);
 await shot(finder, '2-public');
 step(`公開ページ：名前・迷子表示・電話・写真（幅 ${imgs[0][0]}px、${Math.round(bytes / 1024)}KB）`);
 
+// 4a. QR の大文字アドレス（/T/）でも同じページが開く
+await finder.goto(`${BASE}/T/${TAG}`);
+await finder.getByRole('heading', { name: 'モカ' }).waitFor();
+step('大文字のアドレス /T/ でも公開ページが開く');
+
 // 4b. 言語：韓国語の端末では韓国語、選ぶと英語に切り替わる
 {
   const ctx = await browser.newContext({ ...phone, locale: 'ko-KR' });
@@ -129,6 +134,15 @@ const csvText = readFileSync(await download.path(), 'utf8');
 assert.equal(csvText.trim().split('\n').length, 4);
 const [csvTag, , csvCode] = csvText.trim().split('\n')[1].split(',').map((v) => v.replace(/"/g, ''));
 const cardUrl = `${BASE}/register?t=${csvTag}&c=${csvCode.replace('-', '')}`;
+const [zipDl] = await Promise.all([admin.waitForEvent('download'), admin.getByRole('button', { name: /QR 画像をダウンロード/ }).click()]);
+const zipPath = await zipDl.path();
+const { execFileSync } = await import('node:child_process');
+const names = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' }).trim().split('\n').sort();
+assert.equal(names.length, 4);
+assert.ok(names.includes('list.csv') && names.filter((n) => /^[0-9A-Z]{8}\.svg$/.test(n)).length === 3, names.join());
+const qrUrl = csvText.trim().split('\n')[1].split(',')[1].replace(/"/g, '');
+assert.match(qrUrl, /^HTTP:\/\/127\.0\.0\.1:5000\/T\/[0-9A-Z]{8}$/);
+execFileSync('unzip', ['-o', '-q', zipPath, '-d', process.env.SHOTS || '/tmp']);
 await shot(admin, '3-admin');
 step('管理画面：最初の管理者登録・3件発行・CSV');
 

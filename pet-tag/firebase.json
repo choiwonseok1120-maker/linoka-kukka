@@ -11,6 +11,10 @@
       {
         "source": "/t/**",
         "destination": "/t.html"
+      },
+      {
+        "source": "/T/**",
+        "destination": "/t.html"
       }
     ],
     "headers": [

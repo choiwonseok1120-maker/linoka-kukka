@@ -3,17 +3,26 @@ import {
   doc, getDoc, writeBatch, serverTimestamp, collection, query, where, getDocs, deleteDoc,
 } from 'firebase/firestore';
 import qrcode from 'qrcode-generator';
+import { zip } from '../zip.js';
 import {
   db, el, $, requireLogin, accountBar, showMessage, randomId, formatCode, normalizeCode, t,
 } from '../app.js';
 
 const main = $('#main');
 
+// メダルの QR に入れる URL。すべて大文字にすると QR の「英数字モード」が使えて、
+// 模様が粗く（小さく刻んでも読み取りやすく）なる。/T/ は /t/ と同じページ。
+export function tagUrl(base, tagId) {
+  const up = `${base}/T/${tagId}`.toUpperCase();
+  return /^[0-9A-Z $%*+\-./:]+$/.test(up) ? up : `${base}/t/${tagId}`;
+}
+
+// 刻印用の QR（SVG・まわりに4マスの余白・誤り訂正 M）
 function qrSvg(text) {
   const q = qrcode(0, 'M');
-  q.addData(text);
+  q.addData(text, /^[0-9A-Z $%*+\-./:]+$/.test(text) ? 'Alphanumeric' : 'Byte');
   q.make();
-  return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  return q.createSvgTag({ cellSize: 10, margin: 40, scalable: true });
 }
 
 function download(name, text, type) {
@@ -60,7 +69,7 @@ function printSheet(list) {
 
 async function exportBatch(batchName, baseUrl) {
   const snap = await getDocs(query(collection(db, 'claims'), where('batch', '==', batchName)));
-  return snap.docs.map((d) => ({ tagId: d.data().tagId, code: d.id, url: `${baseUrl}/t/${d.data().tagId}`, reg: regUrl(baseUrl, d.data().tagId, d.id) }))
+  return snap.docs.map((d) => ({ tagId: d.data().tagId, code: d.id, url: tagUrl(baseUrl, d.data().tagId), reg: regUrl(baseUrl, d.data().tagId, d.id) }))
     .sort((a, b) => a.tagId.localeCompare(b.tagId));
 }
 
@@ -68,9 +77,17 @@ function exportButtons(list, batchName) {
   const csvBtn = el('button', { type: 'button' }, t('csvBtn', { n: list.length }));
   csvBtn.addEventListener('click', () => download(`tags-${batchName}.csv`,
     csv([[t('tagNo'), t('csvUrl'), t('claimCode')], ...list.map((x) => [x.tagId, x.url, formatCode(x.code)])]), 'text/csv'));
+  const zipBtn = el('button', { type: 'button' }, t('zipBtn', { n: list.length }));
+  zipBtn.addEventListener('click', () => {
+    const rows = csv([[t('tagNo'), t('csvUrl')], ...list.map((x) => [x.tagId, x.url])]);
+    download(`qr-${batchName}.zip`, zip([
+      { name: 'list.csv', data: rows },
+      ...list.map((x) => ({ name: `${x.tagId}.svg`, data: qrSvg(x.url) })),
+    ]), 'application/zip');
+  });
   const printBtn = el('button', { type: 'button' }, t('printBtn'));
   printBtn.addEventListener('click', () => printSheet(list));
-  return el('div', { class: 'row' }, csvBtn, printBtn);
+  return el('div', { class: 'row' }, zipBtn, csvBtn, printBtn);
 }
 
 function generator() {
@@ -99,7 +116,7 @@ function generator() {
       for (let i = 0; i < n; i++) {
         const tagId = randomId(8);
         const code = randomId(10);
-        list.push({ tagId, code, url: `${base}/t/${tagId}`, reg: regUrl(base, tagId, code) });
+        list.push({ tagId, code, url: tagUrl(base, tagId), reg: regUrl(base, tagId, code) });
       }
       for (let i = 0; i < list.length; i += 200) {
         const b = writeBatch(db);
