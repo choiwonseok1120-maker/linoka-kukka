@@ -39,17 +39,20 @@ function nearFig() {
   svg.setAttribute('viewBox', '0 0 320 220');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', t('spreadFigAlt'));
-  const grid = [40, 100, 160, 220, 280].map((x) => `<path d="M${x} 0V220"/>`).join('') + [30, 85, 140, 195].map((y) => `<path d="M0 ${y}H320"/>`).join('');
-  const dot = (x, y, c) => `<circle cx="${x}" cy="${y}" r="8" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`;
-  const inside = [[118, 62], [176, 72], [200, 52], [96, 112], [110, 152], [160, 172], [212, 148], [190, 118]].map(([x, y]) => dot(x, y, '#3f8f5f')).join('');
-  const outside = [[34, 34], [292, 44], [282, 178]].map(([x, y]) => dot(x, y, '#9aa3ad')).join('');
-  svg.innerHTML = `<rect width="320" height="220" rx="16" fill="#f4f2ee"/><g stroke="#e2ddd4" stroke-width="5">${grid}</g>`
-    + `<circle cx="160" cy="110" r="92" fill="#3f8f5f" fill-opacity=".14" stroke="#3f8f5f" stroke-dasharray="5 5" stroke-width="2"/>`
-    + `<circle cx="160" cy="110" r="52" fill="none" stroke="#3f8f5f" stroke-opacity=".35"/>`
-    + `<path d="M160 110H252" stroke="#3f8f5f" stroke-dasharray="4 4" stroke-width="2"/>`
-    + `<rect x="198" y="92" width="52" height="16" rx="8" fill="#fff"/><text x="224" y="104" font-size="11" text-anchor="middle" fill="#2f6b47" font-weight="700">1.6 km</text>`
+  // 家を中心にした同心円。足あと＝見つかった場所（ほとんど円の中）
+  const paw = (x, y, c, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})" fill="${c}"><ellipse cx="0" cy="3" rx="5.2" ry="4.4"/><circle cx="-5" cy="-3.2" r="2"/><circle cx="-1.8" cy="-6" r="2"/><circle cx="1.8" cy="-6" r="2"/><circle cx="5" cy="-3.2" r="2"/></g>`;
+  const inside = [[118, 70, -20], [196, 64, 15], [214, 112, 25], [132, 150, -10], [176, 160, 5], [100, 112, -30], [150, 44, 0], [236, 150, 30], [88, 66, -15]].map(([x, y, r]) => paw(x, y, '#3f8f5f', r)).join('');
+  const outside = [[30, 40, -20], [292, 196, 20], [296, 30, 10]].map(([x, y, r]) => paw(x, y, '#c3c9cf', r)).join('');
+  svg.innerHTML = '<defs><radialGradient id="nf-g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3f8f5f" stop-opacity=".28"/><stop offset="1" stop-color="#3f8f5f" stop-opacity=".08"/></radialGradient></defs>'
+    + '<rect width="320" height="220" rx="18" fill="#fbfaf7"/>'
+    + '<path d="M-10 180C60 150 90 190 160 168S260 120 330 140" fill="none" stroke="#efe9df" stroke-width="10" stroke-linecap="round"/>'
+    + '<path d="M70 -10C80 60 50 120 90 230" fill="none" stroke="#efe9df" stroke-width="8" stroke-linecap="round"/>'
+    + '<circle cx="160" cy="108" r="96" fill="url(#nf-g)" stroke="#3f8f5f" stroke-width="2" stroke-dasharray="6 6"/>'
+    + '<circle cx="160" cy="108" r="62" fill="none" stroke="#3f8f5f" stroke-opacity=".25" stroke-width="1.5"/>'
+    + '<circle cx="160" cy="108" r="30" fill="none" stroke="#3f8f5f" stroke-opacity=".25" stroke-width="1.5"/>'
     + inside + outside
-    + `<circle cx="160" cy="110" r="17" fill="#3f8f5f"/><path d="M151 112l9-8 9 8v8h-6v-5h-6v5h-6z" fill="#fff"/>`;
+    + '<circle cx="160" cy="108" r="19" fill="#3f8f5f" stroke="#fff" stroke-width="4"/><path d="M150.5 110l9.5-8.5 9.5 8.5v8.5h-6.5v-5.5h-6v5.5h-6.5z" fill="#fff"/>'
+    + '<g transform="translate(160 12)"><rect x="-30" y="-1" width="60" height="20" rx="10" fill="#3f8f5f"/><text x="0" y="13.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">1.6 km</text></g>';
   const fig = el('figure', { class: 'near-fig' },
     el('div', { class: 'near-big' }, el('b', {}, '70%'), el('span', {}, t('spreadFigCap'))));
   fig.append(svg);
