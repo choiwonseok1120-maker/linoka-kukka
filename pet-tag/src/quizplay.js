@@ -12,7 +12,7 @@ export function picture(db, q) {
     im.addEventListener('load', () => box.replaceChildren(im));
   }
   if (q.img) quizImage(db, q.img).then((src) => { if (src) box.replaceChildren(el('img', { src, alt: '' })); });
-  if (!q.emoji && !q.img) box.hidden = true;
+  if (!q.emoji && !q.img && !q.art) box.hidden = true;
   return box;
 }
 

@@ -32,7 +32,34 @@ function seenMap(p) {
     el('a', { class: 'btn block', href: gmapUrl(p.lostLat, p.lostLng), target: '_blank', rel: 'noopener' }, `🧭 ${t('geoOpen')}`));
 }
 
-function locationBox(p) {
+// 「70% は家から 1.6km 以内で見つかる」を図で
+function nearFig() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 320 220');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', t('spreadFigAlt'));
+  const grid = [40, 100, 160, 220, 280].map((x) => `<path d="M${x} 0V220"/>`).join('') + [30, 85, 140, 195].map((y) => `<path d="M0 ${y}H320"/>`).join('');
+  const dot = (x, y, c) => `<circle cx="${x}" cy="${y}" r="8" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`;
+  const inside = [[118, 62], [176, 72], [200, 52], [96, 112], [110, 152], [160, 172], [212, 148], [190, 118]].map(([x, y]) => dot(x, y, '#3f8f5f')).join('');
+  const outside = [[34, 34], [292, 44], [282, 178]].map(([x, y]) => dot(x, y, '#9aa3ad')).join('');
+  svg.innerHTML = `<rect width="320" height="220" rx="16" fill="#f4f2ee"/><g stroke="#e2ddd4" stroke-width="5">${grid}</g>`
+    + `<circle cx="160" cy="110" r="92" fill="#3f8f5f" fill-opacity=".14" stroke="#3f8f5f" stroke-dasharray="5 5" stroke-width="2"/>`
+    + `<circle cx="160" cy="110" r="52" fill="none" stroke="#3f8f5f" stroke-opacity=".35"/>`
+    + `<path d="M160 110H252" stroke="#3f8f5f" stroke-dasharray="4 4" stroke-width="2"/>`
+    + `<rect x="198" y="92" width="52" height="16" rx="8" fill="#fff"/><text x="224" y="104" font-size="11" text-anchor="middle" fill="#2f6b47" font-weight="700">1.6 km</text>`
+    + inside + outside
+    + `<circle cx="160" cy="110" r="17" fill="#3f8f5f"/><path d="M151 112l9-8 9 8v8h-6v-5h-6v5h-6z" fill="#fff"/>`;
+  const fig = el('figure', { class: 'near-fig' },
+    el('div', { class: 'near-big' }, el('b', {}, '70%'), el('span', {}, t('spreadFigCap'))));
+  fig.append(svg, el('figcaption', { class: 'small' },
+    t('spreadSrc'), ' ',
+    el('a', { href: 'https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2021.669428/full', target: '_blank', rel: 'noopener' }, 'Frontiers in Vet. Sci. 2021'), ' · ',
+    el('a', { href: 'https://doaj.org/article/83fbd64861b448e39bd9dd35443686c0', target: '_blank', rel: 'noopener' }, 'Animals 2012 (ASPCA)')));
+  return fig;
+}
+
+function locationBox(p, contacts = []) {
   const note = el('textarea', { name: 'note', maxlength: 300, rows: 2, placeholder: t('locNotePh') });
   const send = el('button', { type: 'button', class: 'primary loc-btn' }, `📍 ${t('locSend')}`);
   const out = el('div');
@@ -50,8 +77,6 @@ function locationBox(p) {
         const direct = !!(p.phone || p.email || p.line);
         out.replaceChildren(...[
           el('p', { class: 'msg ok' }, t(direct ? 'locSent' : 'locSentOnly')),
-          p.phone ? el('a', { class: 'btn call block', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, t('call', { phone: p.phone })) : null,
-          p.line ? el('a', { class: 'btn line block', href: lineUrl(p.line), target: '_blank', rel: 'noopener' }, t('lineBtn')) : null,
           p.phone ? el('a', { class: 'btn primary block', href: `sms:${p.phone.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(text)}` }, t('locBySms')) : null,
           p.email ? el('a', { class: 'btn block', href: `mailto:${p.email}?subject=${encodeURIComponent(t('mailSubject', { name: p.name }))}&body=${encodeURIComponent(text)}` }, t('locByMail')) : null,
           el('a', { class: 'small', href: mapUrl(lat, lng), target: '_blank', rel: 'noopener' }, t('locMap'))].filter(Boolean));
@@ -68,7 +93,8 @@ function locationBox(p) {
   return el('section', { class: 'card loc' },
     el('h2', {}, t('locH')),
     el('p', { class: 'small' }, t('locHelp')),
-    note, send, out);
+    note, send, out,
+    contacts.length ? el('div', { class: 'loc-contact' }, el('b', {}, `☎️ ${t('contactDirect')}`), ...contacts.map((c) => c.cloneNode(true))) : null);
 }
 
 function row(label, value) {
@@ -106,15 +132,18 @@ function render(p) {
       el('p', {}, txt(p.lostMessage) || t('lostDefault')),
       p.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${p.lostPlace}`) : null,
       hasGeo(p) ? seenMap(p) : null,
-      contacts.length ? el('div', { class: 'lost-contact' }, ...contacts.map((c) => c.cloneNode(true)))
-        : el('p', { class: 'small' }, t('noContactHint'))) : null,
+      contacts.length ? el('p', { class: 'small' }, `👇 ${t('contactBelow')}`) : el('p', { class: 'small' }, t('noContactHint'))) : null,
     photos.length ? gallery(photos) : null,
     el('h1', { class: 'pet-name' }, p.name),
     p.medical ? el('div', { class: 'care' }, el('strong', {}, '⚠️ ' + t('f_medical')), el('p', {}, p.medical)) : null,
-    p.lost ? locationBox(p) : null,
+    p.lost ? locationBox(p, contacts) : null,
     p.lost ? el('section', { class: 'card spread' },
       el('h2', {}, `📢 ${t('spreadH')}`),
       el('p', { class: 'small' }, t('spreadHelp')),
+      nearFig(),
+      el('p', { class: 'spread-why' }, t('spreadWhy1')),
+      el('p', { class: 'spread-why' }, t('spreadWhy2')),
+      el('p', { class: 'spread-tip' }, `💡 ${t('spreadTip')}`),
       shareButton({ url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, 'spread-btn', t('spreadBtn'))) : null,
     el('dl', { class: 'info' },
       row(t('f_kind'), [p.species, p.breed].filter(Boolean).join('・')),

@@ -132,7 +132,7 @@ await top.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
 await top.locator('#lost-list .lost-card').first().click();
 await top.waitForURL(/\/t\/TESTTAG2$/);
 await top.getByRole('button', { name: '📢 まわりの人にシェアする' }).waitFor();
-await top.locator('.lost .lost-contact a.call').waitFor();
+await top.locator('.loc .loc-contact a.call').waitFor();
 step('迷子チラシ画像（A4・1200px）・トップに掲載・公開ページにシェアボタン');
 
 // 3b-3. 住んでいる地域を選ぶと、同じ地域の迷子がマイページに出る
@@ -214,6 +214,11 @@ await owner.getByRole('button', { name: '出席する' }).click();
 await owner.locator('.tr-plus').waitFor();
 await shot(owner, '1f-checkin', false);
 await owner.getByText('10 P').waitFor();
+// 今日のお世話：1つ押すと +2P、もう押せない
+await owner.getByRole('button', { name: /お散歩/ }).click();
+await owner.getByText('12 P').waitFor();
+await owner.locator('.care-b.on', { hasText: 'お散歩' }).waitFor();
+await owner.getByText(/（1\/6）/).waitFor();
 await owner.getByText('連続 1日').waitFor();
 assert.equal(await owner.locator('.tr-road i.on').count(), 1);
 // クイズ：1セット6問を全部正解 → 2P×6 + 5P = 17P。続けて2セット目も（1日5セットまで）
@@ -231,6 +236,7 @@ async function solve(qs, shotName, fromCard = true) {
   }
   for (const [i, q] of qs.entries()) {
     await owner.locator('.qz-pop .qz-q', { hasText: q.q.ja }).waitFor();
+    if (q.art) await owner.locator(`.qz-pop .qz-pic img[src="/img/quiz/${q.art}.webp"]`).waitFor();
     assert.doesNotMatch(await owner.locator('.qz-body').innerText(), /null|undefined/);
     if (q.lv >= 3) await owner.locator('.qz-pop .qz-hard').waitFor();
     const opts = owner.locator('.qz-pop .quiz-opts button');
@@ -252,15 +258,15 @@ await shot(owner, '1e-score', false);
 await owner.locator('.qz-pop').getByRole('button', { name: '▶ クイズをもっと解く' }).click();
 await solve(setOf(1), '', false);
 await owner.locator('.qz-pop .qz-board ~ button', { hasText: '閉じる' }).click();
-await owner.getByText(/^44 P$/).waitFor();
+await owner.getByText(/^46 P$/).waitFor();
 await owner.locator('.qz-last').getByText('⭕⭕⭕⭕⭕⭕').waitFor();
 await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByText('「モカ」を探しています', { exact: false }).waitFor();
 await owner.locator('.sh-slide .sh-img img[src^="blob:"]').waitFor();
 await owner.getByRole('button', { name: '📤 シェアする' }).click();
-await owner.getByText(/^64 P$/).waitFor();
+await owner.getByText(/^66 P$/).waitFor();
 await owner.reload();
-await owner.getByText(/^64 P$/).waitFor();
+await owner.getByText(/^66 P$/).waitFor();
 await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
 await shot(owner, '1e-mission');
@@ -370,7 +376,7 @@ await owner.reload();
 await owner.getByRole('button', { name: '🔔 近所の迷子のお知らせを受け取る' }).waitFor();
 const home2 = await newPage();
 await home2.goto(`${BASE}/`);
-await home2.getByText('近所へ自動でお知らせ').waitFor();
+await home2.getByText('ご近所のスマホが、いっせいに').waitFor();
 step('プッシュ通知：鍵が設定されると、マイページにボタン・トップに説明');
 
 // 6c. 再会：迷子モードをオフ → お祝い → 公開ページとトップに「再会できた」

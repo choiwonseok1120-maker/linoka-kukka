@@ -62,7 +62,7 @@ button.danger{border-color:#c0392b;color:#c0392b}
 .photo-grid .first{position:absolute;bottom:4px;left:4px;min-height:0;padding:2px 8px;margin:0;font-size:12px;background:rgba(255,255,255,.9)}
 /* マイページ */
 .tag-list{list-style:none;padding:0}
-.tag-item{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;margin:10px 0}
+.tag-item{display:flex;flex-wrap:wrap;gap:12px;background:#fff;border-radius:16px;padding:12px;margin:10px 0}
 .tag-item img,.tag-item .noimg{width:80px;height:80px;object-fit:cover;border-radius:12px;background:#e9e4da;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#999}
 .badge{background:#c0392b;color:#fff;font-size:12px;border-radius:999px;padding:1px 8px;margin-left:6px}
 /* アプリ風の下のタブ */
@@ -454,3 +454,23 @@ body.no-scroll{overflow:hidden}
 .geo-pin .ep{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#4a6b24;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.3)}
 .geo-pin .ep>*,.geo-pin .ep{font-size:20px;line-height:1}
 .geo-pin .ep.event{background:#d9692b}.geo-pin .ep.cafe{background:#8a5a3c}.geo-pin .ep.offleash{background:#2b8a6e}.geo-pin .ep.park{background:#3a7bd5}.geo-pin .ep.biz{background:#9c7a2c}
+
+.tag-item>div{flex:1;min-width:0}
+.tag-item>.lost-switch{flex:1 1 100%;margin-top:0}
+.tr-dog.img{transform:none;bottom:26px}
+.tr-dog.img img{width:52px;height:52px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 3px 8px rgba(0,0,0,.2);background:#fff}
+.tr-dog.img.hop{animation:tr-hop2 .9s ease-out}
+@keyframes tr-hop2{0%{transform:translateY(0)}30%{transform:translateY(-30px) rotate(8deg)}60%{transform:translateY(0)}75%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+.care-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.care-b{display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:#fff;border:2px solid #ece4d6;font-size:13px;font-weight:600;min-height:0}
+.care-b .care-i{font-size:26px;line-height:1}
+.care-b.on{background:#eef4e2;border-color:#b9d394;color:#4a6b24}
+.care-b.now{border-color:#e9a23b;box-shadow:0 0 0 3px #fde7c2}
+.care-b.pop{animation:tr-pop .4s}
+.loc-contact{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed #e0d6c4}
+.near-fig{margin:10px 0;display:grid;gap:8px}
+.near-fig svg{width:100%;height:auto;display:block}
+.near-big{display:flex;gap:10px;align-items:center}.near-big b{font-size:38px;color:#2f6b47;line-height:1}.near-big span{font-size:14px;font-weight:600}
+.near-fig figcaption a{color:inherit}
+.spread-why{font-size:14px;margin:6px 0}
+.spread-tip{background:#fff8e6;border-radius:12px;padding:8px 10px;font-size:14px}

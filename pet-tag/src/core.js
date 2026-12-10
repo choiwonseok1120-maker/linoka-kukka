@@ -45,7 +45,11 @@ export function el(tag, attrs = {}, ...children) {
 }
 
 // 保存された文が「null」などの文字だけのときは空として扱う
-export const txt = (v) => (typeof v === 'string' && !/^\s*(null|undefined)\s*$/i.test(v) ? v.trim() : '');
+export const txt = (v) => {
+  if (typeof v !== 'string') return '';
+  const s = v.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
+  return /^["'「『(（\[]*\s*(null|undefined|none|nil|nan)\s*["'」』)）\].。]*$/i.test(s) ? '' : s;
+};
 
 export function param(name) {
   return new URLSearchParams(location.search).get(name);

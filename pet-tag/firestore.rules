@@ -97,7 +97,7 @@ service cloud.firestore {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'shareDay', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'shareDay', 'careDay', 'care', 'updatedAt'])
         && request.resource.data.points is int && request.resource.data.points >= 0
         && request.resource.data.points <= (resource == null ? 0 : resource.data.points) + 30
         && request.resource.data.streak is int
@@ -105,6 +105,8 @@ service cloud.firestore {
         && optStr(request.resource.data, 'quizDay', 10)
         && optStr(request.resource.data, 'shareDay', 10)
         && optStr(request.resource.data, 'quizMarks', 10)
+        && optStr(request.resource.data, 'careDay', 10)
+        && optStr(request.resource.data, 'care', 6)
         && (!('quizScore' in request.resource.data) || request.resource.data.quizScore is int)
         && (!('quizRound' in request.resource.data) || (request.resource.data.quizRound is int && request.resource.data.quizRound >= 0 && request.resource.data.quizRound <= 5))
         && request.resource.data.updatedAt == request.time;

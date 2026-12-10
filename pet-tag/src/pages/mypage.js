@@ -31,8 +31,8 @@ async function start() {
         el('div', { class: 'small' }, `${t('tagNo')}: ${o.id}`),
         el('div', { class: 'row' },
           el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
-          el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage'))),
-        lostSwitch(o.id, d)));
+          el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage')))),
+      lostSwitch(o.id, d));
   }));
   const saved = param('saved') ? el('p', { class: 'msg ok saved-note' }, `✅ ${t('savedGoMy', { name: param('saved') })}`) : null;
   if (saved) history.replaceState(null, '', '/mypage');
@@ -135,18 +135,21 @@ function lostSwitch(tagId, d) {
           const pl = el('input', { maxlength: 100, placeholder: t('lostPlacePh') });
           pl.value = d.lostPlace || '';
           const pick = placePicker({ lat: d.lostLat, lng: d.lostLng, hint: d.lostPlace ? `${d.lostPlace} ${regionName(d.lostRegion)}` : regionName(d.lostRegion), onName: (n) => { if (!pl.value.trim()) pl.value = n; } });
+          const mt = el('textarea', { maxlength: 500, placeholder: t('lostPlaceholder') });
+          mt.value = txt(d.lostMessage);
           const save = el('button', { type: 'button', class: 'primary' }, t('geoSaveBtn'));
           save.addEventListener('click', async () => {
             save.disabled = true;
             const g = pick.value();
             const v = pl.value.trim();
+            const m = mt.value.trim();
             try {
-              await updateDoc(ref, { lostPlace: v || deleteField(), lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(), updatedAt: serverTimestamp() });
-              Object.assign(d, { lostPlace: v, lostLat: g?.lat, lostLng: g?.lng });
+              await updateDoc(ref, { lostMessage: m || deleteField(), lostPlace: v || deleteField(), lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(), updatedAt: serverTimestamp() });
+              Object.assign(d, { lostMessage: m, lostPlace: v, lostLat: g?.lat, lostLng: g?.lng });
               draw();
             } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); save.disabled = false; }
           });
-          w.replaceChildren(el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), pick.box), el('label', {}, t('lostPlace'), pl), save);
+          w.replaceChildren(el('label', {}, t('lostWhat'), mt), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), pick.box), el('label', {}, t('lostPlace'), pl), save);
         });
         return w;
       };
