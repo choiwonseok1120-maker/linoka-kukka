@@ -129,7 +129,7 @@ async function start() {
         b);
     };
     const n = items.length;
-    return card('📣', t('msShareT'), n > 1 ? `👉 ${t('msShareSwipe', { n })}` : '', '+20P', done, carousel(n, (i) => slide(items[i])));
+    return card('📣', t('msShareT'), '', '+20P', done, carousel(n, (i) => slide(items[i])));
   };
 
   const fail = (b) => (e) => { console.error(e); b.disabled = false; alert(`${t('saveFailed')} (${e?.code || e})`); };

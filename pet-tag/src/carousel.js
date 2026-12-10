@@ -34,7 +34,17 @@ export function carousel(n, make, { auto = 4000 } = {}) {
       else if (i >= C + n) go(i - n);
     }, 160);
   }, { passive: true });
-  const start = () => { if (strip.isConnected && strip.clientWidth) { go(C); paint(); } else requestAnimationFrame(start); };
+  // 처음 보일 때 살짝 옆으로 밀었다 돌아오기：글씨 없이도 넘길 수 있다는 걸 알 수 있게
+  const nudge = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => { strip.scrollBy({ left: step() * 0.28, behavior: 'smooth' }); setTimeout(() => go(idx(), true), 420); }, 500);
+    }, { threshold: 0.6 });
+    io.observe(strip);
+  };
+  const start = () => { if (strip.isConnected && strip.clientWidth) { go(C); paint(); nudge(); } else requestAnimationFrame(start); };
   requestAnimationFrame(start);
   let hold = 0;
   for (const ev of ['pointerdown', 'touchstart', 'wheel']) strip.addEventListener(ev, () => { hold = Date.now(); }, { passive: true });
