@@ -474,3 +474,12 @@ body.no-scroll{overflow:hidden}
 .near-fig figcaption a{color:inherit}
 .spread-why{font-size:14px;margin:6px 0}
 .spread-tip{background:#fff8e6;border-radius:12px;padding:8px 10px;font-size:14px}
+.facts{background:#fff;border-radius:20px;padding:16px;margin:12px 0 16px;box-shadow:0 4px 16px rgba(80,60,30,.08)}
+.facts h3{margin:0 0 10px;font-size:17px}
+.fact{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid #f0ebe2}
+.fact>b{flex:none;min-width:84px;font-size:30px;line-height:1.1;color:#2f6b47;white-space:nowrap}
+.fact>b small{font-size:15px;margin-left:2px}
+.fact p{margin:0 0 4px;font-size:14px}
+.fact .fact-do{color:#4a6b24;font-weight:600}
+.fact-src a{color:inherit}
+.fact-net{margin:12px 0 0;padding:12px;border-radius:14px;background:#eef4e2;font-weight:600;font-size:14px}
