@@ -243,3 +243,30 @@ test('迷子：最後に見た場所 lostPlace は100文字まで', async () => 
   await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, lostPlace: '代々木公園の入口' })));
   await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lostPlace: 'x'.repeat(101) })));
 });
+
+test('クイズ：だれでも1問読めるが、作成・編集・一覧は管理者だけ', async () => {
+  const tri = (s) => ({ ja: s, ko: s, en: s });
+  const q = (extra = {}) => ({ lv: 2, emoji: '🐶', q: tri('Q'), o: [tri('A'), tri('B'), tri('C')], a: [0, 1], w: tri('W'), on: true, updatedAt: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(db('admin1'), 'quiz/q0001'), q()));
+  await assertFails(setDoc(doc(db('alice'), 'quiz/q0002'), q()));
+  await assertSucceeds(getDoc(doc(db(null), 'quiz/q0001')));
+  await assertFails(getDocs(collection(db('alice'), 'quiz')));
+  await assertSucceeds(getDocs(collection(db('admin1'), 'quiz')));
+  await assertFails(setDoc(doc(db('admin1'), 'quiz/q0003'), q({ lv: 5 })));
+  await assertFails(setDoc(doc(db('admin1'), 'quiz/q0003'), q({ a: [0, 1, 2] })));
+  await assertFails(setDoc(doc(db('admin1'), 'quiz/q0003'), q({ o: [tri('A')], a: [] })));
+  await assertFails(setDoc(doc(db('admin1'), 'quiz/q0003'), q({ hack: 1 })));
+  await assertSucceeds(setDoc(doc(db('admin1'), 'config/quiz'), { count: 1, seed: 1 }));
+  await assertFails(setDoc(doc(db('alice'), 'config/quiz'), { count: 99 }));
+  await assertSucceeds(getDoc(doc(db(null), 'config/quiz')));
+  const img = { jpeg: Bytes.fromUint8Array(new Uint8Array(100)), createdAt: serverTimestamp() };
+  await assertFails(setDoc(doc(db('alice'), 'quizImages/i1'), img));
+  await assertSucceeds(setDoc(doc(db('admin1'), 'quizImages/i1'), img));
+  await assertSucceeds(getDoc(doc(db(null), 'quizImages/i1')));
+});
+
+test('ミッション：クイズの点数と○×を保存できる', async () => {
+  const m = { points: 17, streak: 1, quizDay: '2026-12-10', quizScore: 6, quizMarks: 'OOOOOO', updatedAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), m));
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), { ...m, quizMarks: 'O'.repeat(11) }));
+});

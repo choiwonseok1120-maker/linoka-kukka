@@ -4,6 +4,7 @@ import {
 } from 'firebase/firestore';
 import qrcode from 'qrcode-generator';
 import { zip } from '../zip.js';
+import { quizAdmin } from '../quizadmin.js';
 import {
   db, el, $, requireLogin, accountBar, showMessage, randomId, formatCode, normalizeCode, t,
 } from '../app.js';
@@ -281,7 +282,7 @@ async function start() {
       el('p', {}, t('bootstrapText')), btn));
     return;
   }
-  main.replaceChildren(el('h1', {}, t('adminH1')), generator(), history(), lookup(), pushSetting(), addAdmin());
+  main.replaceChildren(el('h1', {}, t('adminH1')), generator(), history(), lookup(), quizAdmin(db), pushSetting(), addAdmin());
 }
 
 // プッシュ通知の公開鍵（Firebase コンソール → プロジェクトの設定 → Cloud Messaging → ウェブプッシュ証明書）

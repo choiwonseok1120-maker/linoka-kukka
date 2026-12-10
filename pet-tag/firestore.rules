@@ -36,6 +36,16 @@ service cloud.firestore {
       return !(k in d) || str(d[k], max);
     }
 
+    function validQuiz(d) {
+      return d.keys().hasOnly(['lv', 'emoji', 'img', 'q', 'o', 'a', 'w', 'on', 'updatedAt'])
+        && d.lv is int && d.lv >= 1 && d.lv <= 3
+        && d.q is map && d.o is list && d.o.size() >= 2 && d.o.size() <= 6
+        && d.a is list && d.a.size() >= 1 && d.a.size() < d.o.size()
+        && optStr(d, 'emoji', 20) && optStr(d, 'img', 40)
+        && (!('w' in d) || d.w is map)
+        && (!('on' in d) || d.on is bool);
+    }
+
     function validProfile(d) {
       return d.keys().hasOnly([
           'name', 'species', 'breed', 'sex', 'birthday', 'area', 'ownerName',
@@ -84,14 +94,38 @@ service cloud.firestore {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'shareDay', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizScore', 'quizMarks', 'shareDay', 'updatedAt'])
         && request.resource.data.points is int && request.resource.data.points >= 0
         && request.resource.data.points <= (resource == null ? 0 : resource.data.points) + 30
         && request.resource.data.streak is int
         && optStr(request.resource.data, 'lastCheck', 10)
         && optStr(request.resource.data, 'quizDay', 10)
         && optStr(request.resource.data, 'shareDay', 10)
+        && optStr(request.resource.data, 'quizMarks', 10)
+        && (!('quizScore' in request.resource.data) || request.resource.data.quizScore is int)
         && request.resource.data.updatedAt == request.time;
+    }
+
+    // quiz/{q0001…}：毎日のクイズの問題（だれでも1問ずつ読める・一覧と編集は管理者）
+    // config/quiz：問題の数 { count }。新しい問題は q{count+1} に追加する
+    // quizImages/{id}：問題の写真（JPEG・300KB まで）
+    match /quiz/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if isAdmin() && validQuiz(request.resource.data);
+    }
+    match /config/quiz {
+      allow get: if true;
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['count', 'seed'])
+        && request.resource.data.count is int;
+    }
+    match /quizImages/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['jpeg', 'createdAt'])
+        && request.resource.data.jpeg is bytes && request.resource.data.jpeg.size() <= 300 * 1024
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin();
     }
 
     match /admins/{uid} {

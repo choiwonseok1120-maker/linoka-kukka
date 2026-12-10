@@ -1,0 +1,107 @@
+// クイズを解く画面（全画面）と、採点表
+import { el, t } from './core.js';
+import { L, quizImage } from './quizdb.js';
+import { shareLink } from './share.js';
+
+const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+
+function picture(db, q) {
+  const box = el('div', { class: 'qz-pic' }, q.emoji ? el('span', { class: 'qz-emoji' }, q.emoji) : null);
+  if (q.img) quizImage(db, q.img).then((src) => { if (src) box.replaceChildren(el('img', { src, alt: '' })); });
+  if (!q.emoji && !q.img) box.hidden = true;
+  return box;
+}
+
+// 1問ずつ出して、最後に採点表。onDone(marks) は最後まで答えたときに1回だけ呼ぶ
+export function playQuiz(db, questions, { onDone, practice = false } = {}) {
+  const marks = [];
+  const picked = [];
+  const close = el('button', { type: 'button', class: 'v-close', 'aria-label': t('close') }, '✕');
+  const body = el('div', { class: 'qz-body' });
+  const pop = el('div', { class: 'qz-pop', role: 'dialog', 'aria-modal': 'true' }, close, body);
+  close.addEventListener('click', () => { pop.remove(); document.body.classList.remove('no-scroll'); });
+  document.body.classList.add('no-scroll');
+  document.body.append(pop);
+
+  const ask = (i) => {
+    const q = questions[i];
+    const multi = q.a.length > 1;
+    const chosen = new Set();
+    const why = el('div', { class: 'qz-why', hidden: '' });
+    const next = el('button', { type: 'button', class: 'primary qz-next', hidden: '' }, i + 1 < questions.length ? t('qzNext') : t('qzResult'));
+    const submit = el('button', { type: 'button', class: 'primary qz-next', hidden: '', disabled: '' }, t('qzSubmit', { n: q.a.length }));
+    const opts = el('div', { class: 'quiz-opts' });
+    const judge = () => {
+      const ans = [...chosen];
+      const ok = same(ans, q.a);
+      marks[i] = ok; picked[i] = ans;
+      for (const b of opts.children) {
+        b.disabled = true;
+        if (q.a.includes(+b.dataset.j)) b.classList.add('right');
+        else if (chosen.has(+b.dataset.j)) b.classList.add('wrong');
+      }
+      why.replaceChildren(el('strong', {}, ok ? `⭕ ${t('msRight')}` : `❌ ${t('qzWrong')}`), el('p', {}, L(q.w)));
+      why.hidden = false; submit.hidden = true; next.hidden = false;
+      next.focus();
+    };
+    q.o.forEach((o, j) => {
+      const b = el('button', { type: 'button', 'data-j': j }, L(o));
+      b.addEventListener('click', () => {
+        if (!multi) { chosen.add(j); judge(); return; }
+        if (chosen.has(j)) chosen.delete(j); else if (chosen.size < q.a.length) chosen.add(j);
+        b.classList.toggle('picked', chosen.has(j));
+        submit.disabled = chosen.size !== q.a.length;
+      });
+      opts.append(b);
+    });
+    if (multi) submit.hidden = false;
+    submit.addEventListener('click', judge);
+    next.addEventListener('click', () => (i + 1 < questions.length ? ask(i + 1) : finish()));
+    body.replaceChildren(...[
+      el('div', { class: 'qz-top' },
+        el('div', { class: 'qz-dots' }, questions.map((_, k) => el('i', { class: k < i ? (marks[k] ? 'ok' : 'ng') : k === i ? 'now' : '' }))),
+        el('span', { class: 'small' }, `${i + 1} / ${questions.length}`)),
+      q.lv >= 3 ? el('span', { class: 'qz-hard' }, `🔥 ${t('qzHard')}`) : null,
+      picture(db, q),
+      el('h2', { class: 'qz-q' }, L(q.q)),
+      multi ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
+      opts, submit, why, next].filter(Boolean));
+    pop.scrollTop = 0;
+  };
+
+  const finish = () => {
+    if (!practice) onDone?.(marks);
+    body.replaceChildren(scoreBoard(questions, marks, { picked, practice }));
+    const done = el('button', { type: 'button', class: 'primary' }, t('close'));
+    done.addEventListener('click', () => close.click());
+    body.append(done);
+    pop.scrollTop = 0;
+  };
+  ask(0);
+}
+
+// 採点表：点数・○×の並び・1問ずつの答えと解説
+export function scoreBoard(questions, marks, { picked = [], practice = false, open = true } = {}) {
+  const score = marks.filter(Boolean).length;
+  const face = score === questions.length ? '🏆' : score >= questions.length - 2 ? '😆' : score >= 2 ? '🙂' : '🐶';
+  const shareBtn = el('button', { type: 'button' }, `📤 ${t('qzShare')}`);
+  shareBtn.addEventListener('click', () => shareLink({
+    url: `${location.origin}/mission`, title: 'Mung Cat',
+    text: t('qzShareText', { s: score, n: questions.length, marks: marks.map((m) => (m ? '⭕' : '❌')).join('') }),
+  }));
+  return el('div', { class: 'qz-board' },
+    el('div', { class: 'qz-score' },
+      el('div', { class: 'qz-face' }, face),
+      el('div', {}, el('b', {}, t('qzScore', { s: score, n: questions.length })),
+        el('div', { class: 'qz-marks' }, marks.map((m) => el('span', { class: m ? 'ok' : 'ng' }, m ? '⭕' : '❌'))),
+        practice ? el('span', { class: 'small' }, t('qzPractice')) : el('span', { class: 'small' }, t('qzPoints', { p: quizPoints(marks) })))),
+    el('div', { class: 'qz-review' }, questions.map((q, i) => el('details', open && !marks[i] ? { open: '' } : {},
+      el('summary', {}, el('span', { class: marks[i] ? 'ok' : 'ng' }, marks[i] ? '⭕' : '❌'), ` ${i + 1}. ${L(q.q)}`),
+      el('p', {}, el('b', {}, `${t('qzAnswer')}: `), q.a.map((j) => L(q.o[j])).join(' / ')),
+      picked[i] && !marks[i] ? el('p', { class: 'small' }, `${t('qzYours')}: ${picked[i].map((j) => L(q.o[j])).join(' / ')}`) : null,
+      el('p', { class: 'small' }, L(q.w))))),
+    shareBtn);
+}
+
+// ポイント：1問 2P、全問正解でボーナス 5P（最大 17P）
+export const quizPoints = (marks) => marks.filter(Boolean).length * 2 + (marks.length && marks.every(Boolean) ? 5 : 0);

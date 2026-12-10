@@ -306,3 +306,47 @@ select.region{display:block;width:100%;margin:6px 0 10px;font:inherit;font-size:
 .lost-help .btn.primary{width:100%}
 .lost-page .lost-cards,.map-lost{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible;scroll-snap-type:none}
 .lost-page .lost-card,.map-lost .lost-card{flex:none}
+/* クイズ（全画面） */
+.qz-pop{position:fixed;inset:0;z-index:60;background:#fbf8f1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.qz-pop .v-close{background:rgba(0,0,0,.08);color:#2b2a28;z-index:2}
+.qz-body{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.qz-top{display:flex;align-items:center;gap:10px;margin:6px 52px 12px 0}
+.qz-dots{display:flex;gap:6px;flex:1}
+.qz-dots i{flex:1;height:8px;border-radius:99px;background:#e6dfd0}
+.qz-dots i.now{background:#c9b98f}.qz-dots i.ok{background:#4a6b24}.qz-dots i.ng{background:#d9806f}
+.qz-hard{display:inline-block;background:#fff0e0;color:#b24a00;border:1px solid #f3c79a;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.qz-pic{display:flex;justify-content:center;align-items:center;margin:12px auto 6px;width:160px;height:160px;border-radius:28px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.06);overflow:hidden}
+.qz-pic img{width:100%;height:100%;object-fit:cover}
+.qz-emoji{font-size:88px;line-height:1}
+.qz-q{font-size:20px;line-height:1.45;margin:14px 0 8px;text-align:center}
+.qz-multi{text-align:center;color:#b24a00;font-weight:700;margin:0 0 8px}
+.qz-pop .quiz-opts button{font-size:16px;padding:14px 16px}
+.quiz-opts button.picked{background:#eef4e2;border-color:#4a6b24;border-width:2px;font-weight:700}
+.qz-pop .qz-next{width:100%;margin-top:12px}
+.qz-why{margin-top:12px;background:#fff;border-radius:16px;padding:12px 14px;border:1px solid #eee5d4}
+.qz-why p{margin:6px 0 0}
+.qz-board{display:grid;gap:12px}
+.qz-score{display:flex;gap:14px;align-items:center;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 6px 20px rgba(0,0,0,.05)}
+.qz-score b{font-size:22px}
+.qz-face{font-size:52px;line-height:1}
+.qz-marks{display:flex;gap:4px;margin:4px 0;font-size:18px}
+.qz-review details{background:#fff;border:1px solid #eee5d4;border-radius:14px;padding:10px 12px;margin:0 0 6px}
+.qz-review summary{cursor:pointer;font-weight:700;line-height:1.4}
+.qz-review p{margin:6px 0 0}
+.qz-board+.primary{width:100%;margin-top:14px}
+.mission-card .qz-board{margin-top:8px}
+/* クイズ管理 */
+.qa-list{display:grid;gap:4px;margin:8px 0}
+.qa-row{display:flex;gap:8px;align-items:center;text-align:left;border-radius:12px;margin:0;padding:8px 10px;min-height:40px;font-size:14px}
+.qa-row.off{opacity:.45}
+.qa-no{flex:none;font-variant-numeric:tabular-nums;color:#888;font-size:12px}
+.qa-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qa-jump{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input.qa-jump{width:90px}
+.qa-edit{border-top:1px dashed #d8cfbd;margin-top:10px;padding-top:10px;display:grid;gap:8px}
+.qa-edit input,.qa-edit textarea,.qa-edit select{width:100%;box-sizing:border-box}
+.qa-l{display:grid;gap:4px}
+.qa-opts{display:grid;gap:8px}
+.qa-opt{display:grid;gap:4px;padding:8px;border:1px solid #eee5d4;border-radius:12px;background:#fffdf8}
+.qa-img img{max-width:140px;border-radius:12px;display:block;margin:4px 0}
+.qz-pop .qz-board{margin-top:44px}

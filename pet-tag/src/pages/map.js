@@ -19,11 +19,12 @@ const idxFor = (code) => (code.startsWith('JP') ? 0 : code.startsWith('KR') ? 1 
 const frame = el('iframe', { class: 'map-frame', title: 'Google Maps', loading: 'lazy', referrerpolicy: 'no-referrer-when-downgrade' });
 const openLink = el('a', { class: 'small', target: '_blank', rel: 'noopener' }, t('mapOpen'));
 const show = (q) => {
-  frame.src = `https://maps.google.com/maps?q=${encodeURIComponent(q)}&hl=${lang}&z=13&output=embed`;
+  frame.src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&hl=${lang}&z=13&output=embed`;
   openLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 };
 
-const region = regionSelect(localStorage.getItem('region') || '', { emptyLabel: t('regionPick') });
+// 처음에는 항상 「전체 보기」：찾고 있는 아이가 모두 보이게
+const region = regionSelect('', { emptyLabel: t('mapAll') });
 let mode = 'lost';
 const chips = el('div', { class: 'chips' });
 const lostBox = el('div', { class: 'lost-cards map-lost' });
@@ -32,19 +33,21 @@ const all = await lostProfiles(100).catch(() => []);
 
 function draw() {
   const code = region.value;
-  localStorage.setItem('region', code);
   for (const c of chips.children) c.setAttribute('aria-pressed', String(c.dataset.k === mode));
   lostBox.replaceChildren();
   hint.textContent = '';
-  if (!code) { frame.hidden = true; openLink.hidden = true; hint.textContent = t('mapPickRegion'); return; }
-  frame.hidden = false; openLink.hidden = false;
-  const i = idxFor(code);
-  const place = nameIn(code, i);
-  if (mode !== 'lost') return show(`${WORDS[mode][i]} ${place}`);
-  const here = all.filter((d) => d.data().lostRegion === code);
-  if (!here.length) { hint.textContent = t('mapNoLost', { region: regionName(code) }); return show(place); }
+  // 地域を選んでいなければ「全体」：迷子は全部、病院などは今いる場所のまわり（Google が大まかな場所で探す）
+  const i = code ? idxFor(code) : ['ja', 'ko', 'en'].indexOf(lang);
+  const place = code ? nameIn(code, i) : '';
+  const placeOf = (p) => (p.lostRegion ? nameIn(p.lostRegion, idxFor(p.lostRegion)) : '');
+  if (mode !== 'lost') return show(`${WORDS[mode][Math.max(0, i)]} ${place}`.trim());
+  const here = code ? all.filter((d) => d.data().lostRegion === code) : all;
+  if (!here.length) {
+    hint.textContent = code ? t('mapNoLost', { region: regionName(code) }) : t('lostNone');
+    return show(place || t('mapHome'));
+  }
   hint.textContent = t('mapLostHint');
-  const pick = (p) => show(p.lostPlace ? `${p.lostPlace} ${place}` : place);
+  const pick = (p) => show([p.lostPlace, placeOf(p) || place].filter(Boolean).join(' ') || t('mapHome'));
   for (const d of here) {
     const p = d.data();
     const img = el('img', { alt: '', loading: 'lazy' });
@@ -53,7 +56,7 @@ function draw() {
     btn.addEventListener('click', () => { pick(p); frame.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     lostBox.append(el('div', { class: 'lost-card' }, el('div', { class: 'lc-img' }, img),
       el('div', { class: 'lc-body' }, el('b', {}, p.name),
-        el('span', { class: 'small' }, `📍 ${p.lostPlace || t('mapNoPlace')}`),
+        el('span', { class: 'small' }, `📍 ${[regionName(p.lostRegion), p.lostPlace].filter(Boolean).join(' · ') || t('mapNoPlace')}`),
         el('div', { class: 'row' }, btn, el('a', { class: 'btn', href: `/t/${d.id}` }, t('mapProfile'))))));
   }
   pick(here[0].data());

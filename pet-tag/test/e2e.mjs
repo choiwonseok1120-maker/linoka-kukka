@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import { chromium, devices } from 'playwright';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, getDocs, collection } from 'firebase/firestore';
+import { initializeApp as adminApp } from 'firebase-admin/app';
+import { getFirestore as adminDb, FieldValue } from 'firebase-admin/firestore';
+import { seedQuiz, orderQuestions, loadQuestions } from '../scripts/quiz-seed.mjs';
 
 const BASE = 'http://127.0.0.1:5000';
 const SHOTS = process.env.SHOTS || '';
@@ -21,6 +24,9 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   await setDoc(doc(ctx.firestore(), `tags/${TAG}`), { batch: 'e2e' });
   await setDoc(doc(ctx.firestore(), `claims/${CODE}`), { tagId: TAG, batch: 'e2e' });
 });
+process.env.FIRESTORE_EMULATOR_HOST ||= '127.0.0.1:8080';
+adminApp({ projectId: 'demo-pettag' });
+await seedQuiz(adminDb(), FieldValue, () => {});
 
 const browser = await chromium.launch();
 const phone = devices['iPhone 13'];
@@ -31,7 +37,7 @@ async function newPage() {
   page.on('pageerror', (e) => errors.push(e.message));
   return page;
 }
-const shot = (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+const shot = (page, name, fullPage = true) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage });
 const step = (s) => console.log(`✓ ${s}`);
 
 async function signUp(page, email) {
@@ -121,29 +127,55 @@ await owner.getByText('東京都 · 駒沢オリンピック公園').waitFor();
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '迷子・発見');
 await shot(owner, '1c-lost');
 await owner.goto(`${BASE}/map`);
+// 最初は「全体を見る」：迷子の子がすぐ出て、地図にその場所が出る
+assert.equal(await owner.locator('select.region').inputValue(), '');
+await owner.locator('.map-lost .lost-card', { hasText: 'モカ' }).waitFor();
+assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /^https:\/\/www\.google\.com\/maps\?q=.*%E9%A7%92%E6%B2%A2.*output=embed/);
+assert.ok(await owner.locator('iframe.map-frame').isVisible());
 await owner.locator('select.region').selectOption('JP-13');
 await owner.locator('.map-lost .lost-card', { hasText: 'モカ' }).waitFor();
-assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /maps\.google\.com\/maps\?q=.*%E9%A7%92%E6%B2%A2/);
 await owner.getByRole('button', { name: '🏥 動物病院' }).click();
 assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E5%8B%95%E7%89%A9%E7%97%85%E9%99%A2/);
 await owner.locator('select.region').selectOption('KR-11');
 assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%EB%8F%99%EB%AC%BC%EB%B3%91%EC%9B%90/);
-await owner.locator('select.region').selectOption('JP-13');
+await owner.locator('select.region').selectOption('');
 await owner.getByRole('button', { name: '🐾 探している子' }).click();
+await owner.locator('.map-lost .lost-card', { hasText: 'モカ' }).waitFor();
 await shot(owner, '1d-map');
 await owner.goto(`${BASE}/mission`);
 await owner.getByText('0 P').waitFor();
 await owner.getByRole('button', { name: '出席する' }).click();
 await owner.getByText('10 P').waitFor();
 await owner.getByText('連続 1日').waitFor();
-await owner.locator('.quiz-opts button').first().click();
-await owner.locator('.quiz-why').getByText(/正解|正解は/).waitFor();
-await owner.getByText(/^(20|13) P$/).waitFor();
+// クイズ：今日の6問を全部正解 → 2P×6 + 5P = 17P
+const allQ = orderQuestions(loadQuestions());
+const now = new Date();
+const start = ((Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5)) * 3) % allQ.length;
+const todayQ = Array.from({ length: 6 }, (_, k) => allQ[(start + k) % allQ.length]);
+await owner.getByText(/むずかしい問題 [12]問/).waitFor();
+await owner.getByRole('button', { name: '▶ 6問にチャレンジ' }).click();
+for (const [i, q] of todayQ.entries()) {
+  await owner.locator('.qz-q', { hasText: q.q.ja }).waitFor();
+  assert.doesNotMatch(await owner.locator('.qz-body').innerText(), /null|undefined/);
+  if (q.lv >= 3) await owner.locator('.qz-hard').waitFor();
+  if (i === 0) await shot(owner, '1e-quiz', false);
+  const opts = owner.locator('.qz-pop .quiz-opts button');
+  for (const j of q.a) await opts.filter({ hasText: q.o[j].ja }).first().click();
+  if (q.a.length > 1) await owner.getByRole('button', { name: `${q.a.length}つ選んで答える` }).click();
+  await owner.locator('.qz-why').getByText('正解').first().waitFor();
+  await owner.getByRole('button', { name: i < 5 ? '次の問題 →' : '採点表を見る' }).click();
+}
+await owner.locator('.qz-pop').getByText('6問中 6問 正解').waitFor();
+await owner.locator('.qz-pop').getByText('+17P もらいました').waitFor();
+await shot(owner, '1e-score', false);
+await owner.locator('.qz-pop button.primary', { hasText: '閉じる' }).click();
+await owner.getByText(/^27 P$/).waitFor();
 await owner.getByText('「モカ」を探しています', { exact: false }).waitFor();
 await owner.getByRole('button', { name: '📤 シェアする' }).click();
-await owner.getByText(/^(40|33) P$/).waitFor();
+await owner.getByText(/^47 P$/).waitFor();
 await owner.reload();
-await owner.getByText(/^(40|33) P$/).waitFor();
+await owner.getByText(/^47 P$/).waitFor();
+await owner.getByText('6問中 6問 正解').waitFor();
 await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
 await shot(owner, '1e-mission');
 await owner.goto(`${BASE}/`);
@@ -292,6 +324,27 @@ assert.equal(await admin.locator('details.batch[open] .tag-rows li').count(), 3)
 await admin.locator('details.batch[open] .code-reveal').first().click();
 assert.match(await admin.locator('details.batch[open] .code-reveal').first().textContent(), /^[0-9A-Z]{5}-[0-9A-Z]{5}$/);
 await shot(admin, '3-admin');
+// クイズの問題：直す・追加する
+const qa = admin.locator('.quiz-admin');
+await qa.getByText('全部で 600問').waitFor();
+await qa.locator('.qa-row').first().click();
+const fm = qa.locator('form.qa-edit');
+await fm.locator('textarea[data-lang=ja]').first().fill('テスト：犬のしっぽは何本？');
+await fm.getByRole('button', { name: '保存する' }).click();
+await fm.getByText('保存しました。').waitFor();
+await qa.locator('.qa-row', { hasText: 'テスト：犬のしっぽは何本？' }).waitFor();
+await qa.getByRole('button', { name: '＋ 問題を追加' }).click();
+await fm.getByRole('button', { name: '保存する' }).click();
+await fm.getByText('問題と選択肢を入れてください', { exact: false }).waitFor();
+await fm.locator('fieldset').first().locator('textarea[data-lang=ko]').fill('짖고 있는 강아지를 본다면?');
+const rows = fm.locator('.qa-opt');
+for (const [i, v] of ['조용히 거리를 둔다', '손을 강아지 입에 물려준다', '같이 짖는다'].entries()) await rows.nth(i).locator('input[data-lang=ko]').fill(v);
+await rows.nth(0).locator('input[type=checkbox]').check();
+await fm.locator('input[maxlength="20"]').fill('🐶');
+await fm.getByRole('button', { name: '保存する' }).click();
+await fm.getByText('保存しました。').waitFor();
+await qa.getByText('全部で 601問').waitFor();
+await shot(admin, '3-quiz-admin');
 step('管理画面：最初の管理者登録・3件発行・CSV・QR 画像 ZIP・発行の履歴');
 
 // 7b. 番号とコード入りの登録 URL：入力なしで登録 → 2回目は編集画面

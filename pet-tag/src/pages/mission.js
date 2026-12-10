@@ -1,7 +1,8 @@
 // /mission：今日のミッション（出席・クイズ・迷子のシェア）とポイント
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { db, el, $, requireLogin, accountBar, t, LANG_IDX } from '../app.js';
-import { QUIZ } from '../quiz.js';
+import { db, el, $, requireLogin, accountBar, t } from '../app.js';
+import { todaysQuiz } from '../quizdb.js';
+import { playQuiz, scoreBoard, quizPoints } from '../quizplay.js';
 import { shareLink } from '../share.js';
 import { lostProfiles } from '../lostlist.js';
 import { regionName } from '../regions.js';
@@ -35,26 +36,26 @@ async function start() {
     return card('📅', t('msCheckT'), t('msCheckS', { n: m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0 }), '+10P', done, b);
   };
 
-  // クイズ（日替わり）
+  // クイズ（1日6問・毎日3問ずつ入れかわる）
+  const questions = await todaysQuiz(db).catch(() => []);
   const quiz = () => {
-    const n = Math.floor(Date.now() / 864e5 - new Date().getTimezoneOffset() / 1440);
-    const Q = QUIZ[n % QUIZ.length];
-    const L = LANG_IDX;
     const done = m.quizDay === today;
-    const result = el('p', { class: 'small quiz-why' });
-    const order = [0, 1, 2].sort((a, b) => ((a * 7 + n) % 3) - ((b * 7 + n) % 3));
-    const opts = el('div', { class: 'quiz-opts' }, order.map((i) => {
-      const b = el('button', { type: 'button', disabled: done ? '' : null }, Q.a[i][L]);
-      b.addEventListener('click', () => {
-        for (const x of opts.children) x.disabled = true;
-        b.classList.add(i === 0 ? 'right' : 'wrong');
-        result.textContent = `${i === 0 ? `⭕ ${t('msRight')}` : `❌ ${t('msWrong', { a: Q.a[0][L] })}`} ${Q.why[L]}`;
-        save({ quizDay: today }, i === 0 ? 10 : 3).catch(fail(b));
-      });
-      return b;
+    if (!questions.length) return card('🧠', t('msQuizT'), t('qzNone'), '', false, el('span'));
+    const hard = questions.filter((q) => q.lv >= 3).length;
+    const sub = el('p', {}, t('qzSub', { n: questions.length, h: hard }));
+    if (done) {
+      const marks = [...(m.quizMarks || '')].map((c) => c === 'O');
+      const again = el('button', { type: 'button' }, `🔁 ${t('qzAgain')}`);
+      again.addEventListener('click', () => playQuiz(db, questions, { practice: true }));
+      return card('🧠', t('msQuizT'), t('qzDoneSub'), '', true,
+        el('div', {}, marks.length === questions.length ? scoreBoard(questions, marks, { open: false }) : null, again));
+    }
+    const b = el('button', { type: 'button', class: 'primary' }, `▶ ${t('qzStart')}`);
+    b.addEventListener('click', () => playQuiz(db, questions, {
+      onDone: (marks) => save({ quizDay: today, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks))
+        .catch((e) => { console.error(e); alert(`${t('saveFailed')} (${e?.code || e})`); }),
     }));
-    if (done) result.textContent = `✓ ${t('msDone')} · ${Q.why[L]}`;
-    return card('🧠', t('msQuizT'), Q.q[L], '+10P', done, el('div', {}, opts, result));
+    return card('🧠', t('msQuizT'), '', t('qzPts'), false, el('div', {}, sub, b));
   };
 
   // 迷子のシェア（近くに迷子がいなければ、멍켓 を知らせる）
@@ -99,8 +100,8 @@ async function start() {
 function card(icon, title, sub, pt, done, action) {
   return el('section', { class: `card ms-card${done ? ' done' : ''}` },
     el('div', { class: 'ms-head' }, el('span', { class: 'ms-icon' }, icon),
-      el('div', {}, el('b', {}, title), el('span', { class: 'ms-pts' }, pt))),
-    el('p', {}, sub), action);
+      el('div', {}, el('b', {}, title), pt ? el('span', { class: 'ms-pts' }, pt) : null)),
+    sub ? el('p', {}, sub) : null, action);
 }
 
 start();
