@@ -40,7 +40,7 @@ service cloud.firestore {
           'name', 'species', 'breed', 'sex', 'birthday', 'area', 'ownerName',
           'likes', 'personality', 'medical', 'vet', 'microchip',
           'phone', 'line', 'email', 'letter',
-          'lost', 'lostMessage', 'lostPublic', 'photos', 'updatedAt'])
+          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'photos', 'updatedAt'])
         && str(d.name, 40)
         && optStr(d, 'species', 20)
         && optStr(d, 'breed', 60)
@@ -60,8 +60,19 @@ service cloud.firestore {
         && optStr(d, 'lostMessage', 500)
         && (!('lost' in d) || d.lost is bool)
         && (!('lostPublic' in d) || d.lostPublic is bool)
+        && optStr(d, 'lostRegion', 10)
         && d.photos is list && d.photos.size() <= 5
         && d.updatedAt == request.time;
+    }
+
+    // members/{uid}：住んでいる地域（本人だけ読み書き）。同じ地域の迷子をマイページに出すため
+    match /members/{uid} {
+      allow get, delete: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['region', 'updatedAt'])
+        && str(request.resource.data.region, 10)
+        && request.resource.data.updatedAt == request.time;
     }
 
     match /admins/{uid} {

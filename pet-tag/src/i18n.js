@@ -17,6 +17,7 @@ function detect() {
 
 export const lang = detect();
 const IDX = CODES.indexOf(lang);
+export const LANG_IDX = IDX;
 
 const D = {
   // 共通
@@ -222,6 +223,20 @@ const D = {
   lostOnGo: ['オンにする（公開ページに大きく表示）', '켜기 (공개 페이지에 크게 표시)', 'Turn on (shown large on the public page)'],
   lostOnNow: ['迷子モード オン：公開ページの一番上に表示中', '미아 모드 켜짐: 공개 페이지 맨 위에 표시 중', 'Lost mode ON: shown at the top of the public page'],
   lostOff: ['見つかったのでオフにする', '찾았어요 · 끄기', 'Found — turn off'],
+  regionNone: ['選ばない', '선택 안 함', 'Not set'],
+  regionPick: ['地域を選ぶ', '지역 선택', 'Choose a region'],
+  regionAll: ['すべての地域', '모든 지역', 'All regions'],
+  regionEmpty: ['この地域でいま探している子はいません。', '이 지역에서 지금 찾고 있는 아이는 없어요.', 'No pets are being searched for in this region.'],
+  regionSaved: ['地域を保存しました。', '지역을 저장했어요.', 'Region saved.'],
+  countryJP: ['日本', '일본', 'Japan'],
+  countryKR: ['韓国', '한국', 'Korea'],
+  myRegion: ['住んでいる地域', '사는 지역', 'Where you live'],
+  nearbyH: ['近所で迷子になっている子', '우리 동네에서 찾고 있는 아이', 'Missing pets near you'],
+  nearbyNoRegion: ['住んでいる地域を選ぶと、同じ地域で迷子になった子がここに表示されます。見かけたら知らせてあげてください。', '사는 지역을 고르면, 같은 지역에서 잃어버린 아이가 여기에 나와요. 보시면 알려 주세요.', 'Choose where you live to see pets that went missing in your region. Let the owner know if you see one.'],
+  nearbyCount: ['{region}でいま {n} 匹を探しています', '{region}에서 지금 {n}마리를 찾고 있어요', '{n} pet(s) missing in {region} right now'],
+  nearbyNone: ['{region}でいま探している子はいません。', '{region}에서 지금 찾고 있는 아이는 없어요.', 'No missing pets in {region} right now.'],
+  lostWhere: ['迷子になった地域（同じ地域の利用者のマイページに表示されます）', '잃어버린 지역 (같은 지역 회원의 마이페이지에 표시돼요)', 'Region where they went missing (shown to members in that region)'],
+  lostRegionNow: ['{region}の利用者のマイページにも表示中', '{region} 회원들의 마이페이지에도 표시 중', 'Shown to members in {region}'],
   shareBtn: ['この子の情報をシェア', '이 아이 소식 공유하기', 'Share this pet'],
   shareText: ['「{name}」を探しています。見かけた方はご連絡ください。', '「{name}」 아이를 찾고 있어요. 보신 분은 연락 부탁드려요.', 'We are looking for {name}. Please contact us if you see them.'],
   shareCopied: ['リンクをコピーしました。カカオトーク・LINE・インスタに貼り付けてください。', '링크를 복사했어요. 카카오톡·LINE·인스타에 붙여넣어 주세요.', 'Link copied. Paste it into KakaoTalk, LINE or Instagram.'],
@@ -231,7 +246,7 @@ const D = {
   posterScan: ['QR で写真と連絡先', 'QR로 사진·연락처 보기', 'Scan for photos & contact'],
   posterSave: ['画像を保存', '이미지 저장', 'Save image'],
   posterSaved: ['保存しました。SNS や印刷に使えます。', '저장했어요. SNS나 인쇄에 쓰세요.', 'Saved. Use it on social media or print it.'],
-  lostPublicCheck: ['トップページの「いま探している子たち」にも載せる（だれでも見られます）', '첫 화면 「지금 찾고 있는 아이들」에도 올리기 (누구나 볼 수 있어요)', 'Also list on the home page "Pets we are looking for" (anyone can see it)'],
+  lostPublicCheck: ['トップページの「いま探している子たち」と、同じ地域の利用者にも知らせる（だれでも見られます）', '첫 화면 「지금 찾고 있는 아이들」과 같은 지역 회원에게도 알리기 (누구나 볼 수 있어요)', 'Also show on the home page and to members in the same region (anyone can see it)'],
   lostPublicNow: ['トップページの「いま探している子たち」に掲載中', '첫 화면 「지금 찾고 있는 아이들」에 올라가 있어요', 'Listed on the home page'],
   lostListH: ['いま探している子たち', '지금 찾고 있는 아이들', 'Pets we are looking for'],
   lostListHelp: ['見かけたら、カードを押して飼い主に知らせてください。', '보시면 카드를 눌러 보호자에게 알려 주세요.', 'If you see one, tap the card to let the owner know.'],

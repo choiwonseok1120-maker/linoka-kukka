@@ -189,3 +189,16 @@ test('掲載の同意 lostPublic は true/false だけ', async () => {
   await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, lostPublic: true })));
   await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lostPublic: 'yes' })));
 });
+
+test('住んでいる地域：本人だけ読み書きでき、地域ごとの迷子一覧が取れる', async () => {
+  await assertSucceeds(setDoc(doc(db('alice'), 'members/alice'), { region: 'JP-13', updatedAt: serverTimestamp() }));
+  await assertSucceeds(getDoc(doc(db('alice'), 'members/alice')));
+  await assertFails(getDoc(doc(db('bob'), 'members/alice')));
+  await assertFails(setDoc(doc(db('bob'), 'members/alice'), { region: 'JP-13', updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(db('alice'), 'members/alice'), { region: 'JP-13', email: 'x', updatedAt: serverTimestamp() }));
+  await assertFails(getDocs(collection(db('alice'), 'members')));
+  await claim('carol', 'TAG1', 'CODE1');
+  await assertSucceeds(setDoc(doc(db('carol'), 'profiles/TAG1'), profile({ lost: true, lostPublic: true, lostRegion: 'JP-13' })));
+  const q = query(collection(db('alice'), 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), where('lostRegion', '==', 'JP-13'));
+  assert.equal((await assertSucceeds(getDocs(q))).size, 1);
+});

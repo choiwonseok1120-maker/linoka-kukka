@@ -70,6 +70,7 @@ step('プロフィールと写真2枚を保存');
 // 3b. 迷子モードはマイページからオンにする
 await owner.goto(`${BASE}/mypage`);
 await owner.getByRole('button', { name: '🚨 迷子モードをオンにする' }).click();
+await owner.locator('.lost-switch select.region').selectOption('JP-13');
 await owner.fill('.lost-switch textarea', '駒沢公園の近くではぐれました');
 await owner.getByRole('button', { name: 'オンにする（公開ページに大きく表示）' }).click();
 await owner.getByText('迷子モード オン：公開ページの一番上に表示中').waitFor();
@@ -95,6 +96,17 @@ await top.locator('#lost-list .lost-card').first().click();
 await top.waitForURL(/\/t\/TESTTAG2$/);
 await top.getByRole('button', { name: '📤 この子の情報をシェア' }).waitFor();
 step('迷子チラシ画像（1080px）・トップに掲載・公開ページにシェアボタン');
+
+// 3b-3. 住んでいる地域を選ぶと、同じ地域の迷子がマイページに出る
+await owner.goto(`${BASE}/mypage`);
+await owner.getByText('東京都の利用者のマイページにも表示中').waitFor();
+await owner.locator('.nearby select.region').selectOption('JP-27');
+await owner.getByText('大阪府でいま探している子はいません。').waitFor();
+await owner.locator('.nearby select.region').selectOption('JP-13');
+await owner.getByText('東京都でいま 1 匹を探しています').waitFor();
+await owner.reload();
+await owner.getByText('東京都でいま 1 匹を探しています').waitFor();
+step('地域：迷子の場所を東京都に → 東京都に住む人のマイページに表示');
 
 // 3c. トップの見本：押すと実際の画面がポップアップ
 const home = await newPage();

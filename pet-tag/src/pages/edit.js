@@ -151,6 +151,7 @@ async function start() {
       const data = { photos: ids, lost: !!cur.lost, updatedAt: serverTimestamp() };
       if (cur.lostMessage) data.lostMessage = cur.lostMessage;
       if (cur.lostPublic) data.lostPublic = true;
+      if (cur.lostRegion) data.lostRegion = cur.lostRegion;
       for (const k of Object.keys(inputs)) {
         const v = inputs[k].value.trim();
         if (v) data[k] = v;

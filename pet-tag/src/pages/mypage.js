@@ -1,10 +1,11 @@
 // マイページ：自分が登録した迷子札の一覧
 import {
-  collection, query, where, getDocs, doc, getDoc, updateDoc, deleteField, serverTimestamp,
+  collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp, limit,
 } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t } from '../app.js';
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
+import { regionSelect, regionName } from '../regions.js';
 
 const main = $('#main');
 
@@ -12,6 +13,8 @@ async function start() {
   const user = await requireLogin(main, { title: t('mypageLogin') });
   accountBar(user);
   const owned = await getDocs(query(collection(db, 'owners'), where('uid', '==', user.uid)));
+  const me = (await getDoc(doc(db, 'members', user.uid)).catch(() => null))?.data() || {};
+  myRegion = me.region || '';
   const items = await Promise.all(owned.docs.map(async (o) => {
     const p = await getDoc(doc(db, 'profiles', o.id));
     const d = p.exists() ? p.data() : null;
@@ -35,8 +38,48 @@ async function start() {
       who: user.email || '',
       how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
     })),
+    await nearbyBox(user),
     items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')),
     el('a', { class: 'btn primary', href: '/register' }, t('registerH1')));
+}
+
+let myRegion = '';
+
+// 住んでいる地域：同じ地域で迷子になった子がここに出る
+async function nearbyBox(user) {
+  const box = el('section', { class: 'card nearby' });
+  const sel = regionSelect(myRegion, { emptyLabel: t('regionPick') });
+  const list = el('div');
+  const msg = el('div');
+  async function draw() {
+    if (!myRegion) { list.replaceChildren(el('p', { class: 'small' }, t('nearbyNoRegion'))); return; }
+    const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true),
+      where('lostRegion', '==', myRegion), limit(30))).catch((e) => { console.error(e); return null; });
+    const docs = snap?.docs || [];
+    list.replaceChildren(docs.length
+      ? el('div', {},
+        el('p', { class: 'nearby-alert' }, `🚨 ${t('nearbyCount', { region: regionName(myRegion), n: docs.length })}`),
+        el('div', { class: 'lost-cards' }, docs.map((d) => {
+          const p = d.data();
+          const img = el('img', { alt: '', loading: 'lazy' });
+          if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((s) => { img.src = photoSrc(s); }).catch(() => {});
+          return el('a', { class: 'lost-card', href: `/t/${d.id}` }, el('div', { class: 'lc-img' }, img),
+            el('div', { class: 'lc-body' }, el('b', {}, p.name), p.lostMessage ? el('p', {}, p.lostMessage) : null));
+        })))
+      : el('p', { class: 'small' }, `✓ ${t('nearbyNone', { region: regionName(myRegion) })}`));
+  }
+  sel.addEventListener('change', async () => {
+    try {
+      await setDoc(doc(db, 'members', user.uid), { region: sel.value, updatedAt: serverTimestamp() });
+      myRegion = sel.value;
+      localStorage.setItem('region', sel.value);
+      showMessage(msg, t('regionSaved'), 'ok');
+      draw();
+    } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
+  });
+  await draw();
+  box.append(el('h2', {}, `🏠 ${t('nearbyH')}`), el('label', {}, t('myRegion'), sel), msg, list);
+  return box;
 }
 
 // 迷子モード：登録・プロフィール保存のあとで、ここから切り替える
@@ -64,6 +107,7 @@ function lostSwitch(tagId, d, photo) {
         el('strong', {}, `🚨 ${t('lostOnNow')}`),
         d.lostMessage ? el('p', {}, d.lostMessage) : null,
         d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
+        d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
         el('div', { class: 'row' }, shareButton({ url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }), poster),
         off, msg);
     } else {
@@ -71,6 +115,7 @@ function lostSwitch(tagId, d, photo) {
       open.addEventListener('click', () => {
         const text = el('textarea', { maxlength: 500, placeholder: t('lostPlaceholder') });
         text.value = d.lostMessage || '';
+        const region = regionSelect(d.lostRegion || myRegion, { emptyLabel: t('regionPick') });
         const pub = el('input', { type: 'checkbox' });
         pub.checked = true;
         const go = el('button', { type: 'button', class: 'danger' }, t('lostOnGo'));
@@ -78,11 +123,15 @@ function lostSwitch(tagId, d, photo) {
           go.disabled = true;
           const v = text.value.trim();
           try {
-            await updateDoc(ref, { lost: true, lostPublic: pub.checked, lostMessage: v || deleteField(), updatedAt: serverTimestamp() });
-            d.lost = true; d.lostPublic = pub.checked; d.lostMessage = v; draw();
+            await updateDoc(ref, {
+              lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(), updatedAt: serverTimestamp(),
+            });
+            Object.assign(d, { lost: true, lostPublic: pub.checked, lostRegion: region.value, lostMessage: v });
+            draw();
           } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); go.disabled = false; }
         });
-        box.replaceChildren(el('label', {}, t('lostWhat'), text), el('label', { class: 'check' }, pub, t('lostPublicCheck')), go, msg);
+        box.replaceChildren(el('label', {}, t('lostWhere'), region), el('label', {}, t('lostWhat'), text),
+          el('label', { class: 'check' }, pub, t('lostPublicCheck')), go, msg);
       });
       box.className = 'lost-switch';
       box.replaceChildren(open, msg);
