@@ -1,0 +1,48 @@
+# QR 迷子札（pet-tag/）を Firebase に公開する
+# main に pet-tag/ の変更が入ったとき、または Actions 画面から手動で実行したときに動きます。
+# 必要な設定（GitHub の Settings → Secrets and variables → Actions）:
+#   Secrets  : FIREBASE_SERVICE_ACCOUNT（サービスアカウントの JSON キーの中身）
+#   Variables: FIREBASE_PROJECT_ID（Firebase のプロジェクト ID）
+name: Deploy pet-tag to Firebase
+
+on:
+  push:
+    branches: [main]
+    paths: ["pet-tag/**", ".github/workflows/pet-tag.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: pet-tag
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
+    defaults:
+      run:
+        working-directory: pet-tag
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pet-tag/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: セキュリティルールのテスト
+        run: npm test
+      - name: ビルド
+        run: npm run build
+      - name: Firebase に公開
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx firebase deploy --non-interactive --project "${{ vars.FIREBASE_PROJECT_ID }}" --only hosting,firestore,storage
+          rm -f "$RUNNER_TEMP/sa.json"

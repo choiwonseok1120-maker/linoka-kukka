@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// 写真：pets/{tagId}/{fileName}
+// 誰でも見られる。追加・削除はそのタグの飼い主だけ（JPEG、1.5MB まで）
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner(tagId) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/owners/$(tagId))
+        && firestore.get(/databases/(default)/documents/owners/$(tagId)).data.uid == request.auth.uid;
+    }
+
+    match /pets/{tagId}/{fileName} {
+      allow read: if true;
+      allow create: if isOwner(tagId)
+        && fileName.matches('[A-Za-z0-9_-]{6,40}[.]jpg')
+        && request.resource.size < 1500 * 1024
+        && request.resource.contentType == 'image/jpeg';
+      allow delete: if isOwner(tagId);
+    }
+  }
+}

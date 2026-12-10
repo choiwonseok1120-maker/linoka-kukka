@@ -1,0 +1,126 @@
+// 画面の通しテスト（エミュレーター + ブラウザ）
+// npm run test:e2e
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { chromium, devices } from 'playwright';
+import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, setDoc, getDocs, collection } from 'firebase/firestore';
+
+const BASE = 'http://127.0.0.1:5000';
+const SHOTS = process.env.SHOTS || '';
+const TAG = 'TESTTAG2';
+const CODE = 'ABCDE23456';
+const photo = process.argv[2] || process.env.PHOTO;
+
+const env = await initializeTestEnvironment({
+  projectId: 'demo-pettag',
+  firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
+});
+await env.clearFirestore();
+await env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), `tags/${TAG}`), { batch: 'e2e' });
+  await setDoc(doc(ctx.firestore(), `claims/${CODE}`), { tagId: TAG, batch: 'e2e' });
+});
+
+const browser = await chromium.launch();
+const phone = devices['iPhone 13'];
+const errors = [];
+async function newPage() {
+  const ctx = await browser.newContext({ ...phone });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  return page;
+}
+const shot = (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+const step = (s) => console.log(`✓ ${s}`);
+
+async function signUp(page, email) {
+  await page.getByRole('button', { name: 'はじめての方は新規登録' }).click();
+  await page.fill('input[name=email]', email);
+  await page.fill('input[name=password]', 'secret123');
+  await page.getByRole('button', { name: '新規登録してログイン' }).click();
+}
+
+// 1. 未登録のタグを読み取る
+const owner = await newPage();
+await owner.goto(`${BASE}/t/${TAG}`);
+await owner.getByText('この迷子札はまだ登録されていません').waitFor();
+step('未登録タグ：登録案内が表示される');
+
+// 2. 登録
+await owner.getByRole('link', { name: '登録する' }).click();
+await signUp(owner, 'owner@example.com');
+await owner.fill('input[name=code]', 'abcde-23456');
+await owner.getByRole('button', { name: '登録する' }).click();
+await owner.waitForURL(/\/edit\?t=TESTTAG2&new=1/);
+step('登録コードで登録 → 編集画面へ');
+
+// 3. 編集・写真・保存
+await owner.fill('input[name=name]', 'モカ');
+await owner.fill('input[name=breed]', 'ゴールデン・レトリーバー');
+await owner.fill('textarea[name=letter]', '見つけてくださりありがとうございます。');
+await owner.fill('input[name=phone]', '090-1234-5678');
+await owner.check('input[name=lost]');
+if (photo) await owner.setInputFiles('input[type=file]', [photo, photo]);
+await owner.getByRole('button', { name: /写真を追加（2\/5）/ }).waitFor();
+await shot(owner, '1-edit');
+await owner.getByRole('button', { name: '保存する' }).click();
+await owner.getByText('保存しました。').waitFor({ timeout: 20000 });
+step('プロフィールと写真2枚を保存');
+
+// 4. 見つけた人（ログインなし）
+const finder = await newPage();
+await finder.goto(`${BASE}/t/${TAG}`);
+await finder.getByRole('heading', { name: 'モカ' }).waitFor();
+await finder.getByText('迷子になっています').waitFor();
+const tel = await finder.getByRole('link', { name: /電話する/ }).getAttribute('href');
+assert.equal(tel, 'tel:09012345678');
+const imgs = await finder.$$eval('.photos img', (els) => Promise.all(els.map((i) => i.decode().then(() => [i.naturalWidth, i.src]))));
+assert.equal(imgs.length, 2);
+assert.ok(imgs[0][0] > 0 && imgs[0][0] <= 1280, `photo width ${imgs[0][0]}`);
+const bytes = (await (await fetch(imgs[0][1])).arrayBuffer()).byteLength;
+assert.ok(bytes < 600 * 1024, `photo ${bytes} bytes`);
+await shot(finder, '2-public');
+step(`公開ページ：名前・迷子表示・電話・写真（幅 ${imgs[0][0]}px、${Math.round(bytes / 1024)}KB）`);
+
+// 5. 他人は編集できない
+const other = await newPage();
+await other.goto(`${BASE}/edit?t=${TAG}`);
+await signUp(other, 'other@example.com');
+await other.getByText('この迷子札を編集する権限がありません').waitFor();
+step('他人は編集画面に入れない');
+
+// 6. マイページ
+await owner.goto(`${BASE}/mypage`);
+await owner.getByText('迷子モード').waitFor();
+step('マイページに登録した迷子札が表示される');
+
+// 7. 管理画面：最初の管理者 → 発行
+const admin = await newPage();
+await admin.goto(`${BASE}/admin`);
+await signUp(admin, 'admin@example.com');
+await admin.getByRole('button', { name: '最初の管理者として登録する' }).click();
+await admin.getByRole('heading', { name: '管理画面' }).waitFor();
+await admin.fill('input[name=count]', '3');
+await admin.getByRole('button', { name: '発行する' }).click();
+await admin.getByText('3件を発行しました').waitFor();
+const [download] = await Promise.all([admin.waitForEvent('download'), admin.getByRole('button', { name: /CSV をダウンロード/ }).click()]);
+const csvText = readFileSync(await download.path(), 'utf8');
+assert.equal(csvText.trim().split('\n').length, 4);
+await shot(admin, '3-admin');
+step('管理画面：最初の管理者登録・3件発行・CSV');
+
+// 8. 2人目は管理者になれない
+await other.goto(`${BASE}/admin`);
+await other.getByText('管理者ではありません').waitFor();
+step('2人目は勝手に管理者になれない');
+
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const n = (await getDocs(collection(ctx.firestore(), 'tags'))).size;
+  assert.equal(n, 4);
+});
+
+await browser.close();
+await env.cleanup();
+assert.deepEqual(errors, [], `page errors: ${errors.join('\n')}`);
+console.log('すべて成功');
