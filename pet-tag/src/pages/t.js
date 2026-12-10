@@ -52,10 +52,7 @@ function nearFig() {
     + `<circle cx="160" cy="110" r="17" fill="#3f8f5f"/><path d="M151 112l9-8 9 8v8h-6v-5h-6v5h-6z" fill="#fff"/>`;
   const fig = el('figure', { class: 'near-fig' },
     el('div', { class: 'near-big' }, el('b', {}, '70%'), el('span', {}, t('spreadFigCap'))));
-  fig.append(svg, el('figcaption', { class: 'small' },
-    t('spreadSrc'), ' ',
-    el('a', { href: 'https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2021.669428/full', target: '_blank', rel: 'noopener' }, 'Frontiers in Vet. Sci. 2021'), ' · ',
-    el('a', { href: 'https://doaj.org/article/83fbd64861b448e39bd9dd35443686c0', target: '_blank', rel: 'noopener' }, 'Animals 2012 (ASPCA)')));
+  fig.append(svg);
   return fig;
 }
 
@@ -142,7 +139,6 @@ function render(p) {
       el('p', { class: 'small' }, t('spreadHelp')),
       nearFig(),
       el('p', { class: 'spread-why' }, t('spreadWhy1')),
-      el('p', { class: 'spread-why' }, t('spreadWhy2')),
       el('p', { class: 'spread-tip' }, `💡 ${t('spreadTip')}`),
       shareButton({ url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, 'spread-btn', t('spreadBtn'))) : null,
     el('dl', { class: 'info' },
