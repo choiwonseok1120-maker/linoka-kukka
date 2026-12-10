@@ -46,4 +46,5 @@ jobs:
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx firebase deploy --non-interactive --project "${{ vars.FIREBASE_PROJECT_ID }}" --only hosting,firestore
+          node scripts/test-tag.mjs "${{ vars.FIREBASE_PROJECT_ID }}"
           rm -f "$RUNNER_TEMP/sa.json"

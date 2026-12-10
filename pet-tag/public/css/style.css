@@ -174,3 +174,9 @@ body.no-scroll{overflow:hidden}
 .walk b{font-size:18px;display:block}
 .walk p{margin:4px 0 0;font-size:13px;opacity:.95}
 @media (min-width:720px){.story{grid-template-columns:1fr 1fr}}
+/* トップ：つくった人たち */
+.maker{text-align:center;padding:8px 4px 4px;color:#6b6257;font-size:14px;line-height:1.7}
+.maker h2{color:inherit}
+.maker p{margin:0 0 8px}
+.maker-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.maker-links a{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:#fff;color:#2f6b4f;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(80,60,30,.10)}
