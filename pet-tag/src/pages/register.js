@@ -11,7 +11,7 @@ async function start() {
   accountBar(user);
 
   const tagInput = el('input', { name: 'tag', required: true, autocapitalize: 'characters', value: param('t') || '' });
-  const codeInput = el('input', { name: 'code', required: true, autocapitalize: 'characters', placeholder: 'XXXXX-XXXXX', autocomplete: 'off' });
+  const codeInput = el('input', { name: 'code', required: true, autocapitalize: 'characters', placeholder: 'XXXXX-XXXXX', autocomplete: 'off', value: param('c') || '' });
   const msg = el('div');
   const submit = el('button', { type: 'submit', class: 'primary' }, t('registerBtn'));
   const form = el('form', { class: 'card' },
@@ -50,6 +50,8 @@ async function start() {
     }
   });
   main.replaceChildren(form);
+  // 登録カードの QR から来たとき（番号とコードが両方ある）は、そのまま登録する
+  if (param('t') && param('c')) form.requestSubmit();
 }
 
 start();
