@@ -315,6 +315,7 @@ const D = {
   notIssued: ['このタグ番号は発行されていません。', '발행되지 않은 태그 번호입니다.', 'This tag number has not been issued.'],
   release: ['飼い主の登録を解除する', '보호자 등록 해제하기', 'Remove the owner'],
   releaseConfirm: ['登録を解除すると、同じ登録コードで別の方が登録できるようになります。公開ページも削除します。よろしいですか？', '등록을 해제하면 같은 등록 코드로 다른 사람이 등록할 수 있게 됩니다. 공개 페이지도 삭제됩니다. 계속할까요?', 'After removal, someone else can register with the same code, and the public page is deleted. Continue?'],
+  resetBtn: ['初期化（登録を解除）', '초기화 (등록 해제)', 'Reset (remove registration)'],
   released: ['解除しました。', '해제했습니다.', 'Removed.'],
   batchLabel: ['まとまり', '묶음', 'Batch'],
   status: ['登録状況', '등록 상태', 'Status'],

@@ -147,6 +147,16 @@ function codeReveal(code) {
 }
 
 // 発行の履歴：まとまりごとの数・発行日・登録済みの数、開くとタグの一覧と書き出し
+// 登録の解除（初期化）：写真・プロフィール・発見位置・飼い主を消して、同じコードで登録し直せるようにする
+async function releaseTag(id) {
+  const p = await getDoc(doc(db, 'profiles', id)).catch(() => null);
+  for (const ph of (p?.exists() && p.data().photos) || []) await deleteDoc(doc(db, 'photos', ph)).catch(() => {});
+  const seen = await getDocs(query(collection(db, 'sightings'), where('tagId', '==', id))).catch(() => null);
+  for (const d of seen?.docs || []) await deleteDoc(d.ref).catch(() => {});
+  await deleteDoc(doc(db, 'profiles', id));
+  await deleteDoc(doc(db, 'owners', id));
+}
+
 function history() {
   const out = el('div');
   const reload = el('button', { type: 'button' }, t('histLoad'));
@@ -183,10 +193,26 @@ function history() {
             detail.append(el('p', { class: 'small' }, t('loading')));
             const exp = await exportBatch(b.name, location.origin);
             const codes = new Map(exp.map((x) => [x.tagId, x.code]));
+            const resetBtn = (x) => {
+              const btn = el('button', { type: 'button', class: 'reset-btn' }, t('resetBtn'));
+              btn.addEventListener('click', async () => {
+                if (!confirm(`${x.tagId}\n${t('releaseConfirm')}`)) return;
+                btn.disabled = true;
+                try {
+                  await releaseTag(x.tagId);
+                  x.owned = false;
+                  const pill = btn.parentElement.querySelector('.pill');
+                  pill.className = 'pill'; pill.textContent = t('unclaimed');
+                  btn.replaceWith(el('span', { class: 'small' }, t('released')));
+                } catch (e) { console.error(e); btn.disabled = false; alert(`${t('saveFailed')} (${e?.code || e})`); }
+              });
+              return btn;
+            };
             const rows = b.tags.sort((x, y) => x.tagId.localeCompare(y.tagId)).map((x) => el('li', {},
               el('a', { href: `/t/${x.tagId}`, target: '_blank' }, x.tagId), ' ',
               el('span', { class: x.owned ? 'pill on' : 'pill' }, x.owned ? t('histOwned') : t('unclaimed')), ' ',
-              codes.get(x.tagId) ? codeReveal(codes.get(x.tagId)) : null));
+              codes.get(x.tagId) ? codeReveal(codes.get(x.tagId)) : null, ' ',
+              x.owned ? resetBtn(x) : null));
             detail.replaceChildren(exportButtons(exp, b.name), el('ul', { class: 'tag-rows' }, rows));
           });
           return box;
@@ -218,9 +244,7 @@ function lookup() {
     const release = el('button', { type: 'button', class: 'danger' }, t('release'));
     release.addEventListener('click', async () => {
       if (!confirm(t('releaseConfirm'))) return;
-      for (const ph of (p.exists() && p.data().photos) || []) await deleteDoc(doc(db, 'photos', ph)).catch(() => {});
-      await deleteDoc(doc(db, 'profiles', id));
-      await deleteDoc(doc(db, 'owners', id));
+      await releaseTag(id);
       out.replaceChildren(el('p', { class: 'msg ok' }, t('released')));
     });
     out.replaceChildren(el('dl', { class: 'info' },

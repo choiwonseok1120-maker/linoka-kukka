@@ -207,6 +207,18 @@ await buyer.goto(cardUrl.replace(/^https?:\/\/[^/]+/, BASE));
 await buyer.waitForURL(/\/edit\?t=[0-9A-Z]{8}$/);
 step('登録 URL（番号＋コード）：入力なしで登録、2回目は編集画面が開く');
 
+// 7c. 管理画面の履歴から TESTTAG2 を初期化 → 同じコードで登録し直せる
+await admin.reload();
+await admin.getByText('合計 4個発行・2個登録済み').waitFor();
+const e2eBatch = admin.locator('details.batch', { has: admin.locator('summary b', { hasText: /^e2e$/ }) });
+await e2eBatch.locator('summary').click();
+admin.once('dialog', (d) => d.accept());
+await e2eBatch.getByRole('button', { name: '初期化（登録を解除）' }).click();
+await e2eBatch.getByText('解除しました。').waitFor();
+await other.goto(`${BASE}/register?t=${TAG}&c=${CODE}`);
+await other.waitForURL(/\/edit\?t=TESTTAG2&new=1/);
+step('管理画面：初期化ボタンで登録を外す → 別のアカウントで登録し直せる');
+
 // 8. 2人目は管理者になれない
 await other.goto(`${BASE}/admin`);
 await other.getByText('管理者ではありません').waitFor();

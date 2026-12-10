@@ -35,8 +35,3 @@ if (owner.exists) {
 const users = await getAuth().listUsers(100);
 console.log('users:', users.users.map((u) => `${u.providerData.map((p) => p.providerId).join('+')}/${u.metadata.creationTime}`).join(' | '));
 
-// 一回だけ：2026-12-10 の動作確認で、プロフィールが保存できないまま残った登録を外す
-if (owner.exists && !prof.exists && owner.data().claimedAt?.toMillis() < Date.parse('2026-12-10T07:00:00Z')) {
-  await owner.ref.delete();
-  console.log('reset: TEST0000 の登録を外しました');
-}
