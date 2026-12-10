@@ -11,6 +11,10 @@ import { placeIcon } from '../placekinds.js';
 const box = document.querySelector('#map-app');
 // 探す言葉は、その地域の国の言葉にする（日本の地域なら日本語、韓国なら韓国語）。地域を選ばなければ東京
 const WORDS = {
+  all: ['ペット', '반려동물', 'pet'],
+  grooming: ['トリミング', '애견 미용', 'pet grooming'],
+  hotel: ['ペットホテル', '애견 호텔', 'pet hotel'],
+  cafe: ['ドッグカフェ', '애견 카페', 'dog cafe'],
   hospital: ['動物病院', '동물병원', 'animal hospital'],
   night: ['夜間 動物病院', '24시 동물병원', '24 hour animal hospital'],
   shelter: ['避難所', '대피소', 'evacuation shelter'],
@@ -28,12 +32,15 @@ const add = el('a', { class: 'btn primary map-add', href: '/places' }, `＋ ${t(
 let lmap; let L; let pinsNow;
 const show = (q) => {
   frame.hidden = false; big.hidden = true; add.hidden = true;
+  hint.textContent = t('mapTapHint');
+  openLink.className = 'btn primary block map-open';
+  openLink.textContent = `📍 ${t('mapOpenApp')}`;
   frame.src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&hl=${lang}&z=13&output=embed`;
   openLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 };
 
 const region = regionSelect('', { emptyLabel: t('mapAll') });
-let mode = 'places';
+let mode = 'all';
 const chips = el('div', { class: 'chips' });
 const places = (await getDocs(query(collection(db, 'places'), where('status', '==', 'live'), limit(500))).catch(() => ({ docs: [] }))).docs
   .filter((d) => { const p = d.data(); return typeof p.lat === 'number' && (p.kind !== 'event' || (p.end || p.start || today) >= today); });
@@ -42,11 +49,12 @@ function draw() {
   const code = region.value;
   for (const c of chips.children) c.setAttribute('aria-pressed', String(c.dataset.k === mode));
   if (mode !== 'places') {
-    hint.textContent = '';
     const i = code ? idxFor(code) : 0;
     return show(`${WORDS[mode][i]} ${code ? nameIn(code, i) : '東京都'}`);
   }
   frame.hidden = true; big.hidden = false; add.hidden = false;
+  openLink.className = 'small';
+  openLink.textContent = t('mapOpen');
   const here = places.filter((d) => !code || d.data().region === code);
   hint.textContent = here.length ? t('mapPlacesHint') : t('mapPlacesNone');
   openLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(code ? regionName(code) : t('mapHome'))}`;
@@ -71,13 +79,13 @@ function draw() {
   pinsNow = clusterPins(L, lmap, items);
 }
 
-for (const [k, icon] of [['places', '🐾'], ['hospital', '🏥'], ['night', '🌙'], ['shelter', '🏫'], ['park', '🌳']]) {
+for (const [k, icon] of [['all', '✨'], ['hospital', '🏥'], ['night', '🌙'], ['grooming', '✂️'], ['hotel', '🏨'], ['cafe', '☕'], ['park', '🌳'], ['shelter', '🏫'], ['places', '🐾']]) {
   const c = el('button', { type: 'button', class: 'chip', 'data-k': k }, `${icon} ${t(`map_${k}`)}`);
   c.addEventListener('click', () => { mode = k; draw(); });
   chips.append(c);
 }
 region.addEventListener('change', draw);
-box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, big, el('div', { class: 'row map-foot' }, add, openLink));
+box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, big, el('div', { class: 'map-foot' }, add, openLink));
 L = (await import('leaflet')).default;
 lmap = await baseMap(big, { zoom: 11 });
 draw();

@@ -495,7 +495,8 @@ body.no-scroll{overflow:hidden}
 .mini-sub{font-size:11px;padding:5px;min-height:0;text-align:center}
 .mini-share{margin-top:8px;background:#fff;border-radius:12px;padding:8px;display:grid;gap:3px;font-size:11px}
 .mini-near b{color:#2f6b47;font-size:16px}
-.map-foot{align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.map-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.map-foot .map-open{flex:1 1 100%;text-align:center}
 .map-foot .btn[hidden]{display:none}
 .lost-map h2{margin-top:0}
 .pl-card.flash{animation:plflash 1.6s ease 2}
