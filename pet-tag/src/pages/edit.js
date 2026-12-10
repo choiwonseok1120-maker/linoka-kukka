@@ -114,11 +114,6 @@ async function start() {
   });
   drawPhotos();
 
-  const lost = el('input', { type: 'checkbox', name: 'lost' });
-  lost.checked = !!p.lost;
-  const lostMessage = el('textarea', { name: 'lostMessage', maxlength: 500, placeholder: t('lostPlaceholder') });
-  lostMessage.value = p.lostMessage || '';
-
   const msg = el('div');
   const save = el('button', { type: 'submit', class: 'primary' }, t('save'));
   const form = el('form', { class: 'card' },
@@ -126,10 +121,7 @@ async function start() {
     param('new') ? el('p', { class: 'msg ok' }, t('editNew')) : null,
     el('p', { class: 'small' }, `${t('tagNo')}: ${tagId} · `, el('a', { href: `/t/${tagId}`, target: '_blank' }, t('viewPublic'))),
     el('p', { class: 'notice' }, t('editNotice')),
-    el('fieldset', { class: 'lost-box' },
-      el('legend', {}, t('lostMode')),
-      el('label', { class: 'check' }, lost, t('lostCheck')),
-      el('label', {}, t('lostWhat'), lostMessage)),
+    el('p', { class: 'small' }, t('lostMovedHint')),
     el('h2', {}, t('photosH', { max: MAX_PHOTOS })),
     grid, addBtn, fileInput, photoMsg,
     el('h2', {}, t('profileH')),
@@ -154,19 +146,21 @@ async function start() {
         }
         ids.push(ph.id);
       }
-      const data = { photos: ids, lost: lost.checked, updatedAt: serverTimestamp() };
+      // 迷子モードはマイページで切り替える。いまの状態をそのまま残す
+      const cur = (await getDoc(doc(db, 'profiles', tagId)).catch(() => null))?.data() || {};
+      const data = { photos: ids, lost: !!cur.lost, updatedAt: serverTimestamp() };
+      if (cur.lostMessage) data.lostMessage = cur.lostMessage;
       for (const k of Object.keys(inputs)) {
         const v = inputs[k].value.trim();
         if (v) data[k] = v;
       }
-      if (lostMessage.value.trim()) data.lostMessage = lostMessage.value.trim();
       await setDoc(doc(db, 'profiles', tagId), data);
       for (const id of removed.splice(0)) await deleteDoc(doc(db, 'photos', id)).catch(() => {});
       showMessage(msg, t('saved'), 'ok');
       drawPhotos();
     } catch (e) {
       console.error(e);
-      showMessage(msg, t('saveFailed'));
+      showMessage(msg, `${t('saveFailed')} (${e?.code || e?.message || e})`);
     }
     save.disabled = false;
   });

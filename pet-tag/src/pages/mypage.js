@@ -1,6 +1,8 @@
 // マイページ：自分が登録した迷子札の一覧
-import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
-import { db, el, $, requireLogin, accountBar, photoSrc, t } from '../app.js';
+import {
+  collection, query, where, getDocs, doc, getDoc, updateDoc, deleteField, serverTimestamp,
+} from 'firebase/firestore';
+import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t } from '../app.js';
 
 const main = $('#main');
 
@@ -22,12 +24,53 @@ async function start() {
         el('div', { class: 'small' }, `${t('tagNo')}: ${o.id}`),
         el('div', { class: 'row' },
           el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
-          el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage')))));
+          el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage'))),
+        lostSwitch(o.id, d)));
   }));
   main.replaceChildren(
     el('h1', {}, t('mypage')),
     items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')),
     el('a', { class: 'btn primary', href: '/register' }, t('registerH1')));
+}
+
+// 迷子モード：登録・プロフィール保存のあとで、ここから切り替える
+function lostSwitch(tagId, d) {
+  const box = el('div', { class: 'lost-switch' });
+  if (!d) { box.append(el('p', { class: 'small' }, t('lostNeedProfile'))); return box; }
+  const msg = el('div');
+  const ref = doc(db, 'profiles', tagId);
+  const draw = () => {
+    if (d.lost) {
+      const off = el('button', { type: 'button' }, t('lostOff'));
+      off.addEventListener('click', async () => {
+        off.disabled = true;
+        try { await updateDoc(ref, { lost: false, updatedAt: serverTimestamp() }); d.lost = false; draw(); }
+        catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); off.disabled = false; }
+      });
+      box.className = 'lost-switch on';
+      box.replaceChildren(el('strong', {}, `🚨 ${t('lostOnNow')}`), d.lostMessage ? el('p', {}, d.lostMessage) : null, off, msg);
+    } else {
+      const open = el('button', { type: 'button', class: 'danger' }, `🚨 ${t('lostOn')}`);
+      open.addEventListener('click', () => {
+        const text = el('textarea', { maxlength: 500, placeholder: t('lostPlaceholder') });
+        text.value = d.lostMessage || '';
+        const go = el('button', { type: 'button', class: 'danger' }, t('lostOnGo'));
+        go.addEventListener('click', async () => {
+          go.disabled = true;
+          const v = text.value.trim();
+          try {
+            await updateDoc(ref, { lost: true, lostMessage: v || deleteField(), updatedAt: serverTimestamp() });
+            d.lost = true; d.lostMessage = v; draw();
+          } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); go.disabled = false; }
+        });
+        box.replaceChildren(el('label', {}, t('lostWhat'), text), go, msg);
+      });
+      box.className = 'lost-switch';
+      box.replaceChildren(open, msg);
+    }
+  };
+  draw();
+  return box;
 }
 
 start();

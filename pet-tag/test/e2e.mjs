@@ -60,13 +60,37 @@ await owner.fill('input[name=name]', 'モカ');
 await owner.fill('input[name=breed]', 'ゴールデン・レトリーバー');
 await owner.fill('textarea[name=letter]', '見つけてくださりありがとうございます。');
 await owner.fill('input[name=phone]', '090-1234-5678');
-await owner.check('input[name=lost]');
 if (photo) await owner.setInputFiles('input[type=file]', [photo, photo]);
 await owner.getByRole('button', { name: /写真を追加（2\/5）/ }).waitFor();
 await shot(owner, '1-edit');
 await owner.getByRole('button', { name: '保存する' }).click();
 await owner.getByText('保存しました。').waitFor({ timeout: 20000 });
 step('プロフィールと写真2枚を保存');
+
+// 3b. 迷子モードはマイページからオンにする
+await owner.goto(`${BASE}/mypage`);
+await owner.getByRole('button', { name: '🚨 迷子モードをオンにする' }).click();
+await owner.fill('.lost-switch textarea', '駒沢公園の近くではぐれました');
+await owner.getByRole('button', { name: 'オンにする（公開ページに大きく表示）' }).click();
+await owner.getByText('迷子モード オン：公開ページの一番上に表示中').waitFor();
+await owner.goto(`${BASE}/edit?t=${TAG}`);
+await owner.fill('input[name=breed]', 'トイプードル');
+await owner.getByRole('button', { name: '保存する' }).click();
+await owner.getByText('保存しました。').waitFor({ timeout: 20000 });
+step('迷子モードをマイページでオン → 編集で保存しても消えない');
+
+// 3c. トップの見本：押すと実際の画面がポップアップ
+const home = await newPage();
+await home.goto(`${BASE}/`);
+await home.getByRole('button', { name: 'タップで実際の画面を見る' }).click();
+const demo = home.frameLocator('.demo-pop iframe');
+await demo.getByText('これは見本の画面です').waitFor();
+await demo.getByText('迷子になっています').waitFor();
+await demo.locator('.care').waitFor();
+assert.equal(await demo.locator('.gallery img').count(), 5);
+await home.locator('.demo-pop .v-close').click();
+assert.equal(await home.locator('.demo-pop').count(), 0);
+step('トップの見本画面がポップアップで開く');
 
 // 4. 見つけた人（ログインなし）
 const finder = await newPage();
@@ -137,7 +161,7 @@ step('他人は編集画面に入れない');
 
 // 6. マイページ
 await owner.goto(`${BASE}/mypage`);
-await owner.getByText('迷子モード').waitFor();
+await owner.locator('.badge', { hasText: '迷子モード' }).waitFor();
 await owner.getByText('発見位置 1件').waitFor();
 step('マイページに登録した迷子札が表示される');
 

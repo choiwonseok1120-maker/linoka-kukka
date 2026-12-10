@@ -194,3 +194,18 @@ body.no-scroll{overflow:hidden}
 .care{background:#fff6e5;border:1px solid #f4c77a;border-radius:14px;padding:12px 14px;margin:4px 0 14px}
 .care strong{display:block;color:#8a5a00;font-size:14px;margin-bottom:4px}
 .care p{margin:0;white-space:pre-wrap;line-height:1.6}
+/* マイページ：迷子モードの切り替え */
+.lost-switch{margin-top:10px}
+.lost-switch.on{background:#fdecea;border:1px solid #f1b0a8;border-radius:12px;padding:10px 12px}
+.lost-switch.on strong{color:#b3261e;display:block;font-size:14px}
+.lost-switch.on p{margin:4px 0 8px;font-size:14px}
+.lost-switch textarea{width:100%;min-height:70px}
+.lost-switch button.danger{background:#d93a2b;color:#fff;border-color:#d93a2b}
+/* トップ：見本の画面をポップアップで */
+.phone{cursor:pointer;position:relative}
+.preview-tap{display:block;margin:10px auto 0;text-align:center;color:#2f6b4f;font-weight:700;font-size:14px}
+.demo-pop{position:fixed;inset:0;z-index:100;background:rgba(20,18,16,.75);display:flex;align-items:center;justify-content:center;padding:12px}
+.demo-pop .frame{width:min(390px,100%);height:min(800px,calc(100dvh - 80px));border-radius:36px;border:10px solid #1f1d1a;background:#fff;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.demo-pop iframe{width:100%;height:100%;border:0;display:block}
+.demo-pop .v-close{position:fixed}
+.demo-banner{background:#2f6b4f;color:#fff;text-align:center;font-size:13px;font-weight:700;padding:6px;border-radius:10px;margin-bottom:10px}

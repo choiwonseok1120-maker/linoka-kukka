@@ -11,6 +11,8 @@ if (LOCAL) connectFirestoreEmulator(db, '127.0.0.1', 8080);
 
 const main = $('#main');
 const tagId = decodeURIComponent(location.pathname.split('/')[2] || '').toUpperCase();
+// /t/DEMO：トップページから開く見本の画面（データベースは使わない・何も送らない）
+const DEMO = tagId === 'DEMO';
 
 function lineUrl(v) {
   if (/^https?:\/\//.test(v)) return v;
@@ -33,7 +35,7 @@ function locationBox(p) {
       const data = { tagId, lat, lng, acc: Math.round(accuracy || 0), at: serverTimestamp() };
       if (note.value.trim()) data.note = note.value.trim();
       try {
-        await addDoc(collection(db, 'sightings'), data);
+        if (!DEMO) await addDoc(collection(db, 'sightings'), data);
         const text = t('locSms', { name: p.name, url: mapUrl(lat, lng) }) + (data.note ? `\n${data.note}` : '');
         out.replaceChildren(...[
           el('p', { class: 'msg ok' }, t('locSent')),
@@ -64,7 +66,8 @@ function render(p) {
   document.title = t('petTitle', { name: p.name });
   const photos = (p.photos || []).map((id, i) => {
     const img = el('img', { alt: t('photoAlt', { name: p.name, n: i + 1 }) });
-    getDoc(doc(db, 'photos', id)).then((s) => { img.src = photoSrc(s); }).catch(() => img.remove());
+    if (DEMO) img.src = id;
+    else getDoc(doc(db, 'photos', id)).then((s) => { img.src = photoSrc(s); }).catch(() => img.remove());
     return img;
   });
 
@@ -82,6 +85,7 @@ function render(p) {
   }
 
   main.replaceChildren(...[
+    DEMO ? el('div', { class: 'demo-banner' }, t('demoBanner')) : null,
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),
       el('p', {}, p.lostMessage || t('lostDefault'))) : null,
@@ -102,11 +106,20 @@ function render(p) {
     p.letter ? el('section', { class: 'letter' }, el('h2', {}, t('letterTitle')), el('p', {}, p.letter)) : null,
     contacts.length ? el('section', { class: 'contact' }, el('h2', {}, t('contactTitle')), contacts) : null,
     p.lost ? null : locationBox(p),
-    el('p', { class: 'owner-link' }, el('a', { href: `/edit?t=${tagId}` }, t('ownerEdit'))),
+    DEMO ? null : el('p', { class: 'owner-link' }, el('a', { href: `/edit?t=${tagId}` }, t('ownerEdit'))),
   ].filter(Boolean));
 }
 
 async function show() {
+  if (DEMO) {
+    render({
+      name: t('sampleName'), species: t('demoSpecies'), breed: t('demoBreed'), sex: t('demoSex'), birthday: '2023-04-12',
+      area: t('demoArea'), ownerName: t('demoOwner'), likes: t('demoLikes'), personality: t('ph_personality').replace(/^(e\.g\.|[^:：]{1,3}[:：])\s*/, ''),
+      medical: t('ph_medical').replace(/^(e\.g\.|[^:：]{1,3}[:：])\s*/, ''), lost: true, lostMessage: t('demoLostMsg'),
+      letter: t('demoLetter'), phone: '090-0000-0000', line: 'example', photos: [1, 2, 3, 4, 5].map((n) => `/img/sample/dog-${n}.jpg`),
+    });
+    return;
+  }
   if (!/^[0-9A-Z]{4,20}$/.test(tagId)) {
     main.replaceChildren(el('h1', {}, t('tagNotFound')), el('p', {}, t('scanAgain')));
     return;
