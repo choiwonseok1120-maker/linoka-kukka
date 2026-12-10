@@ -7,6 +7,7 @@ rules_version = '2';
 // owners/{tagId}     そのタグの飼い主（本人と管理者だけ読める）
 // profiles/{tagId}   公開プロフィール（誰でも1件読める・一覧は不可）
 // photos/{photoId}   写真（JPEG・1枚 300KB まで・誰でも1件読める・一覧は不可）
+// sightings/{id}     見つけた人が送った位置（だれでも送れる・見られるのは飼い主と管理者だけ）
 // admins/{uid}       管理者
 // config/bootstrap   最初の管理者が登録済みかどうか
 service cloud.firestore {
@@ -113,6 +114,21 @@ service cloud.firestore {
       allow list: if false;
       allow create, update: if isOwner(tagId) && validProfile(request.resource.data);
       allow delete: if isOwner(tagId) || isAdmin();
+    }
+
+    match /sightings/{id} {
+      // 見つけた人（ログイン不要）が「いまの場所」を送る。中身の形と範囲を厳しく確認する
+      allow create: if request.resource.data.keys().hasOnly(['tagId', 'lat', 'lng', 'acc', 'note', 'at'])
+        && request.resource.data.keys().hasAll(['tagId', 'lat', 'lng', 'at'])
+        && request.resource.data.tagId is string
+        && exists(/databases/$(database)/documents/tags/$(request.resource.data.tagId))
+        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && (!('acc' in request.resource.data) || request.resource.data.acc is number)
+        && (!('note' in request.resource.data) || str(request.resource.data.note, 300))
+        && request.resource.data.at == request.time;
+      allow get, list: if isAdmin() || isOwner(resource.data.tagId);
+      allow delete: if isAdmin() || isOwner(resource.data.tagId);
     }
 
     match /photos/{photoId} {

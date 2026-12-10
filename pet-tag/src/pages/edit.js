@@ -1,5 +1,7 @@
 // プロフィールの編集：/edit?t={タグ番号}
-import { doc, getDoc, setDoc, deleteDoc, serverTimestamp, Bytes } from 'firebase/firestore';
+import {
+  doc, getDoc, setDoc, deleteDoc, serverTimestamp, Bytes, collection, query, where, getDocs,
+} from 'firebase/firestore';
 import {
   db, el, $, param, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode, t,
 } from '../app.js';
@@ -167,7 +169,34 @@ async function start() {
     }
     save.disabled = false;
   });
-  main.replaceChildren(form);
+  main.replaceChildren(await sightingsBox(), form);
+}
+
+// 見つけた人から届いた位置（新しい順）
+async function sightingsBox() {
+  let docs = [];
+  try {
+    docs = (await getDocs(query(collection(db, 'sightings'), where('tagId', '==', tagId)))).docs;
+  } catch (e) { console.error(e); }
+  if (!docs.length) return el('div');
+  docs.sort((a, b) => (b.data().at?.toMillis?.() || 0) - (a.data().at?.toMillis?.() || 0));
+  const items = docs.map((d) => {
+    const s = d.data();
+    const del = el('button', { type: 'button', class: 'link' }, t('sightDel'));
+    const li = el('li', {},
+      el('b', {}, s.at?.toDate?.().toLocaleString() || ''),
+      s.note ? el('p', {}, s.note) : null,
+      el('div', { class: 'row' },
+        el('a', { class: 'btn', href: `https://www.google.com/maps?q=${s.lat},${s.lng}`, target: '_blank', rel: 'noopener' }, `📍 ${t('locMap')}`),
+        s.acc ? el('span', { class: 'small' }, t('sightAcc', { m: s.acc })) : null,
+        del));
+    del.addEventListener('click', async () => { await deleteDoc(d.ref).catch(() => {}); li.remove(); });
+    return li;
+  });
+  return el('section', { class: 'card sightings' },
+    el('h2', {}, `📍 ${t('sightH', { n: docs.length })}`),
+    el('p', { class: 'small' }, t('sightHelp')),
+    el('ul', {}, items));
 }
 
 start();

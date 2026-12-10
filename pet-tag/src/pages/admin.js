@@ -137,6 +137,15 @@ function generator() {
   return form;
 }
 
+// 登録コード：ふだんは隠し、クリック（またはマウスを乗せる）と表示
+function codeReveal(code) {
+  const b = el('button', { type: 'button', class: 'code-reveal' }, t('showCode'));
+  b.addEventListener('click', () => { b.textContent = formatCode(code); b.classList.add('shown'); });
+  b.addEventListener('mouseenter', () => { b.textContent = formatCode(code); });
+  b.addEventListener('mouseleave', () => { if (!b.classList.contains('shown')) b.textContent = t('showCode'); });
+  return b;
+}
+
 // 発行の履歴：まとまりごとの数・発行日・登録済みの数、開くとタグの一覧と書き出し
 function history() {
   const out = el('div');
@@ -173,9 +182,11 @@ function history() {
             if (!box.open || detail.childElementCount) return;
             detail.append(el('p', { class: 'small' }, t('loading')));
             const exp = await exportBatch(b.name, location.origin);
+            const codes = new Map(exp.map((x) => [x.tagId, x.code]));
             const rows = b.tags.sort((x, y) => x.tagId.localeCompare(y.tagId)).map((x) => el('li', {},
               el('a', { href: `/t/${x.tagId}`, target: '_blank' }, x.tagId), ' ',
-              el('span', { class: x.owned ? 'pill on' : 'pill' }, x.owned ? t('histOwned') : t('unclaimed'))));
+              el('span', { class: x.owned ? 'pill on' : 'pill' }, x.owned ? t('histOwned') : t('unclaimed')), ' ',
+              codes.get(x.tagId) ? codeReveal(codes.get(x.tagId)) : null));
             detail.replaceChildren(exportButtons(exp, b.name), el('ul', { class: 'tag-rows' }, rows));
           });
           return box;
@@ -202,6 +213,7 @@ function lookup() {
     ev.preventDefault();
     const id = normalizeCode(tag.value);
     const [tg, o, p] = await Promise.all(['tags', 'owners', 'profiles'].map((c) => getDoc(doc(db, c, id))));
+    const claim = (await getDocs(query(collection(db, 'claims'), where('tagId', '==', id)))).docs[0];
     if (!tg.exists()) { out.replaceChildren(el('p', {}, t('notIssued'))); return; }
     const release = el('button', { type: 'button', class: 'danger' }, t('release'));
     release.addEventListener('click', async () => {
@@ -214,7 +226,7 @@ function lookup() {
     out.replaceChildren(el('dl', { class: 'info' },
       el('dt', {}, t('batchLabel')), el('dd', {}, tg.data().batch || ''),
       el('dt', {}, t('status')), el('dd', {}, o.exists() ? t('claimedBy', { uid: o.data().uid }) : t('unclaimed')),
-      el('dt', {}, t('claimCode')), el('dd', {}, o.exists() ? formatCode(o.data().claimCode) : t('codeHidden')),
+      el('dt', {}, t('claimCode')), el('dd', {}, claim ? codeReveal(claim.id) : '—'),
       el('dt', {}, t('petName')), el('dd', {}, p.exists() ? p.data().name : '—')),
     el('p', {}, el('a', { href: `/t/${id}`, target: '_blank' }, t('openPublic'))),
     o.exists() ? release : null);

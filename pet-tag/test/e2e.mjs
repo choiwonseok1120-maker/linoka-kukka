@@ -85,6 +85,26 @@ assert.ok(bytes <= 280 * 1024, `photo ${bytes} bytes`);
 await shot(finder, '2-public');
 step(`公開ページ：名前・迷子表示・電話・写真（幅 ${imgs[0][0]}px、${Math.round(bytes / 1024)}KB）`);
 
+// 4-loc. 見つけた人が位置を送る → 飼い主の編集画面とマイページに届く
+{
+  const ctx = await browser.newContext({ ...phone, locale: 'ja-JP', geolocation: { latitude: 35.6467, longitude: 139.6531 }, permissions: ['geolocation'] });
+  const f = await ctx.newPage();
+  f.on('pageerror', (e) => errors.push(e.message));
+  await f.goto(`${BASE}/t/${TAG}`);
+  await f.fill('textarea[name=note]', 'コンビニの前で保護しています');
+  await f.getByRole('button', { name: /いまの場所を飼い主に知らせる/ }).click();
+  await f.getByText('飼い主に場所を届けました').waitFor();
+  const sms = await f.getByRole('link', { name: 'SMS で場所を送る' }).getAttribute('href');
+  assert.match(decodeURIComponent(sms), /^sms:09012345678\?&body=.*maps\?q=35\.646700,139\.653100/s);
+  await shot(f, '2-public-loc');
+  await ctx.close();
+  await owner.goto(`${BASE}/edit?t=${TAG}`);
+  await owner.getByText('見つけた人から届いた場所（1件）').waitFor();
+  await owner.getByText('コンビニの前で保護しています').waitFor();
+  assert.ok(!(await finder.locator('main').innerText()).includes('null'), 'null が表示されている');
+step('発見位置：見つけた人が送信 → SMS の地図リンク → 飼い主の画面に届く');
+}
+
 // 4a. QR の大文字アドレス（/T/）でも同じページが開く
 await finder.goto(`${BASE}/T/${TAG}`);
 await finder.getByRole('heading', { name: 'モカ' }).waitFor();
@@ -118,6 +138,7 @@ step('他人は編集画面に入れない');
 // 6. マイページ
 await owner.goto(`${BASE}/mypage`);
 await owner.getByText('迷子モード').waitFor();
+await owner.getByText('発見位置 1件').waitFor();
 step('マイページに登録した迷子札が表示される');
 
 // 7. 管理画面：最初の管理者 → 発行
@@ -148,6 +169,8 @@ await admin.getByText('合計 4個発行・1個登録済み').waitFor();
 await admin.locator('details.batch summary').first().click();
 await admin.locator('details.batch[open] .tag-rows li').nth(2).waitFor();
 assert.equal(await admin.locator('details.batch[open] .tag-rows li').count(), 3);
+await admin.locator('details.batch[open] .code-reveal').first().click();
+assert.match(await admin.locator('details.batch[open] .code-reveal').first().textContent(), /^[0-9A-Z]{5}-[0-9A-Z]{5}$/);
 await shot(admin, '3-admin');
 step('管理画面：最初の管理者登録・3件発行・CSV・QR 画像 ZIP・発行の履歴');
 

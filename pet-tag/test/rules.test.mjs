@@ -150,3 +150,23 @@ test('写真：飼い主だけ追加・削除でき、誰でも1件見られる�
   await assertSucceeds(setDoc(doc(db('alice'), 'photos/P7'), photo('TAG1')));
   await assertSucceeds(deleteDoc(doc(db('alice'), 'photos/P7')));
 });
+
+test('発見位置：だれでも送れるが、見られるのは飼い主と管理者だけ', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  const spot = (extra = {}) => ({ tagId: 'TAG1', lat: 35.68, lng: 139.76, acc: 20, at: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(db(null), 'sightings/S1'), spot({ note: '公園の入口にいます' })));
+  await assertFails(setDoc(doc(db(null), 'sightings/S2'), spot({ tagId: 'NOPE' })));
+  await assertFails(setDoc(doc(db(null), 'sightings/S3'), spot({ lat: 200 })));
+  await assertFails(setDoc(doc(db(null), 'sightings/S4'), spot({ extra: 1 })));
+  await assertFails(setDoc(doc(db(null), 'sightings/S5'), spot({ note: 'x'.repeat(301) })));
+  await assertFails(setDoc(doc(db(null), 'sightings/S1'), spot()));
+  await assertFails(getDoc(doc(db(null), 'sightings/S1')));
+  await assertFails(getDoc(doc(db('bob'), 'sightings/S1')));
+  await assertSucceeds(getDoc(doc(db('alice'), 'sightings/S1')));
+  await assertSucceeds(getDocs(query(collection(db('alice'), 'sightings'), where('tagId', '==', 'TAG1'))));
+  await assertFails(getDocs(query(collection(db('bob'), 'sightings'), where('tagId', '==', 'TAG1'))));
+  await assertFails(getDocs(collection(db('alice'), 'sightings')));
+  await assertSucceeds(getDocs(collection(db('admin1'), 'sightings')));
+  await assertFails(deleteDoc(doc(db('bob'), 'sightings/S1')));
+  await assertSucceeds(deleteDoc(doc(db('alice'), 'sightings/S1')));
+});

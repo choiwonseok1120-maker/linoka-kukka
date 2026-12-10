@@ -1,6 +1,8 @@
 // 公開プロフィール：/t/{タグ番号}（QR を読み取ると開く画面）
 // 見つけた人が開く画面なので、軽量版のデータベース読み込み（firestore/lite）を使う
-import { getFirestore, connectFirestoreEmulator, doc, getDoc } from 'firebase/firestore/lite';
+import {
+  getFirestore, connectFirestoreEmulator, doc, getDoc, addDoc, collection, serverTimestamp,
+} from 'firebase/firestore/lite';
 import { app, LOCAL, el, $, photoSrc, t } from '../core.js';
 
 const db = getFirestore(app);
@@ -12,6 +14,45 @@ const tagId = decodeURIComponent(location.pathname.split('/')[2] || '').toUpperC
 function lineUrl(v) {
   if (/^https?:\/\//.test(v)) return v;
   return `https://line.me/ti/p/~${encodeURIComponent(v.replace(/^@/, ''))}`;
+}
+
+const mapUrl = (lat, lng) => `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+
+// 見つけた人が「いまの場所」を飼い主に送る
+function locationBox(p) {
+  const note = el('textarea', { name: 'note', maxlength: 300, rows: 2, placeholder: t('locNotePh') });
+  const send = el('button', { type: 'button', class: 'primary loc-btn' }, `📍 ${t('locSend')}`);
+  const out = el('div');
+  send.addEventListener('click', () => {
+    if (!navigator.geolocation) { out.replaceChildren(el('p', { class: 'msg error' }, t('locNoGps'))); return; }
+    send.disabled = true;
+    out.replaceChildren(el('p', { class: 'msg ok' }, t('locFinding')));
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+      const data = { tagId, lat, lng, acc: Math.round(accuracy || 0), at: serverTimestamp() };
+      if (note.value.trim()) data.note = note.value.trim();
+      try {
+        await addDoc(collection(db, 'sightings'), data);
+        const text = t('locSms', { name: p.name, url: mapUrl(lat, lng) }) + (data.note ? `\n${data.note}` : '');
+        out.replaceChildren(...[
+          el('p', { class: 'msg ok' }, t('locSent')),
+          p.phone ? el('a', { class: 'btn primary block', href: `sms:${p.phone.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(text)}` }, t('locBySms')) : null,
+          p.email ? el('a', { class: 'btn block', href: `mailto:${p.email}?subject=${encodeURIComponent(t('mailSubject', { name: p.name }))}&body=${encodeURIComponent(text)}` }, t('locByMail')) : null,
+          el('a', { class: 'small', href: mapUrl(lat, lng), target: '_blank', rel: 'noopener' }, t('locMap'))].filter(Boolean));
+      } catch (e) {
+        console.error(e);
+        out.replaceChildren(el('p', { class: 'msg error' }, t('checkNetwork')));
+        send.disabled = false;
+      }
+    }, (err) => {
+      out.replaceChildren(el('p', { class: 'msg error' }, err.code === 1 ? t('locDenied') : t('locFail')));
+      send.disabled = false;
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+  });
+  return el('section', { class: 'card loc' },
+    el('h2', {}, t('locH')),
+    el('p', { class: 'small' }, t('locHelp')),
+    note, send, out);
 }
 
 function row(label, value) {
@@ -39,12 +80,13 @@ function render(p) {
     document.body.classList.add('has-callbar');
   }
 
-  main.replaceChildren(
+  main.replaceChildren(...[
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),
       el('p', {}, p.lostMessage || t('lostDefault'))) : null,
     photos.length ? el('div', { class: 'photos' }, photos) : null,
     el('h1', { class: 'pet-name' }, p.name),
+    p.lost ? locationBox(p) : null,
     el('dl', { class: 'info' },
       row(t('f_kind'), [p.species, p.breed].filter(Boolean).join('・')),
       row(t('f_sex'), p.sex),
@@ -58,8 +100,9 @@ function render(p) {
       row(t('f_microchip'), p.microchip)),
     p.letter ? el('section', { class: 'letter' }, el('h2', {}, t('letterTitle')), el('p', {}, p.letter)) : null,
     contacts.length ? el('section', { class: 'contact' }, el('h2', {}, t('contactTitle')), contacts) : null,
+    p.lost ? null : locationBox(p),
     el('p', { class: 'owner-link' }, el('a', { href: `/edit?t=${tagId}` }, t('ownerEdit'))),
-  );
+  ].filter(Boolean));
 }
 
 async function show() {

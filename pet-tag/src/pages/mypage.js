@@ -11,12 +11,14 @@ async function start() {
   const items = await Promise.all(owned.docs.map(async (o) => {
     const p = await getDoc(doc(db, 'profiles', o.id));
     const d = p.exists() ? p.data() : null;
+    const seen = (await getDocs(query(collection(db, 'sightings'), where('tagId', '==', o.id))).catch(() => null))?.size || 0;
     const first = d?.photos?.[0] ? photoSrc(await getDoc(doc(db, 'photos', d.photos[0])).catch(() => null)) : '';
     return el('li', { class: 'tag-item' },
       first ? el('img', { src: first, alt: '' }) : el('span', { class: 'noimg' }, t('noPhoto')),
       el('div', {},
         el('strong', {}, d?.name || t('noName')),
         d?.lost ? el('span', { class: 'badge' }, t('lostMode')) : null,
+        seen ? el('a', { class: 'badge seen', href: `/edit?t=${o.id}` }, `📍 ${t('sightBadge', { n: seen })}`) : null,
         el('div', { class: 'small' }, `${t('tagNo')}: ${o.id}`),
         el('div', { class: 'row' },
           el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
