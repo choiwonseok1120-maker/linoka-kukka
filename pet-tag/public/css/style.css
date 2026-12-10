@@ -134,3 +134,7 @@ body.has-tabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .code-reveal{min-height:0;padding:1px 8px;margin:0;font-size:12px;font-family:ui-monospace,monospace;border-radius:8px;background:#fff8e6;border-color:#f0d9a8}
 .connect-img{display:block;width:100%;max-width:400px;height:auto;margin:0 auto 12px;background:#fff;border-radius:20px;padding:10px}
 .mini-loc{display:block;width:100%;margin:0 0 8px;font-size:12px;font-weight:700;background:#e8894a;border-color:#e8894a;color:#fff;padding:8px;min-height:0}
+.mini-photos{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none}
+.mini-photos::-webkit-scrollbar{display:none}
+.mini-photos img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;scroll-snap-align:center}
+.mini-hint{margin:4px 0 0;text-align:center;font-size:11px;color:#9a948a}
