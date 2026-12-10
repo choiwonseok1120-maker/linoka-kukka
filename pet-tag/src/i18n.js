@@ -257,6 +257,7 @@ const D = {
   msShareLost: ['{region}の「{name}」を探しています。シェアで見つかる確率が上がります。', '{region}의 「{name}」를 찾고 있어요. 공유하면 찾을 확률이 높아져요.', '“{name}” is missing in {region}. Sharing raises the chance of reunion.'],
   msShareNone: ['いま探している子はいません。멍켓 を友だちに知らせましょう（使う人が多いほど早く見つかります）。', '지금 찾고 있는 아이가 없어요. 멍켓을 친구에게 알려 주세요 (쓰는 사람이 많을수록 빨리 찾아요).', 'No pets are missing now. Tell a friend about Mung Cat — more users means faster reunions.'],
   msShareApp: ['うちの子の迷子札、QRで連絡が届く 멍켓 を使ってみて！', '우리 아이 이름표, QR로 바로 연락받는 멍켓 써 봐!', 'Try Mung Cat — a QR pet tag that reaches you instantly!'],
+  msShareSwipe: ['横にめくると、ほかの子も見られます（{n}匹）', '옆으로 넘기면 다른 아이도 볼 수 있어요 ({n}마리)', 'Swipe to see the others ({n})'],
   msShareBtn: ['シェアする', '공유하기', 'Share'],
   msShareAgain: ['もう一度シェア', '한 번 더 공유', 'Share again'],
   msNote: ['ポイントの使い道（グッズ・割引など）は準備中です。', '포인트 사용처(굿즈·할인 등)는 준비 중이에요.', 'Ways to use points (goods, discounts) are coming soon.'],

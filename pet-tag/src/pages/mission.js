@@ -1,6 +1,6 @@
 // /mission：今日のミッション（出席・クイズ・迷子のシェア）とポイント
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { db, el, $, requireLogin, accountBar, t } from '../app.js';
+import { db, el, $, requireLogin, accountBar, t, photoSrc } from '../app.js';
 import { todaysQuiz, dayNo, ROUNDS } from '../quizdb.js';
 import { playQuiz, scoreBoard, quizPoints, picture, shuffledIdx } from '../quizplay.js';
 import { L } from '../quizdb.js';
@@ -29,12 +29,19 @@ async function start() {
     draw();
   };
 
-  // 出席
+  // 出席：7日のコースを犬が1マスずつ走る。押すとぴょんと跳ねて次のマスへ
   const check = () => {
     const done = m.lastCheck === today;
+    const n = m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0;
+    const next = m.lastCheck === yesterday ? m.streak + 1 : 1;
+    const run = track(n);
     const b = el('button', { type: 'button', class: 'primary', disabled: done ? '' : null }, done ? `✓ ${t('msDone')}` : t('msCheckBtn'));
-    b.addEventListener('click', () => { b.disabled = true; save({ lastCheck: today, streak: m.lastCheck === yesterday ? m.streak + 1 : 1 }, 10).catch(fail(b)); });
-    return card('📅', t('msCheckT'), t('msCheckS', { n: m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0 }), '+10P', done, b);
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      await run.hop(next);
+      save({ lastCheck: today, streak: next }, 10).catch(fail(b));
+    });
+    return card('📅', t('msCheckT'), t('msCheckS', { n }), '+10P', done, el('div', {}, run.node, b));
   };
 
   // クイズ（1セット6問・1日5セットまで。毎日3問ずつ入れかわる。セット数は画面に出さない）
@@ -92,23 +99,40 @@ async function start() {
       el('div', {}, marks.length ? lastLine(marks) : null, teaser()));
   };
 
-  // 迷子のシェア（近くに迷子がいなければ、멍켓 を知らせる）
+  // 迷子のシェア：探している子を写真つきで1枚ずつ（横にめくれる）。近い地域の子が先。
+  // 1日1回だけポイント。迷子がいなければ 멍켓 を知らせる
   const share = async () => {
     const done = m.shareDay === today;
-    const lost = await lostProfiles(30).catch(() => []);
-    const near = lost.find((d) => d.data().lostRegion === region) || lost[0];
-    const target = near
-      ? { url: `${location.origin}/t/${near.id}`, title: t('posterTitle'), text: t('shareText', { name: near.data().name }) }
-      : { url: `${location.origin}/install`, title: 'Mung Cat', text: t('msShareApp') };
-    const sub = near
-      ? t('msShareLost', { name: near.data().name, region: regionName(near.data().lostRegion) || '' })
-      : t('msShareNone');
-    const b = el('button', { type: 'button', class: 'primary' }, done ? `📤 ${t('msShareAgain')}` : `📤 ${t('msShareBtn')}`);
-    b.addEventListener('click', async () => {
+    const lost = (await lostProfiles(30).catch(() => []))
+      .sort((a, b) => (b.data().lostRegion === region) - (a.data().lostRegion === region));
+    const doShare = async (target, b) => {
       await shareLink(target);
       if (m.shareDay !== today) save({ shareDay: today }, 20).catch(fail(b));
+    };
+    const label = done ? `📤 ${t('msShareAgain')}` : `📤 ${t('msShareBtn')}`;
+    if (!lost.length) {
+      const b = el('button', { type: 'button', class: 'primary' }, label);
+      b.addEventListener('click', () => doShare({ url: `${location.origin}/install`, title: 'Mung Cat', text: t('msShareApp') }, b));
+      return card('📣', t('msShareT'), t('msShareNone'), '+20P', done, b);
+    }
+    const slides = lost.slice(0, 10).map((d) => {
+      const p = d.data();
+      const img = el('img', { alt: p.name, loading: 'lazy' });
+      if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((x) => { img.src = photoSrc(x); }).catch(() => img.remove());
+      const b = el('button', { type: 'button', class: 'primary' }, label);
+      b.addEventListener('click', () => doShare({ url: `${location.origin}/t/${d.id}`, title: t('posterTitle'), text: t('shareText', { name: p.name }) }, b));
+      return el('div', { class: 'sh-slide' },
+        el('a', { class: 'sh-img', href: `/t/${d.id}` }, img, el('span', { class: 'sh-tag' }, `🚨 ${t('lostMode')}`)),
+        el('p', {}, t('msShareLost', { name: p.name, region: regionName(p.lostRegion) || '' })),
+        b);
     });
-    return card('📣', t('msShareT'), sub, '+20P', done, b);
+    const strip = el('div', { class: 'sh-strip' }, slides);
+    const dots = slides.length > 1 ? el('div', { class: 'sh-dots' }, slides.map((_, i) => el('i', { class: i ? '' : 'on' }))) : null;
+    strip.addEventListener('scroll', () => {
+      const i = Math.round(strip.scrollLeft / strip.clientWidth);
+      dots?.querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', i === j));
+    }, { passive: true });
+    return card('📣', t('msShareT'), slides.length > 1 ? `👉 ${t('msShareSwipe', { n: slides.length })}` : '', '+20P', done, el('div', {}, strip, dots));
   };
 
   const fail = (b) => (e) => { console.error(e); b.disabled = false; alert(`${t('saveFailed')} (${e?.code || e})`); };
@@ -129,6 +153,30 @@ async function start() {
       el('p', { class: 'small' }, t('msNote')));
   };
   draw();
+}
+
+// 出席のコース（7マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
+function track(n) {
+  const pos = (k) => (k <= 0 ? 0 : ((k - 1) % 7) + 1);
+  const at = pos(n);
+  const stops = Array.from({ length: 7 }, (_, i) => el('i', { class: i + 1 <= at ? 'on' : '' }, i === 6 ? '🦴' : '🐾'));
+  const dog = el('span', { class: 'tr-dog' }, '🐕');
+  const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / 7) * 100}% - 19px)` : '-4px');
+  dog.style.left = left(n);
+  const node = el('div', { class: 'tr' }, el('div', { class: 'tr-road' }, stops), dog);
+  const hop = (k) => new Promise((ok) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ok(); return; }
+    if (pos(k) < at) dog.style.left = left(0); // 7日を走りきったら、また最初から
+    requestAnimationFrame(() => {
+      dog.classList.add('hop');
+      dog.style.left = left(k);
+      stops[pos(k) - 1]?.classList.add('on', 'pop');
+      node.append(el('b', { class: 'tr-plus' }, '+10P'));
+      if (pos(k) === 7) node.append(el('b', { class: 'tr-plus big' }, '🎉'));
+      setTimeout(ok, 1100);
+    });
+  });
+  return { node, hop };
 }
 
 function card(icon, title, sub, pt, done, action) {

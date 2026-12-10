@@ -388,3 +388,29 @@ input.qa-jump{width:90px}
 .crop-ratio.on{background:#4a6b2a;color:#fff;border-color:#4a6b2a}
 .linkish{background:none;border:0;text-decoration:underline;color:#666;min-height:0}
 body.no-scroll{overflow:hidden}
+/* 出席のコース */
+.tr{position:relative;height:84px;margin:6px 0 12px}
+.tr-road{position:absolute;left:0;right:0;bottom:6px;height:34px;border-radius:17px;background:#f3ede2;display:grid;grid-template-columns:repeat(7,1fr);align-items:center;justify-items:center;font-style:normal}
+.tr-road i{font-style:normal;font-size:16px;opacity:.25;filter:grayscale(1);transition:opacity .3s,filter .3s}
+.tr-road i.on{opacity:1;filter:none}
+.tr-road i.pop{animation:tr-pop .5s .55s both}
+.tr-dog{position:absolute;bottom:30px;font-size:38px;line-height:1;transform:scaleX(-1);transition:left .9s cubic-bezier(.3,.7,.4,1)}
+.tr-dog.hop{animation:tr-hop .9s ease-out}
+.tr-plus{position:absolute;right:8px;top:0;color:#e07a1f;font-size:18px;animation:tr-up 1.2s ease-out both}
+.tr-plus.big{right:auto;left:50%;font-size:34px}
+@keyframes tr-hop{0%{transform:scaleX(-1) translateY(0)}30%{transform:scaleX(-1) translateY(-30px) rotate(-10deg)}60%{transform:scaleX(-1) translateY(0)}75%{transform:scaleX(-1) translateY(-10px)}100%{transform:scaleX(-1) translateY(0)}}
+@keyframes tr-pop{0%{transform:scale(1)}50%{transform:scale(1.8)}100%{transform:scale(1)}}
+@keyframes tr-up{0%{opacity:0;transform:translateY(20px)}30%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+@media (prefers-reduced-motion:reduce){.tr-dog,.tr-road i{transition:none;animation:none}}
+/* 迷子シェアのスライド */
+.sh-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin:0 -2px}
+.sh-strip::-webkit-scrollbar{display:none}
+.sh-slide{flex:0 0 100%;scroll-snap-align:center}
+.sh-slide button{width:100%}
+.sh-img{position:relative;display:block;border-radius:14px;overflow:hidden;background:#eee6da;aspect-ratio:4/3}
+.sh-img img{width:100%;height:100%;object-fit:cover;display:block}
+.sh-tag{position:absolute;left:8px;top:8px;background:#c0392b;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+.sh-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.sh-dots i{width:7px;height:7px;border-radius:50%;background:#d8cfc0}
+.sh-dots i.on{background:#4a6b24;width:18px;border-radius:4px}
+.ms-card button.primary{width:100%}
