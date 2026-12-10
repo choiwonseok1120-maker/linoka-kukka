@@ -29,6 +29,10 @@ async function start() {
   }));
   main.replaceChildren(
     el('h1', {}, t('mypage')),
+    el('p', { class: 'small who' }, t('loggedInAs', {
+      who: user.email || '',
+      how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
+    })),
     items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')),
     el('a', { class: 'btn primary', href: '/register' }, t('registerH1')));
 }

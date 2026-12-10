@@ -23,6 +23,8 @@ const D = {
   brand: ['迷子札', 'QR 이름표', 'QR Pet Tag'],
   loading: ['読み込み中…', '불러오는 중…', 'Loading…'],
   noscript: ['この画面を表示するには JavaScript を有効にしてください。', '이 화면을 보려면 JavaScript를 켜 주세요.', 'Please enable JavaScript to view this page.'],
+  loggedInAs: ['ログイン中：{who}（{how}）', '로그인 중: {who} ({how})', 'Signed in as {who} ({how})'],
+  emailLogin: ['メール', '이메일', 'email'],
   mypage: ['マイページ', '마이페이지', 'My page'],
   logout: ['ログアウト', '로그아웃', 'Log out'],
   language: ['言語', '언어', 'Language'],
@@ -202,7 +204,7 @@ const D = {
   registerH1: ['迷子札を登録する', '이름표 등록하기', 'Register a tag'],
   registerLead: ['迷子札に同封されたカードの「タグ番号」と「登録コード」を入力してください。', '이름표와 함께 들어 있는 카드의 「태그 번호」와 「등록 코드」를 입력해 주세요.', 'Enter the tag number and registration code from the card in the package.'],
   registerWrong: ['タグ番号または登録コードが違います。カードをもう一度ご確認ください。', '태그 번호 또는 등록 코드가 틀렸습니다. 카드를 다시 확인해 주세요.', 'The tag number or code is wrong. Please check the card again.'],
-  registerTaken: ['この迷子札はすでに別の方が登録しています。心当たりがない場合はお問い合わせください。', '이 이름표는 이미 다른 분이 등록했습니다. 짐작 가는 바가 없다면 문의해 주세요.', 'This tag is already registered by someone else. Please contact us if this is unexpected.'],
+  registerTaken: ['この迷子札はすでに別のアカウントで登録されています。ご自分で登録した場合は、そのとき使ったアカウント（Google またはメール）でログインし直してください。心当たりがない場合はお問い合わせください。', '이 이름표는 이미 다른 계정으로 등록되어 있어요. 직접 등록하셨다면 그때 쓴 계정(구글 또는 이메일)으로 다시 로그인해 주세요. 짐작 가는 바가 없다면 문의해 주세요.', 'This tag is already registered with another account. If you registered it yourself, log in with the account you used then (Google or email). Otherwise, please contact us.'],
   registerFailed: ['登録できませんでした。通信状況を確認して、もう一度お試しください。', '등록하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.', 'Registration failed. Please check your connection and try again.'],
 
   // 編集
