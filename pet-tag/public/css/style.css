@@ -403,9 +403,11 @@ body.no-scroll{overflow:hidden}
 @keyframes tr-up{0%{opacity:0;transform:translateY(20px)}30%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
 @media (prefers-reduced-motion:reduce){.tr-dog,.tr-road i{transition:none;animation:none}}
 /* 迷子シェアのスライド */
-.sh-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin:0 -2px}
+.sh-strip{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin:0 -2px}
 .sh-strip::-webkit-scrollbar{display:none}
-.sh-slide{flex:0 0 100%;scroll-snap-align:center}
+.sh-slide{flex:0 0 100%;scroll-snap-align:center;transition:transform .2s,opacity .2s}
+.sh-strip.loop{gap:10px;margin:0 -16px;padding:0}
+.sh-strip.loop .sh-slide{flex:0 0 78%}
 .sh-slide button{width:100%}
 .sh-img{position:relative;display:block;border-radius:14px;overflow:hidden;background:#eee6da;aspect-ratio:4/3}
 .sh-img img{width:100%;height:100%;object-fit:cover;display:block}

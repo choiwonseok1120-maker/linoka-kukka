@@ -1,0 +1,50 @@
+// 옆이 살짝 보이고, 끝없이 이어서 돌아가는 슬라이드（scroll-snap ＋ 앞뒤 복제）
+// make(i) で i 番目のスライド要素を作る（複製にも使うので、毎回新しく作る）
+import { el } from './core.js';
+
+export function carousel(n, make, { auto = 4000 } = {}) {
+  const loop = n > 1;
+  const C = loop ? Math.min(2, n) : 0;
+  const order = loop ? [...Array(C).keys()].map((k) => n - C + k).concat([...Array(n).keys()], [...Array(C).keys()]) : [...Array(n).keys()];
+  const els = order.map((i) => make(i));
+  const strip = el('div', { class: `sh-strip${loop ? ' loop' : ''}` }, els);
+  const dots = loop ? el('div', { class: 'sh-dots' }, [...Array(n).keys()].map((i) => el('i', { class: i ? '' : 'on' }))) : null;
+  if (!loop) return el('div', {}, strip);
+  const step = () => els[1].offsetLeft - els[0].offsetLeft;
+  const pad = () => (strip.clientWidth - els[0].offsetWidth) / 2;
+  const idx = () => Math.round((strip.scrollLeft + pad() - els[0].offsetLeft) / step());
+  const go = (i, smooth) => strip.scrollTo({ left: els[0].offsetLeft + i * step() - pad(), behavior: smooth ? 'smooth' : 'instant' });
+  const paint = () => {
+    const mid = strip.scrollLeft + strip.clientWidth / 2;
+    for (const e of els) {
+      const k = Math.min(1, Math.abs(e.offsetLeft + e.offsetWidth / 2 - mid) / (e.offsetWidth || 1));
+      e.style.transform = `scale(${(1 - k * 0.08).toFixed(3)})`;
+      e.style.opacity = (1 - k * 0.35).toFixed(2);
+    }
+    const r = (((idx() - C) % n) + n) % n;
+    dots.querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', r === j));
+  };
+  let settle;
+  strip.addEventListener('scroll', () => {
+    paint();
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      const i = idx();
+      if (i < C) go(i + n);
+      else if (i >= C + n) go(i - n);
+    }, 160);
+  }, { passive: true });
+  const start = () => { if (strip.isConnected && strip.clientWidth) { go(C); paint(); } else requestAnimationFrame(start); };
+  requestAnimationFrame(start);
+  let hold = 0;
+  for (const ev of ['pointerdown', 'touchstart', 'wheel']) strip.addEventListener(ev, () => { hold = Date.now(); }, { passive: true });
+  if (auto && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const timer = setInterval(() => {
+      if (!document.contains(strip) && strip.dataset.started) return clearInterval(timer);
+      if (strip.isConnected) strip.dataset.started = '1';
+      if (!strip.isConnected || document.hidden || Date.now() - hold < 6000) return;
+      go(idx() + 1, true);
+    }, auto);
+  }
+  return el('div', {}, strip, dots);
+}

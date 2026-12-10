@@ -7,6 +7,7 @@ import { L } from '../quizdb.js';
 import { shareLink } from '../share.js';
 import { lostProfiles } from '../lostlist.js';
 import { regionName } from '../regions.js';
+import { carousel } from '../carousel.js';
 
 const main = $('#main');
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
@@ -115,7 +116,8 @@ async function start() {
       b.addEventListener('click', () => doShare({ url: `${location.origin}/install`, title: 'Mung Cat', text: t('msShareApp') }, b));
       return card('📣', t('msShareT'), t('msShareNone'), '+20P', done, b);
     }
-    const slides = lost.slice(0, 10).map((d) => {
+    const items = lost.slice(0, 10);
+    const slide = (d) => {
       const p = d.data();
       const img = el('img', { alt: p.name, loading: 'lazy' });
       if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((x) => { img.src = photoSrc(x); }).catch(() => img.remove());
@@ -125,14 +127,9 @@ async function start() {
         el('a', { class: 'sh-img', href: `/t/${d.id}` }, img, el('span', { class: 'sh-tag' }, `🚨 ${t('lostMode')}`)),
         el('p', {}, t('msShareLost', { name: p.name, region: regionName(p.lostRegion) || '' })),
         b);
-    });
-    const strip = el('div', { class: 'sh-strip' }, slides);
-    const dots = slides.length > 1 ? el('div', { class: 'sh-dots' }, slides.map((_, i) => el('i', { class: i ? '' : 'on' }))) : null;
-    strip.addEventListener('scroll', () => {
-      const i = Math.round(strip.scrollLeft / strip.clientWidth);
-      dots?.querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', i === j));
-    }, { passive: true });
-    return card('📣', t('msShareT'), slides.length > 1 ? `👉 ${t('msShareSwipe', { n: slides.length })}` : '', '+20P', done, el('div', {}, strip, dots));
+    };
+    const n = items.length;
+    return card('📣', t('msShareT'), n > 1 ? `👉 ${t('msShareSwipe', { n })}` : '', '+20P', done, carousel(n, (i) => slide(items[i])));
   };
 
   const fail = (b) => (e) => { console.error(e); b.disabled = false; alert(`${t('saveFailed')} (${e?.code || e})`); };
