@@ -3,7 +3,7 @@ import { el, t } from './core.js';
 import { regionName } from './regions.js';
 import { JP, KR } from './regiondata.js';
 import { lostProfiles, firstPhoto } from './lostlist.js';
-import { baseMap, pinIcon, hasGeo, gmapUrl, searchPlace } from './geo.js';
+import { baseMap, hasGeo, gmapUrl, searchPlace, clusterPins } from './geo.js';
 
 const nameIn = (code) => {
   const i = code.startsWith('JP') ? 0 : code.startsWith('KR') ? 1 : 2;
@@ -19,7 +19,6 @@ export async function showLostMap(box) {
   box.hidden = false;
   const L = (await import('leaflet')).default;
   const lmap = await baseMap(big, { zoom: 11 });
-  const layer = L.layerGroup().addTo(lmap);
   const textOf = (p) => [p.lostPlace, p.lostRegion ? nameIn(p.lostRegion) : ''].filter(Boolean).join(' ');
   // 正確なピンがない子は、書いてある場所の名前で大まかに
   const pinFor = async (d) => {
@@ -29,16 +28,19 @@ export async function showLostMap(box) {
     if (!at) return null;
     const img = el('img', { alt: '' });
     firstPhoto(p, img);
-    const m = L.marker(at, { icon: pinIcon(L, el('div', { class: hasGeo(p) ? 'gp' : 'gp rough' }, img)) }).addTo(layer);
-    m.bindPopup(el('div', { class: 'geo-pop' }, el('b', {}, p.name),
-      el('span', { class: 'small' }, `📍 ${[regionName(p.lostRegion), p.lostPlace].filter(Boolean).join(' · ') || t('mapNoPlace')}`),
-      el('a', { href: `/t/${d.id}` }, `${t('mapProfile')} →`)));
-    return m;
+    return {
+      at,
+      node: () => el('div', { class: hasGeo(p) ? 'gp' : 'gp rough' }, img),
+      pop: () => el('div', { class: 'geo-pop' }, el('b', {}, p.name),
+        el('span', { class: 'small' }, `📍 ${[regionName(p.lostRegion), p.lostPlace].filter(Boolean).join(' · ') || t('mapNoPlace')}`),
+        el('a', { href: `/t/${d.id}` }, `${t('mapProfile')} →`)),
+    };
   };
-  const ms = (await Promise.all(all.map(pinFor))).filter(Boolean);
-  if (ms.length > 1) lmap.fitBounds(L.featureGroup(ms).getBounds().pad(0.2), { maxZoom: 15 });
-  else if (ms.length) lmap.setView(ms[0].getLatLng(), 15);
-  const g = ms[0]?.getLatLng();
+  const items = (await Promise.all(all.map(pinFor))).filter(Boolean);
+  if (items.length > 1) lmap.fitBounds(L.latLngBounds(items.map((i) => i.at)).pad(0.2), { maxZoom: 15 });
+  else if (items.length) lmap.setView(items[0].at, 15);
+  clusterPins(L, lmap, items);
+  const g = items[0] && { lat: items[0].at[0], lng: items[0].at[1] };
   const first = all[0].data();
   openLink.href = g ? gmapUrl(g.lat, g.lng) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(textOf(first) || t('mapHome'))}`;
 }

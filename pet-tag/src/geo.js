@@ -25,7 +25,7 @@ export async function baseMap(node, { center = [35.681, 139.767], zoom = 12, sti
 }
 
 export const pinIcon = (L, img) => L.divIcon({
-  className: 'geo-pin', html: img || '<span>📍</span>', iconSize: img ? [46, 46] : [34, 34], iconAnchor: img ? [23, 46] : [17, 32],
+  className: 'geo-pin', html: img || '<span>📍</span>', iconSize: img ? [46, 56] : [34, 34], iconAnchor: img ? [23, 56] : [17, 32], popupAnchor: img ? [0, -50] : [0, -28],
 });
 
 // 場所の名前で探す（OpenStreetMap の Nominatim）。押したときだけ1回
@@ -105,4 +105,33 @@ export async function showPin(node, lat, lng, img) {
   const map = await baseMap(node, { center: [lat, lng], zoom: 16 });
   L.marker([lat, lng], { icon: pinIcon(L, img) }).addTo(map);
   return map;
+}
+
+// 가까운 핀을 하나로 묶고「+N」을 붙인다。묶음을 누르면 확대、더 확대할 수 없으면 목록을 띄운다
+// items: [{ at: [lat, lng], node: () => HTMLElement, pop: () => HTMLElement }]
+export function clusterPins(L, map, items, { px = 52 } = {}) {
+  const layer = L.layerGroup().addTo(map);
+  const draw = () => {
+    layer.clearLayers();
+    const groups = [];
+    for (const it of items) {
+      const p = map.latLngToLayerPoint(it.at);
+      const g = groups.find((x) => x.p.distanceTo(p) < px);
+      if (g) g.list.push(it); else groups.push({ p, list: [it] });
+    }
+    for (const { list } of groups) {
+      const [head] = list;
+      const n = list.length - 1;
+      const icon = pinIcon(L, el('div', { class: 'gp-wrap' }, head.node(), n ? el('span', { class: 'gp-n' }, `+${n}`) : null));
+      const m = L.marker(head.at, { icon }).addTo(layer);
+      if (!n) { m.bindPopup(head.pop()); continue; }
+      const b = L.latLngBounds(list.map((i) => i.at));
+      const top = Math.min(map.getMaxZoom() || 18, 18);
+      if (b.getNorthEast().equals(b.getSouthWest()) || map.getZoom() >= top) m.bindPopup(el('div', { class: 'geo-pop-list' }, ...list.map((i) => i.pop())));
+      else m.on('click', () => map.setView(b.getCenter(), Math.min(top, Math.max(map.getZoom() + 2, map.getBoundsZoom(b.pad(0.4))))));
+    }
+  };
+  map.on('zoomend', draw);
+  draw();
+  return { layer, redraw: draw };
 }

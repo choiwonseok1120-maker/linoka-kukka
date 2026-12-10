@@ -5,7 +5,7 @@ import { collection, query, where, getDocs, limit } from 'firebase/firestore';
 import { db, el, t, lang } from '../app.js';
 import { regionSelect, regionName } from '../regions.js';
 import { JP, KR } from '../regiondata.js';
-import { baseMap, pinIcon, gmapUrl } from '../geo.js';
+import { baseMap, gmapUrl, clusterPins } from '../geo.js';
 import { placeIcon } from '../placekinds.js';
 
 const box = document.querySelector('#map-app');
@@ -25,7 +25,7 @@ const openLink = el('a', { class: 'small', target: '_blank', rel: 'noopener' }, 
 const big = el('div', { class: 'geo-big' });
 const hint = el('p', { class: 'small' });
 const add = el('a', { class: 'btn primary map-add', href: '/places' }, `＋ ${t('mapAdd')}`);
-let lmap; let L; let layer;
+let lmap; let L; let pinsNow;
 const show = (q) => {
   frame.hidden = false; big.hidden = true; add.hidden = true;
   frame.src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&hl=${lang}&z=13&output=embed`;
@@ -52,20 +52,23 @@ function draw() {
   openLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(code ? regionName(code) : t('mapHome'))}`;
   if (!lmap) return;
   lmap.invalidateSize();
-  layer.clearLayers();
-  const ms = here.map((d) => {
+  if (pinsNow) { lmap.off('zoomend', pinsNow.redraw); pinsNow.layer.remove(); }
+  const items = here.map((d) => {
     const p = d.data();
-    const m = L.marker([p.lat, p.lng], { icon: pinIcon(L, el('div', { class: `ep ${p.kind}` }, el('span', { style: 'transform:rotate(45deg)' }, placeIcon(p)))) }).addTo(layer);
-    m.bindPopup(el('div', { class: 'geo-pop' },
-      el('span', { class: 'small' }, p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`)),
-      el('b', {}, p.name),
-      p.kind === 'event' && p.start ? el('span', { class: 'small' }, `📅 ${p.start}`) : null,
-      el('a', { href: gmapUrl(p.lat, p.lng), target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`),
-      el('a', { href: `/places#${d.id}` }, `${t('plDetail')} →`)));
-    return m;
+    return {
+      at: [p.lat, p.lng],
+      node: () => el('div', { class: `ep ${p.kind}` }, el('span', {}, placeIcon(p))),
+      pop: () => el('div', { class: 'geo-pop' },
+        el('span', { class: 'small' }, p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`)),
+        el('b', {}, p.name),
+        p.kind === 'event' && p.start ? el('span', { class: 'small' }, `📅 ${p.start}`) : null,
+        el('a', { href: gmapUrl(p.lat, p.lng), target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`),
+        el('a', { href: `/places#${d.id}` }, `${t('plDetail')} →`)),
+    };
   });
-  if (ms.length > 1) lmap.fitBounds(L.featureGroup(ms).getBounds().pad(0.2), { maxZoom: 14 });
-  else if (ms.length) lmap.setView(ms[0].getLatLng(), 14);
+  if (items.length > 1) lmap.fitBounds(L.latLngBounds(items.map((i) => i.at)).pad(0.2), { maxZoom: 14 });
+  else if (items.length) lmap.setView(items[0].at, 14);
+  pinsNow = clusterPins(L, lmap, items);
 }
 
 for (const [k, icon] of [['places', '🐾'], ['hospital', '🏥'], ['night', '🌙'], ['shelter', '🏫'], ['park', '🌳']]) {
@@ -77,5 +80,4 @@ region.addEventListener('change', draw);
 box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, big, el('div', { class: 'row map-foot' }, add, openLink));
 L = (await import('leaflet')).default;
 lmap = await baseMap(big, { zoom: 11 });
-layer = L.layerGroup().addTo(lmap);
 draw();
