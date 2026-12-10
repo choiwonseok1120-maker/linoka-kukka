@@ -375,3 +375,16 @@ input.qa-jump{width:90px}
 .letter-exs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .letter-exs .small{flex-basis:100%;margin:0}
 .letter-ex{min-height:0;padding:6px 12px;margin:0;font-size:14px;border-radius:999px;background:#fff8e6;border-color:#f0d9a8}
+.photo-grid .cut{position:absolute;bottom:4px;right:4px;min-height:0;width:30px;height:30px;padding:0;margin:0;border-radius:50%;background:rgba(255,255,255,.9);font-size:14px}
+.crop-pop{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:60;padding:12px}
+.crop-card{background:#fff;border-radius:16px;padding:14px;width:100%;max-width:440px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.crop-card .small{margin:0}
+.crop-card>button{width:100%;margin:0}
+.crop-frame{position:relative;width:100%;max-width:min(100%,60vh);margin:0 auto;aspect-ratio:4/3;background:#222;border-radius:10px;overflow:hidden;touch-action:none;cursor:grab;outline:2px solid #fff;outline-offset:-2px}
+.crop-cv{display:block;width:100%;height:100%}
+.crop-tools{display:flex;align-items:center;gap:8px}
+.crop-tools input{flex:1;margin:0}
+.crop-ratio{min-height:0;padding:4px 10px;margin:0;font-size:13px}
+.crop-ratio.on{background:#4a6b2a;color:#fff;border-color:#4a6b2a}
+.linkish{background:none;border:0;text-decoration:underline;color:#666;min-height:0}
+body.no-scroll{overflow:hidden}

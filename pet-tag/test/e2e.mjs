@@ -66,8 +66,25 @@ await owner.fill('input[name=name]', 'モカ');
 await owner.fill('input[name=breed]', 'ゴールデン・レトリーバー');
 await owner.fill('textarea[name=letter]', '見つけてくださりありがとうございます。');
 await owner.fill('input[name=phone]', '090-1234-5678');
-if (photo) await owner.setInputFiles('input[type=file]', [photo, photo]);
+if (photo) {
+  await owner.setInputFiles('input[type=file]', [photo, photo]);
+  // 1枚目：拡大してずらして切り抜く／2枚目：そのまま使う
+  await owner.locator('.crop-pop canvas').waitFor();
+  await owner.locator('.crop-tools input[type=range]').fill('2');
+  const fb = await owner.locator('.crop-frame').boundingBox();
+  await owner.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2);
+  await owner.mouse.down();
+  await owner.mouse.move(fb.x + fb.width / 2 + 60, fb.y + fb.height / 2 + 30, { steps: 5 });
+  await owner.mouse.up();
+  await shot(owner, '1-crop');
+  await owner.getByRole('button', { name: '✂️ この範囲で切り抜く' }).click();
+  await owner.getByRole('button', { name: '切り抜かずにそのまま使う' }).click();
+}
 await owner.getByRole('button', { name: /写真を追加（2\/5）/ }).waitFor();
+if (photo) {
+  const [a, b] = await owner.locator('.photo-grid img').evaluateAll((im) => im.map((i) => [i.naturalWidth, i.naturalHeight]));
+  assert.ok(Math.abs(a[0] / a[1] - 4 / 3) < 0.02 && a[0] < b[0], `crop ${a} vs ${b}`);
+}
 await shot(owner, '1-edit');
 await owner.getByRole('button', { name: '保存する' }).click();
 await owner.getByText('保存しました。').waitFor({ timeout: 20000 });

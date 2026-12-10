@@ -5,6 +5,7 @@ import {
 import {
   db, el, $, param, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode, t, has,
 } from '../app.js';
+import { cropImage } from '../crop.js';
 
 const MAX_PHOTOS = 5;
 const main = $('#main');
@@ -110,7 +111,19 @@ async function start() {
       del.addEventListener('click', () => { if (ph.id) removed.push(ph.id); photos.splice(i, 1); drawPhotos(); });
       const first = i > 0 ? el('button', { type: 'button', class: 'first' }, t('toFirst')) : null;
       first?.addEventListener('click', () => { photos.unshift(...photos.splice(i, 1)); drawPhotos(); });
-      return el('figure', {}, el('img', { src, alt: `${i + 1}` }), del, first);
+      // 載せた写真も、あとから切り抜き直せる
+      const cut = el('button', { type: 'button', class: 'cut', 'aria-label': t('cropAgain') }, '✂️');
+      cut.addEventListener('click', async () => {
+        try {
+          const c = await cropImage(ph.blob || await (await fetch(src)).blob());
+          if (!c || c === ph.blob) return;
+          const blob = await shrink(c);
+          if (ph.id) removed.push(ph.id);
+          photos[i] = { blob };
+          drawPhotos();
+        } catch { showMessage(photoMsg, t('photoBad', { file: `${i + 1}` })); }
+      });
+      return el('figure', {}, el('img', { src, alt: `${i + 1}` }), del, first, cut);
     }));
     addBtn.disabled = photos.length >= MAX_PHOTOS;
     addBtn.textContent = t('addPhoto', { n: photos.length, max: MAX_PHOTOS });
@@ -119,7 +132,10 @@ async function start() {
     const files = [...fileInput.files].slice(0, MAX_PHOTOS - photos.length);
     showMessage(photoMsg, t('preparing'), 'ok');
     for (const f of files) {
-      try { photos.push({ blob: await shrink(f) }); }
+      try {
+        const c = await cropImage(f);
+        if (c) photos.push({ blob: await shrink(c) });
+      }
       catch { showMessage(photoMsg, t('photoBad', { file: f.name })); }
     }
     if (photoMsg.textContent === t('preparing')) showMessage(photoMsg, '');
