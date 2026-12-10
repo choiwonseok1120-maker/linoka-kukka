@@ -4,14 +4,13 @@ import '../i18n.js';
 import {
   collection, query, where, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, limit, deleteField,
 } from 'firebase/firestore';
-import { db, el, t, lang, currentUser, requireLogin, showMessage, txt } from '../app.js';
+import { db, el, t, currentUser, requireLogin, showMessage, txt } from '../app.js';
 import { regionSelect, regionName } from '../regions.js';
-import { baseMap, pinIcon, placePicker, gmapUrl, round } from '../geo.js';
+import { placePicker, gmapUrl, round } from '../geo.js';
+import { KINDS, BIZ, placeIcon } from '../placekinds.js';
 
 const box = document.querySelector('#places-app');
-const KINDS = [['event', '🎉'], ['cafe', '☕'], ['walk', '🚶'], ['offleash', '🐕'], ['park', '🛝'], ['biz', '🏢']];
-const BIZ = [['funeral', '🕊'], ['grooming', '✂️'], ['hotel', '🏨'], ['vet', '🏥'], ['shop', '🛍'], ['training', '🎓'], ['cafe', '☕'], ['other', '✨']];
-const icon = (p) => (p.kind === 'biz' ? (BIZ.find((b) => b[0] === p.biz) || BIZ[7])[1] : (KINDS.find((k) => k[0] === p.kind) || KINDS[0])[1]);
+const icon = placeIcon;
 const kindLabel = (p) => (p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`));
 const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const dist = (a, b) => {
@@ -41,12 +40,9 @@ async function load() {
 const chips = el('div', { class: 'chips' });
 const region = regionSelect('', { emptyLabel: t('mapAll') });
 const near = el('button', { type: 'button', class: 'chip' }, `🎯 ${t('plNear')}`);
-const big = el('div', { class: 'geo-big' });
 const list = el('div', { class: 'pl-list' });
 const hint = el('p', { class: 'small' });
 const top = el('div');
-let lmap; let L; let layer;
-const markers = new Map();
 
 function card(d, { manage = false } = {}) {
   const p = d.data();
@@ -56,11 +52,6 @@ function card(d, { manage = false } = {}) {
   if (me && typeof p.lat === 'number') lines.push(el('p', { class: 'small' }, `🚶 ${t('plKm', { km: dist(me, p).toFixed(1) })}`));
   if (txt(p.desc)) lines.push(el('p', { class: 'pl-desc' }, p.desc));
   const acts = el('div', { class: 'row pl-acts' });
-  if (typeof p.lat === 'number' && lmap) {
-    const b = el('button', { type: 'button' }, `🗺 ${t('mapShow')}`);
-    b.addEventListener('click', () => { const m = markers.get(d.id); big.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (m) { lmap.setView(m.getLatLng(), 16); m.openPopup(); } });
-    acts.append(b);
-  }
   const q = typeof p.lat === 'number' ? gmapUrl(p.lat, p.lng) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, p.addr, regionName(p.region)].filter(Boolean).join(' '))}`;
   acts.append(el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`));
   if (p.url) acts.append(el('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener nofollow ugc' }, `🔗 ${t('plSite')}`));
@@ -122,22 +113,6 @@ function draw() {
   });
   hint.textContent = kind === 'offleash' ? t('plOffleashNote') : kind === 'biz' ? t('plBizNote') : '';
   list.replaceChildren(...(rows.length ? rows.map((d) => card(d)) : [el('p', { class: 'pl-empty' }, region.value || kind ? t('plNoneHere') : t('plNone'))]));
-  if (!lmap) return;
-  layer.clearLayers(); markers.clear();
-  const ms = [];
-  for (const d of rows) {
-    const p = d.data();
-    if (typeof p.lat !== 'number') continue;
-    const m = L.marker([p.lat, p.lng], { icon: pinIcon(L, el('div', { class: `ep ${p.kind}` }, el('span', { style: 'transform:rotate(45deg)' }, icon(p)))) }).addTo(layer);
-    m.bindPopup(el('div', { class: 'geo-pop' }, el('span', { class: 'small' }, kindLabel(p)), el('b', {}, p.name),
-      p.kind === 'event' && p.start ? el('span', { class: 'small' }, `📅 ${p.start}`) : null,
-      el('a', { href: `#`, onclick: (e) => { e.preventDefault(); document.querySelector(`[data-id="${d.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, `${t('plDetail')} ↓`)));
-    markers.set(d.id, m);
-    ms.push(m);
-  }
-  if (me) lmap.setView([me.lat, me.lng], 13);
-  else if (ms.length > 1) lmap.fitBounds(L.featureGroup(ms).getBounds().pad(0.2), { maxZoom: 14 });
-  else if (ms.length) lmap.setView(ms[0].getLatLng(), 14);
 }
 
 // ---------- 登録フォーム ----------
@@ -245,8 +220,9 @@ near.addEventListener('click', () => {
 });
 region.addEventListener('change', draw);
 top.replaceChildren(actions());
-box.replaceChildren(top, msg, pendBox, chips, el('div', { class: 'row pl-filter' }, region, near), hint, big, list, mineBox);
-L = (await import('leaflet')).default;
-lmap = await baseMap(big, { center: lang === 'ko' ? [37.55, 126.99] : [35.68, 139.76], zoom: 11 });
-layer = L.layerGroup().addTo(lmap);
+box.replaceChildren(top, msg, pendBox, chips, el('div', { class: 'row pl-filter' }, region, near), hint, list, mineBox);
 await refresh();
+// /map のピンから来たら、その場所のカードへ
+const want = decodeURIComponent(location.hash.slice(1));
+const target = want && [...document.querySelectorAll('.pl-card[data-id]')].find((c) => c.dataset.id === want);
+if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); target.classList.add('flash'); }
