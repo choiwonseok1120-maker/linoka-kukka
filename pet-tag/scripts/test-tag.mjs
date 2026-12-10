@@ -18,3 +18,19 @@ if ((await tag.get()).exists) {
   await b.commit();
   console.log(`${TAG} を作りました`);
 }
+
+// 状態の確認（個人情報は出さない：ログは公開されるため）
+import { getAuth } from 'firebase-admin/auth';
+const owner = await db.doc(`owners/${TAG}`).get();
+const prof = await db.doc(`profiles/${TAG}`).get();
+const photos = await db.collection('photos').where('tagId', '==', TAG).get();
+console.log('owner:', owner.exists, 'profile:', prof.exists, 'photos:', photos.size);
+if (owner.exists) {
+  const o = owner.data();
+  const u = await getAuth().getUser(o.uid).catch(() => null);
+  const admin = (await db.doc(`admins/${o.uid}`).get()).exists;
+  console.log('owner claimCode ok:', o.claimCode === CODE, 'claimedAt:', o.claimedAt?.toDate?.().toISOString(),
+    'providers:', u?.providerData.map((p) => p.providerId).join(','), 'created:', u?.metadata.creationTime, 'isAdmin:', admin);
+}
+const users = await getAuth().listUsers(100);
+console.log('users:', users.users.map((u) => `${u.providerData.map((p) => p.providerId).join('+')}/${u.metadata.creationTime}`).join(' | '));
