@@ -1,23 +1,26 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f6f3ee;color:#2b2a28;font:16px/1.7 "Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 a{color:#2f6b4f}
-.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid #e6e0d6;position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid rgba(0,0,0,.06);position:sticky;top:0;z-index:5}
 .top{gap:10px}
-.logo{font-weight:700;text-decoration:none;color:#2b2a28;margin-right:auto;white-space:nowrap}
+.logo{font-weight:800;text-decoration:none;color:#2b2a28;margin-right:auto;white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:17px}
+.logo img{border-radius:8px}
 .top nav a{font-size:14px}
 .lang{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #cfc7b8;border-radius:10px;background:#fff;color:inherit;max-width:110px}
-#account{display:flex;gap:10px;align-items:center;font-size:14px}
+#account{display:flex;gap:10px;align-items:center;font-size:14px;white-space:nowrap}
+#account button.link{font-size:13px;color:#77736b}
 main{max-width:560px;margin:0 auto;padding:16px 16px 60px}
 h1{font-size:24px;line-height:1.4;margin:16px 0 8px}
 h2{font-size:18px;margin:22px 0 8px}
-.card{background:#fff;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card{background:#fff;border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(60,40,20,.06)}
 label{display:block;margin:12px 0;font-size:14px;color:#55524c}
 input,textarea{display:block;width:100%;margin-top:4px;font:inherit;padding:10px 12px;border:1px solid #cfc7b8;border-radius:10px;background:#fff;color:inherit}
 textarea{min-height:6em;resize:vertical}
 label.check{display:flex;gap:8px;align-items:flex-start;color:inherit}
 label.check input{width:auto;margin-top:6px}
 button,.btn{display:inline-block;font:inherit;font-size:15px;padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid #cfc7b8;background:#fff;color:#2b2a28;cursor:pointer;text-decoration:none;text-align:center;margin:4px 4px 4px 0}
-button.primary,.btn.primary{background:#2f6b4f;border-color:#2f6b4f;color:#fff;font-weight:700}
+button.primary,.btn.primary{background:#2f6b4f;border-color:#2f6b4f;color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(47,107,79,.25)}
+button:active,.btn:active{transform:scale(.98)}
 form>button.primary,.card>.btn.primary{width:100%;margin-top:12px}
 button:disabled{opacity:.5;cursor:default}
 button.link{border:0;background:none;color:#2f6b4f;text-decoration:underline;padding:4px;min-height:0}
@@ -61,3 +64,54 @@ button.danger{border-color:#c0392b;color:#c0392b}
 .tag-item{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;margin:10px 0}
 .tag-item img,.tag-item .noimg{width:80px;height:80px;object-fit:cover;border-radius:12px;background:#e9e4da;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#999}
 .badge{background:#c0392b;color:#fff;font-size:12px;border-radius:999px;padding:1px 8px;margin-left:6px}
+/* アプリ風の下のタブ */
+body.has-tabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid rgba(0,0,0,.07);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar a{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;font-size:11px;font-weight:600;color:#8d877c;text-decoration:none;border-radius:12px}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current=page]{color:#2f6b4f}
+.tabbar a[aria-current=page] svg{stroke-width:2.3}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* トップページ */
+.home main{padding-top:8px}
+.hero{text-align:center;background:linear-gradient(180deg,#fff 0%,#fff6ec 100%);border-radius:28px;padding:26px 18px 20px;margin:8px 0 8px;box-shadow:0 8px 28px rgba(60,40,20,.07)}
+.kicker{display:inline-block;margin:0;font-size:12px;font-weight:800;letter-spacing:.12em;color:#e8894a;background:#fff1e4;border-radius:999px;padding:3px 12px}
+.hero h1{font-size:27px;line-height:1.35;margin:12px 0 8px;letter-spacing:-.01em}
+.hero .lead{color:#5d5951;margin:0 0 6px}
+.hero-img{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
+.hero-btns{display:grid;gap:8px;margin-top:6px}
+.hero-btns .btn{width:100%;margin:0;padding:13px 16px;font-size:16px}
+.home section>h2{font-size:20px;margin:30px 4px 12px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.steps b{font-size:16px}
+.steps p{margin:2px 0 0;font-size:14px;color:#5d5951;line-height:1.6}
+.step-ic{flex:none;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#e7f1eb;color:#2f6b4f;counter-increment:s;position:relative}
+.steps li:nth-child(2) .step-ic{background:#fff1e4;color:#d9742f}
+.steps li:nth-child(3) .step-ic{background:#fdecea;color:#c0392b}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.feat{background:#fff;border-radius:18px;padding:16px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.feat .ic{width:28px;height:28px;color:#2f6b4f;background:#e7f1eb;border-radius:10px;padding:6px;box-sizing:content-box}
+.feat:nth-child(even) .ic{color:#d9742f;background:#fff1e4}
+.feat b{display:block;margin:10px 0 2px;font-size:15px;line-height:1.4}
+.feat p{margin:0;font-size:13px;color:#6b665d;line-height:1.55}
+.phone{width:250px;margin:0 auto;background:#2b2a28;border-radius:36px;padding:10px;box-shadow:0 18px 40px rgba(40,30,20,.2)}
+.phone-screen{background:#f6f3ee;border-radius:28px;overflow:hidden;padding:12px;text-align:left}
+.phone-screen img{width:100%;height:auto;border-radius:16px;display:block}
+.lost.mini{padding:8px 12px;margin:0 0 10px;border-radius:12px}
+.lost.mini strong{font-size:15px}
+.mini-name{display:block;font-size:22px;margin:8px 2px 0}
+.mini-info{font-size:12px;color:#6b665d;margin:0 2px 10px}
+.mini-call{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0;font-weight:700}
+.mini-call .ic{width:18px;height:18px}
+.cta{text-align:center;margin-top:30px}
+.cta h2{margin-top:4px}
+.cta .small{margin-top:16px;text-align:left;background:#f6f3ee;border-radius:12px;padding:10px 12px}
+/* 公開ページ：下に固定の連絡ボタン */
+.callbar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(246,243,238,0),#f6f3ee 35%)}
+.callbar .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:528px;margin:0 auto;font-size:17px;font-weight:700;padding:14px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.has-callbar main{padding-bottom:110px}
+.pet-name{letter-spacing:-.01em}
+.info{box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.letter{box-shadow:0 1px 2px rgba(0,0,0,.04)}
+@media (min-width:700px){.hero h1{font-size:32px}.feats{grid-template-columns:1fr 1fr 1fr}}

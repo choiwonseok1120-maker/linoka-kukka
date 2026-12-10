@@ -2,27 +2,78 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title data-i18n="homeTitle">QR 迷子札</title>
+<meta name="description" content="首輪の迷子札をスマホで読み取るだけ。見つけた人がすぐに飼い主へ連絡できます。">
+<meta name="theme-color" content="#2f6b4f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="迷子札">
 <link rel="stylesheet" href="/css/style.css">
 <script type="module" src="/js/index.js"></script>
 </head>
-<body>
-<header class="top"><a class="logo" href="/">🐾 <span data-i18n="brand">迷子札</span></a><nav><a href="/mypage" data-i18n="mypage">マイページ</a></nav></header>
+<body class="has-tabs home">
+<header class="top"><a class="logo" href="/"><img src="/img/icon.svg" alt="" width="28" height="28"><span data-i18n="brand">迷子札</span></a></header>
 <main id="main">
-<h1 data-i18n="homeH1">QR コードの迷子札</h1>
-<p data-i18n="homeLead">迷子札の QR コードを読み取ると、その子の写真とプロフィール、飼い主への連絡方法が表示されます。見つけてくださった方はログイン不要です。</p>
-<div class="card">
-<h2 data-i18n="homeOwners">飼い主の方へ</h2>
-<ol>
-<li data-i18n="homeStep1">同封のカードにある「タグ番号」と「登録コード」を用意します。</li>
-<li data-i18n="homeStep2">下の「迷子札を登録する」から、ログインして登録します。</li>
-<li data-i18n="homeStep3">写真（最大5枚）とプロフィール、連絡先を入力して保存します。</li>
-</ol>
-<p data-i18n="homeNote">引っ越しや電話番号が変わったときも、内容を変えるだけで迷子札はそのまま使えます。迷子になったときは「迷子モード」をオンにしてください。</p>
+<section class="hero">
+<p class="kicker" data-i18n="homeKicker">QR 迷子札</p>
+<h1 data-i18n="heroTitle">もしもの時、QR がうちの子をおうちへ</h1>
+<p class="lead" data-i18n="heroSub">首輪の迷子札をスマホで読み取るだけ。見つけた人がすぐに飼い主へ連絡できます。</p>
+<img class="hero-img" src="/img/hero.svg" alt="" width="360" height="260">
+<div class="hero-btns">
 <a class="btn primary" href="/register" data-i18n="homeRegister">迷子札を登録する</a>
 <a class="btn" href="/mypage" data-i18n="homeEdit">マイページ（編集）</a>
 </div>
+</section>
+
+<section>
+<h2 data-i18n="howH">使い方</h2>
+<ol class="steps">
+<li><span class="step-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M9 9h6v6H9z"/></svg></span><div><b data-i18n="how1T"></b><p data-i18n="how1"></p></div></li>
+<li><span class="step-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16.5c.7-1.6 1.8-2.3 3-2.3s2.3.7 3 2.3M14 10h4M14 14h3"/></svg></span><div><b data-i18n="how2T"></b><p data-i18n="how2"></p></div></li>
+<li><span class="step-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><div><b data-i18n="how3T"></b><p data-i18n="how3"></p></div></li>
+</ol>
+</section>
+
+<section>
+<h2 data-i18n="previewH">見つけた人にはこう見えます</h2>
+<div class="phone" aria-hidden="true">
+<div class="phone-screen">
+<div class="lost mini"><strong data-i18n="lostTitle">迷子になっています</strong></div>
+<img src="/img/sample-dog.svg" alt="" width="320" height="240">
+<b class="mini-name" data-i18n="sampleName">モカ</b>
+<p class="mini-info" data-i18n="sampleInfo"></p>
+<span class="btn call mini-call"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-i18n="sampleCall">電話する</span></span>
+</div>
+</div>
+</section>
+
+<section>
+<h2 data-i18n="featH">特徴</h2>
+<div class="feats">
+<div class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg><b data-i18n="feat1T"></b><p data-i18n="feat1"></p></div>
+<div class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b data-i18n="feat2T"></b><p data-i18n="feat2"></p></div>
+<div class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg><b data-i18n="feat3T"></b><p data-i18n="feat3"></p></div>
+<div class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b data-i18n="feat4T"></b><p data-i18n="feat4"></p></div>
+<div class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b data-i18n="feat5T"></b><p data-i18n="feat5"></p></div>
+<div class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><b data-i18n="feat6T"></b><p data-i18n="feat6"></p></div>
+</div>
+</section>
+
+<section class="card cta">
+<h2 data-i18n="ctaH">迷子札が届いたら</h2>
+<p data-i18n="ctaText"></p>
+<a class="btn primary" href="/register" data-i18n="homeRegister">迷子札を登録する</a>
+<p class="small"><b data-i18n="installH">ホーム画面に追加</b><br><span data-i18n="installText"></span></p>
+</section>
 </main>
+<nav class="tabbar">
+<a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span data-i18n="tabHome">ホーム</span></a>
+<a href="/register" data-match="^/register"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="tabRegister">登録</span></a>
+<a href="/mypage" data-match="^/(mypage|edit)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg><span data-i18n="tabMy">マイページ</span></a>
+</nav>
 </body>
 </html>

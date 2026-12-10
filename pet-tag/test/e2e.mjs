@@ -73,7 +73,7 @@ const finder = await newPage();
 await finder.goto(`${BASE}/t/${TAG}`);
 await finder.getByRole('heading', { name: 'モカ' }).waitFor();
 await finder.getByText('迷子になっています').waitFor();
-const tel = await finder.getByRole('link', { name: /電話する/ }).getAttribute('href');
+const tel = await finder.getByRole('link', { name: /電話する/ }).first().getAttribute('href');
 assert.equal(tel, 'tel:09012345678');
 await finder.waitForFunction(() => [...document.querySelectorAll('.photos img')].every((i) => i.src));
 const imgs = await finder.$$eval('.photos img', (els) => Promise.all(els.map((i) => i.decode()
@@ -92,12 +92,13 @@ step(`公開ページ：名前・迷子表示・電話・写真（幅 ${imgs[0][
   ko.on('pageerror', (e) => errors.push(e.message));
   await ko.goto(`${BASE}/t/${TAG}`);
   await ko.getByText('잃어버린 아이입니다').waitFor();
-  await ko.getByRole('link', { name: /전화하기/ }).waitFor();
+  await ko.getByRole('link', { name: /전화하기/ }).first().waitFor();
   await shot(ko, '2-public-ko');
   await ko.selectOption('select.lang', 'en');
   await ko.getByText('This pet is lost').waitFor();
   await ko.goto(`${BASE}/`);
-  await ko.getByRole('heading', { name: 'QR code pet ID tag' }).waitFor();
+  await ko.getByRole('heading', { name: 'If they ever get lost, the QR brings them home' }).waitFor();
+  await shot(ko, '0-home-en');
   await ctx.close();
   step('言語：韓国語の端末は韓国語、英語に切り替えると次の画面も英語');
 }

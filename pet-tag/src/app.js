@@ -87,5 +87,6 @@ export function accountBar(user) {
   if (!user) { bar.replaceChildren(); return; }
   const out = el('button', { type: 'button', class: 'link' }, t('logout'));
   out.addEventListener('click', async () => { await signOut(auth); location.href = '/'; });
-  bar.replaceChildren(el('a', { href: '/mypage' }, t('mypage')), ' ', out);
+  // マイページは下のタブにあるので、上はログアウトだけ（管理画面にはタブがないのでマイページも出す）
+  bar.replaceChildren(...(document.querySelector('.tabbar') ? [] : [el('a', { href: '/mypage' }, t('mypage'))]), out);
 }

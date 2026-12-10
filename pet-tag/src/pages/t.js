@@ -32,6 +32,13 @@ function render(p) {
     p.email && el('a', { class: 'btn mail', href: `mailto:${p.email}?subject=${encodeURIComponent(t('mailSubject', { name: p.name }))}` }, t('mailBtn')),
   ].filter(Boolean);
 
+  // いちばん目立つ連絡ボタンを画面の下に固定
+  if (contacts[0]) {
+    const bar = contacts[0].cloneNode(true);
+    document.body.append(el('div', { class: 'callbar' }, bar));
+    document.body.classList.add('has-callbar');
+  }
+
   main.replaceChildren(
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),

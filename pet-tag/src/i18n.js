@@ -49,6 +49,41 @@ const D = {
   homeRegister: ['迷子札を登録する', '이름표 등록하기', 'Register a tag'],
   homeEdit: ['マイページ（編集）', '마이페이지 (수정)', 'My page (edit)'],
 
+  homeKicker: ['QR 迷子札', 'QR 이름표', 'QR PET TAG'],
+  heroTitle: ['もしもの時、QR がうちの子をおうちへ', '혹시 모를 순간, QR이 우리 아이를 집으로', 'If they ever get lost, the QR brings them home'],
+  heroSub: ['首輪の迷子札をスマホで読み取るだけ。見つけた人がすぐに飼い主へ連絡できます。', '목걸이 이름표를 휴대폰으로 스캔하기만 하면, 발견한 사람이 바로 보호자에게 연락할 수 있어요.', 'Anyone can scan the tag on the collar with a phone and reach you right away.'],
+  howH: ['使い方', '이용 방법', 'How it works'],
+  how1T: ['読み取る', '스캔', 'Scan'],
+  how1: ['見つけた人がスマホのカメラで QR を読み取ります。アプリは不要です。', '발견한 사람이 휴대폰 카메라로 QR을 스캔해요. 앱은 필요 없어요.', 'The finder scans the QR with their phone camera. No app needed.'],
+  how2T: ['確認する', '확인', 'See'],
+  how2: ['写真・名前・持病など、うちの子のプロフィールが表示されます。', '사진·이름·지병 등 우리 아이의 프로필이 나와요.', 'Your pet\'s photos, name and medical notes appear.'],
+  how3T: ['連絡する', '연락', 'Contact'],
+  how3: ['ボタンひとつで電話・LINE・メール。すぐに飼い主へつながります。', '버튼 하나로 전화·LINE·메일. 바로 보호자에게 연결돼요.', 'One tap to call, LINE or email you.'],
+  featH: ['特徴', '특징', 'Features'],
+  feat1T: ['写真は5枚まで', '사진 최대 5장', 'Up to 5 photos'],
+  feat1: ['特徴が伝わる写真で、見つけやすく。', '특징이 잘 보이는 사진으로 찾기 쉽게.', 'Show what makes them easy to recognise.'],
+  feat2T: ['迷子モード', '미아 모드', 'Lost mode'],
+  feat2: ['オンにすると、ページの一番上に大きくお知らせ。', '켜면 페이지 맨 위에 크게 알려요.', 'A big banner at the top of the page.'],
+  feat3T: ['いつでも書き換え', '언제든 수정', 'Update anytime'],
+  feat3: ['引っ越しや電話番号の変更も、タグはそのまま。', '이사나 전화번호가 바뀌어도 태그는 그대로.', 'Moved or new number? The tag still works.'],
+  feat4T: ['3か国語', '3개 언어', '3 languages'],
+  feat4: ['見つけた人のスマホの言語で表示（日本語・한국어・English）。', '발견한 사람의 휴대폰 언어로 표시 (日本語·한국어·English).', 'Shown in the finder\'s language (日本語, 한국어, English).'],
+  feat5T: ['見せる情報は自分で', '공개 정보는 직접 선택', 'You choose what\'s shown'],
+  feat5: ['入力した連絡先だけが表示されます。', '입력한 연락처만 보여요.', 'Only the contacts you enter are shown.'],
+  feat6T: ['アプリ不要', '앱 설치 불필요', 'No app needed'],
+  feat6: ['ホーム画面に追加すれば、アプリのように使えます。', '홈 화면에 추가하면 앱처럼 쓸 수 있어요.', 'Add it to your home screen to use it like an app.'],
+  previewH: ['見つけた人にはこう見えます', '발견한 사람에게는 이렇게 보여요', 'What the finder sees'],
+  sampleName: ['モカ', '모카', 'Mocha'],
+  sampleInfo: ['トイプードル・3歳・東京都世田谷区', '토이푸들 · 3살 · 도쿄도 세타가야구', 'Toy poodle · 3 yrs · Setagaya, Tokyo'],
+  sampleCall: ['電話する', '전화하기', 'Call'],
+  ctaH: ['迷子札が届いたら', '이름표를 받으면', 'When your tag arrives'],
+  ctaText: ['同封のカードの「タグ番号」と「登録コード」で、すぐに登録できます。', '함께 든 카드의 「태그 번호」와 「등록 코드」로 바로 등록할 수 있어요.', 'Register it with the tag number and code on the card inside.'],
+  installH: ['ホーム画面に追加', '홈 화면에 추가', 'Add to home screen'],
+  installText: ['iPhone は共有ボタン →「ホーム画面に追加」、Android はメニュー →「ホーム画面に追加」で、アプリのように開けます。', 'iPhone은 공유 버튼 → 「홈 화면에 추가」, Android는 메뉴 → 「홈 화면에 추가」를 누르면 앱처럼 열 수 있어요.', 'iPhone: Share → "Add to Home Screen". Android: menu → "Add to Home screen".'],
+  tabHome: ['ホーム', '홈', 'Home'],
+  tabRegister: ['登録', '등록', 'Register'],
+  tabMy: ['マイページ', '마이페이지', 'My page'],
+
   // ログイン
   login: ['ログイン', '로그인', 'Log in'],
   email: ['メールアドレス', '이메일 주소', 'Email'],
@@ -226,6 +261,11 @@ export function setLang(code) {
 function applyPage() {
   document.documentElement.lang = lang;
   for (const e of document.querySelectorAll('[data-i18n]')) e.textContent = t(e.dataset.i18n);
+  for (const a of document.querySelectorAll('.tabbar a')) {
+    const path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+    const match = a.dataset.match ? new RegExp(a.dataset.match).test(path) : a.getAttribute('href') === path;
+    if (match) a.setAttribute('aria-current', 'page');
+  }
   const header = document.querySelector('header.top');
   if (header && !header.querySelector('.lang')) {
     const sel = document.createElement('select');
