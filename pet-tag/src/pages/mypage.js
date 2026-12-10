@@ -43,6 +43,8 @@ async function start() {
       who: user.email || '',
       how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
     })),
+    el('a', { class: 'mission-card', href: '/mission' }, el('span', { class: 'mc-star' }, '⭐'),
+      el('span', { class: 'mc-txt' }, el('b', {}, t('missionCardT')), el('span', {}, t('missionCardS'))), el('span', { class: 'mc-go' }, '›')),
     await nearbyBox(user),
     items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')),
     el('a', { class: 'btn primary', href: '/register' }, items.length ? `＋ ${t('registerMore')}` : t('registerH1'))].filter(Boolean));
