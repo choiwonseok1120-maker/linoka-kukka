@@ -4,6 +4,7 @@ import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, addDoc, collection, serverTimestamp,
 } from 'firebase/firestore/lite';
 import { app, LOCAL, el, $, photoSrc, t } from '../core.js';
+import { gallery } from '../gallery.js';
 
 const db = getFirestore(app);
 if (LOCAL) connectFirestoreEmulator(db, '127.0.0.1', 8080);
@@ -84,7 +85,7 @@ function render(p) {
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),
       el('p', {}, p.lostMessage || t('lostDefault'))) : null,
-    photos.length ? el('div', { class: 'photos' }, photos) : null,
+    photos.length ? gallery(photos) : null,
     el('h1', { class: 'pet-name' }, p.name),
     p.lost ? locationBox(p) : null,
     el('dl', { class: 'info' },

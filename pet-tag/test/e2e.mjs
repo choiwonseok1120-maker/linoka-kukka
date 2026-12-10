@@ -75,8 +75,8 @@ await finder.getByRole('heading', { name: 'モカ' }).waitFor();
 await finder.getByText('迷子になっています').waitFor();
 const tel = await finder.getByRole('link', { name: /電話する/ }).first().getAttribute('href');
 assert.equal(tel, 'tel:09012345678');
-await finder.waitForFunction(() => [...document.querySelectorAll('.photos img')].every((i) => i.src));
-const imgs = await finder.$$eval('.photos img', (els) => Promise.all(els.map((i) => i.decode()
+await finder.waitForFunction(() => [...document.querySelectorAll('.gallery img')].every((i) => i.src));
+const imgs = await finder.$$eval('.gallery img', (els) => Promise.all(els.map((i) => i.decode()
   .then(() => fetch(i.src)).then((r) => r.blob()).then((b) => [i.naturalWidth, b.size]))));
 assert.equal(imgs.length, 2);
 assert.ok(imgs[0][0] > 0 && imgs[0][0] <= 1280, `photo width ${imgs[0][0]}`);
