@@ -159,6 +159,8 @@ await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
 await owner.getByText('東京都 · 駒沢オリンピック公園').waitFor();
 await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).getByText(/から · 1日目$/).waitFor();
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '迷子・発見');
+// 迷子・発見はホームのすぐ隣（2番目）
+assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) => x.getAttribute('href'))), ['/', '/lost', '/map', '/places', '/mypage']);
 await shot(owner, '1c-lost');
 // 探している子の地図は「迷子・発見」に。ピンは写真
 await owner.locator('#lost-map .geo-big .geo-pin .gp img[src^="blob:"]').waitFor();
@@ -205,7 +207,7 @@ await owner.locator('.geo-big .geo-pin').first().evaluate((e) => e.click());
 await owner.locator('.geo-pop', { hasText: '駒沢公園ドッグラン' }).getByRole('link', { name: /くわしく/ }).click();
 await owner.waitForURL(/\/places#/);
 await owner.locator('.pl-card.flash', { hasText: '駒沢公園ドッグラン' }).waitFor();
-await owner.getByRole('button', { name: '🏢 業者として宣伝する' }).click();
+await owner.getByRole('button', { name: '業者として宣伝する' }).click();
 await owner.locator('.icon-pick label', { hasText: 'ペット葬儀' }).click();
 await owner.fill('input[name=name]', 'にじの橋ペット葬儀');
 await owner.locator('.pl-form select.region').selectOption('JP-13');

@@ -546,3 +546,5 @@ body.no-scroll{overflow:hidden}
 .geo-pin .ep .ico{width:22px;height:22px;color:#fff}
 .pl-ic .ico{color:#4a6b24}
 .geo-pin .ico,.geo-pin svg,.geo-pin img,.gp-n{pointer-events:none}
+.pl-top button{display:flex;align-items:center;justify-content:center;gap:6px;word-break:keep-all;line-height:1.3;padding-left:10px;padding-right:10px}
+.pl-top button .ico{color:#4a6b24}

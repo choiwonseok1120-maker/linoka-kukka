@@ -74,7 +74,7 @@ export async function searchPlace(q) {
 }
 
 // ピンを決める部品。value() → {lat,lng} か null。onName(name) は検索で選んだ場所の名前
-export function placePicker({ lat, lng, hint = '', onName } = {}) {
+export function placePicker({ lat, lng, hint = '', onName, help = 'geoHelp' } = {}) {
   let pos = typeof lat === 'number' ? { lat, lng } : null;
   let map, marker;
   const node = el('div', { class: 'geo-map' });
@@ -133,7 +133,7 @@ export function placePicker({ lat, lng, hint = '', onName } = {}) {
   const box = el('div', { class: 'geo-pick' },
     el('div', { class: 'geo-bar' }, q, go), list,
     el('div', { class: 'row' }, here, clear),
-    node, el('p', { class: 'small' }, t('geoHelp')), status);
+    node, el('p', { class: 'small' }, t(help)), status);
   return { box, value: () => pos };
 }
 

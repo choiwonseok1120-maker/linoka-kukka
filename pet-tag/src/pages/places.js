@@ -131,7 +131,7 @@ async function openForm(isBiz, edit = null) {
   desc.value = p.desc || '';
   const url = el('input', { type: 'url', name: 'url', maxlength: 300, value: p.url || '', placeholder: 'https://' });
   const phone = el('input', { type: 'tel', name: 'phone', maxlength: 30, value: p.phone || '' });
-  const pick = placePicker({ lat: p.lat, lng: p.lng, hint: [addr.value, regionName(reg.value)].filter(Boolean).join(' '), onName: (n) => { if (!name.value.trim()) name.value = n; } });
+  const pick = placePicker({ help: 'geoHelpPlace', lat: p.lat, lng: p.lng, hint: [addr.value, regionName(reg.value)].filter(Boolean).join(' '), onName: (n) => { if (!name.value.trim()) name.value = n; } });
   const agree = el('input', { type: 'checkbox' });
   const dates = el('div', { class: 'row pl-dates' }, el('label', {}, t('plStart'), start), el('label', {}, t('plEnd'), end));
   const showDates = () => { dates.hidden = isBiz || kindSel.value !== 'event'; };
@@ -189,8 +189,8 @@ async function openForm(isBiz, edit = null) {
 }
 
 function actions() {
-  const add = el('button', { type: 'button', class: 'primary' }, `＋ ${t('plAddBtn')}`);
-  const biz = el('button', { type: 'button' }, `🏢 ${t('plBizBtn')}`);
+  const add = el('button', { type: 'button', class: 'primary' }, el('span', {}, `＋ ${t('plAddBtn')}`));
+  const biz = el('button', { type: 'button' }, kindIcon('biz'), el('span', {}, t('plBizBtn')));
   add.addEventListener('click', () => openForm(false));
   biz.addEventListener('click', () => openForm(true));
   return el('div', { class: 'pl-top' }, add, biz);
