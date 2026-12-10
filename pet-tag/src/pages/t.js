@@ -1,7 +1,7 @@
 // 公開プロフィール：/t/{タグ番号}（QR を読み取ると開く画面）
 // 見つけた人が開く画面なので、軽量版のデータベース読み込み（firestore/lite）を使う
 import { getFirestore, connectFirestoreEmulator, doc, getDoc } from 'firebase/firestore/lite';
-import { app, LOCAL, el, $, photoSrc } from '../core.js';
+import { app, LOCAL, el, $, photoSrc, t } from '../core.js';
 
 const db = getFirestore(app);
 if (LOCAL) connectFirestoreEmulator(db, '127.0.0.1', 8080);
@@ -19,45 +19,45 @@ function row(label, value) {
 }
 
 function render(p) {
-  document.title = `${p.name}｜迷子札`;
+  document.title = t('petTitle', { name: p.name });
   const photos = (p.photos || []).map((id, i) => {
-    const img = el('img', { alt: `${p.name}の写真${i + 1}` });
+    const img = el('img', { alt: t('photoAlt', { name: p.name, n: i + 1 }) });
     getDoc(doc(db, 'photos', id)).then((s) => { img.src = photoSrc(s); }).catch(() => img.remove());
     return img;
   });
 
   const contacts = [
-    p.phone && el('a', { class: 'btn call', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, `電話する（${p.phone}）`),
-    p.line && el('a', { class: 'btn line', href: lineUrl(p.line), target: '_blank', rel: 'noopener' }, 'LINE で連絡する'),
-    p.email && el('a', { class: 'btn mail', href: `mailto:${p.email}?subject=${encodeURIComponent(`${p.name}を見つけました`)}` }, 'メールで連絡する'),
+    p.phone && el('a', { class: 'btn call', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, t('call', { phone: p.phone })),
+    p.line && el('a', { class: 'btn line', href: lineUrl(p.line), target: '_blank', rel: 'noopener' }, t('lineBtn')),
+    p.email && el('a', { class: 'btn mail', href: `mailto:${p.email}?subject=${encodeURIComponent(t('mailSubject', { name: p.name }))}` }, t('mailBtn')),
   ].filter(Boolean);
 
   main.replaceChildren(
     p.lost ? el('div', { class: 'lost' },
-      el('strong', {}, '迷子になっています'),
-      el('p', {}, p.lostMessage || '見つけてくださった方は、下のボタンから飼い主に連絡をお願いします。')) : null,
+      el('strong', {}, t('lostTitle')),
+      el('p', {}, p.lostMessage || t('lostDefault'))) : null,
     photos.length ? el('div', { class: 'photos' }, photos) : null,
     el('h1', { class: 'pet-name' }, p.name),
     el('dl', { class: 'info' },
-      row('種類', [p.species, p.breed].filter(Boolean).join('・')),
-      row('性別', p.sex),
-      row('誕生日', p.birthday),
-      row('住んでいるところ', p.area),
-      row('飼い主', p.ownerName),
-      row('好きなもの', p.likes),
-      row('性格', p.personality),
-      row('持病・アレルギー', p.medical),
-      row('かかりつけの動物病院', p.vet),
-      row('マイクロチップ番号', p.microchip)),
-    p.letter ? el('section', { class: 'letter' }, el('h2', {}, '見つけてくださった方へ'), el('p', {}, p.letter)) : null,
-    contacts.length ? el('section', { class: 'contact' }, el('h2', {}, '飼い主に連絡する'), contacts) : null,
-    el('p', { class: 'owner-link' }, el('a', { href: `/edit?t=${tagId}` }, '飼い主の方：内容を編集する')),
+      row(t('f_kind'), [p.species, p.breed].filter(Boolean).join('・')),
+      row(t('f_sex'), p.sex),
+      row(t('f_birthday'), p.birthday),
+      row(t('f_area'), p.area),
+      row(t('f_owner'), p.ownerName),
+      row(t('f_likes'), p.likes),
+      row(t('f_personality'), p.personality),
+      row(t('f_medical'), p.medical),
+      row(t('f_vet'), p.vet),
+      row(t('f_microchip'), p.microchip)),
+    p.letter ? el('section', { class: 'letter' }, el('h2', {}, t('letterTitle')), el('p', {}, p.letter)) : null,
+    contacts.length ? el('section', { class: 'contact' }, el('h2', {}, t('contactTitle')), contacts) : null,
+    el('p', { class: 'owner-link' }, el('a', { href: `/edit?t=${tagId}` }, t('ownerEdit'))),
   );
 }
 
 async function show() {
   if (!/^[0-9A-Z]{4,20}$/.test(tagId)) {
-    main.replaceChildren(el('h1', {}, '迷子札が見つかりません'), el('p', {}, 'QR コードをもう一度読み取ってください。'));
+    main.replaceChildren(el('h1', {}, t('tagNotFound')), el('p', {}, t('scanAgain')));
     return;
   }
   try {
@@ -66,15 +66,15 @@ async function show() {
     const tag = await getDoc(doc(db, 'tags', tagId));
     if (tag.exists()) {
       main.replaceChildren(
-        el('h1', {}, 'この迷子札はまだ登録されていません'),
-        el('p', {}, '飼い主の方は、同封のカードにある登録コードで登録してください。'),
-        el('a', { class: 'btn primary', href: `/register?t=${tagId}` }, '登録する'),
-        el('p', { class: 'small' }, `タグ番号：${tagId}`));
+        el('h1', {}, t('unclaimedTitle')),
+        el('p', {}, t('unclaimedText')),
+        el('a', { class: 'btn primary', href: `/register?t=${tagId}` }, t('registerBtn')),
+        el('p', { class: 'small' }, `${t('tagNo')}: ${tagId}`));
     } else {
-      main.replaceChildren(el('h1', {}, '迷子札が見つかりません'), el('p', {}, `タグ番号「${tagId}」は登録されていません。`));
+      main.replaceChildren(el('h1', {}, t('tagNotFound')), el('p', {}, t('tagUnknown', { id: tagId })));
     }
   } catch (e) {
-    main.replaceChildren(el('h1', {}, '読み込めませんでした'), el('p', {}, '通信状況を確認して、もう一度お試しください。'));
+    main.replaceChildren(el('h1', {}, t('loadFailed')), el('p', {}, t('checkNetwork')));
     console.error(e);
   }
 }

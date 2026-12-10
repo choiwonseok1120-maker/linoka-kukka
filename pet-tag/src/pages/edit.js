@@ -1,7 +1,7 @@
 // プロフィールの編集：/edit?t={タグ番号}
 import { doc, getDoc, setDoc, deleteDoc, serverTimestamp, Bytes } from 'firebase/firestore';
 import {
-  db, el, $, param, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode,
+  db, el, $, param, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode, t,
 } from '../app.js';
 
 const MAX_PHOTOS = 5;
@@ -28,37 +28,37 @@ async function shrink(file) {
 }
 
 const FIELDS = [
-  ['name', 'なまえ（必須）', 40, 'input'],
-  ['species', '種類（犬・猫など）', 20, 'input'],
-  ['breed', '品種', 60, 'input'],
-  ['sex', '性別', 20, 'input'],
-  ['birthday', '誕生日', 40, 'input'],
-  ['area', '住んでいるところ（例：東京都世田谷区）', 80, 'input'],
-  ['ownerName', '飼い主のお名前', 60, 'input'],
-  ['likes', '好きなもの', 300, 'textarea'],
-  ['personality', '性格', 300, 'textarea'],
-  ['medical', '持病・アレルギー', 300, 'textarea'],
-  ['vet', 'かかりつけの動物病院', 200, 'input'],
-  ['microchip', 'マイクロチップ番号', 30, 'input'],
-  ['letter', '見つけてくださった方への手紙', 2000, 'textarea'],
+  ['name', 40, 'input'],
+  ['species', 20, 'input'],
+  ['breed', 60, 'input'],
+  ['sex', 20, 'input'],
+  ['birthday', 40, 'input'],
+  ['area', 80, 'input'],
+  ['ownerName', 60, 'input'],
+  ['likes', 300, 'textarea'],
+  ['personality', 300, 'textarea'],
+  ['medical', 300, 'textarea'],
+  ['vet', 200, 'input'],
+  ['microchip', 30, 'input'],
+  ['letter', 2000, 'textarea'],
 ];
 const CONTACT = [
-  ['phone', '電話番号', 30, 'tel'],
-  ['line', 'LINE ID または友だち追加 URL', 200, 'text'],
-  ['email', 'メールアドレス', 120, 'email'],
+  ['phone', 30, 'tel'],
+  ['line', 200, 'text'],
+  ['email', 120, 'email'],
 ];
 
 async function start() {
-  const user = await requireLogin(main, { title: '編集するにはログインしてください' });
+  const user = await requireLogin(main, { title: t('editLogin') });
   accountBar(user);
-  if (!tagId) { main.replaceChildren(el('p', {}, 'タグ番号がありません。マイページから選んでください。')); return; }
+  if (!tagId) { main.replaceChildren(el('p', {}, t('editNoTag'))); return; }
 
   const owner = await getDoc(doc(db, 'owners', tagId)).catch(() => null);
   if (!owner?.exists() || owner.data().uid !== user.uid) {
     main.replaceChildren(el('div', { class: 'card' },
-      el('h1', {}, 'この迷子札を編集する権限がありません'),
-      el('p', {}, 'まだ登録していない場合は、登録コードで登録してください。'),
-      el('a', { class: 'btn primary', href: `/register?t=${tagId}` }, '登録する')));
+      el('h1', {}, t('editDenied')),
+      el('p', {}, t('editDeniedText')),
+      el('a', { class: 'btn primary', href: `/register?t=${tagId}` }, t('registerBtn'))));
     return;
   }
 
@@ -66,13 +66,13 @@ async function start() {
   const p = snap.exists() ? snap.data() : { photos: [] };
 
   const inputs = {};
-  const field = ([k, label, max, kind]) => {
+  const field = ([k, max, kind]) => {
     const attrs = { name: k, maxlength: max };
     const input = kind === 'textarea' ? el('textarea', attrs) : el('input', { ...attrs, type: kind === 'input' ? 'text' : kind });
     input.value = p[k] || '';
     if (k === 'name') input.required = true;
     inputs[k] = input;
-    return el('label', {}, label, input);
+    return el('label', {}, t(`e_${k}`), input);
   };
 
   // 写真
@@ -82,30 +82,30 @@ async function start() {
   const removed = [];
   const grid = el('div', { class: 'photo-grid' });
   const fileInput = el('input', { type: 'file', accept: 'image/*', multiple: true, class: 'hidden' });
-  const addBtn = el('button', { type: 'button' }, '写真を追加');
+  const addBtn = el('button', { type: 'button' });
   addBtn.addEventListener('click', () => fileInput.click());
   const photoMsg = el('div');
   function drawPhotos() {
     grid.replaceChildren(...photos.map((ph, i) => {
       ph.src ||= URL.createObjectURL(ph.blob);
       const { src } = ph;
-      const del = el('button', { type: 'button', class: 'del', 'aria-label': `写真${i + 1}を削除` }, '×');
+      const del = el('button', { type: 'button', class: 'del', 'aria-label': t('photoDel', { n: i + 1 }) }, '×');
       del.addEventListener('click', () => { if (ph.id) removed.push(ph.id); photos.splice(i, 1); drawPhotos(); });
-      const first = i > 0 ? el('button', { type: 'button', class: 'first' }, '先頭へ') : null;
+      const first = i > 0 ? el('button', { type: 'button', class: 'first' }, t('toFirst')) : null;
       first?.addEventListener('click', () => { photos.unshift(...photos.splice(i, 1)); drawPhotos(); });
-      return el('figure', {}, el('img', { src, alt: `写真${i + 1}` }), del, first);
+      return el('figure', {}, el('img', { src, alt: `${i + 1}` }), del, first);
     }));
     addBtn.disabled = photos.length >= MAX_PHOTOS;
-    addBtn.textContent = `写真を追加（${photos.length}/${MAX_PHOTOS}）`;
+    addBtn.textContent = t('addPhoto', { n: photos.length, max: MAX_PHOTOS });
   }
   fileInput.addEventListener('change', async () => {
     const files = [...fileInput.files].slice(0, MAX_PHOTOS - photos.length);
-    showMessage(photoMsg, '写真を準備しています…', 'ok');
+    showMessage(photoMsg, t('preparing'), 'ok');
     for (const f of files) {
       try { photos.push({ blob: await shrink(f) }); }
-      catch { showMessage(photoMsg, `「${f.name}」は読み込めませんでした。`); }
+      catch { showMessage(photoMsg, t('photoBad', { file: f.name })); }
     }
-    if (photoMsg.textContent.startsWith('写真を準備')) showMessage(photoMsg, '');
+    if (photoMsg.textContent === t('preparing')) showMessage(photoMsg, '');
     fileInput.value = '';
     drawPhotos();
   });
@@ -113,32 +113,32 @@ async function start() {
 
   const lost = el('input', { type: 'checkbox', name: 'lost' });
   lost.checked = !!p.lost;
-  const lostMessage = el('textarea', { name: 'lostMessage', maxlength: 500, placeholder: '例：12月10日 夕方に〇〇公園付近ではぐれました。' });
+  const lostMessage = el('textarea', { name: 'lostMessage', maxlength: 500, placeholder: t('lostPlaceholder') });
   lostMessage.value = p.lostMessage || '';
 
   const msg = el('div');
-  const save = el('button', { type: 'submit', class: 'primary' }, '保存する');
+  const save = el('button', { type: 'submit', class: 'primary' }, t('save'));
   const form = el('form', { class: 'card' },
-    el('h1', {}, '迷子札の内容を編集'),
-    param('new') ? el('p', { class: 'msg ok' }, '登録が完了しました。内容を入力して保存してください。') : null,
-    el('p', { class: 'small' }, `タグ番号：${tagId}　・　`, el('a', { href: `/t/${tagId}`, target: '_blank' }, '公開ページを見る')),
-    el('p', { class: 'notice' }, 'ここに入力した内容と写真は、QR コードを読み取った人に公開されます。'),
+    el('h1', {}, t('editH1')),
+    param('new') ? el('p', { class: 'msg ok' }, t('editNew')) : null,
+    el('p', { class: 'small' }, `${t('tagNo')}: ${tagId} · `, el('a', { href: `/t/${tagId}`, target: '_blank' }, t('viewPublic'))),
+    el('p', { class: 'notice' }, t('editNotice')),
     el('fieldset', { class: 'lost-box' },
-      el('legend', {}, '迷子モード'),
-      el('label', { class: 'check' }, lost, '迷子になっている（公開ページの一番上に大きく表示します）'),
-      el('label', {}, '迷子になった状況', lostMessage)),
-    el('h2', {}, `写真（最大${MAX_PHOTOS}枚・1枚目が一番上に表示されます）`),
+      el('legend', {}, t('lostMode')),
+      el('label', { class: 'check' }, lost, t('lostCheck')),
+      el('label', {}, t('lostWhat'), lostMessage)),
+    el('h2', {}, t('photosH', { max: MAX_PHOTOS })),
     grid, addBtn, fileInput, photoMsg,
-    el('h2', {}, 'プロフィール'),
+    el('h2', {}, t('profileH')),
     FIELDS.map(field),
-    el('h2', {}, '連絡先（入力したものだけ公開されます）'),
+    el('h2', {}, t('contactH')),
     CONTACT.map(field),
     save, msg);
 
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     save.disabled = true;
-    showMessage(msg, '保存しています…', 'ok');
+    showMessage(msg, t('saving'), 'ok');
     try {
       const ids = [];
       for (const ph of photos) {
@@ -159,11 +159,11 @@ async function start() {
       if (lostMessage.value.trim()) data.lostMessage = lostMessage.value.trim();
       await setDoc(doc(db, 'profiles', tagId), data);
       for (const id of removed.splice(0)) await deleteDoc(doc(db, 'photos', id)).catch(() => {});
-      showMessage(msg, '保存しました。', 'ok');
+      showMessage(msg, t('saved'), 'ok');
       drawPhotos();
     } catch (e) {
       console.error(e);
-      showMessage(msg, '保存できませんでした。入力内容と通信状況を確認してください。');
+      showMessage(msg, t('saveFailed'));
     }
     save.disabled = false;
   });
