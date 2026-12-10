@@ -21,7 +21,7 @@ export const LANG_IDX = IDX;
 
 const D = {
   // 共通
-  brand: ['迷子札', 'QR 이름표', 'QR Pet Tag'],
+  brand: ['Mung Cat', '멍켓', 'Mung Cat'],
   loading: ['読み込み中…', '불러오는 중…', 'Loading…'],
   noscript: ['この画面を表示するには JavaScript を有効にしてください。', '이 화면을 보려면 JavaScript를 켜 주세요.', 'Please enable JavaScript to view this page.'],
   loggedInAs: ['ログイン中：{who}（{how}）', '로그인 중: {who} ({how})', 'Signed in as {who} ({how})'],
@@ -35,7 +35,7 @@ const D = {
   backHome: ['トップへ戻る', '처음으로 돌아가기', 'Back to home'],
 
   // トップ
-  homeTitle: ['QR 迷子札', 'QR 이름표', 'QR Pet Tag'],
+  homeTitle: ['Mung Cat｜QR 迷子札', '멍켓｜QR 이름표', 'Mung Cat | QR Pet Tag'],
   homeH1: ['QR コードの迷子札', 'QR 코드 미아 방지 이름표', 'QR code pet ID tag'],
   homeLead: [
     '迷子札の QR コードを読み取ると、その子の写真とプロフィール、飼い主への連絡方法が表示されます。見つけてくださった方はログイン不要です。',
@@ -150,7 +150,7 @@ const D = {
   authUnknown: ['エラーが発生しました（{code}）', '오류가 발생했습니다 ({code})', 'Something went wrong ({code})'],
 
   // 公開ページ
-  petTitle: ['{name}｜迷子札', '{name}｜QR 이름표', '{name} | QR Pet Tag'],
+  petTitle: ['{name}｜Mung Cat', '{name}｜멍켓', '{name} | Mung Cat'],
   photoAlt: ['{name}の写真{n}', '{name} 사진 {n}', 'Photo {n} of {name}'],
   lostTitle: ['迷子になっています', '잃어버린 아이입니다', 'This pet is lost'],
   lostDefault: ['見つけてくださった方は、下のボタンから飼い主に連絡をお願いします。', '발견하신 분은 아래 버튼으로 보호자에게 연락 부탁드립니다.', 'If you found this pet, please contact the owner with the buttons below.'],
@@ -347,7 +347,7 @@ const D = {
   noTags: ['まだ登録した迷子札はありません。', '아직 등록한 이름표가 없습니다.', 'You have not registered any tags yet.'],
 
   // 管理画面
-  adminTitle: ['管理画面｜迷子札', '관리 화면｜QR 이름표', 'Admin | QR Pet Tag'],
+  adminTitle: ['管理画面｜Mung Cat', '관리 화면｜멍켓', 'Admin | Mung Cat'],
   adminLogin: ['管理者ログイン', '관리자 로그인', 'Admin login'],
   adminH1: ['管理画面', '관리 화면', 'Admin'],
   notAdmin: ['管理者ではありません', '관리자가 아닙니다', 'You are not an admin'],

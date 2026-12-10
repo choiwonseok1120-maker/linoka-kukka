@@ -1,6 +1,6 @@
 {
-  "name": "QR 迷子札",
-  "short_name": "迷子札",
+  "name": "멍켓 Mung Cat",
+  "short_name": "멍켓",
   "start_url": "/mypage",
   "scope": "/",
   "display": "standalone",
