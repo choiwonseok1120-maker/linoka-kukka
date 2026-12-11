@@ -378,7 +378,8 @@ function adminTabs() {
 
 // 使用量：開くたびに数を数えて usage/{日本の日付} に保存し、無料枠に対する「電池」で見せる。
 // 数えるのは件数だけ（count は 1000 件ごとに 1 回の読み取り）。個人情報は保存しない。
-const FREE = { mb: 1024, pets: 2500 };
+const FREE = { mb: 1024 };
+const MAX_PHOTOS = 5; // 아이 1마리당 사진 최대 5장
 const PHOTO_MB = 0.22; // 写真 1 枚の平均（長い辺 1280px・280KB 以下に縮小している）
 const DOC_MB = 0.004; // 写真以外の文書 1 件のおおよその大きさ
 const jstDay = (ms = Date.now()) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
@@ -467,6 +468,19 @@ function asyncCard(cls, title, draw) {
   return el('section', { class: `card usage ${cls}` }, el('h2', {}, title), box);
 }
 
+// 등록 아이 한도：사진을 5장 꽉 채운다고 보고 계산（퀴즈・회원 등 아이와 상관없는 몫은 빼고）
+function petBattery(st) {
+  const fixed = st.parts.slice(1).reduce((a, p) => a + p.mb, 0) - st.parts[2].mb; // 퀴즈 사진・퀴즈 문제・회원 등
+  const per = (photos) => photos * PHOTO_MB + 4 * DOC_MB; // 아이 1마리：사진 + 태그・코드・주인・프로필 문서
+  const room = FREE.mb - fixed;
+  const max5 = Math.floor(room / per(MAX_PHOTOS));
+  const avg = st.pets ? st.photos / st.pets : MAX_PHOTOS;
+  const maxAvg = Math.floor(room / per(Math.max(1, avg)));
+  return battery(t('usagePets'), st.pets, max5,
+    t('usagePetsHelp', { max: nf(max5), avg: avg.toFixed(1), maxAvg: nf(maxAvg), warn: nf(Math.round(max5 * 0.7)) }),
+    t('usagePetsShow', { n: nf(st.pets), max: nf(max5) }));
+}
+
 // 📊 현황：회원・태그・미아 숫자와 날마다 기록
 function dashboard() {
   return asyncCard('dash', `📊 ${t('usGlance')}`, (st) => {
@@ -504,7 +518,7 @@ function usage() {
         el('p', { class: 'small' }, t('usIntro')),
         storageBar(st.parts),
         el('p', { class: 'small batt-help' }, t('usageStoreHelp', { left: nf(photoLeft) })),
-        battery(t('usagePets'), st.pets, FREE.pets, t('usagePetsHelp'), t('usagePetsShow', { n: nf(st.pets), max: nf(FREE.pets) })),
+        petBattery(st),
         el('div', { class: 'batt-row' },
           el('div', { class: 'batt-top' }, el('b', {}, t('usageRW')), el('span', { class: 'small' }, t('usageRWShow'))),
           el('p', { class: 'small batt-help' }, t('usageRWHelp'), ' ', con('firestore/usage', t('usageConsole')))),
