@@ -276,11 +276,8 @@ await owner.getByRole('button', { name: 'ドッグラン・ノーリード', exa
 assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E3%83%89%E3%83%83%E3%82%B0%E3%83%A9%E3%83%B3/);
 await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).waitFor();
 await owner.locator('.pl-events h2').waitFor();
-// 누르면 구글 사진·리뷰 화면（이 테스트에는 구글 키가 없어서 '불러오지 못했어요' + 길찾기）
-await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).locator('button.pl-head').click();
-await owner.locator('.gs-sheet', { hasText: 'Google の情報を読みこめませんでした' }).waitFor({ timeout: 15000 });
-await owner.locator('.gs-x').click();
-assert.equal(await owner.locator('.gs-wrap').count(), 0);
+// 누르면 구글 지도（사진·리뷰）로
+assert.match(await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).locator('a.pl-head').getAttribute('href'), /^https:\/\/www\.google\.com\/maps\//);
 await owner.getByRole('button', { name: 'すべて', exact: true }).click();
 await owner.getByRole('button', { name: '業者として宣伝する' }).click();
 await owner.locator('.icon-pick label', { hasText: 'ペット葬儀' }).click();

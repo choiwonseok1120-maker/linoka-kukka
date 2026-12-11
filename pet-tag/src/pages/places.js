@@ -9,7 +9,7 @@ import { regionSelect, regionName, inRegion } from '../regions.js';
 import { placePicker, gmapUrl, round } from '../geo.js';
 import { KINDS, BIZ, placeIcon, icon as kindIcon, iconPicker } from '../placekinds.js';
 import { dogrun } from '../dogruns.js';
-import { decorate, openSheet } from '../gplace.js';
+import { decorate } from '../gplace.js';
 
 const box = document.querySelector('#places-app');
 const kindLabel = (p) => (p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`));
@@ -52,7 +52,7 @@ const events = el('section', { class: 'pl-list pl-events' });
 const hint = el('p', { class: 'small' });
 const top = el('div');
 
-// 운영팀이 정리한 도그런：당근마켓처럼 왼쪽 사진（구글） + 이름 + 넓이·요금·시간 + 별점. 누르면 구글 사진·리뷰 화면
+// 운영팀이 정리한 도그런：당근마켓처럼 왼쪽 사진（구글） + 이름 + 넓이·요금·시간. 누르면 구글 지도（사진·리뷰 전부）
 function richCard(d, r) {
   const p = d.data();
   const g = { ...p, name: r.jaName };
@@ -62,18 +62,14 @@ function richCard(d, r) {
   if (p.url) acts.append(el('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener' }, `🔗 ${t('plSite')}`));
   if (admin) acts.append(...manageButtons(d));
   const img = el('div', { class: 'dr-img' }, placeIcon(p));
-  const rate = el('span', { class: 'dr-rate' });
-  const facts = r.facts.join(' · ');
-  const tap = el('button', { type: 'button', class: 'dr-tap' }, img,
+  const tap = el('a', { class: 'dr-tap', href: q, target: '_blank', rel: 'noopener' }, img,
     el('div', { class: 'dr-body' },
       el('span', { class: 'pl-kind' }, `${kindLabel(p)} · ${regionName(p.region)}${km}`),
       el('b', { class: 'dr-name' }, r.name),
-      rate,
-      el('p', { class: 'dr-facts' }, facts),
+      el('p', { class: 'dr-facts' }, r.facts.join(' · ')),
       el('p', { class: 'dr-desc' }, r.desc),
       el('span', { class: 'dr-more' }, `📷 ${t('plGoogle')} ›`)));
-  tap.addEventListener('click', () => openSheet(g, { title: r.name, facts, route: q }));
-  decorate(g, img, rate);
+  decorate(g, img, [tap]);
   return el('article', { class: 'pl-card dr-card', 'data-id': d.id }, tap, acts);
 }
 
@@ -99,9 +95,8 @@ function card(d, { manage = false } = {}) {
   if (p.phone) acts.append(el('a', { class: 'btn', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, `📞 ${p.phone}`));
   if (manage || admin) acts.append(...manageButtons(d));
   const st = p.status !== 'live' ? el('span', { class: `pl-st ${p.status}` }, t(`plSt_${p.status}`)) : null;
-  const head = el('button', { type: 'button', class: 'pl-head' }, el('span', { class: `pl-ic k-${p.kind}` }, placeIcon(p)),
+  const head = el('a', { class: 'pl-head', href: q, target: '_blank', rel: 'noopener' }, el('span', { class: `pl-ic k-${p.kind}` }, placeIcon(p)),
       el('div', {}, el('span', { class: 'pl-kind' }, kindLabel(p)), el('b', {}, p.name), el('span', { class: 'dr-more' }, `📷 ${t('plGoogle')} ›`)), st);
-  head.addEventListener('click', () => openSheet(p, { title: p.name, route: q }));
   return el('article', { class: `pl-card${p.kind === 'biz' ? ' biz' : ''}`, 'data-id': d.id }, head, ...lines, acts);
 }
 
