@@ -446,6 +446,9 @@ function usage() {
       { label: t('usQuiz'), n: t('usN', { n: nf(quizN) }), mb: quizN * DOC_MB, color: '#b48ad6' },
       { label: t('usEtc'), n: t('usN', { n: nf(userN + members + places + sightings) }), mb: (userN + members + places + sightings) * DOC_MB, color: '#c9c2b3' },
     ];
+    // 회원 수는 「로그인 기록」을 오늘부터 세기 시작했으므로, 태그를 등록한 사람（서로 다른 계정）보다 적을 수 없다
+    const owners = pets ? await getDocs(collection(db, 'owners')).then((q) => new Set(q.docs.map((d) => d.data().uid)).size).catch(() => 0) : 0;
+    const members2 = Math.max(userN, owners);
     const mb = Math.round(parts.reduce((s, p) => s + p.mb, 0) * 100) / 100;
     await setDoc(doc(db, 'usage', today), { pets, members, photos, places, sightings, mb, users: userN, tags, at: serverTimestamp() }).catch(() => {});
     const hist = await getDocs(query(collection(db, 'usage'), orderBy(documentId(), 'desc'), limit(14)))
@@ -459,9 +462,9 @@ function usage() {
     box.replaceChildren(
       el('h3', { class: 'u-h' }, t('usGlance')),
       el('div', { class: 'u-tiles' },
-        tile('👤', t('usUsers'), t('usPeople', { n: nf(userN) }), t('usUsersSub', { d: nf(usersToday), w: nf(users7) })),
+        tile('👤', t('usUsers'), t('usPeople', { n: nf(members2) }), t('usUsersSub', { d: nf(usersToday), w: nf(users7) })),
         tile('🏷', t('usTags'), t('usPcs', { n: nf(tags) }), t('usTagsSub', { n: nf(Math.max(0, tags - pets)) })),
-        tile('✅', t('usRegs'), t('usPcs', { n: nf(pets) }), t('usRate', { p: rate })),
+        tile('✅', t('usRegs'), t('usPcs', { n: nf(pets) }), `${t('usRate', { p: rate })} · ${t('usOwners', { n: nf(owners) })}`),
         tile('🚨', t('usLost'), t('usPets', { n: nf(lost) }), t('usReunited', { n: nf(reunited) })),
         tile('📷', t('usPhotos'), t('usN', { n: nf(photos) })),
         tile('📍', t('usPlaces'), t('usN', { n: nf(places) }), t('usSightings', { n: nf(sightings) }))),
