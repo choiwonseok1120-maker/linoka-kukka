@@ -3,11 +3,11 @@ import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db, el, t, photoSrc } from './app.js';
 import { todaysQuiz, dayNo, ROUNDS, L } from './quizdb.js';
 import { playQuiz, scoreBoard, quizPoints, picture, shuffledIdx } from './quizplay.js';
-import { shareLink } from './share.js';
+import { shareLink, toast } from './share.js';
 import { lostProfiles } from './lostlist.js';
 import { regionName } from './regions.js';
 import { carousel } from './carousel.js';
-import { dogToy, spritePlayer } from './trdog.js';
+import { dogToy, spritePlayer, PETS } from './trdog.js';
 
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 const today = day();
@@ -34,14 +34,20 @@ export async function missionBox(user) {
     const done = m.lastCheck === today;
     const n = m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0;
     const next = m.lastCheck === yesterday ? m.streak + 1 : 1;
-    const run = track(n);
+    // 7일을 완주할 때마다 다음 친구（푸들 → 고양이 → 시바 → 다시 푸들）
+    const laps = m.laps || 0;
+    const run = track(n, PETS[laps % PETS.length]);
     const b = el('button', { type: 'button', class: 'primary', disabled: done ? '' : null }, done ? `✓ ${t('msDone')}` : t('msCheckBtn'));
     b.addEventListener('click', async () => {
       b.disabled = true;
       await run.hop(next);
-      save({ lastCheck: today, streak: next }, 10).catch(fail(b));
+      const lap = next % 7 === 0;
+      if (lap) toast(t('msNewPet', { pet: PETS[(laps + 1) % PETS.length].icon }));
+      save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10).catch(fail(b));
     });
-    return card('📅', t('msCheckT'), t('msCheckS', { n }), '+10P', done, el('div', {}, run.node, b));
+    const nextPet = PETS[(laps + 1) % PETS.length].icon;
+    const hint = el('p', { class: 'small tr-next' }, t('msPetHint', { k: n % 7 === 0 && n ? 7 : 7 - (n % 7), pet: nextPet }));
+    return card('📅', t('msCheckT'), t('msCheckS', { n }), '+10P', done, el('div', {}, run.node, hint, b));
   };
 
   // クイズ（1セット6問・1日5セットまで。毎日すべて新しい問題。セット数は画面に出さない）
@@ -152,16 +158,16 @@ export async function missionBox(user) {
 }
 
 // 出席のコース（7マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
-function track(n) {
+function track(n, pet = PETS[0]) {
   const pos = (k) => (k <= 0 ? 0 : ((k - 1) % 7) + 1);
   const at = pos(n);
   const stops = Array.from({ length: 7 }, (_, i) => el('i', { class: i + 1 <= at ? 'on' : '' }, i === 6 ? '🦴' : '🐾'));
   // 스티커처럼 강아지만（동그라미 없이）. 제자리에서 통통 뛰고, 출석하면 다음 칸까지 껑충껑충, 누르면 신나서 점프
-  const art = el('span', { class: 'tr-art' });
+  const art = el('span', { class: `tr-art pet-${pet.id}` });
   const body = el('span', { class: 'tr-body' }, art);
-  const sprite = spritePlayer(art);
+  const sprite = spritePlayer(art, pet.frames);
   const move = el('span', { class: 'tr-move' }, el('span', { class: 'tr-shadow' }), body);
-  const dog = el('span', { class: 'tr-dog sticker', role: 'img', 'aria-label': '🐶' }, move);
+  const dog = el('span', { class: 'tr-dog sticker', role: 'img', 'aria-label': pet.icon }, move);
   const puff = (n = 3) => {
     for (let i = 0; i < n; i++) {
       const d = el('i', { class: 'tr-dust' });

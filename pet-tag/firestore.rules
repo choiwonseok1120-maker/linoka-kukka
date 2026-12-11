@@ -100,10 +100,11 @@ service cloud.firestore {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'shareDay', 'careDay', 'care', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'shareDay', 'careDay', 'care', 'laps', 'updatedAt'])
         && request.resource.data.points is int && request.resource.data.points >= 0
         && request.resource.data.points <= (resource == null ? 0 : resource.data.points) + 30
         && request.resource.data.streak is int
+        && (!('laps' in request.resource.data) || (request.resource.data.laps is int && request.resource.data.laps >= 0 && request.resource.data.laps <= (resource == null ? 0 : resource.data.get('laps', 0)) + 1))
         && optStr(request.resource.data, 'lastCheck', 10)
         && optStr(request.resource.data, 'quizDay', 10)
         && optStr(request.resource.data, 'shareDay', 10)

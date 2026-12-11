@@ -612,7 +612,7 @@ body.no-scroll{overflow:hidden}
 .ms-card:has(.tr){overflow:hidden}
 /* 손그림 애니메이션 강아지（그림 16장） */
 .tr-dog.sticker{width:66px;height:68px;bottom:24px}
-.tr-art{position:absolute;inset:0;background:url(/img/dog-poodle.webp) 0 0/1600% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(80,50,20,.18))}
+.tr-art{position:absolute;inset:0;background:url(/img/pet-poodle.webp) 0 0/3200% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(80,50,20,.18))}
 .tr-dog.sticker .tr-body{animation:none}
 .tr-shadow{animation:none;left:12px;right:8px}
 .tr-dog.go .tr-body{animation:tr-leap .34s ease-in-out 3}
@@ -643,3 +643,6 @@ body.no-scroll{overflow:hidden}
 .celebrate.step .thanks-input{width:100%;min-height:120px;margin:8px 0 12px;text-align:left;font-size:15px;line-height:1.6}
 .celebrate.step .cel-card>button{width:100%;margin-top:6px}
 .reunited .thanks-msg{white-space:pre-line}
+.tr-art.pet-cat{background-image:url(/img/pet-cat.webp)}
+.tr-art.pet-shiba{background-image:url(/img/pet-shiba.webp)}
+.tr-next{margin:4px 0 0;text-align:center}
