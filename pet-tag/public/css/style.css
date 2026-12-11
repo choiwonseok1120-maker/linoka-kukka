@@ -649,3 +649,10 @@ body.no-scroll{overflow:hidden}
 /* 이전으로 */
 .celebrate.step .cel-card>button.step-back{position:absolute;top:12px;left:14px;width:auto;margin:0;padding:6px 8px;font-size:14px}
 .qz-back{display:block;margin:10px auto 0;font-size:15px}
+/* 입체 아이콘（img/ic/*.webp） */
+.ic3d{display:block;object-fit:contain;flex:none}
+.mode-list li>span{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#f7f3ea}
+.mode-list li>span .ic3d{width:44px;height:44px}
+.feat .ic3d{width:44px;height:44px;padding:6px;border-radius:14px;background:#f3f6ec}
+.feat:nth-child(even) .ic3d{background:#fff4ea}
+.ic3d.sm{display:inline-block;width:20px;height:20px;vertical-align:-4px}
