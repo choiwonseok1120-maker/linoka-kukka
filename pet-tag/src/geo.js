@@ -48,7 +48,9 @@ export async function baseMap(node, { center = [35.681, 139.767], zoom = 12, sti
   styleUrl ??= pickStyle();
   const map = new M.Map({
     container: node, style: await styleUrl, center: [center[1], center[0]], zoom,
-    interactive: !still, attributionControl: { compact: true }, cooperativeGestures: false,
+    // 한 손가락은 화면 스크롤、지도는 두 손가락으로（스크롤하다 지도가 끌려가지 않게）
+    interactive: !still, attributionControl: { compact: true }, cooperativeGestures: !still,
+    locale: { 'CooperativeGesturesHandler.MobileHelpText': t('mapTwoFinger'), 'CooperativeGesturesHandler.WindowsHelpText': t('mapCtrlWheel'), 'CooperativeGesturesHandler.MacHelpText': t('mapCmdWheel') },
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
   });
   map.touchZoomRotate?.disableRotation();

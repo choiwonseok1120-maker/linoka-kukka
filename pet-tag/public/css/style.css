@@ -852,3 +852,6 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .geo-pin.near .ep{left:0;top:0;width:32px;height:32px}
 .geo-pin.near .ep .ico{width:18px;height:18px}
 .geo-pin.near .gp-n{right:-14px;top:-10px;color:#2a6;border-color:#2a6}
+.near-map{height:340px}
+.geo-big{height:320px}
+.maplibregl-cooperative-gesture-screen{font-size:16px;font-weight:700;border-radius:18px}
