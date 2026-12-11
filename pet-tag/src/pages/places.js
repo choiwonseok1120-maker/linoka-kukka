@@ -80,22 +80,23 @@ function card(d, { manage = false } = {}) {
   if (r) return richCard(d, r);
   const p = d.data();
   const lines = [];
+  // 한 줄 요약：지역 · 거리（빈 줄 없이 이름 바로 아래）
+  const meta = [regionName(p.region), p.addr].filter(Boolean).join(' · ') + (me && typeof p.lat === 'number' ? ` · 🚶 ${t('plKm', { km: dist(me, p).toFixed(1) })}` : '');
   if (p.kind === 'event' && p.start) lines.push(el('p', { class: 'pl-date' }, `📅 ${p.start}${p.end && p.end !== p.start ? ` 〜 ${p.end}` : ''}`));
-  lines.push(el('p', { class: 'small' }, `📍 ${[regionName(p.region), p.addr].filter(Boolean).join(' · ')}`));
-  if (me && typeof p.lat === 'number') lines.push(el('p', { class: 'small' }, `🚶 ${t('plKm', { km: dist(me, p).toFixed(1) })}`));
   if (p.kind === 'biz' && p.regNo) lines.push(el('p', { class: 'pl-reg' }, `🔖 ${t('plRegShow')}: ${p.regNo}`, p.regOk ? el('span', { class: 'pl-reg-ok' }, `✓ ${t('plRegOk')}`) : null));
   if (txt(p.desc)) lines.push(el('p', { class: 'pl-desc' }, p.desc));
-  if (p.src === 'osm') lines.push(el('p', { class: 'gp-from' }, `${t('plFromOsm')} · © OpenStreetMap`));
   const acts = el('div', { class: 'row pl-acts' });
   // 길찾기：이름·주소로 찾아야 구글 지도에 장소 이름이 나온다（좌표만 주면 숫자만 보인다）
   const q = routeUrl(p);
-  acts.append(el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`));
+  acts.append(el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`),
+    el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `⭐ ${t('mapReviews')}`));
   if (p.url) acts.append(el('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener nofollow ugc' }, `🔗 ${t('plSite')}`));
   if (p.phone) acts.append(el('a', { class: 'btn', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, `📞 ${p.phone}`));
   if (manage || admin) acts.append(...manageButtons(d));
   const st = p.status !== 'live' ? el('span', { class: `pl-st ${p.status}` }, t(`plSt_${p.status}`)) : null;
   const head = el('a', { class: 'pl-head', href: q, target: '_blank', rel: 'noopener' }, el('span', { class: `pl-ic k-${p.kind}` }, placeIcon(p)),
-      el('div', {}, el('span', { class: 'pl-kind' }, kindLabel(p)), el('b', {}, p.name), el('span', { class: 'dr-more' }, `⭐ ${t('plGoogle')} ›`)), st);
+      el('div', {}, el('span', { class: 'pl-kind' }, kindLabel(p)), el('b', {}, p.name), meta ? el('span', { class: 'pl-meta' }, `📍 ${meta}`) : null), st);
+  if (p.src === 'osm') acts.append(el('span', { class: 'pl-src' }, '© OpenStreetMap'));
   return el('article', { class: `pl-card${p.kind === 'biz' ? ' biz' : ''}`, 'data-id': d.id }, head, ...lines, acts);
 }
 

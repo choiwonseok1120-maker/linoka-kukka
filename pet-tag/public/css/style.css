@@ -855,3 +855,24 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .near-map{height:340px}
 .geo-big{height:320px}
 .maplibregl-cooperative-gesture-screen{font-size:16px;font-weight:700;border-radius:18px}
+/* 장소 카드：빈 공간 줄이기 */
+.pl-card{gap:6px;padding:12px}
+.pl-card p{margin:0}
+.pl-meta{font-size:13px;color:#6b6152;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-acts{gap:6px;align-items:center;margin-top:2px}
+.pl-src{font-size:10.5px;color:#9a8f80;margin-left:auto}
+.pl-ic{width:52px;height:52px}
+.pl-ic img{width:46px;height:46px;object-fit:contain}
+/* 그림 아이콘（/img/pl） */
+.ico.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.gchip .ico.pic{width:38px;height:38px}
+.pl-ic .ico.pic{width:44px;height:44px}
+.pl-ic{background:#f7f3ea}
+.icon-pick .ico.pic{width:34px;height:34px}
+.dr-img .ico.pic{width:64px;height:64px}
+.geo-pin .ep{background:#fff!important;border:3px solid var(--c);box-sizing:border-box}
+.geo-pin .ep .ico.pic{width:26px;height:26px}
+.geo-pin.near .ep{width:38px;height:38px}
+.geo-pin.near .ep .ico.pic{width:28px;height:28px}
+.geo-pin.near .gp-wrap{width:40px;height:50px}
+.near-peek-h .pl-ic .ico.pic{width:34px;height:34px}

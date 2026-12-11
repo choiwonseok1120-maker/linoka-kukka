@@ -21,11 +21,19 @@ const P = {
 export const KINDS = ['event', 'cafe', 'walk', 'offleash', 'park', 'biz'];
 export const BIZ = ['funeral', 'grooming', 'hotel', 'vet', 'shop', 'training', 'cafe', 'other'];
 
+// 그림 아이콘（/img/pl/*.webp、ChatGPT 로 그린 16개）. 그림이 없는 이름은 선 아이콘
+const PIC = new Set(['all', 'event', 'cafe', 'walk', 'offleash', 'park', 'biz', 'funeral', 'grooming', 'hotel', 'vet', 'shop', 'training', 'moon', 'home', 'other']);
 export function icon(key) {
   const s = document.createElement('span');
   s.className = 'ico';
   s.setAttribute('aria-hidden', 'true');
-  s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[key] || P.other}</svg>`;
+  const k = key === 'paw' ? 'other' : key;
+  if (PIC.has(k) || !P[k]) {
+    s.classList.add('pic');
+    s.innerHTML = `<img src="/img/pl/${PIC.has(k) ? k : 'other'}.webp" alt="" loading="lazy" decoding="async">`;
+    return s;
+  }
+  s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
   return s;
 }
 export const placeKey = (p) => (p.kind === 'biz' ? (BIZ.includes(p.biz) ? p.biz : 'other') : KINDS.includes(p.kind) ? p.kind : 'event');
