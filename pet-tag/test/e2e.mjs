@@ -489,12 +489,23 @@ await home2.getByText('ご近所のスマホが、いっせいに').waitFor();
 step('プッシュ通知：鍵が設定されると、マイページにボタン・トップに説明');
 
 // 6c. 再会：迷子モードをオフ → お祝い → 公開ページとトップに「再会できた」
+await owner.locator('.found-btn').scrollIntoViewIfNeeded();
+if (SHOTS) await owner.locator('.lost-switch.on').screenshot({ path: `${SHOTS}/6c-found-btn.png` });
 await owner.getByRole('button', { name: '見つかったのでオフにする' }).click();
 await owner.getByText('おかえり、モカ！').waitFor();
 await owner.getByText('東京都のみなさんにも「再会できました！ありがとう」が届きます。').waitFor();
 await owner.getByRole('button', { name: 'よかった！' }).click();
+// 続けて自動で ①お礼のことば（公開ページに出る）→ ②あいさつ文の共有
+await owner.getByRole('heading', { name: '助けてくれた方へ、お礼のことば' }).waitFor();
+await owner.locator('.celebrate.step .thanks-input').fill('上野公園で見かけて知らせてくださった方、本当にありがとうございました。');
+await owner.getByRole('button', { name: '💌 お礼を届ける' }).click();
+await owner.getByRole('heading', { name: 'あいさつ文を送る' }).waitFor();
+assert.match(await owner.locator('.celebrate.step .thanks-input').inputValue(), /モカが無事におうちに帰ってきました/);
+await owner.locator('.celebrate.step').getByRole('button', { name: '閉じる' }).click();
+await owner.locator('.celebrate').waitFor({ state: 'detached' });
 await finder.goto(`${BASE}/t/${TAG}`);
 await finder.getByText('🎉 モカはおうちに帰りました！').waitFor();
+await finder.getByText('上野公園で見かけて知らせてくださった方、本当にありがとうございました。').waitFor();
 assert.equal(await finder.getByText('迷子になっています').count(), 0);
 await home2.reload();
 await home2.locator('#reunited-list .lost-card', { hasText: 'モカ' }).waitFor();

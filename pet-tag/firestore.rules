@@ -52,7 +52,7 @@ service cloud.firestore {
           'name', 'species', 'breed', 'sex', 'birthday', 'area', 'ownerName',
           'likes', 'personality', 'medical', 'vet', 'microchip',
           'phone', 'line', 'email', 'letter',
-          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'lostLat', 'lostLng', 'lostDate', 'reunited', 'foundAt', 'photos', 'updatedAt'])
+          'lost', 'lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'lostLat', 'lostLng', 'lostDate', 'reunited', 'foundAt', 'thanksMsg', 'photos', 'updatedAt'])
         && str(d.name, 40)
         && optStr(d, 'species', 20)
         && optStr(d, 'breed', 60)
@@ -70,6 +70,7 @@ service cloud.firestore {
         && optStr(d, 'email', 120)
         && optStr(d, 'letter', 2000)
         && optStr(d, 'lostMessage', 500)
+        && optStr(d, 'thanksMsg', 500)
         && (!('lost' in d) || d.lost is bool)
         && (!('lostPublic' in d) || d.lostPublic is bool)
         && optStr(d, 'lostRegion', 10)

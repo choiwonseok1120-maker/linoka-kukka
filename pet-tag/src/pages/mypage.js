@@ -4,7 +4,7 @@ import {
 } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t, txt, param } from '../app.js';
 import { lostSince, todayStr } from '../core.js';
-import { shareButton } from '../share.js';
+import { shareButton, shareLink } from '../share.js';
 import { openPoster } from '../poster.js';
 import { placePicker, hasGeo } from '../geo.js';
 import { regionSelect, regionName, regionMulti, inRegion } from '../regions.js';
@@ -76,8 +76,8 @@ let myRegion2 = '';
 const myRegions = () => [...new Set([myRegion, myRegion2].filter(Boolean))];
 
 
-// 再会のお祝い：みんなにお礼が届いたことを伝える
-function celebrate(d) {
+// 再会のお祝い → ①助けてくれた方へのお礼（公開ページに出る）→ ②あいさつ文を共有、の順に自動で開く
+function celebrate(d, tagId) {
   const close = el('button', { type: 'button', class: 'primary' }, t('reuniteClose'));
   const pop = el('div', { class: 'celebrate' },
     el('div', { class: 'cel-card' },
@@ -89,8 +89,55 @@ function celebrate(d) {
   for (let i = 0; i < 40; i++) {
     pop.append(el('i', { class: 'confetti', style: `left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.5}s;background:hsl(${Math.random() * 360},80%,60%)` }));
   }
-  close.addEventListener('click', () => pop.remove());
+  close.addEventListener('click', () => { pop.remove(); thanksPop(d, tagId); });
   document.body.append(pop);
+}
+
+function stepPop(...kids) {
+  const pop = el('div', { class: 'celebrate step' }, el('div', { class: 'cel-card' }, ...kids));
+  document.body.append(pop);
+  return pop;
+}
+
+// ① 助けてくれた方へのお礼：保存すると公開ページの「おうちに帰りました」の下に出る
+function thanksPop(d, tagId) {
+  const msg = el('textarea', { maxlength: 500, rows: 6, class: 'thanks-input' });
+  msg.value = txt(d.thanksMsg) || t('reunitedThanks');
+  const save = el('button', { type: 'button', class: 'primary' }, `💌 ${t('thanksSave')}`);
+  const skip = el('button', { type: 'button', class: 'link' }, t('thanksSkip'));
+  const note = el('div');
+  const pop = stepPop(
+    el('div', { class: 'cel-emoji' }, '💌'),
+    el('h2', {}, t('thanksH')),
+    el('p', { class: 'small' }, t('thanksHelp')),
+    msg, note, save, skip);
+  const next = () => { pop.remove(); greetPop(d, tagId); };
+  skip.addEventListener('click', next);
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    try {
+      const v = msg.value.trim();
+      await updateDoc(doc(db, 'profiles', tagId), { thanksMsg: v, updatedAt: serverTimestamp() });
+      d.thanksMsg = v;
+      next();
+    } catch (e) { console.error(e); showMessage(note, `${t('saveFailed')} (${e?.code || e})`); save.disabled = false; }
+  });
+}
+
+// ② あいさつ文：LINE・カカオトークなどで、広めてくれた人たちにそのまま送れる
+function greetPop(d, tagId) {
+  const url = `${location.origin}/t/${tagId}`;
+  const text = el('textarea', { maxlength: 500, rows: 5, class: 'thanks-input' });
+  text.value = t('greetText', { name: d.name });
+  const send = el('button', { type: 'button', class: 'primary' }, `📤 ${t('greetSend')}`);
+  const done = el('button', { type: 'button', class: 'link' }, t('close'));
+  const pop = stepPop(
+    el('div', { class: 'cel-emoji' }, '🐾'),
+    el('h2', {}, t('greetH')),
+    el('p', { class: 'small' }, t('greetHelp')),
+    text, send, done);
+  send.addEventListener('click', () => shareLink({ url, title: t('greetH'), text: text.value.trim() }));
+  done.addEventListener('click', () => pop.remove());
 }
 
 // 住んでいる地域：同じ地域で迷子になった子がここに出る
@@ -145,13 +192,15 @@ function lostSwitch(tagId, d) {
   const ref = doc(db, 'profiles', tagId);
   const draw = () => {
     if (d.lost) {
-      const off = el('button', { type: 'button' }, t('lostOff'));
+      const off = el('button', { type: 'button', class: 'found-btn' },
+        el('span', { class: 'fb-icon', 'aria-hidden': 'true' }, '🏡'),
+        el('span', { class: 'fb-text' }, el('b', {}, t('lostOff')), el('small', {}, t('lostOffSub'))));
       off.addEventListener('click', async () => {
         off.disabled = true;
         try {
           await updateDoc(ref, { lost: false, reunited: !!d.lostPublic, foundAt: serverTimestamp(), updatedAt: serverTimestamp() });
           d.lost = false; d.reunited = !!d.lostPublic; draw();
-          celebrate(d);
+          celebrate(d, tagId);
         }
         catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); off.disabled = false; }
       });
