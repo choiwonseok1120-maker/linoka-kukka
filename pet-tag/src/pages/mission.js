@@ -45,7 +45,7 @@ async function start() {
     return card('📅', t('msCheckT'), t('msCheckS', { n }), '+10P', done, el('div', {}, run.node, b));
   };
 
-  // クイズ（1セット6問・1日5セットまで。毎日3問ずつ入れかわる。セット数は画面に出さない）
+  // クイズ（1セット6問・1日5セットまで。毎日すべて新しい問題。セット数は画面に出さない）
   const roundsDone = () => (m.quizDay === today ? m.quizRound || 1 : 0);
   let questions = await todaysQuiz(db, dayNo(), roundsDone() % ROUNDS).catch(() => []);
   let lastQs = roundsDone() ? await todaysQuiz(db, dayNo(), roundsDone() - 1).catch(() => []) : [];

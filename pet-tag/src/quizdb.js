@@ -1,5 +1,5 @@
 // 今日のクイズ（データベースの quiz/q0001… から1日6問）
-// 1日に3問ずつ入れかわる（きのうの後半3問 + 新しい3問）。順番は初期データで「むずかしい問題」が毎日1〜2問入るように並べてある
+// 毎日30問（6問×5セット）がすべて新しくなる。順番は初期データで「むずかしい問題」が毎日1〜2問入るように並べてある
 import { doc, getDoc } from 'firebase/firestore';
 import { lang, photoSrc } from './core.js';
 
@@ -16,8 +16,8 @@ export async function todaysQuiz(db, day = dayNo(), round = 0) {
   const conf = (await getDoc(doc(db, 'config', 'quiz')).catch(() => null))?.data();
   const count = conf?.count || 0;
   if (!count) return [];
-  const step = Math.max(PER_DAY, Math.floor(count / (ROUNDS * 3)) * 3);
-  const start = (day * 3 + round * step) % count;
+  // 하루에 6문제×5세트＝30문제를 새로 쓴다. 어제 나온 문제는 오늘 다시 나오지 않는다（600문제면 20일에 한 바퀴）
+  const start = (day * PER_DAY * ROUNDS + round * PER_DAY) % count;
   const n = Math.min(count, PER_DAY + 6);
   const ids = Array.from({ length: n }, (_, i) => qid(((start + i) % count) + 1));
   const snaps = await Promise.all(ids.map((id) => getDoc(doc(db, 'quiz', id)).catch(() => null)));

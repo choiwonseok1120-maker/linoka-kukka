@@ -188,7 +188,7 @@ const D = {
   qzShare: ['結果をシェア', '결과 공유하기', 'Share my score'],
   qzShareText: ['멍켓 今日のペットクイズ {s}/{n} {marks} あなたも挑戦してみて！', '멍켓 오늘의 반려동물 퀴즈 {s}/{n} {marks} 너도 도전해 봐!', 'Mung Cat pet quiz today: {s}/{n} {marks} Can you beat me?'],
   qaH: ['クイズの問題', '퀴즈 문제 관리', 'Quiz questions'],
-  qaHelp: ['毎日6問（3問ずつ入れかわる）を順番に出します。番号を押すと直せます。止めたい問題は「出す」を外してください。', '매일 6문제(3문제씩 교체)를 번호 순서대로 내요. 번호를 누르면 고칠 수 있어요. 빼고 싶은 문제는 「출제」를 끄세요.', '6 a day (3 change daily), in number order. Tap one to edit; untick “Use” to skip it.'],
+  qaHelp: ['毎日30問（6問×5セット）を番号の順に出し、きのうの問題は出ません。番号を押すと直せます。止めたい問題は「出す」を外してください。', '매일 30문제(6문제×5세트)를 번호 순서대로 내고, 어제 문제는 다시 나오지 않아요. 번호를 누르면 고칠 수 있어요. 빼고 싶은 문제는 「출제」를 끄세요.', '30 new questions a day (5 sets of 6), in number order — never yesterday’s. Tap one to edit; untick “Use” to skip it.'],
   qaCount: ['全部で {n}問', '모두 {n}문제', '{n} questions'],
   qaGo: ['移動', '이동', 'Go'],
   qaAdd: ['問題を追加', '문제 추가', 'Add question'],

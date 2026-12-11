@@ -236,7 +236,9 @@ assert.equal(await owner.locator('.tr-road i.on').count(), 1);
 const allQ = orderQuestions(loadQuestions());
 const now = new Date();
 const dayN = Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5);
-const setOf = (round) => Array.from({ length: 6 }, (_, k) => allQ[(dayN * 3 + round * 120 + k) % allQ.length]);
+const setOf = (round, d = dayN) => Array.from({ length: 6 }, (_, k) => allQ[(d * 30 + round * 6 + k) % allQ.length]);
+// 毎日すべて新しい問題：きのうの30問と今日の30問は1問も重ならない
+{ const ids = (d) => new Set([0, 1, 2, 3, 4].flatMap((r) => setOf(r, d).map((q) => q.q.ja))); const y = ids(dayN - 1); assert.equal([...ids(dayN)].filter((x) => y.has(x)).length, 0); }
 async function solve(qs, shotName, fromCard = true) {
   // 1問目はミッションのカードに出ている：答えを押すと全画面で答え合わせ
   const q0 = qs[0];
