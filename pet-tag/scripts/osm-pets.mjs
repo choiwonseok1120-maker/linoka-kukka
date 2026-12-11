@@ -9,17 +9,18 @@ import { JP } from '../src/regiondata.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'data', 'osm-pets-v2.json');
-const API = 'https://overpass-api.de/api/interpreter';
+const APIS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function query(iso) {
   const q = `[out:json][timeout:180];area["ISO3166-2"="${iso}"]->.a;(nwr["amenity"="veterinary"](area.a);nwr["shop"="pet"](area.a);nwr["leisure"="dog_park"](area.a););out center tags;`;
-  for (let i = 0; i < 5; i += 1) {
+  for (let i = 0; i < 6; i += 1) {
     try {
+      const API = APIS[i % APIS.length];
       const r = await fetch(API, { method: 'POST', body: new URLSearchParams({ data: q }), headers: { 'User-Agent': 'mung-cat-map-data/1.0' } });
       if (r.ok) return (await r.json()).elements || [];
-      console.log(`${iso}: HTTP ${r.status}, retry`);
-    } catch (e) { console.log(`${iso}: ${e.message}, retry`); }
+      console.log(`${iso}: ${new URL(API).host} HTTP ${r.status}, retry`);
+    } catch (e) { console.log(`${iso}: ${e.message} ${e.cause?.code || e.cause?.message || ''}, retry`); }
     await sleep(15000 * (i + 1));
   }
   throw new Error(`${iso}: failed`);
@@ -33,7 +34,7 @@ const near = (la, ln) => known.some((p) => Math.hypot((p.lng - ln) * Math.cos(la
 const seen = new Set();
 const rows = [];
 const count = {};
-for (const code of JP.map(([c]) => `JP-${c}`)) {
+for (const code of JP.map(([c]) => c)) {
   for (const iso of [code]) {
     const els = await query(iso);
     for (const e of els) {
