@@ -9,6 +9,7 @@ import { regionSelect, regionName, inRegion } from '../regions.js';
 import { placePicker, gmapUrl, round } from '../geo.js';
 import { KINDS, BIZ, placeIcon, icon as kindIcon, iconPicker } from '../placekinds.js';
 import { dogrun } from '../dogruns.js';
+import { decorate, openSheet } from '../gplace.js';
 
 const box = document.querySelector('#places-app');
 const kindLabel = (p) => (p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`));
@@ -44,31 +45,41 @@ async function load() {
 }
 
 // ---------- 地図とリスト ----------
-const chips = el('div', { class: 'chips' });
 const region = regionSelect('', { emptyLabel: t('mapAll'), wide: true });
 const near = el('button', { type: 'button', class: 'chip' }, `🎯 ${t('plNear')}`);
 const list = el('div', { class: 'pl-list' });
+const events = el('section', { class: 'pl-list pl-events' });
 const hint = el('p', { class: 'small' });
 const top = el('div');
 
-// 운영팀이 정리한 도그런：당근마켓처럼 왼쪽 그림 + 이름 + 넓이·요금·시간
+// 운영팀이 정리한 도그런：당근마켓처럼 왼쪽 사진（구글） + 이름 + 넓이·요금·시간 + 별점. 누르면 구글 사진·리뷰 화면
 function richCard(d, r) {
   const p = d.data();
-  const q = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.jaName} ${p.addr || ''}`.trim())}`;
+  const g = { ...p, name: r.jaName };
+  const q = routeUrl(g);
   const km = me && typeof p.lat === 'number' ? ` · ${t('plKm', { km: dist(me, p).toFixed(1) })}` : '';
   const acts = el('div', { class: 'row pl-acts' }, el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`));
   if (p.url) acts.append(el('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener' }, `🔗 ${t('plSite')}`));
   if (admin) acts.append(...manageButtons(d));
-  return el('article', { class: 'pl-card dr-card', 'data-id': d.id },
-    el('a', { href: q, target: '_blank', rel: 'noopener' }, el('img', { class: 'dr-img', src: r.img, alt: '', loading: 'lazy', width: 120, height: 120 })),
-    el('a', { class: 'dr-body', href: q, target: '_blank', rel: 'noopener' },
+  const img = el('div', { class: 'dr-img' }, placeIcon(p));
+  const rate = el('span', { class: 'dr-rate' });
+  const facts = r.facts.join(' · ');
+  const tap = el('button', { type: 'button', class: 'dr-tap' }, img,
+    el('div', { class: 'dr-body' },
       el('span', { class: 'pl-kind' }, `${kindLabel(p)} · ${regionName(p.region)}${km}`),
       el('b', { class: 'dr-name' }, r.name),
-      el('p', { class: 'dr-facts' }, r.facts.join(' · ')),
+      rate,
+      el('p', { class: 'dr-facts' }, facts),
       el('p', { class: 'dr-desc' }, r.desc),
-      el('span', { class: 'dr-more' }, `📷 ${t('plGoogle')} ›`)),
-    acts);
+      el('span', { class: 'dr-more' }, `📷 ${t('plGoogle')} ›`)));
+  tap.addEventListener('click', () => openSheet(g, { title: r.name, facts, route: q }));
+  decorate(g, img, rate);
+  return el('article', { class: 'pl-card dr-card', 'data-id': d.id }, tap, acts);
 }
+
+const routeUrl = (p) => (p.addr || typeof p.lat !== 'number'
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, p.addr || regionName(p.region)].filter(Boolean).join(' '))}`
+  : gmapUrl(p.lat, p.lng));
 
 function card(d, { manage = false } = {}) {
   const r = !manage && dogrun(d.id);
@@ -82,16 +93,16 @@ function card(d, { manage = false } = {}) {
   if (txt(p.desc)) lines.push(el('p', { class: 'pl-desc' }, p.desc));
   const acts = el('div', { class: 'row pl-acts' });
   // 길찾기：이름·주소로 찾아야 구글 지도에 장소 이름이 나온다（좌표만 주면 숫자만 보인다）
-  const q = p.addr || typeof p.lat !== 'number' ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, p.addr || regionName(p.region)].filter(Boolean).join(' '))}` : gmapUrl(p.lat, p.lng);
+  const q = routeUrl(p);
   acts.append(el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`));
   if (p.url) acts.append(el('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener nofollow ugc' }, `🔗 ${t('plSite')}`));
   if (p.phone) acts.append(el('a', { class: 'btn', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, `📞 ${p.phone}`));
   if (manage || admin) acts.append(...manageButtons(d));
   const st = p.status !== 'live' ? el('span', { class: `pl-st ${p.status}` }, t(`plSt_${p.status}`)) : null;
-  return el('article', { class: `pl-card${p.kind === 'biz' ? ' biz' : ''}`, 'data-id': d.id },
-    el('div', { class: 'pl-head' }, el('span', { class: `pl-ic k-${p.kind}` }, placeIcon(p)),
-      el('div', {}, el('span', { class: 'pl-kind' }, kindLabel(p)), el('b', {}, p.name)), st),
-    ...lines, acts);
+  const head = el('button', { type: 'button', class: 'pl-head' }, el('span', { class: `pl-ic k-${p.kind}` }, placeIcon(p)),
+      el('div', {}, el('span', { class: 'pl-kind' }, kindLabel(p)), el('b', {}, p.name), el('span', { class: 'dr-more' }, `📷 ${t('plGoogle')} ›`)), st);
+  head.addEventListener('click', () => openSheet(p, { title: p.name, route: q }));
+  return el('article', { class: `pl-card${p.kind === 'biz' ? ' biz' : ''}`, 'data-id': d.id }, head, ...lines, acts);
 }
 
 function manageButtons(d) {
@@ -136,9 +147,25 @@ async function setStatus(d, status) {
 }
 
 function draw() {
-  for (const c of chips.children) c.setAttribute('aria-pressed', String((c.dataset.k ?? null) === kind));
   near.setAttribute('aria-pressed', String(!!me));
-  let rows = all.filter((d) => { const p = d.data(); return (!kind || p.kind === kind) && inRegion(p.region, region.value); });
+  // 위 지도의 분류 한 줄（mc-kind）로 목록도 같이 거른다. 이벤트는 아래 따로
+  const match = (p) => {
+    const b = p.kind === 'biz' ? p.biz : null;
+    switch (kind) {
+      case '': case 'all': return true;
+      case 'hospital': case 'night': return b === 'vet';
+      case 'grooming': return b === 'grooming';
+      case 'hotel': return b === 'hotel';
+      case 'cafe': return p.kind === 'cafe' || b === 'cafe';
+      case 'park': return p.kind === 'park' || p.kind === 'offleash';
+      case 'walk': return p.kind === 'walk';
+      default: return false;
+    }
+  };
+  const inR = (d) => inRegion(d.data().region, region.value);
+  const evs = all.filter((d) => d.data().kind === 'event' && inR(d)).sort((a, b) => (a.data().start || '').localeCompare(b.data().start || ''));
+  events.replaceChildren(el('h2', {}, t('plEventsH')), ...(evs.length ? evs.map((d) => card(d)) : [el('p', { class: 'pl-empty' }, t('plEventsNone'))]));
+  let rows = all.filter((d) => { const p = d.data(); return p.kind !== 'event' && match(p) && inR(d); });
   const at = (d) => d.data();
   rows.sort((a, b) => {
     if (me) {
@@ -149,7 +176,7 @@ function draw() {
     if (at(a).kind === 'event' && at(b).kind === 'event') return (at(a).start || '').localeCompare(at(b).start || '');
     return (at(b).createdAt?.toMillis?.() || 0) - (at(a).createdAt?.toMillis?.() || 0);
   });
-  hint.textContent = kind === 'offleash' ? t('plOffleashNote') : kind === 'biz' ? t('plBizNote') : '';
+  hint.textContent = kind === 'park' ? t('plOffleashNote') : '';
   list.replaceChildren(...(rows.length ? rows.map((d) => card(d)) : [el('p', { class: 'pl-empty' }, region.value || kind ? t('plNoneHere') : t('plNone'))]));
 }
 
@@ -159,7 +186,7 @@ async function openForm(isBiz, edit = null) {
   if (!u) return;
   if (!user) { user = u; await refresh(); }
   const p = edit ? edit.data() : {};
-  const kindSel = iconPicker('kind', KINDS.filter((k) => k !== 'biz'), (k) => t(`pl_${k}`), p.kind && p.kind !== 'biz' ? p.kind : (kind && kind !== 'biz' ? kind : 'offleash'));
+  const kindSel = iconPicker('kind', KINDS.filter((k) => k !== 'biz'), (k) => t(`pl_${k}`), p.kind && p.kind !== 'biz' ? p.kind : (KINDS.includes(kind) && kind !== 'biz' ? kind : kind === 'park' ? 'park' : 'offleash'));
   const bizSel = iconPicker('biz', BIZ, (k) => t(`biz_${k}`), p.biz || 'funeral');
   const name = el('input', { name: 'name', maxlength: 60, required: true, value: p.name || '' });
   const reg = regionSelect(p.region || region.value || '', { emptyLabel: t('regionPick') });
@@ -260,12 +287,6 @@ async function refresh() {
   mineBox.replaceChildren(...(mine.length ? [el('h2', {}, t('plMineH')), ...mine.map((d) => card(d, { manage: true }))] : []));
 }
 
-chips.className = 'chip-grid';
-chips.append(...['', ...KINDS].map((k) => {
-  const c = el('button', { type: 'button', class: `gchip k-${k || 'all'}`, 'data-k': k }, kindIcon(k || 'all'), el('span', {}, k ? t(`pl_${k}`) : t('plAll')));
-  c.addEventListener('click', () => { kind = k; draw(); });
-  return c;
-}));
 near.addEventListener('click', () => {
   if (me) { me = null; return draw(); }
   navigator.geolocation?.getCurrentPosition((g) => { me = { lat: g.coords.latitude, lng: g.coords.longitude }; draw(); },
@@ -273,13 +294,12 @@ near.addEventListener('click', () => {
 });
 region.addEventListener('change', draw);
 // 주변 장소 화면（지도와 합쳐진 화면）에서는 위쪽 지도의 지역을 그대로 쓴다
-const merged = !!document.querySelector('#map-app');
-if (merged) {
-  region.hidden = true;
-  document.addEventListener('mc-region', (e) => { region.value = e.detail; draw(); });
-}
+// 분류도 위 지도의 한 줄을 그대로 쓴다（이 목록에는 따로 분류 버튼이 없다）
+region.hidden = true;
+document.addEventListener('mc-region', (e) => { region.value = e.detail; draw(); });
+document.addEventListener('mc-kind', (e) => { kind = e.detail; draw(); });
 top.replaceChildren(actions());
-box.replaceChildren(top, msg, pendBox, chips, el('div', { class: 'row pl-filter' }, region, near), hint, list, mineBox);
+box.replaceChildren(top, msg, pendBox, el('div', { class: 'row pl-filter' }, region, near), hint, list, events, mineBox);
 await refresh();
 // /map のピンから来たら、その場所のカードへ
 const want = decodeURIComponent(location.hash.slice(1));

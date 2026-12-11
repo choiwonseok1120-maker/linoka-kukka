@@ -5,7 +5,7 @@ import { app, el, t, lang } from './core.js';
 
 // Google Maps JavaScript API を1回だけ読みこむ（鍵がなければ null）
 let gm;
-function google() {
+export function google() {
   const read = getDoc(doc(getFirestore(app), 'config', 'maps')).then((s) => s.data()?.key || '').catch((e) => { console.warn('maps key', e); return ''; });
   gm ??= Promise.race([read, new Promise((ok) => { setTimeout(() => { console.warn('maps key timeout'); ok(''); }, 3000); })]).then((key) => {
     if (!key) return null;

@@ -249,8 +249,6 @@ await owner.locator('#map-app .region-btn').click();
 await owner.locator('dialog.region-sheet .rs-close').click();
 assert.equal(await owner.locator('#map-app .region-btn').getAttribute('data-value'), 'KR-11');
 await chooseRegion(owner, '#map-app .region-btn', '');
-await owner.getByRole('button', { name: 'おでかけの場所', exact: true }).click();
-await owner.locator('.geo-big.leaflet-container').waitFor();
 await shot(owner, '1d-map');
 // 함께 가요：場所を教える（すぐ公開）・業者は確認待ち（ほかの人には見えない）
 await owner.goto(`${BASE}/places`);
@@ -271,15 +269,19 @@ await owner.locator('.pl-form > .check input').check();
 await owner.getByRole('button', { name: '登録する' }).click();
 await owner.getByText('✅ 登録しました').waitFor();
 await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).waitFor();
-// /places 는 이제 지도와 같은 화면（지도 아래에 목록）
-await owner.goto(`${BASE}/map`);
-await owner.getByRole('button', { name: 'おでかけの場所', exact: true }).click();
-await owner.locator('.geo-big .geo-pin .ep').first().waitFor();
-await owner.waitForTimeout(1200); // 地図が寄っていく動きが終わってから押す
-await owner.locator('.geo-big .geo-pin').first().evaluate((e) => e.click());
-await owner.locator('.geo-pop', { hasText: '駒沢公園ドッグラン' }).getByRole('link', { name: /くわしく/ }).click();
-await owner.waitForURL(/\/places#/);
-await owner.locator('.pl-card.flash', { hasText: '駒沢公園ドッグラン' }).waitFor();
+// 분류는 위 한 줄뿐：고르면 지도와 아래 목록이 같이 바뀐다
+await owner.getByRole('button', { name: '動物病院', exact: true }).click();
+assert.equal(await owner.locator('.pl-list:not(.pl-events) .pl-card').count(), 0);
+await owner.getByRole('button', { name: 'ドッグラン・ノーリード', exact: true }).click();
+assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E3%83%89%E3%83%83%E3%82%B0%E3%83%A9%E3%83%B3/);
+await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).waitFor();
+await owner.locator('.pl-events h2').waitFor();
+// 누르면 구글 사진·리뷰 화면（이 테스트에는 구글 키가 없어서 '불러오지 못했어요' + 길찾기）
+await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).locator('button.pl-head').click();
+await owner.locator('.gs-sheet', { hasText: 'Google の情報を読みこめませんでした' }).waitFor({ timeout: 15000 });
+await owner.locator('.gs-x').click();
+assert.equal(await owner.locator('.gs-wrap').count(), 0);
+await owner.getByRole('button', { name: 'すべて', exact: true }).click();
 await owner.getByRole('button', { name: '業者として宣伝する' }).click();
 await owner.locator('.icon-pick label', { hasText: 'ペット葬儀' }).click();
 await owner.fill('input[name=name]', 'にじの橋ペット葬儀');
@@ -290,8 +292,8 @@ await owner.locator('.pl-form > .check input').check();
 await owner.getByRole('button', { name: '確認を申し込む' }).click();
 await owner.getByText('✅ 受け付けました').waitFor();
 await owner.locator('.pl-card', { hasText: 'にじの橋ペット葬儀' }).getByText('確認待ち').waitFor();
-await owner.getByRole('button', { name: /ノーリードOK/ }).click();
-assert.equal(await owner.locator('.pl-list .pl-card').count(), 1);
+await owner.getByRole('button', { name: 'ドッグラン・ノーリード', exact: true }).click();
+assert.equal(await owner.locator('.pl-list:not(.pl-events) .pl-card').count(), 1);
 await shot(owner, '1e-places');
 const guest = await newPage();
 await guest.goto(`${BASE}/places`);
