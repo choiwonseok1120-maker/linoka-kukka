@@ -321,6 +321,11 @@ await shot(owner, '1f-checkin', false);
 await owner.getByText('10 P').waitFor();
 await owner.getByText('連続 1日').waitFor();
 assert.equal(await owner.locator('.tr-road i.on').count(), 1);
+// 5일 코스：마지막 칸은 솜사탕 물음표, 안내 글에는 친구 아이콘 없이
+assert.equal(await owner.locator('.tr-road > i').count(), 5);
+await owner.locator('.tr-road .tr-mystery img').waitFor();
+await owner.getByText('あと 4日 出席すると、新しいお友だちに会えます').waitFor();
+if (SHOTS) await owner.locator('.ms-card', { has: owner.locator('.tr-road') }).screenshot({ path: `${SHOTS}/1f-checkin-card.png` });
 // クイズ：1セット6問を全部正解 → 2P×6 + 5P = 17P。続けて2セット目も（1日5セットまで）
 const allQ = allQuestions();
 const DAY0 = Number(readFileSync(new URL('../src/quizdb.js', import.meta.url), 'utf8').match(/DAY0 = (\d+)/)[1]);

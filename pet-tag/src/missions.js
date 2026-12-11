@@ -13,6 +13,7 @@ import { photoById } from './cache.js';
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 const today = day();
 const yesterday = day(new Date(Date.now() - 864e5));
+const DAYS = 5; // 출석 코스 길이（5일마다 새 친구）
 const LEVELS = [[0, 'lv0'], [100, 'lv1'], [300, 'lv2'], [1000, 'lv3']];
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
@@ -36,19 +37,18 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     const done = m.lastCheck === today;
     const n = m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0;
     const next = m.lastCheck === yesterday ? m.streak + 1 : 1;
-    // 7일을 완주할 때마다 다음 친구（푸들 → 고양이 → 시바 → 다시 푸들）
+    // 5일을 완주할 때마다 다음 친구（푸들 → 고양이 → 시바 → 다시 푸들）
     const laps = m.laps || 0;
     const run = track(n, PETS[laps % PETS.length]);
     const b = el('button', { type: 'button', class: 'primary', disabled: done ? '' : null }, done ? `✓ ${t('msDone')}` : t('msCheckBtn'));
     b.addEventListener('click', async () => {
       b.disabled = true;
       await run.hop(next);
-      const lap = next % 7 === 0;
+      const lap = next % DAYS === 0;
       if (lap) toast(t('msNewPet', { pet: PETS[(laps + 1) % PETS.length].icon }));
       save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10).catch(fail(b));
     });
-    const nextPet = PETS[(laps + 1) % PETS.length].icon;
-    const hint = el('p', { class: 'small tr-next' }, t('msPetHint', { k: n % 7 === 0 && n ? 7 : 7 - (n % 7), pet: nextPet }));
+    const hint = el('p', { class: 'small tr-next' }, t('msPetHint', { k: n % DAYS === 0 && n ? DAYS : DAYS - (n % DAYS) }));
     return card(msIcon('checkin', 'big'), t('msCheckT'), t('msCheckS', { n }), '+10P', done, el('div', {}, run.node, hint, b));
   };
 
@@ -166,11 +166,14 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   return { box, play, firstQuestion: () => questions[0], roundsDone, shared, sharedToday: () => m.shareDay === today };
 }
 
-// 出席のコース（7マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
+// 出席のコース（5マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
 function track(n, pet = PETS[0]) {
-  const pos = (k) => (k <= 0 ? 0 : ((k - 1) % 7) + 1);
+  const pos = (k) => (k <= 0 ? 0 : ((k - 1) % DAYS) + 1);
   const at = pos(n);
-  const stops = Array.from({ length: 7 }, (_, i) => el('i', { class: i + 1 <= at ? 'on' : '' }, i === 6 ? '🦴' : '🐾'));
+  // 마지막 칸은 솜사탕 물음표：누가 올까? 하는 기대감
+  const stops = Array.from({ length: DAYS }, (_, i) => (i === DAYS - 1
+    ? el('i', { class: `tr-mystery${i + 1 <= at ? ' on' : ''}` }, el('img', { src: '/img/ms/mystery.svg', alt: '?' }))
+    : el('i', { class: i + 1 <= at ? 'on' : '' }, '🐾')));
   // 스티커처럼 강아지만（동그라미 없이）. 제자리에서 통통 뛰고, 출석하면 다음 칸까지 껑충껑충, 누르면 신나서 점프
   const art = el('span', { class: `tr-art pet-${pet.id}` });
   const body = el('span', { class: 'tr-body' }, art);
@@ -187,12 +190,12 @@ function track(n, pet = PETS[0]) {
     }
   };
   dogToy(dog, move, body, puff, sprite); // 누르는 방법마다 다른 반응
-  const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / 7) * 100}% - 33px)` : '-10px');
+  const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / DAYS) * 100}% - 33px)` : '-10px');
   dog.style.left = left(n);
   const node = el('div', { class: 'tr' }, el('div', { class: 'tr-road' }, stops), dog);
   const hop = (k) => new Promise((ok) => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ok(); return; }
-    if (pos(k) < at) dog.style.left = left(0); // 7日を走りきったら、また最初から
+    if (pos(k) < at) dog.style.left = left(0); // 5日を走りきったら、また最初から
     requestAnimationFrame(() => {
       dog.classList.add('go');
       sprite.set('run');
@@ -202,7 +205,7 @@ function track(n, pet = PETS[0]) {
       setTimeout(() => { dog.classList.remove('go'); sprite.set('sit'); }, 1000);
       stops[pos(k) - 1]?.classList.add('on', 'pop');
       node.append(el('b', { class: 'tr-plus' }, '+10P'));
-      if (pos(k) === 7) node.append(el('b', { class: 'tr-plus big' }, '🎉'));
+      if (pos(k) === DAYS) node.append(el('b', { class: 'tr-plus big' }, '🎉'));
       setTimeout(ok, 1100);
     });
   });
