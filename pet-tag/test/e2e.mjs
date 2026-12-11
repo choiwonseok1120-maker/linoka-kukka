@@ -217,7 +217,19 @@ await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
 await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).getByText(/から · 1日目$/).waitFor();
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '迷子・発見');
 // 迷子・発見はホームのすぐ隣（2番目）
-assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) => x.getAttribute('href'))), ['/', '/lost', '/map', '/places', '/mypage']);
+assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) => x.getAttribute('href'))), ['/', '/lost', '/map', '/community', '/mypage']);
+// 커뮤니티：만화를 옆으로 넘겨 바로 본다（누르고 들어갈 필요 없음）
+{
+  const com = await newPage();
+  await com.goto(`${BASE}/community`);
+  await com.locator('.cs-slide').first().waitFor();
+  assert.equal(await com.locator('.cs-slide').count(), 7);
+  await com.locator('.cs-count', { hasText: '1 / 7' }).waitFor();
+  await com.locator('.cs-nav.next').click();
+  await com.locator('.cs-count', { hasText: '2 / 7' }).waitFor();
+  if (SHOTS) await com.screenshot({ path: `${SHOTS}/7-community.png` });
+  await com.close();
+}
 await shot(owner, '1c-lost');
 // 探している子の地図は「迷子・発見」に。ピンは写真
 await owner.locator('#lost-map .geo-big .geo-pin .gp img[src^="blob:"]').waitFor();
@@ -242,7 +254,7 @@ await owner.locator('.geo-big.leaflet-container').waitFor();
 await shot(owner, '1d-map');
 // 함께 가요：場所を教える（すぐ公開）・業者は確認待ち（ほかの人には見えない）
 await owner.goto(`${BASE}/places`);
-assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), 'おでかけ');
+assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '近くの場所'); // 함께 가요는 지도 탭 안으로
 await owner.getByText('まだ登録がありません').waitFor();
 await owner.getByRole('button', { name: '＋ 場所・イベントを教える' }).click();
 await owner.locator('.icon-pick label', { hasText: 'ノーリードOK' }).click();

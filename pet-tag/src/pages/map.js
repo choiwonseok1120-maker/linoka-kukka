@@ -92,5 +92,5 @@ for (const [k, ic] of [['all', 'all'], ['hospital', 'vet'], ['night', 'moon'], [
   chips.append(c);
 }
 region.addEventListener('change', draw);
-box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, big, el('div', { class: 'map-foot' }, add, openLink));
+box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, big, el('div', { class: 'map-foot' }, add, openLink), el('a', { class: 'btn map-go', href: '/places' }, `🐕 ${t('mapGoPlaces')} →`));
 draw();

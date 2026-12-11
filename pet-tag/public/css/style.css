@@ -758,3 +758,24 @@ body.no-scroll{overflow:hidden}
 .cw-info b{display:block;color:#7b3f8a;font-size:16px;margin-bottom:4px}
 .cw-info ul{padding-left:18px;margin:4px 0 0}
 .cw .cn+.cb[style*="left:3%"]{left:12%!important}
+/* 커뮤니티：만화를 옆으로 넘기기（카드 뉴스） */
+.com-sub{font-size:17px;margin:6px 0 10px}
+.comic-card{padding:12px}
+.cs-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 4px 10px}
+.cs-head b{font-size:16px}
+.cs-wrap{position:relative}
+.cs-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.cs-strip::-webkit-scrollbar{display:none}
+.cs-slide{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;aspect-ratio:455/516;overflow:hidden;background:#f3ede2}
+.cs-slide img{display:block;width:100%;height:100%;object-fit:cover}
+.cs-info{background:#fbf7ff;padding:18px 18px;box-sizing:border-box;overflow:auto;font-size:14.5px;line-height:1.6;color:#3d382f}
+.cs-info b{display:block;color:#7b3f8a;font-size:17px;margin-bottom:6px}
+.cs-info ul{padding-left:18px;margin:0}.cs-info li{margin:4px 0}
+.cs-count{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px}
+.cs-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;min-height:0;padding:0;margin:0;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:24px;line-height:1;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.cs-nav.prev{left:8px}.cs-nav.next{right:8px}
+.cs-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}
+.cs-dots i{width:6px;height:6px;border-radius:99px;background:#d8cfc0;transition:width .2s}
+.cs-dots i.on{width:18px;background:#4a6b24}
+.com-soon{background:#faf7f0}.com-soon b{display:block;margin-bottom:4px}
+.map-go{display:block;text-align:center;margin-top:12px}
