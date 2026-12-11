@@ -38,17 +38,18 @@ function comicStrip(c) {
     el('div', { class: 'cs-wrap' }, strip, count, prev, next), dots);
 }
 
-// 만화는 한 편씩. 아래 버튼으로 이전 편・다음 편
+// 만화는 한 편씩. 위쪽 화살표로 다른 사례로 넘긴다
 function episodes() {
   const box = el('div', { class: 'com-eps' });
   const show = (i, scroll) => {
     const n = COMICS.length;
-    const prev = el('button', { type: 'button', class: 'ep-btn', disabled: i === 0 }, t('comPrev'));
-    const next = el('button', { type: 'button', class: 'ep-btn', disabled: i === n - 1 }, t('comNext'));
+    const prev = el('button', { type: 'button', class: 'ep-btn', 'aria-label': t('comPrev'), disabled: i === 0 }, '‹');
+    const next = el('button', { type: 'button', class: 'ep-btn', 'aria-label': t('comNext'), disabled: i === n - 1 }, '›');
     prev.addEventListener('click', () => show(i - 1, true));
     next.addEventListener('click', () => show(i + 1, true));
-    box.replaceChildren(comicStrip(COMICS[i]),
-      el('div', { class: 'ep-nav' }, prev, el('span', { class: 'ep-n' }, t('comEp', { n: i + 1, m: n })), next));
+    box.replaceChildren(
+      el('div', { class: 'ep-nav' }, prev, el('span', { class: 'ep-n' }, t('comEp', { n: i + 1, m: n })), next),
+      comicStrip(COMICS[i]));
     if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   show(0);
