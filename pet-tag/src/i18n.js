@@ -29,6 +29,7 @@ const D = {
   mypage: ['マイページ', '마이페이지', 'My page'],
   logout: ['ログアウト', '로그아웃', 'Log out'],
   language: ['言語', '언어', 'Language'],
+  publicShort: ['公開', '공개', 'Public'],
   tagNo: ['タグ番号', '태그 번호', 'Tag number'],
   claimCode: ['登録コード', '등록 코드', 'Registration code'],
   notFoundTitle: ['ページが見つかりません', '페이지를 찾을 수 없습니다', 'Page not found'],

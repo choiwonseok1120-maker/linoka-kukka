@@ -701,3 +701,13 @@ body.no-scroll{overflow:hidden}
 .tr-mystery img{width:38px;height:38px;margin-top:-10px;animation:tr-float 2.6s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(255,170,220,.6))}
 @keyframes tr-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.tr-mystery img{animation:none}}
+/* 내 아이 카드：사진은 왼쪽만, 오른쪽 위 작은 버튼, 미아 모드는 사진 옆 아래 */
+.my-pets .tag-item{display:grid;grid-template-columns:92px minmax(0,1fr) auto;grid-template-areas:"ph main btns" "ph lost lost";column-gap:12px;row-gap:8px;align-items:start;padding:12px}
+.my-pets .tag-item>img,.my-pets .tag-item>.noimg{grid-area:ph;width:92px;height:92px;border-radius:14px}
+.my-pets .tag-item>.ti-main{grid-area:main}
+.my-pets .tag-item>.ti-btns{grid-area:btns;flex-direction:row;gap:5px}
+.my-pets .ti-btns .btn{border-radius:999px;padding:4px 11px;font-size:12.5px}
+.my-pets .ti-main strong{font-size:19px;line-height:1.25}
+.my-pets .tag-item>.lost-switch{grid-area:lost;align-self:end;margin:0}
+.my-pets .tag-item>.lost-switch:not(.idle){grid-area:auto;grid-column:1/-1}
+.my-pets .lost-switch.idle button.danger{width:100%;margin:0;padding:9px 12px;min-height:0;font-size:15px;font-weight:700;border-radius:12px}

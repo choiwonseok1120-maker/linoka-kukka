@@ -535,6 +535,7 @@ await home2.evaluate(() => sessionStorage.clear());
 await home2.reload();
 await home2.locator('#reunited-list .lost-card', { hasText: 'モカ' }).waitFor();
 assert.equal(await home2.locator('#lost-list .lost-card').count(), 0);
+if (SHOTS) { await owner.goto(`${BASE}/mypage`); await owner.locator('.my-pets .lost-switch.idle button.danger').waitFor(); await owner.locator('.my-pets').screenshot({ path: `${SHOTS}/6e-pet-card.png` }); }
 step('再会：お祝い画面・公開ページに「おうちに帰りました」・トップの「再会できた子たち」');
 
 // 7. 管理画面：最初の管理者 → 発行

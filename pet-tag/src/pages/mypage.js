@@ -66,10 +66,10 @@ async function start() {
           el('strong', {}, d?.name || t('noName')),
           d?.lost ? el('span', { class: 'badge' }, t('lostMode')) : null,
           seen ? el('a', { class: 'badge seen', href: `/edit?t=${o.id}` }, `📍 ${t('sightBadge', { n: seen })}`) : null,
-          el('div', { class: 'small' }, `${t('tagNo')}: ${o.id}`)),
+          el('div', { class: 'small', title: t('tagNo') }, o.id)),
         el('div', { class: 'ti-btns' },
           el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
-          el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage'))),
+          el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank', 'aria-label': t('publicPage') }, t('publicShort'))),
         lostSwitch(o.id, d));
     }));
     listSlot.replaceWith(items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')));
@@ -265,6 +265,7 @@ function lostSwitch(tagId, d) {
     } else {
       const open = el('button', { type: 'button', class: 'danger' }, `🚨 ${t('lostOn')}`);
       open.addEventListener('click', () => {
+        box.className = 'lost-switch'; // 입력 칸은 카드 폭 전체로
         const text = el('textarea', { maxlength: 500, placeholder: t('lostPlaceholder') });
         text.value = txt(d.lostMessage);
         const region = regionSelect(d.lostRegion || myRegion, { emptyLabel: t('regionPick') });
@@ -295,7 +296,7 @@ function lostSwitch(tagId, d) {
           el('label', {}, t('lostPlace'), place), el('label', {}, t('lostWhat'), text),
           el('label', { class: 'check' }, pub, t('lostPublicCheck')), go, msg);
       });
-      box.className = 'lost-switch';
+      box.className = 'lost-switch idle'; // 버튼만 있을 땐 사진 옆 아래
       box.replaceChildren(open, msg);
     }
   };
