@@ -1,5 +1,5 @@
 // 오픈스트리트맵（© OpenStreetMap contributors, ODbL）에서 일본 전국의
-// 동물병원・반려동물 가게・도그런을 뽑아 public/data/osm-pets-v2.json 으로 저장한다.
+// 동물병원・반려동물 가게・도그런을 뽑아 public/data/osm-pets-v3.json 으로 저장한다（v3：후기를 붙이려고 장소마다 오픈스트리트맵 번호를 넣음）.
 // 지도 화면이 이 파일만 읽으므로 데이터베이스 비용이 없다.
 // GitHub Actions（.github/workflows/osm-data.yml）에서 실행. 개인정보는 없다（가게 이름과 위치만）.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -8,10 +8,10 @@ import { dirname, join } from 'node:path';
 import { JP } from '../src/regiondata.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = join(ROOT, 'public', 'data', 'osm-pets-v2.json');
+const OUT = join(ROOT, 'public', 'data', 'osm-pets-v3.json');
 const APIS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 // 현마다 받은 결과를 저장해 두고, 다음 실행 때는 못 받은 현만 받는다
-const CACHE = join(ROOT, 'scripts', 'osm-cache');
+const CACHE = join(ROOT, 'scripts', 'osm-cache-v3');
 mkdirSync(CACHE, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -60,7 +60,7 @@ for (let pass = 0; pass < 8 && todo.length; pass += 1) {
       if (!name && kind !== 'park') continue;
       if (kind === 'park' && near(la, ln)) continue;
       const night = /24\/7|24時間|24시간/.test(`${g.opening_hours || ''} ${name}`) ? 'n' : '';
-      mine.push([kind, name, Math.round(la * 1e5) / 1e5, Math.round(ln * 1e5) / 1e5, code, night, ko]);
+      mine.push([kind, name, Math.round(la * 1e5) / 1e5, Math.round(ln * 1e5) / 1e5, code, night, ko, `${e.type[0]}${e.id}`]);
     }
     writeFileSync(join(CACHE, `${code}.json`), JSON.stringify(mine));
     console.log(`${iso}: ${els.length}`);
@@ -73,11 +73,11 @@ if (todo.length) { console.log(`still failed (next run continues): ${todo.join('
 const dup = new Set();
 for (const [c] of JP) {
   for (const r of JSON.parse(readFileSync(join(CACHE, `${c}.json`), 'utf8'))) {
-    const k = `${r[0]}|${r[1]}|${r[2]}|${r[3]}`;
+    const k = r[7];
     if (!dup.has(k)) { dup.add(k); rows.push(r); }
   }
 }
 rows.sort((a, b) => a[4].localeCompare(b[4]) || a[0].localeCompare(b[0]));
-writeFileSync(OUT, JSON.stringify({ src: '© OpenStreetMap contributors (ODbL)', cols: ['kind', 'name', 'lat', 'lng', 'region', 'flag', 'nameKo'], rows }));
+writeFileSync(OUT, JSON.stringify({ src: '© OpenStreetMap contributors (ODbL)', cols: ['kind', 'name', 'lat', 'lng', 'region', 'flag', 'nameKo', 'id'], rows }));
 const by = (k) => rows.filter((r) => r[0] === k).length;
 console.log(`total ${rows.length} (vet ${by('vet')}, shop ${by('shop')}, park ${by('park')})`);
