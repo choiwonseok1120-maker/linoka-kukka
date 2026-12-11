@@ -2,14 +2,17 @@
 // 동물병원・반려동물 가게・도그런을 뽑아 public/data/osm-pets-v2.json 으로 저장한다.
 // 지도 화면이 이 파일만 읽으므로 데이터베이스 비용이 없다.
 // GitHub Actions（.github/workflows/osm-data.yml）에서 실행. 개인정보는 없다（가게 이름과 위치만）.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { JP } from '../src/regiondata.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'data', 'osm-pets-v2.json');
-const APIS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const APIS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+// 현마다 받은 결과를 저장해 두고, 다음 실행 때는 못 받은 현만 받는다
+const CACHE = join(ROOT, 'scripts', 'osm-cache');
+mkdirSync(CACHE, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function query(iso) {
@@ -33,16 +36,16 @@ const near = (la, ln) => known.some((p) => Math.hypot((p.lng - ln) * Math.cos(la
 
 const seen = new Set();
 const rows = [];
-const count = {};
-// 서버가 바쁘면 실패한 현은 나중에 다시 한다（최대 3바퀴）
-let todo = JP.map(([c]) => c);
-for (let pass = 0; pass < 3 && todo.length; pass += 1) {
-  if (pass) { console.log(`retry later: ${todo.join(' ')}`); await sleep(120000); }
+// 서버가 바쁘면 실패한 현은 나중에 다시 한다（최대 8바퀴）
+let todo = JP.map(([c]) => c).filter((c) => !existsSync(join(CACHE, `${c}.json`)));
+for (let pass = 0; pass < 8 && todo.length; pass += 1) {
+  if (pass) { console.log(`retry later: ${todo.join(' ')}`); await sleep(180000); }
   const failed = [];
   for (const code of todo) {
     const iso = code;
     const els = await query(iso);
     if (!els) { failed.push(code); continue; }
+    const mine = [];
     for (const e of els) {
       const id = `${e.type}${e.id}`;
       if (seen.has(id)) continue;
@@ -57,15 +60,23 @@ for (let pass = 0; pass < 3 && todo.length; pass += 1) {
       if (!name && kind !== 'park') continue;
       if (kind === 'park' && near(la, ln)) continue;
       const night = /24\/7|24時間|24시간/.test(`${g.opening_hours || ''} ${name}`) ? 'n' : '';
-      rows.push([kind, name, Math.round(la * 1e5) / 1e5, Math.round(ln * 1e5) / 1e5, code, night, ko]);
-      count[code] = (count[code] || 0) + 1;
+      mine.push([kind, name, Math.round(la * 1e5) / 1e5, Math.round(ln * 1e5) / 1e5, code, night, ko]);
     }
+    writeFileSync(join(CACHE, `${code}.json`), JSON.stringify(mine));
     console.log(`${iso}: ${els.length}`);
     await sleep(3000);
   }
   todo = failed;
 }
-if (todo.length) { console.log(`still failed: ${todo.join(' ')}`); process.exit(1); }
+if (todo.length) { console.log(`still failed (next run continues): ${todo.join(' ')}`); process.exit(0); }
+// 다 모이면 하나로 합친다（현 경계에 걸친 곳은 한 번만）
+const dup = new Set();
+for (const [c] of JP) {
+  for (const r of JSON.parse(readFileSync(join(CACHE, `${c}.json`), 'utf8'))) {
+    const k = `${r[0]}|${r[1]}|${r[2]}|${r[3]}`;
+    if (!dup.has(k)) { dup.add(k); rows.push(r); }
+  }
+}
 rows.sort((a, b) => a[4].localeCompare(b[4]) || a[0].localeCompare(b[0]));
 writeFileSync(OUT, JSON.stringify({ src: '© OpenStreetMap contributors (ODbL)', cols: ['kind', 'name', 'lat', 'lng', 'region', 'flag', 'nameKo'], rows }));
 const by = (k) => rows.filter((r) => r[0] === k).length;
