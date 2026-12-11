@@ -7,13 +7,15 @@ const main = $('#main');
 
 // 한 컷씩 옆으로 넘기기（인스타 카드 뉴스처럼）. 마지막 장은 예방 안내
 function comicStrip(c) {
-  const slides = c.panels.map((p, i) => el('div', { class: 'cs-slide' },
+  const ar = c.ratio ? { style: `aspect-ratio:${c.ratio}` } : {};
+  const slides = c.panels.map((p, i) => el('div', { class: 'cs-slide', ...ar },
     el('img', { src: `${c.dir}/${i + 1}.webp`, alt: '', width: 455, height: 516, loading: i < 2 ? 'eager' : 'lazy', decoding: 'async' }),
     ...p.bubbles.map((b) => el('span', { class: `cb${b.cls ? ` ${b.cls}` : ''}`, style: b.at }, t(b.key))),
     p.cap ? el('span', { class: 'cc' }, t(p.cap)) : null));
-  slides.push(el('div', { class: 'cs-slide cs-info' },
+  slides.push(el('div', { class: 'cs-slide cs-info', ...ar },
     el('b', {}, t(c.tipH)),
-    el('ul', {}, c.tips.map((k) => el('li', {}, t(k))))));
+    el('ul', {}, c.tips.map((k) => el('li', {}, t(k)))),
+    c.src ? el('p', { class: 'cs-src' }, t('comSrc'), el('a', { href: c.src.url, target: '_blank', rel: 'noopener' }, c.src.name)) : null,));
   const n = slides.length;
   const strip = el('div', { class: 'cs-strip' }, slides);
   const count = el('span', { class: 'cs-count' }, `1 / ${n}`);
@@ -34,6 +36,23 @@ function comicStrip(c) {
   return el('article', { class: 'card comic-card' },
     el('div', { class: 'cs-head' }, c.tag ? el('span', { class: 'cs-tag' }, t(c.tag)) : null, el('b', {}, t(c.title))),
     el('div', { class: 'cs-wrap' }, strip, count, prev, next), dots);
+}
+
+// 만화는 한 편씩. 아래 버튼으로 이전 편・다음 편
+function episodes() {
+  const box = el('div', { class: 'com-eps' });
+  const show = (i, scroll) => {
+    const n = COMICS.length;
+    const prev = el('button', { type: 'button', class: 'ep-btn', disabled: i === 0 }, t('comPrev'));
+    const next = el('button', { type: 'button', class: 'ep-btn', disabled: i === n - 1 }, t('comNext'));
+    prev.addEventListener('click', () => show(i - 1, true));
+    next.addEventListener('click', () => show(i + 1, true));
+    box.replaceChildren(comicStrip(COMICS[i]),
+      el('div', { class: 'ep-nav' }, prev, el('span', { class: 'ep-n' }, t('comEp', { n: i + 1, m: n })), next));
+    if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  show(0);
+  return box;
 }
 
 // 만든 사람들 소개（커뮤니티 맨 아래）. 연락처는 비어 있으면 숨긴다
@@ -66,7 +85,7 @@ function start() {
   main.replaceChildren(
     el('h1', { class: 'com-h' }, t('comComic')),
     el('p', { class: 'com-sub' }, t('comComicSub')),
-    ...COMICS.map(comicStrip),
+    episodes(),
     el('section', { class: 'card com-soon' },
       el('b', {}, `💬 ${t('comSoonH')}`),
       el('p', { class: 'small' }, t('comSoon'))),

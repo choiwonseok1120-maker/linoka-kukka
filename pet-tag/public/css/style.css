@@ -911,3 +911,12 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .usage .u-col { display: flex; flex-direction: column; align-items: center; min-width: 30px; font-size: .7rem; }
 .usage .u-bar { width: 16px; background: #4caf50; border-radius: 3px 3px 0 0; }
 .usage .u-d { color: #777; }
+
+/* 만화 편 넘기기 */
+.com-eps{scroll-margin-top:72px}
+.ep-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 16px}
+.ep-btn{flex:1;min-height:44px;margin:0;border-radius:12px;background:#4a6b24;color:#fff;font-weight:700;border:0}
+.ep-btn[disabled]{background:#e6dfd2;color:#a39a8a}
+.ep-n{flex:none;font-weight:700;color:#4a6b24;font-size:14px}
+.cs-src{font-size:12px;color:#7a7266;margin:10px 0 0;overflow-wrap:anywhere}
+.cs-src a{color:#4a6b24}
