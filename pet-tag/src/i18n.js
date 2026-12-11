@@ -363,7 +363,7 @@ const D = {
   lostPlace: ['最後に見た場所', '마지막으로 본 곳', 'Last seen'],
   lostPlacePh: ['例：〇〇公園の北口、△△通りのコンビニ前', '예: ○○공원 북문, △△길 편의점 앞', 'e.g. North gate of XX Park, in front of the store on YY St.'],
   geoH: ['いなくなった場所を地図にピンで', '잃어버린 곳을 지도에 핀으로', 'Pin where your pet went missing'],
-  geoWhy: ['公園・通りの名前・お店の前など、できるだけ正確に。見つけた人が地図ですぐ分かります。', '공원·거리 이름·가게 앞 등 최대한 정확하게. 발견한 사람이 지도에서 바로 알 수 있어요.', 'Park, street name, in front of a shop — as exact as you can. Finders will see it right on the map.'],
+  geoWhy: ['公園・通りの名前・お店の前など、できるだけ正確に。近くに住む人や通りかかった人が「ここでいなくなったんだ」と分かり、まわりを気にかけてくれます。', '공원·거리 이름·가게 앞 등 최대한 정확하게. 근처에 사는 사람이나 지나가는 사람이 「여기서 없어졌구나」 알고 주변을 살펴봐 줄 수 있어요.', 'Park, street name, in front of a shop — as exact as you can. People nearby will know “this is where it went missing” and keep an eye out.'],
   geoSearchPh: ['場所・住所で探す（例：代々木公園）', '장소·주소 검색 (예: 올림픽공원)', 'Search a place or address (e.g. Central Park)'],
   geoSearch: ['探す', '찾기', 'Search'],
   geoHere: ['いまいる場所', '지금 내 위치', 'My location'],
