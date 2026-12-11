@@ -6,6 +6,7 @@ import {
 import qrcode from 'qrcode-generator';
 import { zip } from '../zip.js';
 import { quizAdmin } from '../quizadmin.js';
+import { serviceCards, faq, todo, pushHelp, roadmap } from '../adminguide.js';
 import {
   db, el, $, requireLogin, accountBar, showMessage, randomId, formatCode, normalizeCode, t,
 } from '../app.js';
@@ -350,7 +351,8 @@ async function start() {
 
 // 관리 메뉴를 탭으로 나눈다. 탭은 처음 열 때 만든다（안 여는 탭은 읽기 0）. 주소 #tags 처럼 바로 열 수 있다
 const TABS = [
-  ['usage', '🔋', 'admTabUsage', () => [usage()]],
+  ['dash', '📊', 'admTabDash', () => [dashboard()]],
+  ['usage', '🔋', 'admTabUsage', () => usage()],
   ['tags', '🏷', 'admTabTags', () => [generator(), history(), lookup()]],
   ['quiz', '🧠', 'admTabQuiz', () => [quizAdmin(db)]],
   ['settings', '⚙️', 'admTabSet', () => [pushSetting(), addAdmin()]],
@@ -360,18 +362,18 @@ function adminTabs() {
   const body = el('div', { class: 'adm-body' });
   const panes = {};
   const show = (id) => {
-    if (!TABS.some(([k]) => k === id)) id = 'usage';
+    if (!TABS.some(([k]) => k === id)) id = 'dash';
     if (!panes[id]) { panes[id] = el('div', { class: 'adm-pane', role: 'tabpanel' }, ...TABS.find(([k]) => k === id)[3]()); body.append(panes[id]); }
     Object.entries(panes).forEach(([k, p]) => { p.hidden = k !== id; });
     bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
   };
   TABS.forEach(([id, ic, key]) => {
-    const b = el('button', { type: 'button', role: 'tab', 'data-tab': id }, `${ic} ${t(key)}`);
+    const b = el('button', { type: 'button', role: 'tab', 'data-tab': id }, `${ic}\n${t(key)}`);
     b.addEventListener('click', () => { window.history.replaceState(null, '', `#${id}`); show(id); });
     bar.append(b);
   });
   show(location.hash.slice(1));
-  return el('div', {}, bar, body);
+  return el('div', {}, bar, body, roadmap(t('roadH'), t('roadHelp')));
 }
 
 // 使用量：開くたびに数を数えて usage/{日本の日付} に保存し、無料枠に対する「電池」で見せる。
@@ -425,68 +427,97 @@ function storageBar(parts) {
       el('td', { class: 'num u-share' }, used ? `${Math.round((p.mb / used) * 100)}%` : '0%'))))));
 }
 
-function usage() {
-  const box = el('div', {}, el('p', { class: 'small' }, t('usageLoading')));
-  const card = el('section', { class: 'card usage' }, el('h2', {}, `🔋 ${t('usageH')}`), box);
-  (async () => {
+// 숫자 세기는 한 번만（현황・사용량 탭이 같이 쓴다）. 열 때마다 usage/{날짜} 에 저장
+let statsP;
+function loadStats() {
+  statsP ||= (async () => {
     const n = async (q) => (await getCount(typeof q === 'string' ? collection(db, q) : q)).data().count;
     const today = jstDay();
-    const day7 = jstDay(Date.now() - 6 * 864e5);
     const users = collection(db, 'users');
     const profs = collection(db, 'profiles');
-    const [pets, members, photos, places, sightings, tags, userN, usersToday, users7, lost, reunited, qImgs, quizN] = await Promise.all([
+    const [pets, members, photos, places, sightings, tags, userN, usersToday, users7, lost, reunited, qImgs] = await Promise.all([
       'owners', 'members', 'photos', 'places', 'sightings', 'tags', users,
-      query(users, where('day', '==', today)), query(users, where('day', '>=', day7)),
+      query(users, where('day', '==', today)), query(users, where('day', '>=', jstDay(Date.now() - 6 * 864e5))),
       query(profs, where('lost', '==', true)), query(profs, where('reunited', '==', true)), 'quizImages',
-    ].map((c) => n(c).catch(() => 0)).concat(getDoc(doc(db, 'config', 'quiz')).then((d) => d.data()?.count || 0).catch(() => 0)));
-    const parts = [
-      { label: t('usPhotos'), n: t('usN', { n: nf(photos) }), mb: photos * PHOTO_MB, color: '#4a6b24' },
-      { label: t('usQuizImg'), n: t('usN', { n: nf(qImgs) }), mb: qImgs * 0.2, color: '#f2a65a' },
-      { label: t('usPetInfo'), n: t('usN', { n: nf(tags + pets) }), mb: (tags * 2 + pets * 2) * DOC_MB, color: '#7bb3e0' },
-      { label: t('usQuiz'), n: t('usN', { n: nf(quizN) }), mb: quizN * DOC_MB, color: '#b48ad6' },
-      { label: t('usEtc'), n: t('usN', { n: nf(userN + members + places + sightings) }), mb: (userN + members + places + sightings) * DOC_MB, color: '#c9c2b3' },
-    ];
+    ].map((c) => n(c).catch(() => 0)));
+    const quizN = await getDoc(doc(db, 'config', 'quiz')).then((d) => d.data()?.count || 0).catch(() => 0);
     // 회원 수는 「로그인 기록」을 오늘부터 세기 시작했으므로, 태그를 등록한 사람（서로 다른 계정）보다 적을 수 없다
     const owners = pets ? await getDocs(collection(db, 'owners')).then((q) => new Set(q.docs.map((d) => d.data().uid)).size).catch(() => 0) : 0;
-    const members2 = Math.max(userN, owners);
+    const etc = userN + members + places + sightings;
+    const parts = [
+      { label: t('usPhotos'), n: nf(photos), mb: photos * PHOTO_MB, color: '#4a6b24' },
+      { label: t('usQuizImg'), n: nf(qImgs), mb: qImgs * 0.2, color: '#f2a65a' },
+      { label: t('usPetInfo'), n: nf(tags + pets), mb: (tags * 2 + pets * 2) * DOC_MB, color: '#7bb3e0' },
+      { label: t('usQuiz'), n: nf(quizN), mb: quizN * DOC_MB, color: '#b48ad6' },
+      { label: t('usEtc'), n: nf(etc), mb: etc * DOC_MB, color: '#c9c2b3' },
+    ];
     const mb = Math.round(parts.reduce((s, p) => s + p.mb, 0) * 100) / 100;
     await setDoc(doc(db, 'usage', today), { pets, members, photos, places, sightings, mb, users: userN, tags, at: serverTimestamp() }).catch(() => {});
     const hist = await getDocs(query(collection(db, 'usage'), orderBy(documentId(), 'desc'), limit(14)))
       .then((s) => s.docs.map((d) => ({ day: d.id, ...d.data() })).reverse()).catch(() => []);
-    const week = hist.find((h) => h.day <= jstDay(Date.now() - 7 * 864e5));
-    const perWeek = week ? Math.max(0, pets - week.pets) : null;
-    const photoLeft = Math.max(0, Math.floor((FREE.mb - mb) / PHOTO_MB));
-    const pid = db.app.options.projectId;
-    const top = Math.max(1, ...hist.map((h) => h.pets));
-    const rate = tags ? Math.round((pets / tags) * 100) : 0;
-    box.replaceChildren(
-      el('h3', { class: 'u-h' }, t('usGlance')),
+    return { pets, photos, places, sightings, tags, members: Math.max(userN, owners), owners, usersToday, users7, lost, reunited, parts, mb, hist };
+  })();
+  return statsP;
+}
+
+function asyncCard(cls, title, draw) {
+  const box = el('div', {}, el('p', { class: 'small' }, t('usageLoading')));
+  loadStats().then((st) => box.replaceChildren(...draw(st)))
+    .catch((e) => box.replaceChildren(el('p', { class: 'msg' }, `${t('usageFail')} (${e?.code || e})`)));
+  return el('section', { class: `card usage ${cls}` }, el('h2', {}, title), box);
+}
+
+// 📊 현황：회원・태그・미아 숫자와 날마다 기록
+function dashboard() {
+  return asyncCard('dash', `📊 ${t('usGlance')}`, (st) => {
+    const rate = st.tags ? Math.round((st.pets / st.tags) * 100) : 0;
+    const top = Math.max(1, ...st.hist.map((h) => h.pets));
+    return [
       el('div', { class: 'u-tiles' },
-        tile('👤', t('usUsers'), t('usPeople', { n: nf(members2) }), t('usUsersSub', { d: nf(usersToday), w: nf(users7) })),
-        tile('🏷', t('usTags'), t('usPcs', { n: nf(tags) }), t('usTagsSub', { n: nf(Math.max(0, tags - pets)) })),
-        tile('✅', t('usRegs'), t('usPcs', { n: nf(pets) }), `${t('usRate', { p: rate })} · ${t('usOwners', { n: nf(owners) })}`),
-        tile('🚨', t('usLost'), t('usPets', { n: nf(lost) }), t('usReunited', { n: nf(reunited) })),
-        tile('📷', t('usPhotos'), t('usN', { n: nf(photos) })),
-        tile('📍', t('usPlaces'), t('usN', { n: nf(places) }), t('usSightings', { n: nf(sightings) }))),
+        tile('👤', t('usUsers'), t('usPeople', { n: nf(st.members) }), t('usUsersSub', { d: nf(st.usersToday), w: nf(st.users7) })),
+        tile('🏷', t('usTags'), t('usPcs', { n: nf(st.tags) }), t('usTagsSub', { n: nf(Math.max(0, st.tags - st.pets)) })),
+        tile('✅', t('usRegs'), t('usPcs', { n: nf(st.pets) }), `${t('usRate', { p: rate })} · ${t('usOwners', { n: nf(st.owners) })}`),
+        tile('🚨', t('usLost'), t('usPets', { n: nf(st.lost) }), t('usReunited', { n: nf(st.reunited) })),
+        tile('📷', t('usPhotos'), t('usPics', { n: nf(st.photos) })),
+        tile('📍', t('usPlaces'), t('usSpots', { n: nf(st.places) }), t('usSightings', { n: nf(st.sightings) }))),
       el('p', { class: 'small' }, t('usUsersHelp')),
-      storageBar(parts),
-      el('p', { class: 'small batt-help' }, t('usageStoreHelp', { left: nf(photoLeft) })),
-      battery(t('usagePets'), pets, FREE.pets,
-        perWeek == null ? t('usagePetsHelp') : `${t('usagePetsHelp')} ${t('usagePace', { n: perWeek })}`,
-        t('usagePetsShow', { n: nf(pets), max: nf(FREE.pets) })),
-      el('div', { class: 'batt-row' },
-        el('div', { class: 'batt-top' }, el('b', {}, t('usageRW')), el('span', { class: 'small' }, t('usageRWShow'))),
-        el('p', { class: 'small batt-help' }, t('usageRWHelp'), ' ',
-          el('a', { href: `https://console.firebase.google.com/project/${pid}/firestore/usage`, target: '_blank', rel: 'noopener' }, t('usageConsole')))),
-      hist.length > 1 ? el('div', {},
+      st.hist.length > 1 ? el('div', {},
         el('h3', {}, t('usageHist')),
-        el('div', { class: 'u-hist' }, hist.map((h) => el('div', { class: 'u-col', title: `${h.day}: ${h.pets} / ${h.mb}MB` },
+        el('div', { class: 'u-hist' }, st.hist.map((h) => el('div', { class: 'u-col', title: `${h.day}: ${h.pets} / ${h.mb}MB` },
           el('span', { class: 'u-n' }, String(h.pets)),
           el('div', { class: 'u-bar', style: `height:${Math.max(4, Math.round((h.pets / top) * 60))}px` }),
           el('span', { class: 'u-d' }, h.day.slice(5).replace('-', '/'))))),
-        el('p', { class: 'small' }, t('usageHistHelp'))) : el('p', { class: 'small' }, t('usageFirst')));
-  })().catch((e) => box.replaceChildren(el('p', { class: 'msg' }, `${t('usageFail')} (${e?.code || e})`)));
-  return card;
+        el('p', { class: 'small' }, t('usageHistHelp'))) : el('p', { class: 'small' }, t('usageFirst')),
+      el('h3', {}, `✅ ${t('usTodo')}`), todo(),
+    ];
+  });
+}
+
+// 🔋 사용량：서버 4가지와 무료 한도, 초보자 설명
+function usage() {
+  const pid = db.app.options.projectId;
+  const con = (path, label) => el('a', { href: `https://console.firebase.google.com/project/${pid}/${path}`, target: '_blank', rel: 'noopener' }, label);
+  return [
+    asyncCard('', `🔋 ${t('usageH')}`, (st) => {
+      const photoLeft = Math.max(0, Math.floor((FREE.mb - st.mb) / PHOTO_MB));
+      return [
+        el('p', { class: 'small' }, t('usIntro')),
+        storageBar(st.parts),
+        el('p', { class: 'small batt-help' }, t('usageStoreHelp', { left: nf(photoLeft) })),
+        battery(t('usagePets'), st.pets, FREE.pets, t('usagePetsHelp'), t('usagePetsShow', { n: nf(st.pets), max: nf(FREE.pets) })),
+        el('div', { class: 'batt-row' },
+          el('div', { class: 'batt-top' }, el('b', {}, t('usageRW')), el('span', { class: 'small' }, t('usageRWShow'))),
+          el('p', { class: 'small batt-help' }, t('usageRWHelp'), ' ', con('firestore/usage', t('usageConsole')))),
+      ];
+    }),
+    el('section', { class: 'card usage' }, el('h2', {}, `🧩 ${t('usSvcH')}`),
+      el('p', { class: 'small' }, t('usSvcHelp')),
+      serviceCards({
+        0: el('p', { class: 'small' }, con('hosting/sites', t('usageConsole'))),
+        2: el('p', { class: 'small' }, con('authentication/users', t('usageConsole'))),
+      })),
+    el('section', { class: 'card usage' }, el('h2', {}, `📘 ${t('usFaqH')}`), faq()),
+  ];
 }
 
 // プッシュ通知の公開鍵（Firebase コンソール → プロジェクトの設定 → Cloud Messaging → ウェブプッシュ証明書）
@@ -496,6 +527,7 @@ function pushSetting() {
   getDoc(doc(db, 'config', 'push')).then((s) => { key.value = s.data()?.vapidKey || ''; }).catch(() => {});
   const form = el('form', { class: 'card' },
     el('h2', {}, `🔔 ${t('pushSetH')}`),
+    pushHelp(),
     el('p', { class: 'small' }, t('pushSetHelp')),
     el('label', {}, t('pushSetKey'), key), el('button', { type: 'submit' }, t('save')), msg);
   form.addEventListener('submit', async (ev) => {

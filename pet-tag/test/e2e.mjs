@@ -603,10 +603,22 @@ await admin.goto(`${BASE}/admin`);
 await signUp(admin, 'admin@example.com');
 await admin.getByRole('button', { name: '最初の管理者として登録する' }).click();
 await admin.getByRole('heading', { name: '管理画面' }).waitFor();
+// 현황（처음 열리는 탭）：회원・태그・미아 숫자
+await admin.locator('.dash .u-tiles').waitFor();
+assert.match(await admin.locator('.dash').innerText(), /会員[\s\S]*発行したタグ[\s\S]*登録されたタグ[\s\S]*登録率 \d+%[\s\S]*今日から記録を始めました/);
+await shot(admin, '3-admin-dash');
+// 사용량：저장 공간（MB）・서버 설명・Q&A
+await admin.getByRole('tab', { name: '使用量' }).click();
 await admin.locator('.usage .batt[role=meter]').first().waitFor();
-assert.match(await admin.locator('.usage').innerText(), /残り \d+%[\s\S]*今日から記録を始めました/);
-assert.match(await admin.locator('.usage .u-tiles').innerText(), /会員[\s\S]*発行したタグ[\s\S]*登録されたタグ[\s\S]*登録率 \d+%/);
 assert.match(await admin.locator('.usage .u-store-n').innerText(), /\/ 1,024MB$/);
+await admin.getByText('データベース（Firestore）').waitFor();
+await admin.locator('.faq summary', { hasText: 'サーバーって何？' }).click();
+await admin.getByText('24時間つけっぱなし', { exact: false }).waitFor();
+await admin.locator('.adm-road', { hasText: '迷子の一覧' }).waitFor();
+await admin.getByRole('tab', { name: '設定' }).click();
+await admin.locator('.push-help', { hasText: 'だれに届く？' }).waitFor();
+await shot(admin, '3-admin-settings');
+await admin.getByRole('tab', { name: '使用量' }).click();
 await shot(admin, '3-admin-usage');
 await admin.getByRole('tab', { name: 'タグ' }).click();
 await admin.fill('input[name=count]', '3');
