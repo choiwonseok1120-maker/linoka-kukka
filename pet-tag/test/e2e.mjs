@@ -279,6 +279,34 @@ await guest.close();
 await owner.goto(`${BASE}/mission`);
 await owner.getByText('0 P').waitFor();
 await owner.locator('.tr .tr-dog').waitFor();
+// 강아지 놀이：탭·더블탭·꾹 누르기마다 반응（2초 안에）
+{
+  const dogEl = owner.locator('.tr .tr-dog');
+  const toy = () => owner.evaluate(() => document.getAnimations().filter((x) => x.id === 'toy').length);
+  await owner.waitForFunction(() => !document.querySelector('.tr-dog.go'));
+  await dogEl.click();
+  await owner.waitForFunction(() => document.getAnimations().some((x) => x.id === 'toy'), null, { timeout: 2000 });
+  await owner.waitForFunction(() => !document.getAnimations().some((x) => x.id === 'toy'), null, { timeout: 3000 });
+  await dogEl.dblclick();
+  await owner.waitForFunction(() => document.getAnimations().some((x) => x.id === 'toy'), null, { timeout: 1000 });
+  await owner.waitForFunction(() => !document.getAnimations().some((x) => x.id === 'toy'), null, { timeout: 3000 });
+  const box = await dogEl.boundingBox();
+  await owner.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await owner.mouse.down();
+  await owner.waitForTimeout(800);
+  assert.ok(await dogEl.evaluate((e) => e.classList.contains('charge')));
+  await owner.waitForTimeout(500);
+  await owner.mouse.up();
+  assert.ok(!(await dogEl.evaluate((e) => e.classList.contains('charge'))));
+  await owner.waitForFunction(() => document.getAnimations().some((x) => x.id === 'toy'), null, { timeout: 500 });
+  assert.ok(await toy() >= 1);
+  await owner.waitForFunction(() => !document.getAnimations().some((x) => x.id === 'toy'), null, { timeout: 3000 });
+  // 2초 동안 누르고 있으면 저절로 출발
+  await owner.mouse.down();
+  await owner.waitForFunction(() => document.getAnimations().some((x) => x.id === 'toy'), null, { timeout: 2600 });
+  await owner.mouse.up();
+  await owner.waitForFunction(() => !document.getAnimations().some((x) => x.id === 'toy'), null, { timeout: 3000 });
+}
 await owner.getByRole('button', { name: '出席する' }).click();
 await owner.locator('.tr-plus').waitFor();
 await shot(owner, '1f-checkin', false);

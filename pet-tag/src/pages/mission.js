@@ -8,6 +8,7 @@ import { shareLink } from '../share.js';
 import { lostProfiles } from '../lostlist.js';
 import { regionName } from '../regions.js';
 import { carousel } from '../carousel.js';
+import { dogToy } from '../trdog.js';
 
 const main = $('#main');
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
@@ -167,7 +168,8 @@ function track(n) {
   const stops = Array.from({ length: 7 }, (_, i) => el('i', { class: i + 1 <= at ? 'on' : '' }, i === 6 ? '🦴' : '🐾'));
   // 스티커처럼 강아지만（동그라미 없이）. 제자리에서 통통 뛰고, 출석하면 다음 칸까지 껑충껑충, 누르면 신나서 점프
   const body = el('span', { class: 'tr-body' }, el('img', { src: '/img/run-sticker.webp', alt: '', draggable: 'false' }));
-  const dog = el('span', { class: 'tr-dog sticker', role: 'img', 'aria-label': '🐶' }, el('span', { class: 'tr-shadow' }), body);
+  const move = el('span', { class: 'tr-move' }, el('span', { class: 'tr-shadow' }), body);
+  const dog = el('span', { class: 'tr-dog sticker', role: 'img', 'aria-label': '🐶' }, move);
   const puff = (n = 3) => {
     for (let i = 0; i < n; i++) {
       const d = el('i', { class: 'tr-dust' });
@@ -177,14 +179,7 @@ function track(n) {
       setTimeout(() => d.remove(), 900);
     }
   };
-  dog.addEventListener('click', () => {
-    if (dog.classList.contains('yay')) return;
-    dog.classList.add('yay');
-    const h = el('b', { class: 'tr-heart' }, '♥');
-    dog.append(h);
-    puff(2);
-    setTimeout(() => { dog.classList.remove('yay'); h.remove(); }, 900);
-  });
+  dogToy(dog, move, body, puff); // 누르는 방법마다 다른 반응
   const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / 7) * 100}% - 32px)` : '-10px');
   dog.style.left = left(n);
   const node = el('div', { class: 'tr' }, el('div', { class: 'tr-road' }, stops), dog);

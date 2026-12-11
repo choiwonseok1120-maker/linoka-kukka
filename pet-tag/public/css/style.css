@@ -596,3 +596,17 @@ body.no-scroll{overflow:hidden}
 .tr-dust{position:absolute;left:10px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:#e9dcc6;animation:tr-dust .7s ease-out both;pointer-events:none}
 @keyframes tr-dust{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx,-16px),-10px) scale(1.6)}}
 @media (prefers-reduced-motion:reduce){.tr-dog.sticker,.tr-dog.sticker .tr-body,.tr-shadow{animation:none;transition:none}}
+/* 강아지 놀이（누르는 방법마다 다른 반응） */
+.tr-dog.sticker{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.tr-move{position:absolute;inset:0;transform-origin:50% 90%}
+.tr-dog.yay .tr-body{animation:none}
+.toy-fx{position:absolute;pointer-events:none;font-style:normal;font-weight:800;white-space:nowrap;z-index:2}
+.toy-fx.heart{color:#e8607a;font-size:20px}
+.toy-fx.star{color:#f2b233;font-size:18px}
+.toy-fx.note{color:#7a8f4c;font-size:18px}
+.toy-fx.bark{background:#fff;border:2px solid #e9dcc6;border-radius:12px;padding:1px 8px;font-size:13px;color:#4a6b24}
+/* 꾹 누르면 점프 준비：점점 세게, 마지막엔 반짝 */
+.tr-dog.charge .tr-shadow{transform:scaleX(1.2);opacity:1}
+.tr-dog.charge2 .tr-body img{filter:drop-shadow(0 0 4px rgba(242,178,51,.7))}
+.tr-dog.charge3 .tr-body img{filter:drop-shadow(0 0 9px rgba(242,140,40,.95))}
+.ms-card:has(.tr){overflow:hidden}
