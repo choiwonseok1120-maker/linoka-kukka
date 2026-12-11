@@ -15,16 +15,19 @@ export const DAY0 = 20780;
 export const L = (v) => (v && typeof v === 'object' ? v[lang] || v.ko || v.ja || v.en || '' : v || '');
 
 // round 0〜4：同じ日のセットは問題番号を大きく離して重ならないようにする
-export async function todaysQuiz(db, day = dayNo(), round = 0) {
-  const conf = (await getDoc(doc(db, 'config', 'quiz')).catch(() => null))?.data();
+export const quizConf = (db) => getDoc(doc(db, 'config', 'quiz')).catch(() => null).then((s) => s?.data());
+// conf：미리 받아 둔 config/quiz（있으면 한 번 덜 기다린다）
+// want：필요한 문제 수（마이페이지 카드는 1문제만 필요）
+export async function todaysQuiz(db, day = dayNo(), round = 0, conf, want = PER_DAY) {
+  conf ??= await quizConf(db);
   const count = conf?.count || 0;
   if (!count) return [];
   // 하루에 6문제×5세트＝30문제를 새로 쓴다. 어제 나온 문제는 오늘 다시 나오지 않는다
   const start = ((((day - DAY0) * PER_DAY * ROUNDS + round * PER_DAY) % count) + count) % count;
-  const n = Math.min(count, PER_DAY + 6);
+  const n = Math.min(count, want + (want < PER_DAY ? 2 : 6));
   const ids = Array.from({ length: n }, (_, i) => qid(((start + i) % count) + 1));
   const snaps = await Promise.all(ids.map((id) => getDoc(doc(db, 'quiz', id)).catch(() => null)));
-  return snaps.filter((s) => s?.exists() && s.data().on !== false).slice(0, PER_DAY).map((s) => ({ id: s.id, ...s.data() }));
+  return snaps.filter((s) => s?.exists() && s.data().on !== false).slice(0, want).map((s) => ({ id: s.id, ...s.data() }));
 }
 
 export async function quizImage(db, id) {

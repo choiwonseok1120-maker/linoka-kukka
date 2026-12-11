@@ -4,56 +4,73 @@ import {
 } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t, txt, param } from '../app.js';
 import { lostSince, todayStr } from '../core.js';
-import { todaysQuiz, dayNo, ROUNDS, L } from '../quizdb.js';
+import { todaysQuiz, quizConf, dayNo, ROUNDS, L } from '../quizdb.js';
 import { picture, shuffledIdx } from '../quizplay.js';
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
 import { placePicker, hasGeo } from '../geo.js';
 import { regionSelect, regionName, regionMulti, inRegion } from '../regions.js';
-import { pushBox, updatePushRegion } from '../push.js';
+import { pushBox, updatePushRegion, vapidKey } from '../push.js';
 
 const main = $('#main');
 
 async function start() {
   const user = await requireLogin(main, { title: t('mypageLogin') });
   accountBar(user);
-  // 서로 기다릴 필요가 없는 것은 한꺼번에 받는다（하나씩 기다리면 느리다）
-  const [owned, meSnap] = await Promise.all([getDocs(query(collection(db, 'owners'), where('uid', '==', user.uid))), getDoc(doc(db, 'members', user.uid)).catch(() => null)]);
-  const me = meSnap?.data() || {};
-  myRegion = me.region || '';
-  myRegion2 = me.region2 || '';
-  const itemsReady = Promise.all(owned.docs.map(async (o) => {
-    const [p, sightings] = await Promise.all([getDoc(doc(db, 'profiles', o.id)), getDocs(query(collection(db, 'sightings'), where('tagId', '==', o.id))).catch(() => null)]);
-    const d = p.exists() ? p.data() : null;
-    const seen = sightings?.size || 0;
-    const first = d?.photos?.[0] ? photoSrc(await getDoc(doc(db, 'photos', d.photos[0])).catch(() => null)) : '';
-    return el('li', { class: 'tag-item' },
-      first ? el('img', { src: first, alt: '' }) : el('span', { class: 'noimg' }, t('noPhoto')),
-      el('div', {},
-        el('strong', {}, d?.name || t('noName')),
-        d?.lost ? el('span', { class: 'badge' }, t('lostMode')) : null,
-        seen ? el('a', { class: 'badge seen', href: `/edit?t=${o.id}` }, `📍 ${t('sightBadge', { n: seen })}`) : null,
-        el('div', { class: 'small' }, `${t('tagNo')}: ${o.id}`),
-        el('div', { class: 'row' },
-          el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
-          el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage')))),
-      lostSwitch(o.id, d));
-  }));
-  const [items, know, nearby] = await Promise.all([itemsReady, knowCard(user), nearbyBox(user)]);
+  // 서로 기다릴 필요가 없는 데이터는 지금 한꺼번에 요청한다（하나씩 기다리면 느리다）
+  vapidKey();
+  const confReady = quizConf(db);
+  const missionReady = getDoc(doc(db, 'missions', user.uid)).catch(() => null);
+  const ownedReady = getDocs(query(collection(db, 'owners'), where('uid', '==', user.uid)));
+  const meReady = getDoc(doc(db, 'members', user.uid)).catch(() => null).then((s) => {
+    const me = s?.data() || {};
+    myRegion = me.region || '';
+    myRegion2 = me.region2 || '';
+  });
+
+  // 화면은 바로 보여 주고, 칸마다 데이터가 오는 대로 채운다
   const saved = param('saved') ? el('p', { class: 'msg ok saved-note' }, `✅ ${t('savedGoMy', { name: param('saved') })}`) : null;
   if (saved) history.replaceState(null, '', '/mypage');
-  main.replaceChildren(...[
+  const knowSlot = el('div', { class: 'slot know-slot' });
+  const nearSlot = el('div', { class: 'slot' });
+  const listSlot = el('p', { class: 'loading' }, t('loading'));
+  const more = el('a', { class: 'btn primary', href: '/register', hidden: '' });
+  main.replaceChildren(
     saved,
     el('h1', {}, t('mypage')),
     el('p', { class: 'small who' }, t('loggedInAs', {
       who: user.email || '',
       how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
     })),
-    know,
-    nearby,
-    items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')),
-    el('a', { class: 'btn primary', href: '/register' }, items.length ? `＋ ${t('registerMore')}` : t('registerH1'))].filter(Boolean));
+    knowSlot, nearSlot, listSlot, more);
   if (saved) scrollTo(0, 0);
+  const fail = (slot) => (e) => { console.error(e); slot.replaceWith(el('p', { class: 'msg err' }, `${t('saveFailed')} (${e?.code || e})`)); };
+
+  knowCard(user, missionReady, confReady).then((c) => knowSlot.replaceWith(c)).catch(fail(knowSlot));
+  meReady.then(() => nearbyBox(user)).then((b) => nearSlot.replaceWith(b)).catch(fail(nearSlot));
+  try {
+    const [owned] = await Promise.all([ownedReady, meReady]);
+    const items = await Promise.all(owned.docs.map(async (o) => {
+      const [p, sightings] = await Promise.all([getDoc(doc(db, 'profiles', o.id)), getDocs(query(collection(db, 'sightings'), where('tagId', '==', o.id))).catch(() => null)]);
+      const d = p.exists() ? p.data() : null;
+      const seen = sightings?.size || 0;
+      const first = d?.photos?.[0] ? photoSrc(await getDoc(doc(db, 'photos', d.photos[0])).catch(() => null)) : '';
+      return el('li', { class: 'tag-item' },
+        first ? el('img', { src: first, alt: '' }) : el('span', { class: 'noimg' }, t('noPhoto')),
+        el('div', {},
+          el('strong', {}, d?.name || t('noName')),
+          d?.lost ? el('span', { class: 'badge' }, t('lostMode')) : null,
+          seen ? el('a', { class: 'badge seen', href: `/edit?t=${o.id}` }, `📍 ${t('sightBadge', { n: seen })}`) : null,
+          el('div', { class: 'small' }, `${t('tagNo')}: ${o.id}`),
+          el('div', { class: 'row' },
+            el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
+            el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage')))),
+        lostSwitch(o.id, d));
+    }));
+    listSlot.replaceWith(items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')));
+    more.textContent = items.length ? `＋ ${t('registerMore')}` : t('registerH1');
+    more.hidden = false;
+  } catch (e) { fail(listSlot)(e); }
 }
 
 let myRegion = '';
@@ -61,16 +78,16 @@ let myRegion2 = '';
 const myRegions = () => [...new Set([myRegion, myRegion2].filter(Boolean))];
 
 // 반려동물 상식 키우기：今日の1問目をそのまま見せる。押すとミッション画面で答え合わせ → 続き
-async function knowCard(user) {
+async function knowCard(user, missionReady, confReady) {
   const today = new Date().toLocaleDateString('sv');
-  const m = (await getDoc(doc(db, 'missions', user.uid)).catch(() => null))?.data() || {};
+  const m = (await missionReady)?.data() || {};
   const done = m.quizDay === today ? m.quizRound || 1 : 0;
   const head = (sub) => el('a', { class: 'kc-head', href: '/mission' },
     el('span', { class: 'kc-ic' }, '🧠'),
     el('span', { class: 'kc-txt' }, el('b', {}, t('missionCardT')), el('span', {}, sub)),
     el('span', { class: 'kc-pt' }, `${m.points || 0} P`));
   if (done >= ROUNDS) return el('section', { class: 'know-card' }, head(t('kcAllDone')));
-  const q = (await todaysQuiz(db, dayNo(), done % ROUNDS).catch(() => []))[0];
+  const q = (await todaysQuiz(db, dayNo(), done % ROUNDS, await confReady, 1).catch(() => []))[0];
   if (!q) return el('section', { class: 'know-card' }, head(t('missionCardS')));
   const order = shuffledIdx(q.o.length);
   return el('section', { class: 'know-card' }, head(done ? t('kcMore') : t('missionCardS')),

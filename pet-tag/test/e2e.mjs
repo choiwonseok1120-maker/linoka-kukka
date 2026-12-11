@@ -581,6 +581,32 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   assert.equal(n, 4);
 });
 
+
+if (process.env.PERF) {
+  // 느린 휴대폰 회선（왕복 150ms）에서 마이페이지가 무엇을 기다리는지 시간순으로 기록
+  const cdp = await owner.context().newCDPSession(owner);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.5e6 / 8 * 8, uploadThroughput: 750e3 });
+  await owner.goto(`${BASE}/`);
+  await owner.waitForTimeout(1500);
+  const t0 = Date.now();
+  const log = [];
+  const on = (r) => log.push(`${String(Date.now() - t0).padStart(5)} → ${r.method()} ${r.url().replace(/^https?:\/\/[^/]+/, '').replace(/\?.*/, '').slice(0, 90)}`);
+  const done = (r) => log.push(`${String(Date.now() - t0).padStart(5)} ✓ ${r.url().replace(/^https?:\/\/[^/]+/, '').replace(/\?.*/, '').slice(0, 90)}`);
+  owner.on('request', on); owner.on('requestfinished', done);
+  await owner.goto(`${BASE}/mypage`);
+  await owner.locator('h1', { hasText: 'マイページ' }).waitFor({ timeout: 60000 });
+  log.push(`${String(Date.now() - t0).padStart(5)} ★ マイページ表示`);
+  await owner.waitForFunction(() => !document.querySelector('#main .loading'), null, { timeout: 60000 });
+  log.push(`${String(Date.now() - t0).padStart(5)} ★ 迷子札リスト`);
+  await owner.locator('.know-card').waitFor({ timeout: 60000 });
+  log.push(`${String(Date.now() - t0).padStart(5)} ★ 상식 카드`);
+  await owner.locator('.nearby').waitFor({ timeout: 60000 });
+  log.push(`${String(Date.now() - t0).padStart(5)} ★ 우리 동네`);
+  await owner.waitForTimeout(500);
+  console.log(log.join('\n'));
+  process.exit(0);
+}
 await browser.close();
 await env.cleanup();
 assert.deepEqual(errors, [], `page errors: ${errors.join('\n')}`);

@@ -574,3 +574,6 @@ body.no-scroll{overflow:hidden}
 .rb-arrow{color:#8a8273;font-size:14px}
 .rs-row input[type=radio]{accent-color:#4a6b24}
 .rs-row.wide{font-weight:700;color:#3d5a1c}
+/* 마이페이지：데이터가 오기 전 칸（높이를 잡아 두어 화면이 덜 흔들리게） */
+.slot.know-slot{min-height:120px;border-radius:22px;background:linear-gradient(90deg,#f3efe7,#faf7f1,#f3efe7);background-size:200% 100%;animation:slotShine 1.2s linear infinite;margin:12px 0}
+@keyframes slotShine{to{background-position:-200% 0}}
