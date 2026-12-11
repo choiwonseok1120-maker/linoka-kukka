@@ -36,13 +36,31 @@ function comicStrip(c) {
     el('div', { class: 'cs-wrap' }, strip, count, prev, next), dots);
 }
 
+// 만든 사람들 소개（커뮤니티 맨 아래）. 연락처는 비어 있으면 숨긴다
+const CONTACT = { line: '', mail: '' };
+function about() {
+  const links = el('div', { class: 'maker-links' },
+    el('a', { href: 'https://www.instagram.com/wontattoos/', target: '_blank', rel: 'noopener' }, '📷 @wontattoos'),
+    el('a', { href: 'https://www.instagram.com/kaneli_tattoo/', target: '_blank', rel: 'noopener' }, '📷 @kaneli_tattoo'));
+  const contact = [];
+  if (CONTACT.line) contact.push(el('a', { href: `https://line.me/ti/p/~${encodeURIComponent(CONTACT.line)}`, target: '_blank', rel: 'noopener' }, `💬 LINE: ${CONTACT.line}`));
+  if (CONTACT.mail) contact.push(el('a', { href: `mailto:${CONTACT.mail}` }, `✉️ ${CONTACT.mail}`));
+  return el('section', { class: 'card com-about' },
+    el('h2', {}, `🐾 ${t('aboutH')}`),
+    el('p', {}, t('about1')), el('p', {}, t('about2')), el('p', {}, t('about3')), el('p', {}, t('about4')),
+    el('b', { class: 'com-about-sub' }, t('aboutInsta')), links,
+    contact.length ? el('b', { class: 'com-about-sub' }, t('aboutContact')) : null,
+    contact.length ? el('div', { class: 'maker-links' }, ...contact) : null);
+}
+
 function start() {
   main.replaceChildren(
     el('h1', { class: 'com-h' }, t('comComic')),
     ...COMICS.map(comicStrip),
     el('section', { class: 'card com-soon' },
       el('b', {}, `💬 ${t('comSoonH')}`),
-      el('p', { class: 'small' }, t('comSoon'))));
+      el('p', { class: 'small' }, t('comSoon'))),
+    about());
 }
 
 start();

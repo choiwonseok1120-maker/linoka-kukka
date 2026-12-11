@@ -884,3 +884,8 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .near-peek-h>div{display:grid;gap:1px;min-width:0}
 .near-peek{gap:6px;padding:10px 12px}
 .near-peek .gp-from{margin:0;text-align:right}
+.com-about{line-height:1.8;color:#4a433a;font-size:15px}
+.com-about h2{margin:0 0 8px}
+.com-about p{margin:0 0 12px}
+.com-about-sub{display:block;margin-top:14px;font-size:14px;color:#6b6257;text-align:center}
+.com-about .maker-links{margin-top:8px}
