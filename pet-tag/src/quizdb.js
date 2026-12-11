@@ -24,7 +24,7 @@ export const quizConf = async (db) => {
   if (c?.count) day.set('conf', { count: c.count });
   return c;
 };
-async function question(db, id) {
+export async function question(db, id) {
   const day = dayStore('quiz');
   const hit = day.get(id);
   if (hit !== undefined) return hit;

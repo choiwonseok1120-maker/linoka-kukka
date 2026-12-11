@@ -134,9 +134,13 @@ export function scoreBoard(questions, marks, { picked = [], practice = false, op
   const score = marks.filter(Boolean).length;
   const face = msIcon(score === questions.length ? 'trophy' : score >= questions.length - 2 ? 'medal' : score >= 2 ? 'sparkle' : 'bone', 'big');
   const shareBtn = el('button', { type: 'button' }, `📤 ${t('qzShare')}`);
+  // 공유 글에 문제 하나를 살짝：틀린 문제（없으면 어려운 문제）. 링크를 열면 로그인 없이 그 문제를 풀어 볼 수 있다
+  const pool = questions.filter((q) => q.id && q.a.length === 1);
+  const tease = pool.find((q) => !marks[questions.indexOf(q)]) || pool.find((q) => q.lv >= 3) || pool[0];
   shareBtn.addEventListener('click', () => shareLink({
-    url: `${location.origin}/mission`, title: 'Mung Cat',
-    text: t('qzShareText', { s: score, n: questions.length, marks: marks.map((m) => (m ? '⭕' : '❌')).join('') }),
+    url: `${location.origin}/mission${tease ? `?try=${tease.id}` : ''}`, title: 'Mung Cat',
+    text: t('qzShareText', { s: score, n: questions.length, marks: marks.map((m) => (m ? '⭕' : '❌')).join('') })
+      + (tease ? `\n\n🤔 ${t('qzTryH')}\nQ. ${L(tease.q)}\n${tease.o.map((o, j) => `${'ABCDE'[j]}. ${L(o)}`).join('\n')}\n\n${t('qzTryLink')}` : ''),
   }));
   return el('div', { class: 'qz-board' },
     el('div', { class: 'qz-score' },

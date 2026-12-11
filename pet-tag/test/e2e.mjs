@@ -372,6 +372,22 @@ await owner.getByText('知ってる？ 答えだと思うものをタッチ！')
 
 await solve(setOf(0), '1e-quiz');
 await shot(owner, '1e-score', false);
+// 결과 공유：글에 문제 하나（보기 A/B/C）＋ 링크를 열면 로그인 없이 그 문제를 풀 수 있다
+await owner.evaluate(() => { navigator.share = async (d) => { window.__shared = d; }; });
+await owner.locator('.qz-pop').getByRole('button', { name: '📤 結果をシェア' }).click();
+const qs = await owner.evaluate(() => window.__shared);
+assert.match(qs.text, /この問題、わかる？\nQ\. .+\nA\. /);
+const tryUrl = new URL(qs.url);
+assert.match(tryUrl.search, /^\?try=q\d{4}$/);
+{
+  const anon = await newPage();
+  await anon.goto(`${BASE}/mission${tryUrl.search}`);
+  await anon.locator('.qz-try .quiz-opts button').first().click();
+  await anon.locator('.qz-try .quiz-opts button.right').waitFor();
+  await anon.getByRole('link', { name: '🧠 今日のクイズ6問に挑戦する' }).waitFor();
+  if (SHOTS) await anon.screenshot({ path: `${SHOTS}/1g-try.png`, fullPage: true });
+  await anon.close();
+}
 await owner.locator('.qz-pop').getByRole('button', { name: '▶ クイズをもっと解く' }).click();
 await solve(setOf(1), '', false);
 await owner.locator('.qz-pop .qz-board ~ button', { hasText: '閉じる' }).click();
