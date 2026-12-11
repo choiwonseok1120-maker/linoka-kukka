@@ -414,6 +414,9 @@ await owner.goto(`${BASE}/mypage`);
 await owner.locator('.ms-box .qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByText('64 P').waitFor();
 await owner.locator('.ms-box .tr-dog').first().waitFor();
+// 반려생활 수칙：옆으로 넘기는 카드（광견병 주사 등）
+await owner.locator('.rules .rl-h', { hasText: '狂犬病の予防注射は毎年' }).first().waitFor({ state: 'attached' });
+if (SHOTS) { await owner.locator('.rules').scrollIntoViewIfNeeded(); await owner.waitForTimeout(1500); await owner.locator('.rules').screenshot({ path: `${SHOTS}/6f-rules.png` }); }
 await owner.locator('.ms-box .qz-teaser .quiz-opts button').first().click();
 await owner.locator('.qz-dim .qz-pop .qz-why').waitFor();
 if (!/\/mypage$/.test(owner.url())) throw new Error('quiz left mypage: ' + owner.url());

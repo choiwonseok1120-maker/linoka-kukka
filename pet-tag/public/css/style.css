@@ -724,3 +724,13 @@ body.no-scroll{overflow:hidden}
 .qz-try .qz-pic{margin:0 auto}
 .qz-try .quiz-opts button{padding:13px 16px;font-size:16px}
 .qz-try .qz-why .btn{display:block;margin-top:10px;text-align:center}
+/* 반려생활 수칙（옆으로 넘기기） */
+.rules h2{font-size:18px;margin:0 0 4px}
+.rules .sh-slide.rule{background:#fbf8f2;border:1px solid #eee5d4;border-radius:16px;padding:14px 16px;min-height:200px;box-sizing:border-box}
+.rl-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rl-ic{font-size:28px;margin-right:4px}
+.rl-tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:#eef4e2;color:#4a6b24}
+.rl-tag.cat{background:#f6eafa;color:#7b3f8a}.rl-tag.all{background:#eaf1fb;color:#2c5d9a}
+.rl-tag.law{background:#fdecea;color:#b3261e}
+.rl-h{display:block;font-size:17px;margin:10px 0 6px}
+.rules .sh-slide.rule p{margin:0;font-size:14.5px;line-height:1.65;color:#4a4339}

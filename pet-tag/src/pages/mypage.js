@@ -11,6 +11,7 @@ import { regionSelect, regionName, regionMulti, inRegion } from '../regions.js';
 import { pushBox, updatePushRegion, vapidKey } from '../push.js';
 import { missionBox } from '../missions.js';
 import { carousel } from '../carousel.js';
+import { rulesBox } from '../rules.js';
 import { photoById, cachedList, clearLists } from '../cache.js';
 
 const main = $('#main');
@@ -44,7 +45,7 @@ async function start() {
       who: user.email || '',
       how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
     })),
-    knowSlot, pets, nearSlot);
+    knowSlot, rulesBox(), nearSlot);
   if (saved) scrollTo(0, 0);
   const fail = (slot) => (e) => { console.error(e); slot.replaceWith(el('p', { class: 'msg err' }, `${t('saveFailed')} (${e?.code || e})`)); };
 
