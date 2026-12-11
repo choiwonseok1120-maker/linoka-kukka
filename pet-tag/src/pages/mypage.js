@@ -4,13 +4,12 @@ import {
 } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t, txt, param } from '../app.js';
 import { lostSince, todayStr } from '../core.js';
-import { todaysQuiz, quizConf, dayNo, ROUNDS, L } from '../quizdb.js';
-import { picture, shuffledIdx } from '../quizplay.js';
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
 import { placePicker, hasGeo } from '../geo.js';
 import { regionSelect, regionName, regionMulti, inRegion } from '../regions.js';
 import { pushBox, updatePushRegion, vapidKey } from '../push.js';
+import { missionBox } from '../missions.js';
 
 const main = $('#main');
 
@@ -19,8 +18,6 @@ async function start() {
   accountBar(user);
   // 서로 기다릴 필요가 없는 데이터는 지금 한꺼번에 요청한다（하나씩 기다리면 느리다）
   vapidKey();
-  const confReady = quizConf(db);
-  const missionReady = getDoc(doc(db, 'missions', user.uid)).catch(() => null);
   const ownedReady = getDocs(query(collection(db, 'owners'), where('uid', '==', user.uid)));
   const meReady = getDoc(doc(db, 'members', user.uid)).catch(() => null).then((s) => {
     const me = s?.data() || {};
@@ -46,7 +43,8 @@ async function start() {
   if (saved) scrollTo(0, 0);
   const fail = (slot) => (e) => { console.error(e); slot.replaceWith(el('p', { class: 'msg err' }, `${t('saveFailed')} (${e?.code || e})`)); };
 
-  knowCard(user, missionReady, confReady).then((c) => knowSlot.replaceWith(c)).catch(fail(knowSlot));
+  // 퀴즈·출석（강아지）·미아 공유를 마이페이지 안에서 바로（다른 화면으로 넘어가지 않음）
+  missionBox(user).then((ms) => knowSlot.replaceWith(ms.box)).catch(fail(knowSlot));
   meReady.then(() => nearbyBox(user)).then((b) => nearSlot.replaceWith(b)).catch(fail(nearSlot));
   try {
     const [owned] = await Promise.all([ownedReady, meReady]);
@@ -77,27 +75,6 @@ let myRegion = '';
 let myRegion2 = '';
 const myRegions = () => [...new Set([myRegion, myRegion2].filter(Boolean))];
 
-// 반려동물 상식 키우기：今日の1問目をそのまま見せる。押すとミッション画面で答え合わせ → 続き
-async function knowCard(user, missionReady, confReady) {
-  const today = new Date().toLocaleDateString('sv');
-  const m = (await missionReady)?.data() || {};
-  const done = m.quizDay === today ? m.quizRound || 1 : 0;
-  const head = (sub) => el('a', { class: 'kc-head', href: '/mission' },
-    el('span', { class: 'kc-ic' }, '🧠'),
-    el('span', { class: 'kc-txt' }, el('b', {}, t('missionCardT')), el('span', {}, sub)),
-    el('span', { class: 'kc-pt' }, `${m.points || 0} P`));
-  if (done >= ROUNDS) return el('section', { class: 'know-card' }, head(t('kcAllDone')));
-  const q = (await todaysQuiz(db, dayNo(), done % ROUNDS, await confReady, 1).catch(() => []))[0];
-  if (!q) return el('section', { class: 'know-card' }, head(t('missionCardS')));
-  const order = shuffledIdx(q.o.length);
-  return el('section', { class: 'know-card' }, head(done ? t('kcMore') : t('missionCardS')),
-    el('div', { class: 'kc-q' }, picture(db, q), el('div', {},
-      el('span', { class: 'kc-tag' }, `❓ ${t('kcToday')}`),
-      el('h3', {}, L(q.q)))),
-    q.a.length > 1 ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
-    el('div', { class: 'quiz-opts' }, order.map((j) => el('a', { class: 'btn', href: `/mission?pick=${j}&order=${order.join('.')}` }, L(q.o[j])))),
-    el('p', { class: 'small kc-foot' }, t('kcFoot')));
-}
 
 // 再会のお祝い：みんなにお礼が届いたことを伝える
 function celebrate(d) {

@@ -565,6 +565,7 @@ const D = {
   regionsChange: ['変更', '변경', 'Change'],
   regionsH: ['地域を選ぶ', '지역 선택', 'Choose regions'],
   regionsMax: ['{n}つまで選べます · {k}/{n}', '최대 {n}곳까지 고를 수 있어요 · {k}/{n}', 'Up to {n} · {k}/{n} chosen'],
+  regionsWideOnly: ['全域を選ぶと、ほかの地域はいりません（全域にふくまれます）', '전역을 고르면 다른 지역은 필요 없어요 (전역에 포함돼요)', 'Nationwide covers every region, so it stands alone'],
   regionsClear: ['選び直す', '모두 해제', 'Clear'],
   regionsDone: ['決定', '완료', 'Done'],
   region2None: ['選ばない', '선택 안 함', 'None'],

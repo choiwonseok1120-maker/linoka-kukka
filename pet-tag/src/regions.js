@@ -16,7 +16,10 @@ export const regionName = (code) => (ALL.get(code) || [])[LANG_IDX] || '';
 // 戻り値 Promise<string[] | null>（null = 何も変えずに閉じた）
 function openRegionSheet({ selected = [], max = 1, title, emptyLabel, wide = false }) {
   return new Promise((resolve) => {
-    let sel = selected.filter(Boolean).slice(0, max);
+    // 「〇〇全域」は他の地域を含むので、選んだらそれ1つだけ
+    const isWide = (c) => c.length === 2;
+    const only = (arr) => { const w = arr.find(isWide); return w ? [w] : arr; };
+    let sel = only(selected.filter(Boolean).slice(0, max));
     let result = null;
     const multi = max > 1;
     const count = el('p', { class: 'rs-count' });
@@ -27,10 +30,10 @@ function openRegionSheet({ selected = [], max = 1, title, emptyLabel, wide = fal
       return el('label', { class: `rs-row${c.length === 2 ? ' wide' : ''}`, 'data-code': c }, cb, el('span', {}, n[LANG_IDX]));
     };
     const refresh = () => {
-      if (multi) count.textContent = t('regionsMax', { n: max, k: sel.length });
+      if (multi) count.textContent = sel.some(isWide) ? t('regionsWideOnly') : t('regionsMax', { n: max, k: sel.length });
       for (const cb of boxes) {
         cb.checked = cb.value ? sel.includes(cb.value) : !sel.length;
-        cb.disabled = multi && !cb.checked && sel.length >= max;
+        cb.disabled = multi && !cb.checked && (sel.length >= max || sel.some(isWide));
         cb.closest('.rs-row').classList.toggle('on', cb.checked);
       }
     };
@@ -43,7 +46,7 @@ function openRegionSheet({ selected = [], max = 1, title, emptyLabel, wide = fal
     list.addEventListener('change', (e) => {
       const cb = e.target;
       if (!multi) { result = cb.value ? [cb.value] : []; close(); return; }
-      sel = cb.checked ? [...sel, cb.value].slice(0, max) : sel.filter((c) => c !== cb.value);
+      sel = cb.checked ? (isWide(cb.value) ? [cb.value] : [...sel, cb.value].slice(0, max)) : sel.filter((c) => c !== cb.value);
       result = sel;
       refresh();
     });

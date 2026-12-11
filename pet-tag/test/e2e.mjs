@@ -186,7 +186,10 @@ dlg = await pickRegions(['JP-13']);
 await dlg.locator('.rs-close').click();
 await owner.getByText(/^🚨 東京都でいま 1 匹を探しています/).waitFor();
 // 地域に「日本全国」も選べる
-dlg = await pickRegions(['JP']);
+// 全国を選ぶと、それ1つだけ（先に選んだ東京都は外れ、ほかは押せない）
+dlg = await pickRegions(['JP-13', 'JP']);
+assert.ok(!(await dlg.locator('input[value="JP-13"]').isChecked()));
+assert.ok(await dlg.locator('input[value="JP-01"]').isDisabled());
 await dlg.locator('.rs-close').click();
 await owner.getByText(/^🚨 日本全国でいま 1 匹を探しています/).waitFor();
 dlg = await pickRegions(['JP-13']);
@@ -370,12 +373,15 @@ assert.equal(await owner.locator('.tabbar a[href="/mission"]').count(), 0);
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), 'マイページ');
 await owner.goto(`${BASE}/mypage`);
 // 「ペットの知識を育てよう」：今日の問題がそのまま見えて、答えを押すとすぐ答え合わせ
-await owner.locator('.know-card h3', { hasText: setOf(2)[0].q.ja }).waitFor();
+// 마이페이지에 미션（점수・퀴즈・출석 강아지・공유）이 전부 보이고, 퀴즈는 같은 화면의 작은 창으로 열린다
+await owner.locator('.ms-box .qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByText('64 P').waitFor();
-await owner.locator('.know-card .quiz-opts a').first().click();
-await owner.waitForURL(/\/mission$/);
-await owner.locator('.qz-pop .qz-why').waitFor();
+await owner.locator('.ms-box .tr-dog').first().waitFor();
+await owner.locator('.ms-box .qz-teaser .quiz-opts button').first().click();
+await owner.locator('.qz-dim .qz-pop .qz-why').waitFor();
+if (!/\/mypage$/.test(owner.url())) throw new Error('quiz left mypage: ' + owner.url());
 await owner.locator('.qz-pop .v-close').click();
+await owner.locator('.qz-dim').waitFor({ state: 'detached' });
 step('下のタブ：迷子・発見（最後に見た場所）・地図（病院・地域の言葉で検索）・ミッション（出席・クイズ・シェアでポイント）');
 
 // 3c. トップの見本：押すと実際の画面がポップアップ
@@ -627,7 +633,7 @@ if (process.env.PERF) {
   log.push(`${String(Date.now() - t0).padStart(5)} ★ マイページ表示`);
   await owner.waitForFunction(() => !document.querySelector('#main .loading'), null, { timeout: 60000 });
   log.push(`${String(Date.now() - t0).padStart(5)} ★ 迷子札リスト`);
-  await owner.locator('.know-card').waitFor({ timeout: 60000 });
+  await owner.locator('.ms-box').waitFor({ timeout: 60000 });
   log.push(`${String(Date.now() - t0).padStart(5)} ★ 상식 카드`);
   await owner.locator('.nearby').waitFor({ timeout: 60000 });
   log.push(`${String(Date.now() - t0).padStart(5)} ★ 우리 동네`);

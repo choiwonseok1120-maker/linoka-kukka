@@ -33,10 +33,13 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
   const picked = [];
   const close = el('button', { type: 'button', class: 'v-close', 'aria-label': t('close') }, '✕');
   const body = el('div', { class: 'qz-body' });
+  // 화면 가운데의 작은 창（뒤는 흐리게）. 바깥을 누르거나 ✕ 로 닫는다
   const pop = el('div', { class: 'qz-pop', role: 'dialog', 'aria-modal': 'true' }, close, body);
-  close.addEventListener('click', () => { pop.remove(); document.body.classList.remove('no-scroll'); });
+  const dim = el('div', { class: 'qz-dim' }, pop);
+  dim.addEventListener('click', (e) => { if (e.target === dim) close.click(); });
+  close.addEventListener('click', () => { dim.remove(); document.body.classList.remove('no-scroll'); });
   document.body.classList.add('no-scroll');
-  document.body.append(pop);
+  document.body.append(dim);
 
   const ask = (i) => {
     const q = questions[i];
