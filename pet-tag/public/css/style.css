@@ -577,3 +577,22 @@ body.no-scroll{overflow:hidden}
 /* 마이페이지：데이터가 오기 전 칸（높이를 잡아 두어 화면이 덜 흔들리게） */
 .slot.know-slot{min-height:120px;border-radius:22px;background:linear-gradient(90deg,#f3efe7,#faf7f1,#f3efe7);background-size:200% 100%;animation:slotShine 1.2s linear infinite;margin:12px 0}
 @keyframes slotShine{to{background-position:-200% 0}}
+/* 출석 코스의 강아지：스티커（동그라미 없이）＋달리는 애니메이션 */
+.tr-dog.sticker{position:absolute;bottom:26px;width:64px;height:53px;cursor:pointer;transform:none;transition:left 1s cubic-bezier(.45,.05,.35,1);-webkit-tap-highlight-color:transparent;z-index:1}
+.tr-dog.sticker .tr-body{position:absolute;inset:0;transform-origin:50% 90%;animation:tr-trot .52s ease-in-out infinite}
+.tr-dog.sticker img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(80,50,20,.18));pointer-events:none;user-select:none}
+.tr-shadow{position:absolute;left:14px;right:10px;bottom:-4px;height:7px;border-radius:50%;background:rgba(90,60,30,.16);animation:tr-shade .52s ease-in-out infinite}
+@keyframes tr-trot{0%,100%{transform:translateY(0) rotate(0) scale(1,1)}25%{transform:translateY(-6px) rotate(-5deg) scale(.98,1.03)}50%{transform:translateY(0) rotate(0) scale(1.05,.95)}75%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes tr-shade{0%,50%,100%{transform:scaleX(1);opacity:1}25%{transform:scaleX(.75);opacity:.6}75%{transform:scaleX(.88);opacity:.8}}
+/* 다음 칸까지 껑충껑충（3번 점프） */
+.tr-dog.go .tr-body{animation:tr-leap .34s ease-in-out 3}
+.tr-dog.go .tr-shadow{animation:tr-shade-leap .34s ease-in-out 3}
+@keyframes tr-leap{0%,100%{transform:translateY(0) rotate(0) scale(1.06,.94)}45%{transform:translateY(-22px) rotate(-10deg) scale(.96,1.05)}70%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes tr-shade-leap{0%,100%{transform:scaleX(1);opacity:1}45%{transform:scaleX(.5);opacity:.4}}
+/* 누르면 신나서 빙글 점프 */
+.tr-dog.yay .tr-body{animation:tr-yay .8s cubic-bezier(.3,.7,.4,1)}
+@keyframes tr-yay{0%{transform:translateY(0) scale(1.08,.92)}35%{transform:translateY(-28px) rotate(-14deg) scale(.95,1.06)}60%{transform:translateY(-10px) rotate(8deg)}80%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
+.tr-heart{position:absolute;right:2px;top:-8px;color:#e8607a;font-size:18px;animation:tr-up .9s ease-out both;pointer-events:none}
+.tr-dust{position:absolute;left:10px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:#e9dcc6;animation:tr-dust .7s ease-out both;pointer-events:none}
+@keyframes tr-dust{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx,-16px),-10px) scale(1.6)}}
+@media (prefers-reduced-motion:reduce){.tr-dog.sticker,.tr-dog.sticker .tr-body,.tr-shadow{animation:none;transition:none}}

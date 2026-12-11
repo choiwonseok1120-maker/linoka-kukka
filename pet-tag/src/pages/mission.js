@@ -165,16 +165,38 @@ function track(n) {
   const pos = (k) => (k <= 0 ? 0 : ((k - 1) % 7) + 1);
   const at = pos(n);
   const stops = Array.from({ length: 7 }, (_, i) => el('i', { class: i + 1 <= at ? 'on' : '' }, i === 6 ? '🦴' : '🐾'));
-  const dog = el('span', { class: 'tr-dog img' }, el('img', { src: '/img/quiz/run.webp', alt: '' }));
-  const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / 7) * 100}% - 19px)` : '-4px');
+  // 스티커처럼 강아지만（동그라미 없이）. 제자리에서 통통 뛰고, 출석하면 다음 칸까지 껑충껑충, 누르면 신나서 점프
+  const body = el('span', { class: 'tr-body' }, el('img', { src: '/img/run-sticker.webp', alt: '', draggable: 'false' }));
+  const dog = el('span', { class: 'tr-dog sticker', role: 'img', 'aria-label': '🐶' }, el('span', { class: 'tr-shadow' }), body);
+  const puff = (n = 3) => {
+    for (let i = 0; i < n; i++) {
+      const d = el('i', { class: 'tr-dust' });
+      d.style.setProperty('--dx', `${-10 - Math.random() * 18}px`);
+      d.style.animationDelay = `${i * 0.09}s`;
+      dog.append(d);
+      setTimeout(() => d.remove(), 900);
+    }
+  };
+  dog.addEventListener('click', () => {
+    if (dog.classList.contains('yay')) return;
+    dog.classList.add('yay');
+    const h = el('b', { class: 'tr-heart' }, '♥');
+    dog.append(h);
+    puff(2);
+    setTimeout(() => { dog.classList.remove('yay'); h.remove(); }, 900);
+  });
+  const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / 7) * 100}% - 32px)` : '-10px');
   dog.style.left = left(n);
   const node = el('div', { class: 'tr' }, el('div', { class: 'tr-road' }, stops), dog);
   const hop = (k) => new Promise((ok) => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ok(); return; }
     if (pos(k) < at) dog.style.left = left(0); // 7日を走りきったら、また最初から
     requestAnimationFrame(() => {
-      dog.classList.add('hop');
+      dog.classList.add('go');
       dog.style.left = left(k);
+      puff(4);
+      setTimeout(() => { puff(3); }, 450);
+      setTimeout(() => dog.classList.remove('go'), 1000);
       stops[pos(k) - 1]?.classList.add('on', 'pop');
       node.append(el('b', { class: 'tr-plus' }, '+10P'));
       if (pos(k) === 7) node.append(el('b', { class: 'tr-plus big' }, '🎉'));
