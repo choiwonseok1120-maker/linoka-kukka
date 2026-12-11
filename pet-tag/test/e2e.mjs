@@ -605,6 +605,7 @@ await admin.getByRole('button', { name: '最初の管理者として登録する
 await admin.getByRole('heading', { name: '管理画面' }).waitFor();
 await admin.locator('.usage .batt[role=meter]').first().waitFor();
 assert.match(await admin.locator('.usage').innerText(), /残り \d+%[\s\S]*今日から記録を始めました/);
+await admin.getByRole('tab', { name: 'タグ' }).click();
 await admin.fill('input[name=count]', '3');
 await admin.getByRole('button', { name: '発行する' }).click();
 await admin.getByText('3件を発行しました').waitFor();
@@ -642,8 +643,17 @@ assert.equal(readFileSync(await pngDl.path()).subarray(1, 4).toString(), 'PNG');
 await shot(admin, '3-admin-qr');
 await admin.locator('.qr-x').click();
 // クイズの問題：直す・追加する
+await admin.getByRole('tab', { name: 'クイズ' }).click();
 const qa = admin.locator('.quiz-admin');
 await qa.getByText('全部で 600問').waitFor();
+// 번호 페이지：휴대폰은 1~5 + 다음, 모두 30페이지
+await qa.getByText('1 / 30 ページ').waitFor();
+await qa.locator('.qa-pg', { hasText: '次へ' }).click();
+await qa.getByText('6 / 30 ページ').waitFor();
+await qa.locator('.qa-row .qa-no', { hasText: /^101$/ }).waitFor();
+await qa.locator('.qa-pg', { hasText: '前へ' }).click();
+await qa.locator('.qa-pg', { hasText: /^1$/ }).click();
+await qa.locator('.qa-row .qa-no', { hasText: /^1$/ }).waitFor();
 await qa.locator('.qa-row').first().click();
 const fm = qa.locator('form.qa-edit');
 await fm.locator('textarea[data-lang=ja]').first().fill('テスト：犬のしっぽは何本？');
@@ -667,7 +677,7 @@ await admin.goto(`${BASE}/places`);
 await admin.getByText('確認待ちの業者（1件）').waitFor();
 await admin.locator('.pl-card', { hasText: 'にじの橋ペット葬儀' }).first().getByRole('button', { name: '✓ 公開する' }).click();
 await admin.locator('.pl-list .pl-card', { hasText: 'にじの橋ペット葬儀' }).waitFor();
-await admin.goto(`${BASE}/admin`);
+await admin.goto(`${BASE}/admin#tags`);
 step('おでかけ：場所はすぐ公開・業者は管理者が確認して公開');
 
 // 7b. 番号とコード入りの登録 URL：入力なしで登録 → 2回目は編集画面

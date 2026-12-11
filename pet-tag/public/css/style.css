@@ -337,13 +337,19 @@ select.region{display:block;width:100%;margin:6px 0 10px;font:inherit;font-size:
 .qz-board~button{width:100%;margin:10px 0 0}
 .mission-card .qz-board{margin-top:8px}
 /* クイズ管理 */
-.qa-list{display:grid;gap:4px;margin:8px 0}
-.qa-row{display:flex;gap:8px;align-items:center;text-align:left;border-radius:12px;margin:0;padding:8px 10px;min-height:40px;font-size:14px}
+.qa-list{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:8px 0}
+.qa-row{width:100%;min-width:0;display:flex;gap:8px;align-items:center;text-align:left;border-radius:12px;margin:0;padding:8px 10px;min-height:40px;font-size:14px}
 .qa-row.off{opacity:.45}
 .qa-no{flex:none;font-variant-numeric:tabular-nums;color:#888;font-size:12px}
 .qa-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qa-jump{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-input.qa-jump{width:90px}
+.qa-pages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;margin:12px 0 4px}
+.qa-pg{min-width:36px;min-height:40px;margin:0;padding:0 6px;border:0;border-radius:8px;background:none;color:#4a463f;font-size:14px;font-variant-numeric:tabular-nums}
+.qa-pg[aria-current=page]{background:#4a6b24;color:#fff;font-weight:700;opacity:1}
+.qa-pg-step{color:#6b7a5a;font-weight:600}
+.qa-pg-info{flex-basis:100%;text-align:center;font-size:12px;color:#a39a8a}
+.adm-tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 14px;padding:6px;border-radius:16px;background:#efe8da}
+.adm-tabs button{margin:0;min-height:44px;padding:0 4px;border:0;border-radius:12px;background:none;color:#5a564d;font-size:14px;font-weight:700;white-space:nowrap}
+.adm-tabs button[aria-selected=true]{background:#fff;color:#4a6b24;box-shadow:0 1px 4px #0001}
 .qa-edit{border-top:1px dashed #d8cfbd;margin-top:10px;padding-top:10px;display:grid;gap:8px}
 .qa-edit input,.qa-edit textarea,.qa-edit select{width:100%;box-sizing:border-box}
 .qa-l{display:grid;gap:4px}

@@ -34,18 +34,17 @@ export function quizAdmin(db) {
   const list = el('div', { class: 'qa-list' });
   const msg = el('div');
   const info = el('p', { class: 'small' });
-  const jump = el('input', { type: 'number', min: 1, value: 1, class: 'qa-jump', 'aria-label': 'No.' });
-  const go = el('button', { type: 'button' }, t('qaGo'));
-  const prev = el('button', { type: 'button' }, '◀');
-  const next = el('button', { type: 'button' }, '▶');
+  const pages = el('nav', { class: 'qa-pages', 'aria-label': 'pages' });
   const add = el('button', { type: 'button', class: 'primary' }, `＋ ${t('qaAdd')}`);
-  let from = 1;
+  const PER = 20; // 한 페이지 20문제
+  let page = 1;
   let count = 0;
 
   const load = async () => {
     count = (await getDoc(doc(db, 'config', 'quiz')))?.data()?.count || 0;
     info.textContent = t('qaCount', { n: count });
-    const snap = await getDocs(query(collection(db, 'quiz'), orderBy(documentId()), startAt(qid(from)), limit(20)));
+    drawPages();
+    const snap = await getDocs(query(collection(db, 'quiz'), orderBy(documentId()), startAt(qid((page - 1) * PER + 1)), limit(PER)));
     list.replaceChildren(...snap.docs.map((d) => {
       const q = d.data();
       const row = el('button', { type: 'button', class: `qa-row${q.on === false ? ' off' : ''}` },
@@ -55,10 +54,28 @@ export function quizAdmin(db) {
       return row;
     }));
   };
-  const goto = (n) => { from = Math.max(1, Math.min(n, Math.max(1, count))); jump.value = from; load().catch((e) => showMessage(msg, String(e?.code || e))); };
-  go.addEventListener('click', () => goto(+jump.value || 1));
-  prev.addEventListener('click', () => goto(from - 20));
-  next.addEventListener('click', () => goto(from + 20));
+  // 〈 이전 · 1 2 3 … 10 · 다음 〉. 지금 페이지는 진하게
+  function drawPages() {
+    const last = Math.max(1, Math.ceil(count / PER));
+    page = Math.min(page, last);
+    // 페이지 번호는 넓은 화면 10개, 휴대폰 5개씩（네이버 카페처럼）
+    const GROUP = matchMedia('(min-width: 480px)').matches ? 10 : 5;
+    const g0 = Math.floor((page - 1) / GROUP) * GROUP + 1;
+    const btn = (label, n, cls = '') => {
+      const b = el('button', { type: 'button', class: `qa-pg ${cls}`.trim() }, label);
+      if (n === page && !cls) { b.setAttribute('aria-current', 'page'); b.disabled = true; }
+      b.addEventListener('click', () => goto(n));
+      return b;
+    };
+    const nums = [];
+    for (let n = g0; n <= Math.min(last, g0 + GROUP - 1); n += 1) nums.push(btn(String(n), n));
+    pages.replaceChildren(
+      g0 > 1 ? btn(`‹ ${t('qaPrevPages')}`, g0 - 1, 'qa-pg-step') : '',
+      ...nums,
+      g0 + GROUP <= last ? btn(`${t('qaNextPages')} ›`, g0 + GROUP, 'qa-pg-step') : '',
+      el('span', { class: 'qa-pg-info' }, t('qaPageOf', { n: page, m: last })));
+  }
+  const goto = (n) => { page = Math.max(1, n); load().catch((e) => showMessage(msg, String(e?.code || e))); };
   add.addEventListener('click', () => edit(null, { lv: 1, o: [{}, {}, {}], a: [0] }));
 
   // 1問の編集フォーム
@@ -147,7 +164,7 @@ export function quizAdmin(db) {
   }
 
   box.append(el('h2', {}, `🧠 ${t('qaH')}`), el('p', { class: 'small' }, t('qaHelp')), info,
-    el('div', { class: 'row' }, prev, jump, go, next, add), list, msg);
+    el('div', { class: 'row' }, add), list, pages, msg);
   load().catch((e) => showMessage(msg, String(e?.code || e)));
   return box;
 }

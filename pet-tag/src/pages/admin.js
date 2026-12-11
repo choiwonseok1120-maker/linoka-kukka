@@ -345,7 +345,33 @@ async function start() {
       el('p', {}, t('bootstrapText')), btn));
     return;
   }
-  main.replaceChildren(el('h1', {}, t('adminH1')), usage(), generator(), history(), lookup(), quizAdmin(db), pushSetting(), addAdmin());
+  main.replaceChildren(el('h1', {}, t('adminH1')), adminTabs());
+}
+
+// 관리 메뉴를 탭으로 나눈다. 탭은 처음 열 때 만든다（안 여는 탭은 읽기 0）. 주소 #tags 처럼 바로 열 수 있다
+const TABS = [
+  ['usage', '🔋', 'admTabUsage', () => [usage()]],
+  ['tags', '🏷', 'admTabTags', () => [generator(), history(), lookup()]],
+  ['quiz', '🧠', 'admTabQuiz', () => [quizAdmin(db)]],
+  ['settings', '⚙️', 'admTabSet', () => [pushSetting(), addAdmin()]],
+];
+function adminTabs() {
+  const bar = el('nav', { class: 'adm-tabs', role: 'tablist' });
+  const body = el('div', { class: 'adm-body' });
+  const panes = {};
+  const show = (id) => {
+    if (!TABS.some(([k]) => k === id)) id = 'usage';
+    if (!panes[id]) { panes[id] = el('div', { class: 'adm-pane', role: 'tabpanel' }, ...TABS.find(([k]) => k === id)[3]()); body.append(panes[id]); }
+    Object.entries(panes).forEach(([k, p]) => { p.hidden = k !== id; });
+    bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  };
+  TABS.forEach(([id, ic, key]) => {
+    const b = el('button', { type: 'button', role: 'tab', 'data-tab': id }, `${ic} ${t(key)}`);
+    b.addEventListener('click', () => { window.history.replaceState(null, '', `#${id}`); show(id); });
+    bar.append(b);
+  });
+  show(location.hash.slice(1));
+  return el('div', {}, bar, body);
 }
 
 // 使用量：開くたびに数を数えて usage/{日本の日付} に保存し、無料枠に対する「電池」で見せる。
