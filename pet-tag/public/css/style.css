@@ -610,3 +610,11 @@ body.no-scroll{overflow:hidden}
 .tr-dog.charge2 .tr-body img{filter:drop-shadow(0 0 4px rgba(242,178,51,.7))}
 .tr-dog.charge3 .tr-body img{filter:drop-shadow(0 0 9px rgba(242,140,40,.95))}
 .ms-card:has(.tr){overflow:hidden}
+/* 손그림 애니메이션 강아지（그림 16장） */
+.tr-dog.sticker{width:66px;height:68px;bottom:24px}
+.tr-art{position:absolute;inset:0;background:url(/img/dog-poodle.webp) 0 0/1600% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(80,50,20,.18))}
+.tr-dog.sticker .tr-body{animation:none}
+.tr-shadow{animation:none;left:12px;right:8px}
+.tr-dog.go .tr-body{animation:tr-leap .34s ease-in-out 3}
+.tr-dog.charge2 .tr-art{filter:drop-shadow(0 0 4px rgba(242,178,51,.7))}
+.tr-dog.charge3 .tr-art{filter:drop-shadow(0 0 9px rgba(242,140,40,.95))}

@@ -8,9 +8,33 @@ import { el } from './core.js';
 import { lang } from './i18n.js';
 
 const BARK = { ja: 'ワン!', ko: '멍!', en: 'Woof!' };
+
+// 손그림 애니메이션（그림 16장을 한 줄로 이어 붙인 파일）
+// 0~7 달리기 · 8~11 점프 · 12~15 앉아서 꼬리 흔들기
+const SETS = { run: { f: [0, 1, 2, 3, 4, 5, 6, 7], ms: 80 }, jump: { f: [8, 9, 10, 10, 11], ms: 110, once: true }, sit: { f: [12, 13, 14, 15, 14, 13], ms: 150 }, wag: { f: [12, 13, 14, 15], ms: 70 } };
+export function spritePlayer(node, frames = 16) {
+  let mode = '';
+  let i = 0;
+  let timer = 0;
+  const show = (k) => { node.style.backgroundPosition = `${(k / (frames - 1)) * 100}% 0`; };
+  const set = (m) => {
+    if (m === mode && !SETS[m].once) return;
+    mode = m; i = 0; clearInterval(timer);
+    const s = SETS[m];
+    show(s.f[0]);
+    timer = setInterval(() => {
+      i++;
+      if (i >= s.f.length) { if (s.once) { clearInterval(timer); return; } i = 0; }
+      show(s.f[i]);
+    }, s.ms);
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(12); return { set: () => {} }; }
+  set('sit');
+  return { set };
+}
 const ease = 'cubic-bezier(.3,.7,.4,1)';
 
-export function dogToy(dog, move, body, puff) {
+export function dogToy(dog, move, body, puff, sprite = { set() {} }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let busy = null; // 지금 하고 있는 동작（새로 누르면 멈추고 새 동작）
   let down = 0;
@@ -49,35 +73,36 @@ export function dogToy(dog, move, body, puff) {
   // ---- 한 번 탭：8가지 ----
   const MOVES = [
     // 1. 빙글 점프 + 하트
-    () => { fx('♥', 'heart'); puff(2); return anim(body, [T(0, 0, 0, 1.08, .92), T(0, -34, -200), T(0, -14, -330), T(0, 0, -360, 1.06, .94), T()], { duration: 800, spin: true }); },
+    () => { sprite.set('jump'); fx('♥', 'heart'); puff(2); return anim(body, [T(0, 0, 0, 1.08, .92), T(0, -34, -200), T(0, -14, -330), T(0, 0, -360, 1.06, .94), T()], { duration: 800, spin: true }); },
     // 2. 높이 점프 + 별 반짝
-    () => { puff(3); fx('✦', 'star', { x: -18, dx: -16 }); fx('✧', 'star', { x: 14, dx: 18, delay: 120 }); fx('✦', 'star', { x: -2, dy: -44, delay: 220 });
+    () => { sprite.set('jump'); puff(3); fx('✦', 'star', { x: -18, dx: -16 }); fx('✧', 'star', { x: 14, dx: 18, delay: 120 }); fx('✦', 'star', { x: -2, dy: -44, delay: 220 });
       return anim(body, [T(0, 0, 0, 1.1, .88), T(0, -46, -8, .94, 1.08), T(0, -50, 0), T(0, 0, 4, 1.1, .9), T()], { duration: 850 }); },
     // 3. 화면 밖으로 달려 나갔다가 왼쪽에서 다시 들어옴
-    async () => { puff(4); await anim(move, [{ transform: 'translateX(0)' }, { transform: `translateX(${outR()}px)` }], { duration: 520, easing: 'cubic-bezier(.5,0,.9,.6)' });
+    async () => { sprite.set('run'); puff(4); await anim(move, [{ transform: 'translateX(0)' }, { transform: `translateX(${outR()}px)` }], { duration: 520, easing: 'cubic-bezier(.5,0,.9,.6)' });
       await anim(move, [{ transform: `translateX(${outL()}px)` }, { transform: 'translateX(0)' }], { duration: 560, easing: 'cubic-bezier(.2,.7,.3,1)' }); puff(2); },
     // 4. 데굴데굴 구르기
-    () => { puff(2); return anim(body, [T(), T(-6, -4, -90, 1, .9), T(-10, -6, -180), T(-6, -4, -270, 1, .9), T(0, 0, -360), T()], { duration: 900, easing: 'ease-in-out', spin: true }); },
-    // 5. 신나서 엉덩이 흔들기 + ♪
-    () => { fx('♪', 'note', { x: -24, dx: -14 }); fx('♫', 'note', { x: 12, dx: 12, delay: 250 });
+    () => { sprite.set('jump'); puff(2); return anim(body, [T(), T(-6, -4, -90, 1, .9), T(-10, -6, -180), T(-6, -4, -270, 1, .9), T(0, 0, -360), T()], { duration: 900, easing: 'ease-in-out', spin: true }); },
+    // 5. 신나서 꼬리 붕붕 + ♪
+    () => { sprite.set('wag'); fx('♪', 'note', { x: -24, dx: -14 }); fx('♫', 'note', { x: 12, dx: 12, delay: 250 });
       return anim(body, [T(), T(0, 0, -9), T(0, 0, 9), T(0, 0, -9), T(0, 0, 9), T(0, 0, -6), T(0, 0, 6), T()], { duration: 800, easing: 'ease-in-out' }); },
     // 6. 놀자 인사（엎드렸다 벌떡）+ 멍!
-    () => { fx(BARK[lang] || BARK.en, 'bark', { x: 8, dy: -20, dur: 1000 });
+    () => { sprite.set('wag'); fx(BARK[lang] || BARK.en, 'bark', { x: 8, dy: -20, dur: 1000 });
       return anim(body, [T(), T(0, 6, 14, 1.06, .86), T(0, 6, 14, 1.06, .86), T(0, -14, -6, .96, 1.06), T()], { duration: 800 }); },
     // 7. 뒤돌아 두리번두리번
-    () => { fx('?', 'note', { x: -30, dx: -8, dur: 1000 });
+    () => { sprite.set('sit'); fx('?', 'note', { x: -30, dx: -8, dur: 1000 });
       return anim(body, [T(), T(0, 0, 0, 1, 1, -1), T(0, -4, 6, 1, 1, -1), T(0, 0, -4, 1, 1, -1), T(0, 0, 0, 1, 1, -1), T()], { duration: 1100, easing: 'ease-in-out' }); },
     // 8. 우다다（앞뒤로 정신없이 달리기）
-    () => { puff(3); return anim(move, [{ transform: 'translateX(0)' }, { transform: 'translateX(34px)' }, { transform: 'translateX(-22px) scaleX(-1)' }, { transform: 'translateX(28px)' }, { transform: 'translateX(-10px) scaleX(-1)' }, { transform: 'translateX(0)' }], { duration: 1000, easing: 'ease-in-out' }); },
+    () => { sprite.set('run'); puff(3); return anim(move, [{ transform: 'translateX(0)' }, { transform: 'translateX(34px)' }, { transform: 'translateX(-22px) scaleX(-1)' }, { transform: 'translateX(28px)' }, { transform: 'translateX(-10px) scaleX(-1)' }, { transform: 'translateX(0)' }], { duration: 1000, easing: 'ease-in-out' }); },
   ];
   const randomMove = () => { let i; do i = Math.floor(Math.random() * MOVES.length); while (i === lastPick); lastPick = i; return MOVES[i](); };
 
   // ---- 더블탭：공중 두 바퀴 + 하트 두 개 ----
-  const doubleTap = () => { puff(3); fx('♥', 'heart', { x: -14, dx: -18 }); fx('♥', 'heart', { x: 12, dx: 16, delay: 150 });
+  const doubleTap = () => { sprite.set('jump'); puff(3); fx('♥', 'heart', { x: -14, dx: -18 }); fx('♥', 'heart', { x: 12, dx: 16, delay: 150 });
     return anim(body, [T(0, 0, 0, 1.1, .88), T(0, -40, -360), T(0, -44, -720), T(0, 0, -720, 1.08, .92), T(0, 0, -720)], { duration: 950, spin: true }); };
 
   // ---- 꾹 누르기：떼는 순간 ----
   const release = (ms) => {
+    sprite.set(ms < 1000 || (ms >= 1500 && ms < 2000) ? 'jump' : 'run');
     if (ms < 1000) { puff(3); return anim(body, [T(0, 0, 0, 1.12, .86), T(16, -26, -8), T(26, 0, 0, 1.06, .94), T()], { duration: 650 }); }
     if (ms < 1500) return MOVES[2]();
     if (ms < 2000) { puff(4); fx('✦', 'star', { x: -20, dx: -24, dy: -60 }); fx('✧', 'star', { x: 16, dx: 22, dy: -60, delay: 80 }); fx('✦', 'star', { x: -2, dy: -76, delay: 160 });
@@ -89,7 +114,7 @@ export function dogToy(dog, move, body, puff) {
       puff(3); fx('♥', 'heart'); })();
   };
 
-  const play = (fn) => { stop(); busy = Promise.resolve(fn()).finally(() => { busy = null; }); };
+  const play = (fn) => { stop(); busy = Promise.resolve(fn()).finally(() => { busy = null; if (!down) sprite.set('sit'); }); };
   const endCharge = () => { clearTimeout(autoT); charge?.cancel(); charge = null; dog.classList.remove('charge', 'charge2', 'charge3'); };
 
   dog.addEventListener('contextmenu', (e) => e.preventDefault());

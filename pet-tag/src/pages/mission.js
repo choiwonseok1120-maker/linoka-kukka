@@ -8,7 +8,7 @@ import { shareLink } from '../share.js';
 import { lostProfiles } from '../lostlist.js';
 import { regionName } from '../regions.js';
 import { carousel } from '../carousel.js';
-import { dogToy } from '../trdog.js';
+import { dogToy, spritePlayer } from '../trdog.js';
 
 const main = $('#main');
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
@@ -167,7 +167,9 @@ function track(n) {
   const at = pos(n);
   const stops = Array.from({ length: 7 }, (_, i) => el('i', { class: i + 1 <= at ? 'on' : '' }, i === 6 ? '🦴' : '🐾'));
   // 스티커처럼 강아지만（동그라미 없이）. 제자리에서 통통 뛰고, 출석하면 다음 칸까지 껑충껑충, 누르면 신나서 점프
-  const body = el('span', { class: 'tr-body' }, el('img', { src: '/img/run-sticker.webp', alt: '', draggable: 'false' }));
+  const art = el('span', { class: 'tr-art' });
+  const body = el('span', { class: 'tr-body' }, art);
+  const sprite = spritePlayer(art);
   const move = el('span', { class: 'tr-move' }, el('span', { class: 'tr-shadow' }), body);
   const dog = el('span', { class: 'tr-dog sticker', role: 'img', 'aria-label': '🐶' }, move);
   const puff = (n = 3) => {
@@ -179,8 +181,8 @@ function track(n) {
       setTimeout(() => d.remove(), 900);
     }
   };
-  dogToy(dog, move, body, puff); // 누르는 방법마다 다른 반응
-  const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / 7) * 100}% - 32px)` : '-10px');
+  dogToy(dog, move, body, puff, sprite); // 누르는 방법마다 다른 반응
+  const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / 7) * 100}% - 33px)` : '-10px');
   dog.style.left = left(n);
   const node = el('div', { class: 'tr' }, el('div', { class: 'tr-road' }, stops), dog);
   const hop = (k) => new Promise((ok) => {
@@ -188,10 +190,11 @@ function track(n) {
     if (pos(k) < at) dog.style.left = left(0); // 7日を走りきったら、また最初から
     requestAnimationFrame(() => {
       dog.classList.add('go');
+      sprite.set('run');
       dog.style.left = left(k);
       puff(4);
       setTimeout(() => { puff(3); }, 450);
-      setTimeout(() => dog.classList.remove('go'), 1000);
+      setTimeout(() => { dog.classList.remove('go'); sprite.set('sit'); }, 1000);
       stops[pos(k) - 1]?.classList.add('on', 'pop');
       node.append(el('b', { class: 'tr-plus' }, '+10P'));
       if (pos(k) === 7) node.append(el('b', { class: 'tr-plus big' }, '🎉'));
