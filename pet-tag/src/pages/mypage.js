@@ -16,6 +16,25 @@ import { photoById, cachedList, clearLists } from '../cache.js';
 
 const main = $('#main');
 
+// 밀어서 들어가기（실수로 눌리지 않게）. 끝까지 밀면 /admin, 중간에 놓으면 제자리로
+function adminSlide() {
+  const r = el('input', { type: 'range', min: 0, max: 100, value: 0, class: 'adm-slide-in', 'aria-label': t('adminSlide') });
+  let last = 0;
+  const reset = () => { if (+r.value < 90) { r.value = 0; last = 0; r.style.setProperty('--p', '0%'); } };
+  r.addEventListener('input', () => {
+    if (r.disabled) return;
+    // 막대를 톡 눌러 한 번에 건너뛰는 건 무시（손잡이를 끌어야만）
+    if (+r.value - last > 25) { r.value = last; return; }
+    last = +r.value;
+    r.style.setProperty('--p', `${r.value}%`);
+    if (+r.value >= 90) { r.value = 100; r.disabled = true; location.href = '/admin'; }
+  });
+  r.addEventListener('change', reset);
+  r.addEventListener('pointerup', reset);
+  r.addEventListener('touchend', reset);
+  return el('div', { class: 'adm-slide' }, el('span', { class: 'adm-slide-t' }, t('adminSlide')), r);
+}
+
 async function start() {
   const user = await requireLogin(main, { title: t('mypageLogin') });
   accountBar(user);
@@ -33,6 +52,7 @@ async function start() {
   const saved = param('saved') ? el('p', { class: 'msg ok saved-note' }, `✅ ${t('savedGoMy', { name: param('saved') })}`) : null;
   if (saved) history.replaceState(null, '', '/mypage');
   const knowSlot = el('div', { class: 'slot know-slot' });
+  const adminSlot = el('div');
   const nearSlot = el('div', { class: 'slot' });
   const listSlot = el('p', { class: 'loading' }, t('loading'));
   const more = el('a', { class: 'btn primary more-tag', href: '/register', hidden: '' });
@@ -45,8 +65,11 @@ async function start() {
       who: user.email || '',
       how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
     })),
-    knowSlot, rulesBox(), nearSlot);
+    adminSlot, knowSlot, rulesBox(), nearSlot);
   if (saved) scrollTo(0, 0);
+  // 관리자에게만：밀어서 관리자 모드로 들어가는 버튼
+  getDoc(doc(db, 'admins', user.uid)).then((a) => { if (a.exists()) adminSlot.replaceWith(adminSlide()); else adminSlot.remove(); })
+    .catch(() => adminSlot.remove());
   const fail = (slot) => (e) => { console.error(e); slot.replaceWith(el('p', { class: 'msg err' }, `${t('saveFailed')} (${e?.code || e})`)); };
 
   // 퀴즈·출석（강아지）·미아 공유를 마이페이지 안에서 바로（다른 화면으로 넘어가지 않음）

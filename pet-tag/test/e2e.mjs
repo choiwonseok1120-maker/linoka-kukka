@@ -553,6 +553,8 @@ step('他人は編集画面に入れない');
 await owner.goto(`${BASE}/mypage`);
 await owner.locator('.badge', { hasText: '迷子モード' }).waitFor();
 await owner.getByText('発見位置 1件').waitFor();
+await owner.waitForLoadState('networkidle');
+assert.equal(await owner.locator('.adm-slide').count(), 0); // 관리자 아님 → 버튼 없음
 step('マイページに登録した迷子札が表示される');
 
 // 6b. プッシュ通知の準備（鍵あり）→ 説明とボタンが出る
@@ -602,6 +604,15 @@ const admin = await newPage();
 await admin.goto(`${BASE}/admin`);
 await signUp(admin, 'admin@example.com');
 await admin.getByRole('button', { name: '最初の管理者として登録する' }).click();
+await admin.getByRole('heading', { name: '管理画面' }).waitFor();
+// 관리자는 마이페이지에서 밀어서 관리자 모드로（톡 눌러 건너뛰기는 안 됨）
+await admin.goto(`${BASE}/mypage`);
+const slide = admin.locator('.adm-slide-in');
+await slide.waitFor();
+await slide.evaluate((r) => { r.value = 100; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); });
+assert.equal(await slide.inputValue(), '0');
+await slide.evaluate((r) => { for (let v = 5; v <= 100 && !r.disabled; v += 5) { r.value = v; r.dispatchEvent(new Event('input')); } });
+await admin.waitForURL(/\/admin$/);
 await admin.getByRole('heading', { name: '管理画面' }).waitFor();
 // 현황（처음 열리는 탭）：회원・태그・미아 숫자
 await admin.locator('.dash .u-tiles').waitFor();
