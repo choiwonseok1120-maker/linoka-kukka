@@ -47,3 +47,27 @@ export function decorate(p, imgBox, links) {
   }).catch((e) => console.warn('places', e));
   if (io) io.observe(imgBox); else imgBox.__gp();
 }
+
+// 구글 지도 연동：분류·지역으로 구글에서 검색한 장소（최대 20곳）를 사진·별점·리뷰 수와 함께 목록으로
+// - 검색은 분류를 바꿀 때 1번（같은 방문 중엔 다시 안 함）. 사진은 화면에 보일 때만 받는다（loading=lazy）
+// - 누르면 구글 지도의 그 장소 페이지（리뷰 전부）
+const LIST_FIELDS = ['id', 'displayName', 'photos', 'rating', 'userRatingCount', 'formattedAddress', 'googleMapsURI'];
+export async function searchList(textQuery, language) {
+  const k = `gls:${language}:${textQuery}`;
+  try { const c = sessionStorage.getItem(k); if (c) return JSON.parse(c); } catch {}
+  const g = await google();
+  if (!g?.maps?.importLibrary) return null;
+  const { Place } = await g.maps.importLibrary('places');
+  const { places } = await Place.searchByText({ textQuery, fields: LIST_FIELDS, language, region: 'jp', maxResultCount: 20 });
+  const out = (places || []).map((f) => {
+    const ph = f.photos?.[0];
+    return {
+      name: f.displayName || '', addr: (f.formattedAddress || '').replace(/^(日本|일본|Japan)[、,]?\s*/, '').replace(/〒?\d{3}-\d{4}\s*/, ''), rating: f.rating || 0, count: f.userRatingCount || 0,
+      url: f.googleMapsURI || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.displayName || '')}&query_place_id=${f.id}`,
+      img: ph ? ph.getURI({ maxWidth: 400, maxHeight: 400 }) : '',
+      by: ph ? (ph.authorAttributions || []).map((a) => a.displayName).filter(Boolean).join(', ') : '',
+    };
+  });
+  try { sessionStorage.setItem(k, JSON.stringify(out)); } catch {}
+  return out;
+}

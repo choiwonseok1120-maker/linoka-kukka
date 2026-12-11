@@ -157,7 +157,7 @@ function draw() {
       default: return false;
     }
   };
-  const inR = (d) => inRegion(d.data().region, region.value);
+  const inR = (d) => inRegion(d.data().region, region.value) && !(googleOn && d.data().uid === 'official');
   const evs = all.filter((d) => d.data().kind === 'event' && inR(d)).sort((a, b) => (a.data().start || '').localeCompare(b.data().start || ''));
   events.replaceChildren(el('h2', {}, t('plEventsH')), ...(evs.length ? evs.map((d) => card(d)) : [el('p', { class: 'pl-empty' }, t('plEventsNone'))]));
   let rows = all.filter((d) => { const p = d.data(); return p.kind !== 'event' && match(p) && inR(d); });
@@ -292,6 +292,8 @@ region.addEventListener('change', draw);
 // 분류도 위 지도의 한 줄을 그대로 쓴다（이 목록에는 따로 분류 버튼이 없다）
 region.hidden = true;
 document.addEventListener('mc-region', (e) => { region.value = e.detail; draw(); });
+let googleOn = false; // 구글 연동 목록이 보이면, 운영팀이 직접 넣은 도그런은 겹치니 숨긴다
+document.addEventListener('mc-google', (e) => { googleOn = e.detail; draw(); });
 document.addEventListener('mc-kind', (e) => { kind = e.detail; draw(); });
 top.replaceChildren(actions());
 box.replaceChildren(top, msg, pendBox, el('div', { class: 'row pl-filter' }, region, near), hint, list, events, mineBox);

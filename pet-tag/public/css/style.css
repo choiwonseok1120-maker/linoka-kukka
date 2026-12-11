@@ -799,3 +799,7 @@ a.pl-head:focus-visible,.dr-tap:focus-visible{outline:3px solid #9cc36a;border-r
 .dr-facts{margin:0;font-weight:700;color:#4a6b24;font-size:14px}
 .dr-desc{margin:0;font-size:13.5px;color:#5c5348;line-height:1.45}
 .dr-more{font-size:13px;font-weight:700;color:#7a5a1e}
+.g-list{display:grid;gap:10px;margin-top:18px}.g-list h2{margin:0}
+a.g-card{color:inherit;text-decoration:none;display:block}
+.g-rate{font-weight:800;color:#c47f00;font-size:14px}.g-rate span{font-weight:400;color:#7a6f60}
+.gp-from{font-size:11px;color:#8a8070}

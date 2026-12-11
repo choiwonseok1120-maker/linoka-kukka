@@ -5,7 +5,7 @@ import { lang } from './i18n.js';
 const L = (ja, ko, en) => ({ ja, ko, en });
 const FREE = L('無料', '무료', 'Free');
 const H24 = L('24時間', '24시간', 'Open 24h');
-const REG = L('事前登録が必要', '사전 등록 필요', 'Registration needed');
+const REG = L('区に犬の利用登録をした人だけ使えます', '구청에 강아지 이용 등록을 한 사람만 쓸 수 있는 곳', 'For dogs registered with the city only');
 const ZONES = L('大型・小型エリア', '대형·소형견 구역', 'Large & small dog areas');
 
 export const DOGRUNS = {
