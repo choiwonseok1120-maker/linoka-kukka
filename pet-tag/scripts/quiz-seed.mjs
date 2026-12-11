@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'quiz');
 const qid = (n) => `q${String(n).padStart(4, '0')}`;
 const tri = ([ja, ko, en]) => ({ ja, ko, en });
