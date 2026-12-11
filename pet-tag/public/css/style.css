@@ -651,8 +651,8 @@ body.no-scroll{overflow:hidden}
 .qz-back{display:block;margin:10px auto 0;font-size:15px}
 /* 입체 아이콘（img/ic/*.webp） */
 .ic3d{display:block;object-fit:contain;flex:none}
-.mode-list li>span{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#f4f8f4}
+.mode-list li>span{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#f4f5f8}
 .mode-list li>span .ic3d{width:44px;height:44px}
-.feat .ic3d{width:44px;height:44px;padding:6px;border-radius:14px;background:#f1f8f1}
-.feat:nth-child(even) .ic3d{background:#fff5ee}
+.feat .ic3d{width:44px;height:44px;padding:6px;border-radius:14px;background:#f4f5f8}
+.feat:nth-child(even) .ic3d{background:#f4f5f8}
 .ic3d.sm{display:inline-block;width:20px;height:20px;vertical-align:-4px}
