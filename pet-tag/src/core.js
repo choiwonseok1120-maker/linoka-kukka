@@ -2,6 +2,9 @@
 import { initializeApp } from 'firebase/app';
 import { lang, t } from './i18n.js';
 
+// 종류 칸（자유 입력）이 고양이인지
+export const isCat = (v) => /猫|ねこ|ネコ|にゃん|고양이|냥|\bcats?\b|kitten/i.test(v || '');
+
 export * from './i18n.js';
 
 export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);

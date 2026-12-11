@@ -17,11 +17,13 @@ const DAYS = 5; // 출석 코스 길이（5일마다 새 친구）
 const LEVELS = [[0, 'lv0'], [100, 'lv1'], [300, 'lv2'], [1000, 'lv3']];
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
-export async function missionBox(user, { member, afterScore, share: withShare = true } = {}) {
+export async function missionBox(user, { member, afterScore, share: withShare = true, catFirst } = {}) {
   const box = el('div', { class: 'ms-box' });
   const ref = doc(db, 'missions', user.uid);
   const m = { points: 0, streak: 0, ...((await getDoc(ref).catch(() => null))?.data() || {}) };
   delete m.updatedAt;
+  // 고양이만 키우는 집은 출석 친구가 고양이부터（푸들 → 고양이 → 시바 순서를 한 칸 밀기）
+  const start = (await Promise.resolve(catFirst).catch(() => false)) ? 1 : 0;
   // 마이페이지가 이미 읽은 회원 정보가 있으면 다시 읽지 않는다
   const region = (await (member || getDoc(doc(db, 'members', user.uid)).catch(() => null).then((s) => s?.data())))?.region || localStorage.getItem('region') || '';
 
@@ -39,13 +41,13 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     const next = m.lastCheck === yesterday ? m.streak + 1 : 1;
     // 5일을 완주할 때마다 다음 친구（푸들 → 고양이 → 시바 → 다시 푸들）
     const laps = m.laps || 0;
-    const run = track(n, PETS[laps % PETS.length]);
+    const run = track(n, PETS[(laps + start) % PETS.length]);
     const b = el('button', { type: 'button', class: 'primary', disabled: done ? '' : null }, done ? `✓ ${t('msDone')}` : t('msCheckBtn'));
     b.addEventListener('click', async () => {
       b.disabled = true;
       await run.hop(next);
       const lap = next % DAYS === 0;
-      if (lap) toast(t('msNewPet', { pet: PETS[(laps + 1) % PETS.length].icon }));
+      if (lap) toast(t('msNewPet', { pet: PETS[(laps + 1 + start) % PETS.length].icon }));
       save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10).catch(fail(b));
     });
     const hint = el('p', { class: 'small tr-next' }, t('msPetHint', { k: n % DAYS === 0 && n ? DAYS : DAYS - (n % DAYS) }));

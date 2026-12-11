@@ -3,7 +3,7 @@ import {
   collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp, limit,
 } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t, txt, param } from '../app.js';
-import { lostSince, todayStr } from '../core.js';
+import { lostSince, todayStr, isCat } from '../core.js';
 import { shareButton, shareLink } from '../share.js';
 import { openPoster } from '../poster.js';
 import { placePicker, hasGeo } from '../geo.js';
@@ -50,13 +50,17 @@ async function start() {
 
   // 퀴즈·출석（강아지）·미아 공유를 마이페이지 안에서 바로（다른 화면으로 넘어가지 않음）
   // 미아 공유는 '우리 동네' 칸과 하나로 합쳤다（공유 포인트는 미션 쪽에서）
-  const msReady = missionBox(user, { member: meReady, afterScore: pets, share: false });
+  let gotKinds;
+  const kindsReady = new Promise((r) => { gotKinds = r; });
+  const msReady = missionBox(user, { member: meReady, afterScore: pets, share: false, catFirst: kindsReady.then((ks) => ks.length > 0 && ks.every(isCat)) });
   msReady.then((ms) => knowSlot.replaceWith(ms.box)).catch(fail(knowSlot));
   meReady.then(() => nearbyBox(user, msReady.catch(() => null))).then((b) => nearSlot.replaceWith(b)).catch(fail(nearSlot));
   try {
     const [owned] = await Promise.all([ownedReady, meReady]);
-    const items = await Promise.all(owned.docs.map(async (o) => {
-      const [p, sightings] = await Promise.all([getDoc(doc(db, 'profiles', o.id)), getDocs(query(collection(db, 'sightings'), where('tagId', '==', o.id))).catch(() => null)]);
+    const profs = owned.docs.map((o) => getDoc(doc(db, 'profiles', o.id)));
+    Promise.all(profs).then((ps) => gotKinds(ps.map((p) => p.data()?.species || '')), () => gotKinds([]));
+    const items = await Promise.all(owned.docs.map(async (o, i) => {
+      const [p, sightings] = await Promise.all([profs[i], getDocs(query(collection(db, 'sightings'), where('tagId', '==', o.id))).catch(() => null)]);
       const d = p.exists() ? p.data() : null;
       const seen = sightings?.size || 0;
       const first = d?.photos?.[0] ? await photoById(db, d.photos[0]) : '';
@@ -75,7 +79,7 @@ async function start() {
     listSlot.replaceWith(items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')));
     more.textContent = items.length ? `＋ ${t('registerMore')}` : t('registerH1');
     more.hidden = false;
-  } catch (e) { fail(listSlot)(e); }
+  } catch (e) { gotKinds([]); fail(listSlot)(e); }
 }
 
 let myRegion = '';
@@ -192,6 +196,12 @@ async function nearbyBox(user, msReady) {
 }
 
 // 迷子モード：登録・プロフィール保存のあとで、ここから切り替える
+// 고양이는 집 근처 좁은 곳에 숨는 경우가 많다：미아 모드를 켠 보호자에게 찾는 요령
+function catTips() {
+  return el('details', { class: 'cat-tips', open: '' }, el('summary', {}, `🐱 ${t('catTipsH')}`),
+    el('ul', {}, [1, 2, 3, 4].map((k) => el('li', {}, t(`catTip${k}`)))));
+}
+
 function lostSwitch(tagId, d) {
   const box = el('div', { class: 'lost-switch' });
   if (!d) { box.append(el('p', { class: 'small' }, t('lostNeedProfile'))); return box; }
@@ -259,6 +269,7 @@ function lostSwitch(tagId, d) {
         txt(d.lostMessage) ? el('p', {}, txt(d.lostMessage)) : null,
         d.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${d.lostPlace}`) : null,
         fixPlace(),
+        isCat(d.species) ? catTips() : null,
         d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
         d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
         el('div', { class: 'lost-acts' }, shareButton({ url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }), poster, off), msg);
