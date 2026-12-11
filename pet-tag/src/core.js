@@ -26,6 +26,18 @@ export function photoSrc(snap) {
 }
 
 // ---------- 画面部品 ----------
+// append / prepend / replaceChildren に null が渡ると「null」という文字が出てしまう（DOM の仕様）。
+// 条件つきで部品を並べる書き方（cond ? el(...) : null）が多いので、null・undefined・false は無視する
+if (typeof Element !== 'undefined') for (const name of ['append', 'prepend', 'replaceChildren']) {
+  for (const proto of [Element.prototype, DocumentFragment.prototype, Document.prototype]) {
+    const orig = proto[name];
+    if (!orig || orig.__skipsNull) continue;
+    const wrapped = function (...nodes) { return orig.apply(this, nodes.filter((n) => n !== null && n !== undefined && n !== false)); };
+    wrapped.__skipsNull = true;
+    proto[name] = wrapped;
+  }
+}
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 
 // el('div', {class: 'x'}, 'text', child) — 文字は textContent で入れるので安全
