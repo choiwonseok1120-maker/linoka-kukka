@@ -19,8 +19,12 @@ const dist = (a, b) => {
   return Math.sqrt(x * x + y * y) * 6371;
 };
 
+// 공개된 장소는 로그인 확인을 기다리지 않고 바로 받기 시작한다（한 번에 하나씩 기다리면 느리다）
+const liveQ = () => getDocs(query(collection(db, 'places'), where('status', '==', 'live'), limit(500))).catch((e) => { console.error(e); return { docs: [] }; });
+let liveFirst = liveQ();
 let user = await currentUser();
-const admin = user ? await getDoc(doc(db, 'admins', user.uid)).then((s) => s.exists()).catch(() => false) : false;
+const adminReady = user ? getDoc(doc(db, 'admins', user.uid)).then((s) => s.exists()).catch(() => false) : Promise.resolve(false);
+let admin = false;
 let all = [];
 let mine = [];
 let pending = [];
@@ -29,9 +33,12 @@ let me = null; // いまいる場所（「近い順」）
 const msg = el('div');
 
 async function load() {
-  const live = await getDocs(query(collection(db, 'places'), where('status', '==', 'live'), limit(500))).catch((e) => { console.error(e); return { docs: [] }; });
+  const [live, m, a] = await Promise.all([liveFirst || liveQ(),
+    user ? getDocs(query(collection(db, 'places'), where('uid', '==', user.uid))).catch(() => ({ docs: [] })) : { docs: [] }, adminReady]);
+  liveFirst = null;
+  admin = a;
   all = live.docs.filter((d) => { const p = d.data(); return p.kind !== 'event' || (p.end || p.start || today) >= today; });
-  mine = user ? (await getDocs(query(collection(db, 'places'), where('uid', '==', user.uid))).catch(() => ({ docs: [] }))).docs : [];
+  mine = m.docs;
   pending = admin ? (await getDocs(query(collection(db, 'places'), where('status', '==', 'pending'))).catch(() => ({ docs: [] }))).docs : [];
 }
 

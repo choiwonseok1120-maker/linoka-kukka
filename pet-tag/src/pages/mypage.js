@@ -17,14 +17,15 @@ const main = $('#main');
 async function start() {
   const user = await requireLogin(main, { title: t('mypageLogin') });
   accountBar(user);
-  const owned = await getDocs(query(collection(db, 'owners'), where('uid', '==', user.uid)));
-  const me = (await getDoc(doc(db, 'members', user.uid)).catch(() => null))?.data() || {};
+  // 서로 기다릴 필요가 없는 것은 한꺼번에 받는다（하나씩 기다리면 느리다）
+  const [owned, meSnap] = await Promise.all([getDocs(query(collection(db, 'owners'), where('uid', '==', user.uid))), getDoc(doc(db, 'members', user.uid)).catch(() => null)]);
+  const me = meSnap?.data() || {};
   myRegion = me.region || '';
   myRegion2 = me.region2 || '';
-  const items = await Promise.all(owned.docs.map(async (o) => {
-    const p = await getDoc(doc(db, 'profiles', o.id));
+  const itemsReady = Promise.all(owned.docs.map(async (o) => {
+    const [p, sightings] = await Promise.all([getDoc(doc(db, 'profiles', o.id)), getDocs(query(collection(db, 'sightings'), where('tagId', '==', o.id))).catch(() => null)]);
     const d = p.exists() ? p.data() : null;
-    const seen = (await getDocs(query(collection(db, 'sightings'), where('tagId', '==', o.id))).catch(() => null))?.size || 0;
+    const seen = sightings?.size || 0;
     const first = d?.photos?.[0] ? photoSrc(await getDoc(doc(db, 'photos', d.photos[0])).catch(() => null)) : '';
     return el('li', { class: 'tag-item' },
       first ? el('img', { src: first, alt: '' }) : el('span', { class: 'noimg' }, t('noPhoto')),
@@ -38,6 +39,7 @@ async function start() {
           el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage')))),
       lostSwitch(o.id, d));
   }));
+  const [items, know, nearby] = await Promise.all([itemsReady, knowCard(user), nearbyBox(user)]);
   const saved = param('saved') ? el('p', { class: 'msg ok saved-note' }, `✅ ${t('savedGoMy', { name: param('saved') })}`) : null;
   if (saved) history.replaceState(null, '', '/mypage');
   main.replaceChildren(...[
@@ -47,8 +49,8 @@ async function start() {
       who: user.email || '',
       how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
     })),
-    await knowCard(user),
-    await nearbyBox(user),
+    know,
+    nearby,
     items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')),
     el('a', { class: 'btn primary', href: '/register' }, items.length ? `＋ ${t('registerMore')}` : t('registerH1'))].filter(Boolean));
   if (saved) scrollTo(0, 0);

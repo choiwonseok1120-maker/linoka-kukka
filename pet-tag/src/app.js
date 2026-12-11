@@ -1,6 +1,6 @@
 // 共通：ログイン・データベース・写真保存（ログインが必要な画面用）
 import {
-  getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword,
+  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, browserPopupRedirectResolver, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword,
   createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider,
   signInWithPopup, signOut,
 } from 'firebase/auth';
@@ -8,7 +8,9 @@ import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
 import { app, LOCAL, el, $, showMessage, t, has, lang } from './core.js';
 
 export * from './core.js';
-export const auth = getAuth(app);
+// getAuth() 는 페이지마다 구글 로그인용 스크립트（apis.google.com）를 미리 불러와 느려진다.
+// 로그인 상태만 확인하도록 만들고, 구글 로그인 창은 버튼을 눌렀을 때만 준비한다
+export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence] });
 export const db = getFirestore(app);
 auth.languageCode = lang; // パスワード再設定メールなどの言語
 
@@ -50,7 +52,7 @@ export function loginBox(container, { title = t('login') } = {}) {
     });
     const google = el('button', { type: 'button', class: 'google' }, t('google'));
     google.addEventListener('click', async () => {
-      try { const r = await signInWithPopup(auth, new GoogleAuthProvider()); resolve(r.user); }
+      try { const r = await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver); resolve(r.user); }
       catch (e) { showMessage(msg, authError(e)); }
     });
     const form = el('form', { class: 'card' },

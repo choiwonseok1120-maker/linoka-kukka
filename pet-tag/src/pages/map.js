@@ -42,8 +42,10 @@ const show = (q) => {
 const region = regionSelect('', { emptyLabel: t('mapAll'), wide: true });
 let mode = 'all';
 const chips = el('div', { class: 'chips' });
-const places = (await getDocs(query(collection(db, 'places'), where('status', '==', 'live'), limit(500))).catch(() => ({ docs: [] }))).docs
-  .filter((d) => { const p = d.data(); return typeof p.lat === 'number' && (p.kind !== 'event' || (p.end || p.start || today) >= today); });
+// 장소 목록은 기다리지 않고 미리 받아 둔다（「모두의 장소」 지도를 열 때만 필요）
+let places = [];
+const placesReady = getDocs(query(collection(db, 'places'), where('status', '==', 'live'), limit(500))).catch(() => ({ docs: [] })).then((s) => { places = s.docs
+  .filter((d) => { const p = d.data(); return typeof p.lat === 'number' && (p.kind !== 'event' || (p.end || p.start || today) >= today); }); if (mode === 'places') draw(); });
 
 function draw() {
   const code = region.value;

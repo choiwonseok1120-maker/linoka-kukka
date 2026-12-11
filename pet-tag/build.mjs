@@ -12,6 +12,12 @@ await build({
   minify: true,
   target: ['es2022'],
   chunkNames: 'chunks/[name]-[hash]',
+  // 데이터베이스는 가벼운 판（lite）을 쓴다：파일이 1/4 크기이고, 페이지마다 실시간 연결을 새로 맺지 않아
+  // 첫 데이터가 빨리 온다. 이 앱은 실시간 구독（onSnapshot）을 쓰지 않으므로 기능 차이는 없다
+  plugins: [{
+    name: 'firestore-lite',
+    setup(b) { b.onResolve({ filter: /^firebase\/firestore$/ }, (a) => b.resolve('firebase/firestore/lite', { kind: a.kind, resolveDir: a.resolveDir })); },
+  }],
   logLevel: 'info',
 });
 
