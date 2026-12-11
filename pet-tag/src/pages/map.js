@@ -28,7 +28,7 @@ const frame = el('iframe', { class: 'map-frame', title: 'Google Maps', loading: 
 const openLink = el('a', { class: 'small', target: '_blank', rel: 'noopener' }, t('mapOpen'));
 const big = el('div', { class: 'geo-big' });
 const hint = el('p', { class: 'small' });
-const add = el('a', { class: 'btn primary map-add', href: '/places' }, `＋ ${t('mapAdd')}`);
+const add = el('a', { class: 'btn primary map-add', href: '#together' }, `＋ ${t('mapAdd')}`);
 let lmap; let L; let pinsNow; let loading;
 const show = (q) => {
   frame.hidden = false; big.hidden = true; add.hidden = true;
@@ -92,5 +92,7 @@ for (const [k, ic] of [['all', 'all'], ['hospital', 'vet'], ['night', 'moon'], [
   chips.append(c);
 }
 region.addEventListener('change', draw);
-box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, big, el('div', { class: 'map-foot' }, add, openLink), el('a', { class: 'btn map-go', href: '/places' }, `🐕 ${t('mapGoPlaces')} →`));
+// 같은 화면 아래 '모두가 알려 준 장소' 목록도 같은 지역으로（지역 고르기는 하나만）
+region.addEventListener('change', () => document.dispatchEvent(new CustomEvent('mc-region', { detail: region.value })));
+box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, frame, big, el('div', { class: 'map-foot' }, add, openLink));
 draw();

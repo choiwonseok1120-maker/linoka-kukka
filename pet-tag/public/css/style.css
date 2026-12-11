@@ -782,3 +782,6 @@ body.no-scroll{overflow:hidden}
 .com-h{font-size:22px;margin:4px 0 12px}
 .cs-head{justify-content:flex-start;align-items:center}
 .cs-tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:#f6eafa;color:#7b3f8a;flex:none}
+.places-sec{margin-top:22px}.places-sec>h2{margin-bottom:4px}
+.region-btn,.pl-form,.places-sec{scroll-margin:90px}
+.places-sec :is(button,input,select,textarea,a,label){scroll-margin:90px 0}

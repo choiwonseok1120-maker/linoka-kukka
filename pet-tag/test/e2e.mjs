@@ -237,18 +237,18 @@ await owner.locator('#lost-map .geo-pin').first().click();
 await owner.locator('.geo-pop', { hasText: 'モカ' }).waitFor();
 await owner.goto(`${BASE}/map`);
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '近くの場所');
-assert.equal(await owner.locator('.region-btn').getAttribute('data-value'), '');
+assert.equal(await owner.locator('#map-app .region-btn').getAttribute('data-value'), '');
 // 最初は「すべて」：ペットのお店を Google マップでまとめて（東京）
 assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E3%83%9A%E3%83%83%E3%83%88.*%E6%9D%B1%E4%BA%AC/);
 await owner.getByRole('button', { name: '動物病院', exact: true }).click();
 assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E5%8B%95%E7%89%A9%E7%97%85%E9%99%A2.*%E6%9D%B1%E4%BA%AC/);
-await chooseRegion(owner, '.region-btn', 'KR-11');
+await chooseRegion(owner, '#map-app .region-btn', 'KR-11');
 assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%EB%8F%99%EB%AC%BC%EB%B3%91%EC%9B%90/);
 // ✕ で閉じると何も変わらない
-await owner.locator('.region-btn').click();
+await owner.locator('#map-app .region-btn').click();
 await owner.locator('dialog.region-sheet .rs-close').click();
-assert.equal(await owner.locator('.region-btn').getAttribute('data-value'), 'KR-11');
-await chooseRegion(owner, '.region-btn', '');
+assert.equal(await owner.locator('#map-app .region-btn').getAttribute('data-value'), 'KR-11');
+await chooseRegion(owner, '#map-app .region-btn', '');
 await owner.getByRole('button', { name: 'おでかけの場所', exact: true }).click();
 await owner.locator('.geo-big.leaflet-container').waitFor();
 await shot(owner, '1d-map');
@@ -271,7 +271,7 @@ await owner.locator('.pl-form > .check input').check();
 await owner.getByRole('button', { name: '登録する' }).click();
 await owner.getByText('✅ 登録しました').waitFor();
 await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).waitFor();
-assert.equal(await owner.locator('.geo-big').count(), 0);
+// /places 는 이제 지도와 같은 화면（지도 아래에 목록）
 await owner.goto(`${BASE}/map`);
 await owner.getByRole('button', { name: 'おでかけの場所', exact: true }).click();
 await owner.locator('.geo-big .geo-pin .ep').first().waitFor();

@@ -249,6 +249,12 @@ near.addEventListener('click', () => {
     () => showMessage(msg, t('geoDenied')), { timeout: 15000 });
 });
 region.addEventListener('change', draw);
+// 주변 장소 화면（지도와 합쳐진 화면）에서는 위쪽 지도의 지역을 그대로 쓴다
+const merged = !!document.querySelector('#map-app');
+if (merged) {
+  region.hidden = true;
+  document.addEventListener('mc-region', (e) => { region.value = e.detail; draw(); });
+}
 top.replaceChildren(actions());
 box.replaceChildren(top, msg, pendBox, chips, el('div', { class: 'row pl-filter' }, region, near), hint, list, mineBox);
 await refresh();
