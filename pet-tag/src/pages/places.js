@@ -9,7 +9,6 @@ import { regionSelect, regionName, inRegion } from '../regions.js';
 import { placePicker, gmapUrl, round } from '../geo.js';
 import { KINDS, BIZ, placeIcon, icon as kindIcon, iconPicker } from '../placekinds.js';
 import { dogrun } from '../dogruns.js';
-import { decorate } from '../gplace.js';
 
 const box = document.querySelector('#places-app');
 const kindLabel = (p) => (p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`));
@@ -68,8 +67,7 @@ function richCard(d, r) {
       el('b', { class: 'dr-name' }, r.name),
       el('p', { class: 'dr-facts' }, r.facts.join(' · ')),
       el('p', { class: 'dr-desc' }, r.desc),
-      el('span', { class: 'dr-more' }, `📷 ${t('plGoogle')} ›`)));
-  decorate(g, img, [tap]);
+      el('span', { class: 'dr-more' }, `⭐ ${t('plGoogle')} ›`)));
   return el('article', { class: 'pl-card dr-card', 'data-id': d.id }, tap, acts);
 }
 
@@ -87,6 +85,7 @@ function card(d, { manage = false } = {}) {
   if (me && typeof p.lat === 'number') lines.push(el('p', { class: 'small' }, `🚶 ${t('plKm', { km: dist(me, p).toFixed(1) })}`));
   if (p.kind === 'biz' && p.regNo) lines.push(el('p', { class: 'pl-reg' }, `🔖 ${t('plRegShow')}: ${p.regNo}`, p.regOk ? el('span', { class: 'pl-reg-ok' }, `✓ ${t('plRegOk')}`) : null));
   if (txt(p.desc)) lines.push(el('p', { class: 'pl-desc' }, p.desc));
+  if (p.src === 'osm') lines.push(el('p', { class: 'gp-from' }, `${t('plFromOsm')} · © OpenStreetMap`));
   const acts = el('div', { class: 'row pl-acts' });
   // 길찾기：이름·주소로 찾아야 구글 지도에 장소 이름이 나온다（좌표만 주면 숫자만 보인다）
   const q = routeUrl(p);
@@ -96,7 +95,7 @@ function card(d, { manage = false } = {}) {
   if (manage || admin) acts.append(...manageButtons(d));
   const st = p.status !== 'live' ? el('span', { class: `pl-st ${p.status}` }, t(`plSt_${p.status}`)) : null;
   const head = el('a', { class: 'pl-head', href: q, target: '_blank', rel: 'noopener' }, el('span', { class: `pl-ic k-${p.kind}` }, placeIcon(p)),
-      el('div', {}, el('span', { class: 'pl-kind' }, kindLabel(p)), el('b', {}, p.name), el('span', { class: 'dr-more' }, `📷 ${t('plGoogle')} ›`)), st);
+      el('div', {}, el('span', { class: 'pl-kind' }, kindLabel(p)), el('b', {}, p.name), el('span', { class: 'dr-more' }, `⭐ ${t('plGoogle')} ›`)), st);
   return el('article', { class: `pl-card${p.kind === 'biz' ? ' biz' : ''}`, 'data-id': d.id }, head, ...lines, acts);
 }
 
@@ -157,7 +156,7 @@ function draw() {
       default: return false;
     }
   };
-  const inR = (d) => inRegion(d.data().region, region.value) && !(googleOn && d.data().uid === 'official');
+  const inR = (d) => inRegion(d.data().region, region.value);
   const evs = all.filter((d) => d.data().kind === 'event' && inR(d)).sort((a, b) => (a.data().start || '').localeCompare(b.data().start || ''));
   events.replaceChildren(el('h2', {}, t('plEventsH')), ...(evs.length ? evs.map((d) => card(d)) : [el('p', { class: 'pl-empty' }, t('plEventsNone'))]));
   let rows = all.filter((d) => { const p = d.data(); return p.kind !== 'event' && match(p) && inR(d); });
@@ -173,6 +172,15 @@ function draw() {
   });
   hint.textContent = kind === 'park' ? t('plOffleashNote') : '';
   list.replaceChildren(...(rows.length ? rows.map((d) => card(d)) : [el('p', { class: 'pl-empty' }, region.value || kind ? t('plNoneHere') : t('plNone'))]));
+  // 위 지도에도 같은 장소를 핀으로（map.js）
+  const pins = rows.map((d) => {
+    const p = d.data();
+    const r = dogrun(d.id);
+    return { id: d.id, name: r ? r.name : p.name, kind: p.kind, biz: p.biz, lat: p.lat, lng: p.lng, kindLabel: kindLabel(p),
+      sub: r ? r.facts.join(' · ') : p.addr || regionName(p.region), q: routeUrl(r ? { ...p, name: r.jaName } : p), osm: p.src === 'osm' };
+  });
+  window.__mcRows = pins;
+  document.dispatchEvent(new CustomEvent('mc-rows', { detail: pins }));
 }
 
 // ---------- 登録フォーム ----------
@@ -292,8 +300,6 @@ region.addEventListener('change', draw);
 // 분류도 위 지도의 한 줄을 그대로 쓴다（이 목록에는 따로 분류 버튼이 없다）
 region.hidden = true;
 document.addEventListener('mc-region', (e) => { region.value = e.detail; draw(); });
-let googleOn = false; // 구글 연동 목록이 보이면, 운영팀이 직접 넣은 도그런은 겹치니 숨긴다
-document.addEventListener('mc-google', (e) => { googleOn = e.detail; draw(); });
 document.addEventListener('mc-kind', (e) => { kind = e.detail; draw(); });
 top.replaceChildren(actions());
 box.replaceChildren(top, msg, pendBox, el('div', { class: 'row pl-filter' }, region, near), hint, list, events, mineBox);

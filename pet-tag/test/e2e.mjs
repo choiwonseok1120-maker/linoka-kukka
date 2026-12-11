@@ -110,7 +110,7 @@ await chooseRegion(owner, '.lost-switch .region-btn', 'JP-13');
 await owner.fill('.lost-switch textarea', '駒沢公園の近くではぐれました');
 await owner.fill('.lost-switch input:not([type])', '駒沢オリンピック公園');
 // 地図をタップしてピンを立てる（いなくなった正確な場所）
-await owner.locator('.lost-switch .geo-map.leaflet-container').waitFor();
+await owner.locator('.lost-switch .geo-map[data-ready]').waitFor();
 await owner.locator('.lost-switch .geo-map').click();
 await owner.locator('.lost-switch .geo-map .geo-pin').waitFor();
 await owner.getByText('ピンの場所を保存します').waitFor();
@@ -238,12 +238,14 @@ await owner.locator('.geo-pop', { hasText: 'モカ' }).waitFor();
 await owner.goto(`${BASE}/map`);
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '近くの場所');
 assert.equal(await owner.locator('#map-app .region-btn').getAttribute('data-value'), '');
-// 最初は「すべて」：ペットのお店を Google マップでまとめて（東京）
-await owner.waitForFunction((re) => new RegExp(re).test(document.querySelector('iframe.map-frame')?.getAttribute('src') || ''), /%E3%83%9A%E3%83%83%E3%83%88.*%E6%9D%B1%E4%BA%AC/.source);
+// 地図は OpenFreeMap（無料）。「動物病院」は OpenStreetMap の病院を赤い丸で。下のリンクは Google マップで同じ分類を探す
+await owner.locator('#map-app .near-map[data-ready] canvas').waitFor();
+assert.match(decodeURIComponent(await owner.locator('#map-app .map-foot a').getAttribute('href')), /ペット 東京都/);
 await owner.getByRole('button', { name: '動物病院', exact: true }).click();
-await owner.waitForFunction((re) => new RegExp(re).test(document.querySelector('iframe.map-frame')?.getAttribute('src') || ''), /%E5%8B%95%E7%89%A9%E7%97%85%E9%99%A2.*%E6%9D%B1%E4%BA%AC/.source);
+await owner.getByText('赤い丸が動物病院です').waitFor();
+assert.match(decodeURIComponent(await owner.locator('#map-app .map-foot a').getAttribute('href')), /動物病院 東京都/);
 await chooseRegion(owner, '#map-app .region-btn', 'KR-11');
-await owner.waitForFunction((re) => new RegExp(re).test(document.querySelector('iframe.map-frame')?.getAttribute('src') || ''), /%EB%8F%99%EB%AC%BC%EB%B3%91%EC%9B%90/.source);
+await owner.waitForFunction(() => /동물병원/.test(decodeURIComponent(document.querySelector('#map-app .map-foot a')?.href || '')));
 // ✕ で閉じると何も変わらない
 await owner.locator('#map-app .region-btn').click();
 await owner.locator('dialog.region-sheet .rs-close').click();
@@ -260,7 +262,7 @@ assert.ok(await owner.locator('input[name=kind][value=offleash]').isChecked());
 await owner.fill('input[name=name]', '駒沢公園ドッグラン');
 await chooseRegion(owner, '.pl-form .region-btn', 'JP-13');
 await owner.fill('textarea[name=desc]', '小型犬エリアあり');
-await owner.locator('.pl-form .geo-map.leaflet-container').waitFor();
+await owner.locator('.pl-form .geo-map[data-ready]').waitFor();
 await owner.locator('.pl-form .geo-map').click();
 await owner.locator('.pl-form .geo-map .geo-pin').waitFor();
 await owner.getByRole('button', { name: '登録する' }).click();
@@ -273,8 +275,14 @@ await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン
 await owner.getByRole('button', { name: '動物病院', exact: true }).click();
 assert.equal(await owner.locator('.pl-list:not(.pl-events) .pl-card').count(), 0);
 await owner.getByRole('button', { name: 'ドッグラン・ノーリード', exact: true }).click();
-await owner.waitForFunction((re) => new RegExp(re).test(document.querySelector('iframe.map-frame')?.getAttribute('src') || ''), /%E3%83%89%E3%83%83%E3%82%B0%E3%83%A9%E3%83%B3/.source);
 await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).waitFor();
+// 위 지도에도 같은 장소가 핀으로. 누르면 아래에 작은 안내（길찾기・자세히）
+await owner.locator('#map-app .near-map').scrollIntoViewIfNeeded();
+// （자동 시험에서는 화면이 부드럽게 움직이는 중이라 위치 클릭이 흔들려서, 핀에 직접 누름 신호를 보낸다）
+await owner.locator('#map-app .near-map .geo-pin').first().dispatchEvent('click');
+await owner.locator('.near-peek', { hasText: '駒沢公園ドッグラン' }).waitFor();
+await owner.locator('.near-peek button', { hasText: 'くわしく' }).click();
+await shot(owner, '1e-map-pin');
 await owner.locator('.pl-events h2').waitFor();
 // 누르면 구글 지도（사진·리뷰）로
 assert.match(await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).locator('a.pl-head').getAttribute('href'), /^https:\/\/www\.google\.com\/maps\//);

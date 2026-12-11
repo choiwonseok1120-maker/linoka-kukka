@@ -144,7 +144,8 @@ service cloud.firestore {
     // places/{id}：함께 가요（이벤트・동반 카페・산책 코스・노리드 존・애견 파크・업체 홍보）
     // ふつうの場所はすぐ公開（status 'live'）、業者（kind 'biz'）は管理者の確認後に公開（'pending' → 'live'）
     function validPlace(d) {
-      return d.keys().hasOnly(['kind', 'biz', 'name', 'region', 'addr', 'desc', 'url', 'phone', 'lat', 'lng', 'start', 'end', 'uid', 'status', 'regNo', 'regNA', 'regOk', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['kind', 'biz', 'name', 'region', 'addr', 'desc', 'url', 'phone', 'lat', 'lng', 'start', 'end', 'uid', 'status', 'regNo', 'regNA', 'regOk', 'src', 'createdAt', 'updatedAt'])
+        && (!('src' in d) || d.src == 'osm') // OpenStreetMap から運営が入れた場所（出典表示用）
         && d.kind in ['event', 'cafe', 'walk', 'offleash', 'park', 'biz']
         && (d.kind != 'biz' || (d.biz is string && d.biz in ['funeral', 'grooming', 'hotel', 'vet', 'shop', 'training', 'cafe', 'other']))
         && str(d.name, 60) && d.name.size() > 0
@@ -167,6 +168,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.createdAt == request.time
         && !('regOk' in request.resource.data) // 동물취급업 번호 확인은 관리자만
+        && !('src' in request.resource.data)
         && request.resource.data.status == (request.resource.data.kind == 'biz' ? 'pending' : 'live');
       // 本人が直すとき：業者は再び確認待ちに。管理者が隠したものは隠れたまま
       allow update: if signedIn() && validPlace(request.resource.data)

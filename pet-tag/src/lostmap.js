@@ -3,7 +3,7 @@ import { el, t } from './core.js';
 import { regionName } from './regions.js';
 import { JP, KR } from './regiondata.js';
 import { lostProfiles, firstPhoto } from './lostlist.js';
-import { baseMap, hasGeo, gmapUrl, searchPlace, clusterPins } from './geo.js';
+import { baseMap, hasGeo, gmapUrl, searchPlace, clusterPins, fit } from './geo.js';
 
 const nameIn = (code) => {
   const i = code.startsWith('JP') ? 0 : code.startsWith('KR') ? 1 : 2;
@@ -17,7 +17,6 @@ export async function showLostMap(box) {
   const openLink = el('a', { class: 'small', target: '_blank', rel: 'noopener' }, t('mapOpen'));
   box.replaceChildren(el('h2', {}, `🗺 ${t('lostMapH')}`), el('p', { class: 'small' }, t('mapPinHint')), big, openLink);
   box.hidden = false;
-  const L = (await import('leaflet')).default;
   const lmap = await baseMap(big, { zoom: 11 });
   const textOf = (p) => [p.lostPlace, p.lostRegion ? nameIn(p.lostRegion) : ''].filter(Boolean).join(' ');
   // 正確なピンがない子は、書いてある場所の名前で大まかに
@@ -37,9 +36,8 @@ export async function showLostMap(box) {
     };
   };
   const items = (await Promise.all(all.map(pinFor))).filter(Boolean);
-  if (items.length > 1) lmap.fitBounds(L.latLngBounds(items.map((i) => i.at)).pad(0.2), { maxZoom: 15 });
-  else if (items.length) lmap.setView(items[0].at, 15);
-  clusterPins(L, lmap, items);
+  await fit(lmap, items.map((i) => i.at), 15);
+  await clusterPins(lmap, items);
   const g = items[0] && { lat: items[0].at[0], lng: items[0].at[1] };
   const first = all[0].data();
   openLink.href = g ? gmapUrl(g.lat, g.lng) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(textOf(first) || t('mapHome'))}`;

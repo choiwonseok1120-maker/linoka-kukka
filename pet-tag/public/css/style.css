@@ -833,3 +833,22 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .gs-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.gs-btns .btn{border-radius:999px;padding:10px 20px}
 .gs-info{border-top:1px solid #eee;padding-top:8px}.gs-info p{margin:6px 0}
 .gs-all{display:block;margin:10px 0;font-weight:700;color:#4a6b24}
+/* 지도（MapLibre ＋ OpenFreeMap） */
+.ml-map .maplibregl-canvas{outline:none}
+.geo-pin{cursor:pointer;line-height:0}
+.geo-pin>span{display:block}
+.geo-pin.big .gp-wrap{display:block}
+.maplibregl-popup-content{border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.maplibregl-popup-close-button{font-size:20px;width:30px;height:30px}
+.near-wrap{position:relative}
+.near-map{height:420px}
+.near-peek{position:relative;display:grid;gap:10px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.near-peek-h{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding-right:30px}
+.near-peek-h b{font-size:16px}.near-peek-h p{margin:0}
+.near-peek .row{gap:6px;flex-wrap:wrap}.near-peek .row .btn,.near-peek .row button{padding:8px 12px;font-size:14px}
+.peek-x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:#f3efe8;font-size:16px;padding:0}
+.g-peek[hidden]{display:none}
+.geo-pin.near .gp-wrap{width:34px;height:42px}
+.geo-pin.near .ep{left:0;top:0;width:32px;height:32px}
+.geo-pin.near .ep .ico{width:18px;height:18px}
+.geo-pin.near .gp-n{right:-14px;top:-10px;color:#2a6;border-color:#2a6}

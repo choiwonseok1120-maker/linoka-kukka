@@ -287,6 +287,7 @@ test('함께 가요：ふつうの場所はすぐ公開、業者は確認待ち�
   await assertSucceeds(setDoc(doc(db('u1'), 'places/p1'), pl({ lat: 35.6, lng: 139.6, url: 'https://example.com' })));
   await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ url: 'javascript:alert(1)' })));
   await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ kind: 'biz', biz: 'funeral' }))); // 業者がいきなり公開
+  await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ src: 'osm' }))); // 出典「OpenStreetMap」は運営だけ
   await assertSucceeds(setDoc(doc(db('u1'), 'places/p2'), pl({ kind: 'biz', biz: 'funeral', status: 'pending', regNA: true })));
   // 동물취급업 번호：업체는 적기만, '확인됨' 표시는 관리자만
   await assertFails(setDoc(doc(db('u1'), 'places/p4'), pl({ kind: 'biz', biz: 'hotel', status: 'pending', regNo: '東京都 第123456号', regOk: true })));

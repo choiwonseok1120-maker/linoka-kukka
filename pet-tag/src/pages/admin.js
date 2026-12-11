@@ -344,7 +344,7 @@ async function start() {
       el('p', {}, t('bootstrapText')), btn));
     return;
   }
-  main.replaceChildren(el('h1', {}, t('adminH1')), generator(), history(), lookup(), quizAdmin(db), pushSetting(), mapsSetting(), addAdmin());
+  main.replaceChildren(el('h1', {}, t('adminH1')), generator(), history(), lookup(), quizAdmin(db), pushSetting(), addAdmin());
 }
 
 // プッシュ通知の公開鍵（Firebase コンソール → プロジェクトの設定 → Cloud Messaging → ウェブプッシュ証明書）
@@ -364,22 +364,6 @@ function pushSetting() {
   return form;
 }
 
-// Google マップの鍵（Google Cloud → Maps JavaScript API・Geocoding API → 認証情報 → API キー。ウェブサイト制限を mung-cat.web.app に）
-function mapsSetting() {
-  const key = el('input', { name: 'mapsKey', autocomplete: 'off', placeholder: 'AIza...' });
-  const msg = el('div');
-  getDoc(doc(db, 'config', 'maps')).then((s) => { key.value = s.data()?.key || ''; }).catch(() => {});
-  const form = el('form', { class: 'card' },
-    el('h2', {}, `🗺 ${t('mapsSetH')}`),
-    el('p', { class: 'small' }, t('mapsSetHelp')),
-    el('label', {}, t('mapsSetKey'), key), el('button', { type: 'submit' }, t('save')), msg);
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    try { await setDoc(doc(db, 'config', 'maps'), { key: key.value.trim() }); showMessage(msg, t('saved'), 'ok'); }
-    catch (e) { showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
-  });
-  return form;
-}
 
 function addAdmin() {
   const uid = el('input', { name: 'uid' });
