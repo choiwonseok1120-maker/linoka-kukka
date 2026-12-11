@@ -593,6 +593,8 @@ await admin.goto(`${BASE}/admin`);
 await signUp(admin, 'admin@example.com');
 await admin.getByRole('button', { name: '最初の管理者として登録する' }).click();
 await admin.getByRole('heading', { name: '管理画面' }).waitFor();
+await admin.locator('.usage .batt[role=meter]').first().waitFor();
+assert.match(await admin.locator('.usage').innerText(), /残り \d+%[\s\S]*今日から記録を始めました/);
 await admin.fill('input[name=count]', '3');
 await admin.getByRole('button', { name: '発行する' }).click();
 await admin.getByText('3件を発行しました').waitFor();

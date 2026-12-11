@@ -889,8 +889,24 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .com-about p{margin:0 0 12px}
 .com-about-sub{display:block;margin-top:14px;font-size:14px;color:#6b6257;text-align:center}
 .com-about .maker-links{margin-top:8px}
-.works{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px;border-radius:14px;overflow:hidden}
+.works{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:8px;border-radius:10px;overflow:hidden}
 .works img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block}
 .brand-ico{display:inline-flex;width:22px;height:22px;margin-right:7px;flex:none}
 .brand-ico svg{width:100%;height:100%}
 .com-about .maker-links a{align-items:center}
+
+/* 使用量の電池 */
+.usage .batt-row { margin: 14px 0; }
+.usage .batt-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.usage .batt { position: relative; height: 26px; border: 2px solid #555; border-radius: 6px; margin-right: 8px; background: #f4f4f4; }
+.usage .batt::after { content: ''; position: absolute; right: -8px; top: 6px; width: 5px; height: 10px; background: #555; border-radius: 0 3px 3px 0; }
+.usage .batt-fill { height: 100%; border-radius: 3px; transition: width .6s; }
+.usage .batt.ok .batt-fill { background: linear-gradient(90deg, #4caf50, #7bd67f); }
+.usage .batt.mid .batt-fill { background: linear-gradient(90deg, #f0a500, #ffcc4d); }
+.usage .batt.low .batt-fill { background: linear-gradient(90deg, #d93025, #f26b5e); }
+.usage .batt-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; color: #222; }
+.usage .batt-help { margin: 4px 0 0; }
+.usage .u-hist { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 4px 0; }
+.usage .u-col { display: flex; flex-direction: column; align-items: center; min-width: 30px; font-size: .7rem; }
+.usage .u-bar { width: 16px; background: #4caf50; border-radius: 3px 3px 0 0; }
+.usage .u-d { color: #777; }

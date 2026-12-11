@@ -90,7 +90,7 @@ service cloud.firestore {
     // members/{uid}：住んでいる地域（本人だけ読み書き）。同じ地域の迷子をマイページに出すため
     match /members/{uid} {
       allow get, delete: if signedIn() && request.auth.uid == uid;
-      allow list: if false;
+      allow list: if isAdmin();
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['region', 'region2', 'updatedAt'])
         && str(request.resource.data.region, 10)
@@ -182,6 +182,17 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
+    // usage/{日付}：毎日の使用量（数だけ。個人情報は入れない）。管理者だけ
+    match /usage/{day} {
+      allow read: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['pets', 'members', 'photos', 'places', 'sightings', 'mb', 'at'])
+        && request.resource.data.pets is int && request.resource.data.members is int
+        && request.resource.data.photos is int && request.resource.data.places is int
+        && request.resource.data.sightings is int && request.resource.data.mb is number
+        && request.resource.data.at == request.time;
+    }
+
     match /admins/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
@@ -260,7 +271,7 @@ service cloud.firestore {
       allow get: if true;
       // 一覧は「迷子中で、トップページへの掲載に同意した子」だけ
       // 一覧は「掲載に同意した子」で、迷子中か「再会できた」子だけ
-      allow list: if resource.data.lostPublic == true && (resource.data.lost == true || resource.data.reunited == true);
+      allow list: if (resource.data.lostPublic == true && (resource.data.lost == true || resource.data.reunited == true)) || isAdmin();
       allow create, update: if isOwner(tagId) && validProfile(request.resource.data);
       allow delete: if isOwner(tagId) || isAdmin();
     }
@@ -282,7 +293,8 @@ service cloud.firestore {
 
     match /photos/{photoId} {
       allow get: if true;
-      allow list: if false;
+      // 一覧は管理者だけ（使用量の数を数えるため）
+      allow list: if isAdmin();
       // 飼い主だけが自分のタグの写真を追加できる（書き換えはできない・削除のみ）
       allow create: if isOwner(request.resource.data.tagId)
         && request.resource.data.keys().hasOnly(['tagId', 'jpeg', 'createdAt'])

@@ -8,7 +8,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where,
-  writeBatch, serverTimestamp, Bytes,
+  writeBatch, serverTimestamp, Bytes, getCountFromServer,
 } from 'firebase/firestore';
 
 let env;
@@ -312,4 +312,17 @@ test('함께 가요：ふつうの場所はすぐ公開、業者は確認待ち�
   await assertFails(updateDoc(doc(db('u1'), 'places/p1'), { status: 'live', updatedAt: serverTimestamp() }));
   await assertFails(deleteDoc(doc(db('u2'), 'places/p3')));
   await assertSucceeds(deleteDoc(doc(db('u1'), 'places/p3')));
+});
+
+test('使用量：管理者だけ数を数えて保存・閲覧できる（他の人は不可・余計な項目は不可）', async () => {
+  const u = (extra = {}) => ({ pets: 1, members: 2, photos: 3, places: 4, sightings: 0, mb: 0.6, at: serverTimestamp(), ...extra });
+  await assertSucceeds(getCountFromServer(collection(db('admin1'), 'profiles')));
+  await assertSucceeds(getCountFromServer(collection(db('admin1'), 'photos')));
+  await assertSucceeds(getCountFromServer(collection(db('admin1'), 'members')));
+  await assertFails(getCountFromServer(collection(db('bob'), 'photos')));
+  await assertSucceeds(setDoc(doc(db('admin1'), 'usage/2026-12-11'), u()));
+  await assertSucceeds(getDocs(collection(db('admin1'), 'usage')));
+  await assertFails(getDocs(collection(db('bob'), 'usage')));
+  await assertFails(setDoc(doc(db('bob'), 'usage/2026-12-11'), u()));
+  await assertFails(setDoc(doc(db('admin1'), 'usage/2026-12-12'), u({ email: 'x' })));
 });

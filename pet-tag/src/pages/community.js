@@ -39,7 +39,7 @@ function comicStrip(c) {
 // 만든 사람들 소개（커뮤니티 맨 아래）. 연락처는 비어 있으면 숨긴다
 const CONTACT = { line: 'won.tt', mail: 'coi1120@naver.com' };
 const IG = { won: 'wontattoos', kaneli: 'kaneli_tattoo' };
-const WORKS = ['won-1', 'kaneli-1', 'kaneli-2', 'won-2', 'kaneli-3', 'kaneli-4'];
+const WORKS = ['won-1', 'won-2', 'kaneli-1', 'kaneli-2'];
 // 인스타그램・LINE 로고（공식 모양을 그대로 단순하게）
 const IG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="igg" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#igg)"/><rect x="5" y="5" width="14" height="14" rx="4.2" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="16.4" cy="7.6" r="1.1" fill="#fff"/></svg>';
 const LINE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#06C755"/><path fill="#fff" d="M12 5.2c-4.1 0-7.4 2.7-7.4 6 0 3 2.6 5.5 6.2 5.9.2 0 .6.2.7.4.1.2 0 .6 0 .8l-.1.6c0 .2-.2.7.6.4.8-.3 4.3-2.5 5.8-4.3 1-1.1 1.5-2.3 1.5-3.6 0-3.3-3.3-6.2-7.3-6.2z"/></svg>';

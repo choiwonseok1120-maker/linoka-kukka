@@ -1,6 +1,7 @@
 // 管理画面：タグ番号と登録コードの発行、QR の書き出し、飼い主の確認
 import {
   doc, getDoc, setDoc, writeBatch, serverTimestamp, collection, query, where, getDocs, deleteDoc,
+  getCount, orderBy, limit, documentId,
 } from 'firebase/firestore';
 import qrcode from 'qrcode-generator';
 import { zip } from '../zip.js';
@@ -344,7 +345,66 @@ async function start() {
       el('p', {}, t('bootstrapText')), btn));
     return;
   }
-  main.replaceChildren(el('h1', {}, t('adminH1')), generator(), history(), lookup(), quizAdmin(db), pushSetting(), addAdmin());
+  main.replaceChildren(el('h1', {}, t('adminH1')), usage(), generator(), history(), lookup(), quizAdmin(db), pushSetting(), addAdmin());
+}
+
+// 使用量：開くたびに数を数えて usage/{日本の日付} に保存し、無料枠に対する「電池」で見せる。
+// 数えるのは件数だけ（count は 1000 件ごとに 1 回の読み取り）。個人情報は保存しない。
+const FREE = { mb: 1024, pets: 2500 };
+const PHOTO_MB = 0.22; // 写真 1 枚の平均（長い辺 1280px・280KB 以下に縮小している）
+const DOC_MB = 0.004; // 写真以外の文書 1 件のおおよその大きさ
+const jstDay = (ms = Date.now()) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+const nf = (n) => Number(n).toLocaleString();
+
+function battery(label, used, max, text, show) {
+  const left = Math.max(0, Math.min(100, Math.round((1 - used / max) * 100)));
+  const lvl = left > 50 ? 'ok' : left > 20 ? 'mid' : 'low';
+  return el('div', { class: 'batt-row' },
+    el('div', { class: 'batt-top' }, el('b', {}, label), el('span', { class: 'small' }, show)),
+    el('div', { class: `batt ${lvl}`, role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(left) },
+      el('div', { class: 'batt-fill', style: `width:${left}%` }),
+      el('span', { class: 'batt-pct' }, t('usageLeft', { p: left }))),
+    el('p', { class: 'small batt-help' }, text));
+}
+
+function usage() {
+  const box = el('div', {}, el('p', { class: 'small' }, t('usageLoading')));
+  const card = el('section', { class: 'card usage' }, el('h2', {}, `🔋 ${t('usageH')}`), box);
+  (async () => {
+    const n = async (c) => (await getCount(collection(db, c))).data().count;
+    const [pets, members, photos, places, sightings] = await Promise.all(
+      ['owners', 'members', 'photos', 'places', 'sightings'].map((c) => n(c).catch(() => 0)));
+    const mb = Math.round((photos * PHOTO_MB + (pets * 2 + members + places + sightings) * DOC_MB) * 10) / 10;
+    const today = { pets, members, photos, places, sightings, mb };
+    await setDoc(doc(db, 'usage', jstDay()), { ...today, at: serverTimestamp() }).catch(() => {});
+    const hist = await getDocs(query(collection(db, 'usage'), orderBy(documentId(), 'desc'), limit(14)))
+      .then((s) => s.docs.map((d) => ({ day: d.id, ...d.data() })).reverse()).catch(() => []);
+    const week = hist.find((h) => h.day <= jstDay(Date.now() - 7 * 864e5));
+    const perWeek = week ? Math.max(0, pets - week.pets) : null;
+    const photoLeft = Math.max(0, Math.floor((FREE.mb - mb) / PHOTO_MB));
+    const pid = db.app.options.projectId;
+    const top = Math.max(1, ...hist.map((h) => h.pets));
+    box.replaceChildren(
+      battery(t('usageStore'), mb, FREE.mb, t('usageStoreHelp', { left: nf(photoLeft) }), `${nf(mb)}MB / 1GB`),
+      battery(t('usagePets'), pets, FREE.pets,
+        perWeek == null ? t('usagePetsHelp') : `${t('usagePetsHelp')} ${t('usagePace', { n: perWeek })}`,
+        t('usagePetsShow', { n: nf(pets), max: nf(FREE.pets) })),
+      el('div', { class: 'batt-row' },
+        el('div', { class: 'batt-top' }, el('b', {}, t('usageRW')), el('span', { class: 'small' }, t('usageRWShow'))),
+        el('p', { class: 'small batt-help' }, t('usageRWHelp'), ' ',
+          el('a', { href: `https://console.firebase.google.com/project/${pid}/firestore/usage`, target: '_blank', rel: 'noopener' }, t('usageConsole')))),
+      el('p', { class: 'small usage-counts' }, t('usageCounts', {
+        members: nf(members), photos: nf(photos), places: nf(places), sightings: nf(sightings),
+      })),
+      hist.length > 1 ? el('div', {},
+        el('h3', {}, t('usageHist')),
+        el('div', { class: 'u-hist' }, hist.map((h) => el('div', { class: 'u-col', title: `${h.day}: ${h.pets} / ${h.mb}MB` },
+          el('span', { class: 'u-n' }, String(h.pets)),
+          el('div', { class: 'u-bar', style: `height:${Math.max(4, Math.round((h.pets / top) * 60))}px` }),
+          el('span', { class: 'u-d' }, h.day.slice(5).replace('-', '/'))))),
+        el('p', { class: 'small' }, t('usageHistHelp'))) : el('p', { class: 'small' }, t('usageFirst')));
+  })().catch((e) => box.replaceChildren(el('p', { class: 'msg' }, `${t('usageFail')} (${e?.code || e})`)));
+  return card;
 }
 
 // プッシュ通知の公開鍵（Firebase コンソール → プロジェクトの設定 → Cloud Messaging → ウェブプッシュ証明書）
