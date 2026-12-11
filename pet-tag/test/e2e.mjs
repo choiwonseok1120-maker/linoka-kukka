@@ -605,6 +605,9 @@ await admin.getByRole('button', { name: '最初の管理者として登録する
 await admin.getByRole('heading', { name: '管理画面' }).waitFor();
 await admin.locator('.usage .batt[role=meter]').first().waitFor();
 assert.match(await admin.locator('.usage').innerText(), /残り \d+%[\s\S]*今日から記録を始めました/);
+assert.match(await admin.locator('.usage .u-tiles').innerText(), /会員[\s\S]*発行したタグ[\s\S]*登録されたタグ[\s\S]*登録率 \d+%/);
+assert.match(await admin.locator('.usage .u-store-n').innerText(), /\/ 1,024MB$/);
+await shot(admin, '3-admin-usage');
 await admin.getByRole('tab', { name: 'タグ' }).click();
 await admin.fill('input[name=count]', '3');
 await admin.getByRole('button', { name: '発行する' }).click();

@@ -29,6 +29,6 @@
 - Claude 사용량을 아낀다. Codex(챗GPT) 그림 생성은 한 번에 하나씩.
 
 ## 확인 방법
-- 규칙 테스트: `cd pet-tag && npm run test:rules`
+- 규칙 테스트: `cd pet-tag && npm test`
 - 전체 화면 테스트: `cd pet-tag && PHOTO=$PWD/public/img/sample/dog-1.jpg npm run test:e2e` → 마지막에 `すべて成功`
 - 푸시 후 GitHub Actions 배포가 성공했는지 확인하고 사용자에게 알린다.

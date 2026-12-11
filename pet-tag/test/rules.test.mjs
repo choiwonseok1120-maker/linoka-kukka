@@ -325,4 +325,16 @@ test('使用量：管理者だけ数を数えて保存・閲覧できる（他�
   await assertFails(getDocs(collection(db('bob'), 'usage')));
   await assertFails(setDoc(doc(db('bob'), 'usage/2026-12-11'), u()));
   await assertFails(setDoc(doc(db('admin1'), 'usage/2026-12-12'), u({ email: 'x' })));
+  await assertSucceeds(setDoc(doc(db('admin1'), 'usage/2026-12-13'), u({ users: 5, tags: 9 })));
+});
+
+test('会員数：本人が「来た日」だけ書ける・数えるのは管理者だけ', async () => {
+  const v = (extra = {}) => ({ day: '2026-12-11', at: serverTimestamp(), first: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(db('u1'), 'users/u1'), v()));
+  await assertFails(setDoc(doc(db('u1'), 'users/u2'), v()));
+  await assertFails(setDoc(doc(db('u2'), 'users/u2'), v({ email: 'x@example.com' })));
+  await assertFails(getDocs(collection(db('u1'), 'users')));
+  await assertSucceeds(getCountFromServer(collection(db('admin1'), 'users')));
+  await assertSucceeds(getCountFromServer(collection(db('admin1'), 'tags')));
+  await assertSucceeds(getCountFromServer(collection(db('admin1'), 'owners')));
 });

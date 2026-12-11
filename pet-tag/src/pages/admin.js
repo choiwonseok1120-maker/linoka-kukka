@@ -393,16 +393,61 @@ function battery(label, used, max, text, show) {
     el('p', { class: 'small batt-help' }, text));
 }
 
+// 저장 공간 크기 표시：1MB 미만은 KB, 그 이상은 MB（소수 둘째 자리）
+const size = (mb) => (mb < 1 ? `${nf(Math.round(mb * 1024))}KB` : `${mb.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}MB`);
+
+function tile(icon, label, value, sub) {
+  return el('div', { class: 'u-tile' },
+    el('span', { class: 'u-ic', 'aria-hidden': 'true' }, icon),
+    el('span', { class: 'u-lb' }, label),
+    el('b', { class: 'u-v' }, value),
+    sub ? el('span', { class: 'u-sub' }, sub) : null);
+}
+
+// 저장 공간：무엇이 얼마나 차지하는지 색깔별로 나눈 긴 막대（1,024MB 기준, 256MB마다 눈금）
+function storageBar(parts) {
+  const used = parts.reduce((s, p) => s + p.mb, 0);
+  const pct = (used / FREE.mb) * 100;
+  const left = FREE.mb - used;
+  const lvl = pct < 50 ? 'ok' : pct < 80 ? 'mid' : 'low';
+  return el('div', { class: `u-store ${lvl}` },
+    el('div', { class: 'batt-top' }, el('b', {}, `💾 ${t('usageStore')}`),
+      el('span', { class: 'u-store-n' }, el('b', {}, size(used)), ` / ${nf(FREE.mb)}MB`)),
+    el('div', { class: 'u-bar-wrap', role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': String(FREE.mb), 'aria-valuenow': String(used), 'aria-label': t('usageStore') },
+      el('div', { class: 'u-bar-track' },
+        parts.filter((p) => p.mb > 0).map((p) => el('i', { class: 'u-seg', style: `width:max(3px,${(p.mb / FREE.mb) * 100}%);background:${p.color}`, title: `${p.label} ${size(p.mb)}` }))),
+      el('div', { class: 'u-ticks' }, [0, 256, 512, 768, 1024].map((v) => el('span', { style: `left:${(v / 1024) * 100}%` }, `${nf(v)}MB`)))),
+    el('p', { class: 'u-store-sum' }, t('usageStoreSum', { p: pct < 0.01 ? '0.01' : pct.toFixed(2), left: size(left) })),
+    el('table', { class: 'u-legend' }, el('tbody', {}, parts.map((p) => el('tr', {},
+      el('td', {}, el('i', { class: 'u-dot', style: `background:${p.color}` }), p.label),
+      el('td', { class: 'num' }, p.n),
+      el('td', { class: 'num' }, size(p.mb)),
+      el('td', { class: 'num u-share' }, used ? `${Math.round((p.mb / used) * 100)}%` : '0%'))))));
+}
+
 function usage() {
   const box = el('div', {}, el('p', { class: 'small' }, t('usageLoading')));
   const card = el('section', { class: 'card usage' }, el('h2', {}, `🔋 ${t('usageH')}`), box);
   (async () => {
-    const n = async (c) => (await getCount(collection(db, c))).data().count;
-    const [pets, members, photos, places, sightings] = await Promise.all(
-      ['owners', 'members', 'photos', 'places', 'sightings'].map((c) => n(c).catch(() => 0)));
-    const mb = Math.round((photos * PHOTO_MB + (pets * 2 + members + places + sightings) * DOC_MB) * 10) / 10;
-    const today = { pets, members, photos, places, sightings, mb };
-    await setDoc(doc(db, 'usage', jstDay()), { ...today, at: serverTimestamp() }).catch(() => {});
+    const n = async (q) => (await getCount(typeof q === 'string' ? collection(db, q) : q)).data().count;
+    const today = jstDay();
+    const day7 = jstDay(Date.now() - 6 * 864e5);
+    const users = collection(db, 'users');
+    const profs = collection(db, 'profiles');
+    const [pets, members, photos, places, sightings, tags, userN, usersToday, users7, lost, reunited, qImgs, quizN] = await Promise.all([
+      'owners', 'members', 'photos', 'places', 'sightings', 'tags', users,
+      query(users, where('day', '==', today)), query(users, where('day', '>=', day7)),
+      query(profs, where('lost', '==', true)), query(profs, where('reunited', '==', true)), 'quizImages',
+    ].map((c) => n(c).catch(() => 0)).concat(getDoc(doc(db, 'config', 'quiz')).then((d) => d.data()?.count || 0).catch(() => 0)));
+    const parts = [
+      { label: t('usPhotos'), n: t('usN', { n: nf(photos) }), mb: photos * PHOTO_MB, color: '#4a6b24' },
+      { label: t('usQuizImg'), n: t('usN', { n: nf(qImgs) }), mb: qImgs * 0.2, color: '#f2a65a' },
+      { label: t('usPetInfo'), n: t('usN', { n: nf(tags + pets) }), mb: (tags * 2 + pets * 2) * DOC_MB, color: '#7bb3e0' },
+      { label: t('usQuiz'), n: t('usN', { n: nf(quizN) }), mb: quizN * DOC_MB, color: '#b48ad6' },
+      { label: t('usEtc'), n: t('usN', { n: nf(userN + members + places + sightings) }), mb: (userN + members + places + sightings) * DOC_MB, color: '#c9c2b3' },
+    ];
+    const mb = Math.round(parts.reduce((s, p) => s + p.mb, 0) * 100) / 100;
+    await setDoc(doc(db, 'usage', today), { pets, members, photos, places, sightings, mb, users: userN, tags, at: serverTimestamp() }).catch(() => {});
     const hist = await getDocs(query(collection(db, 'usage'), orderBy(documentId(), 'desc'), limit(14)))
       .then((s) => s.docs.map((d) => ({ day: d.id, ...d.data() })).reverse()).catch(() => []);
     const week = hist.find((h) => h.day <= jstDay(Date.now() - 7 * 864e5));
@@ -410,8 +455,19 @@ function usage() {
     const photoLeft = Math.max(0, Math.floor((FREE.mb - mb) / PHOTO_MB));
     const pid = db.app.options.projectId;
     const top = Math.max(1, ...hist.map((h) => h.pets));
+    const rate = tags ? Math.round((pets / tags) * 100) : 0;
     box.replaceChildren(
-      battery(t('usageStore'), mb, FREE.mb, t('usageStoreHelp', { left: nf(photoLeft) }), `${nf(mb)}MB / 1GB`),
+      el('h3', { class: 'u-h' }, t('usGlance')),
+      el('div', { class: 'u-tiles' },
+        tile('👤', t('usUsers'), t('usPeople', { n: nf(userN) }), t('usUsersSub', { d: nf(usersToday), w: nf(users7) })),
+        tile('🏷', t('usTags'), t('usPcs', { n: nf(tags) }), t('usTagsSub', { n: nf(Math.max(0, tags - pets)) })),
+        tile('✅', t('usRegs'), t('usPcs', { n: nf(pets) }), t('usRate', { p: rate })),
+        tile('🚨', t('usLost'), t('usPets', { n: nf(lost) }), t('usReunited', { n: nf(reunited) })),
+        tile('📷', t('usPhotos'), t('usN', { n: nf(photos) })),
+        tile('📍', t('usPlaces'), t('usN', { n: nf(places) }), t('usSightings', { n: nf(sightings) }))),
+      el('p', { class: 'small' }, t('usUsersHelp')),
+      storageBar(parts),
+      el('p', { class: 'small batt-help' }, t('usageStoreHelp', { left: nf(photoLeft) })),
       battery(t('usagePets'), pets, FREE.pets,
         perWeek == null ? t('usagePetsHelp') : `${t('usagePetsHelp')} ${t('usagePace', { n: perWeek })}`,
         t('usagePetsShow', { n: nf(pets), max: nf(FREE.pets) })),
@@ -419,9 +475,6 @@ function usage() {
         el('div', { class: 'batt-top' }, el('b', {}, t('usageRW')), el('span', { class: 'small' }, t('usageRWShow'))),
         el('p', { class: 'small batt-help' }, t('usageRWHelp'), ' ',
           el('a', { href: `https://console.firebase.google.com/project/${pid}/firestore/usage`, target: '_blank', rel: 'noopener' }, t('usageConsole')))),
-      el('p', { class: 'small usage-counts' }, t('usageCounts', {
-        members: nf(members), photos: nf(photos), places: nf(places), sightings: nf(sightings),
-      })),
       hist.length > 1 ? el('div', {},
         el('h3', {}, t('usageHist')),
         el('div', { class: 'u-hist' }, hist.map((h) => el('div', { class: 'u-col', title: `${h.day}: ${h.pets} / ${h.mb}MB` },

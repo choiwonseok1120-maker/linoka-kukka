@@ -904,6 +904,30 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 
 /* 使用量の電池 */
 .usage .batt-row { margin: 14px 0; }
+.usage .u-h{font-size:15px;margin:4px 0 8px}
+.usage .u-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.usage .u-tile{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;padding:12px;border-radius:14px;background:#f7f3ea;border:1px solid #ece4d4}
+.usage .u-ic{grid-row:span 3;font-size:24px}
+.usage .u-lb{font-size:12px;color:#6b665c}
+.usage .u-v{font-size:22px;line-height:1.2;color:#2b2a28;font-variant-numeric:tabular-nums}
+.usage .u-sub{font-size:11.5px;color:#8a8477}
+.usage .u-store{margin:22px 0 8px}
+.usage .u-store-n{font-size:14px;color:#6b665c;font-variant-numeric:tabular-nums}
+.usage .u-store-n b{color:#2b2a28;font-size:16px}
+.usage .u-bar-wrap{position:relative;padding-bottom:20px;margin-top:6px}
+.usage .u-bar-track{display:flex;height:34px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,#f1ece2 0 calc(25% - 1px),#ddd5c6 calc(25% - 1px) 25%);box-shadow:inset 0 1px 3px #0002}
+.usage .u-seg{display:block;height:100%;flex:none}
+.usage .u-ticks{position:absolute;left:0;right:0;bottom:0;height:16px;font-size:10.5px;color:#9a9385}
+.usage .u-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.usage .u-ticks span:first-child{transform:none}
+.usage .u-ticks span:last-child{transform:translateX(-100%)}
+.usage .u-store-sum{margin:6px 0 8px;font-weight:700;font-size:14px;color:#4a6b24}
+.usage .u-store.mid .u-store-sum{color:#b37400}.usage .u-store.low .u-store-sum{color:#c0392b}
+.usage .u-legend{width:100%;border-collapse:collapse;font-size:13px}
+.usage .u-legend td{padding:5px 4px;border-top:1px solid #f0ebe1}
+.usage .u-legend td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#5a564d}
+.usage .u-legend .u-share{color:#9a9385;width:44px}
+.usage .u-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .usage .batt-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
 .usage .batt { position: relative; height: 26px; border: 2px solid #555; border-radius: 6px; margin-right: 8px; background: #f4f4f4; }
 .usage .batt::after { content: ''; position: absolute; right: -8px; top: 6px; width: 5px; height: 10px; background: #555; border-radius: 0 3px 3px 0; }

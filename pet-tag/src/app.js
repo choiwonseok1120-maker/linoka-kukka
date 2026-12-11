@@ -4,7 +4,7 @@ import {
   createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider,
   signInWithPopup, signOut,
 } from 'firebase/auth';
-import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
+import { getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { app, LOCAL, el, $, showMessage, t, has, lang } from './core.js';
 
 export * from './core.js';
@@ -18,6 +18,20 @@ if (LOCAL) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
 }
+
+// 会員数を数えるため、ログインした人の「来た日」を1日1回だけ記録する（日付だけ・個人情報なし）
+onAuthStateChanged(auth, async (u) => {
+  if (!u) return;
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const key = `seen:${u.uid}`;
+  try { if (localStorage.getItem(key) === day) return; } catch { /* 저장 못 하면 매번 확인 */ }
+  try {
+    const ref = doc(db, 'users', u.uid);
+    const old = await getDoc(ref).catch(() => null);
+    await setDoc(ref, { day, at: serverTimestamp(), first: old?.exists() ? old.data().first : serverTimestamp() });
+    localStorage.setItem(key, day);
+  } catch { /* 기록 실패는 무시（다음에 다시） */ }
+});
 
 // ---------- ログイン ----------
 export function currentUser() {
