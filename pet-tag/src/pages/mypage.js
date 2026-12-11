@@ -149,7 +149,7 @@ async function nearbyBox(user, msReady) {
       ...(wide ? [limit(100)] : [where('lostRegion', 'in', rs), limit(30)])))).catch((e) => { console.error(e); return null; });
     const docs = (snap?.docs || []).filter((d) => rs.some((r) => inRegion(d.data().lostRegion, r))).slice(0, 30);
     const ms = await msReady;
-    // 공유하기（하루 1번 +20P）. 지금 찾는 아이가 없으면 멍켓을 친구에게 알리기
+    // 공유하기（하루 1번 +20P）. 지금 찾는 아이가 없으면 Mung Cat을 친구에게 알리기
     const shareBtn = (target) => {
       const b = el('button', { type: 'button', class: 'primary' }, `📤 ${t(ms?.sharedToday() ? 'msShareAgain' : 'msShareBtn')}`);
       b.addEventListener('click', async () => {

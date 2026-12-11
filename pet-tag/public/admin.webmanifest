@@ -1,7 +1,7 @@
 {
   "id": "/admin",
-  "name": "멍켓 관리자",
-  "short_name": "멍켓 관리",
+  "name": "Mung Cat 管理",
+  "short_name": "MC 管理",
   "start_url": "/admin",
   "scope": "/",
   "display": "standalone",

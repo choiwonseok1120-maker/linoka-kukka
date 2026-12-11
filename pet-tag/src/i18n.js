@@ -21,7 +21,7 @@ export const LANG_IDX = IDX;
 
 const D = {
   // 共通
-  brand: ['Mung Cat', '멍켓', 'Mung Cat'],
+  brand: ['Mung Cat', 'Mung Cat', 'Mung Cat'],
   loading: ['読み込み中…', '불러오는 중…', 'Loading…'],
   noscript: ['この画面を表示するには JavaScript を有効にしてください。', '이 화면을 보려면 JavaScript를 켜 주세요.', 'Please enable JavaScript to view this page.'],
   loggedInAs: ['ログイン中：{who}（{how}）', '로그인 중: {who} ({how})', 'Signed in as {who} ({how})'],
@@ -52,7 +52,7 @@ const D = {
   cwTip2: ['換気・掃除・宅配の受け取りのときは、別の部屋に入れてドアを閉めるか、少しのあいだケージへ。', '환기·청소·택배 받을 땐 다른 방에 두고 문을 닫거나, 잠깐 케이지에 넣어요.', 'When airing, cleaning or taking a delivery, shut the cats in another room or a crate for a while.'],
   cwTip3: ['窓には脱走防止の柵を、網戸にはロックを。猫は網戸を押してあけてしまいます。', '창문에는 탈출 방지 펜스를, 방충망에는 잠금장치를 달아요. 고양이는 방충망을 밀어서 열어요.', 'Fit a pet guard on windows and a lock on screens — cats can push screens open.'],
   cwTip4: ['もし外に出てしまったら：室内猫の多くは家のすぐ近くに隠れています。家のまわりの、せまくて暗い所から探しましょう。', '만약 나갔다면: 실내 고양이는 대부분 집 가까이 숨어 있어요. 집 주변의 좁고 어두운 곳부터 찾아보세요.', 'If they get out: most indoor cats hide very close to home. Search small, dark spots nearby first.'],
-  cwTip5: ['首輪に 멍켓 のQRメダル。いなくなったら、すぐに迷子モードを。', '목걸이에 멍켓 QR 메달, 잃어버리면 바로 미아 모드를 켜요.', 'A Mung Cat QR medal on the collar — and switch on lost mode right away.'],
+  cwTip5: ['首輪に Mung Cat のQRメダル。いなくなったら、すぐに迷子モードを。', '목걸이에 Mung Cat QR 메달, 잃어버리면 바로 미아 모드를 켜요.', 'A Mung Cat QR medal on the collar — and switch on lost mode right away.'],
   rulesH: ['知っておきたい ペットのきまり（日本）', '꼭 알아 둘 반려생활 수칙 (일본)', 'Pet rules to know in Japan'],
   rulesSub: ['法律・条例・マナーをかんたんに。横にめくって読めます。', '법·조례·매너를 짧게 모았어요. 옆으로 넘겨 보세요.', 'Laws, local rules and manners in short. Swipe to read.'],
   rule_dog: ['犬', '개', 'Dogs'],
@@ -66,7 +66,7 @@ const D = {
   backHome: ['トップへ戻る', '처음으로 돌아가기', 'Back to home'],
 
   // トップ
-  homeTitle: ['Mung Cat｜QR 迷子札', '멍켓｜QR 이름표', 'Mung Cat | QR Pet Tag'],
+  homeTitle: ['Mung Cat｜QR 迷子札', 'Mung Cat｜QR 이름표', 'Mung Cat | QR Pet Tag'],
   homeH1: ['QR コードの迷子札', 'QR 코드 미아 방지 이름표', 'QR code pet ID tag'],
   homeLead: [
     '迷子札の QR コードを読み取ると、その子の写真とプロフィール、飼い主への連絡方法が表示されます。見つけてくださった方はログイン不要です。',
@@ -101,7 +101,7 @@ const D = {
   fc3d: ['→ 写真・連絡先・QR入りのチラシがすぐ完成します。', '→ 사진·연락처·QR이 들어간 전단지가 바로 완성돼요.', '→ A poster with photos, contacts and a QR code is ready at once.'],
   fc4: ['「誰の子か」わかる子は、再会できる確率が約2倍です。', '"누구네 아이인지" 알 수 있으면, 다시 만날 확률이 약 2배예요.', 'Pets with ID are about twice as likely to get home.'],
   fc4d: ['→ QRメダルは、スマホがあれば誰でもその場で読めます。', '→ QR 메달은 휴대폰만 있으면 누구나 바로 읽을 수 있어요.', '→ Anyone with a phone can read the QR medal on the spot.'],
-  fcNet: ['迷子を救うのは、人のつながり。Mung Cat は、動物が好きな人たちが気軽にシェアし合えるコミュニティをつくります。', '길 잃은 아이를 구하는 건 사람과 사람의 연결이에요. 멍켓은 반려인들이 부담 없이 관심을 갖고 소식을 나누는 커뮤니티를 만들어요.', 'It is people who bring lost pets home. Mung Cat builds a community where pet lovers share the word easily.'],
+  fcNet: ['迷子を救うのは、人のつながり。Mung Cat は、動物が好きな人たちが気軽にシェアし合えるコミュニティをつくります。', '길 잃은 아이를 구하는 건 사람과 사람의 연결이에요. Mung Cat은 반려인들이 부담 없이 관심을 갖고 소식을 나누는 커뮤니티를 만들어요.', 'It is people who bring lost pets home. Mung Cat builds a community where pet lovers share the word easily.'],
   vsLead: ['電話番号を刻んだ迷子札は、電話がつながらなければそこで終わり。QR メダルは、見つけた人と飼い主を何通りもの方法でつなぎます。', '전화번호를 새긴 이름표는 전화가 안 되면 거기서 끝이에요. QR 메달은 발견한 사람과 보호자를 여러 방법으로 이어줘요.', 'An engraved phone number is useless if the call doesn\'t go through. The QR medal connects the finder with you in many ways.'],
   vsOld: ['ふつうの迷子札', '일반 이름표', 'Regular tag'],
   vsNew: ['QR メダル', 'QR 메달', 'QR medal'],
@@ -165,7 +165,7 @@ const D = {
   sampleCall: ['電話する', '전화하기', 'Call'],
   ctaH: ['迷子札が届いたら', '이름표를 받으면', 'When your tag arrives'],
   ctaText: ['同封のカードの「タグ番号」と「登録コード」で、すぐに登録できます。', '함께 든 카드의 「태그 번호」와 「등록 코드」로 바로 등록할 수 있어요.', 'Register it with the tag number and code on the card inside.'],
-  instTitle: ['Mung Cat をインストール', '멍켓 앱 설치', 'Install Mung Cat'],
+  instTitle: ['Mung Cat をインストール', 'Mung Cat 앱 설치', 'Install Mung Cat'],
   instLead: ['ホーム画面にアイコンを置いて、アプリのように使えます。無料・ストア不要です。', '홈 화면에 아이콘을 만들어 앱처럼 쓸 수 있어요. 무료이고 스토어가 필요 없어요.', 'Put an icon on your home screen and use it like an app. Free, no app store needed.'],
   instBtn: ['インストールする', '설치하기', 'Install'],
   instThanks: ['インストールしました！ホーム画面のアイコンから開けます。', '설치했어요! 홈 화면의 아이콘으로 열 수 있어요.', 'Installed! Open it from your home screen.'],
@@ -223,8 +223,8 @@ const D = {
   qzTryOk: ['正解！', '정답!', 'Correct!'],
   qzTryNg: ['ざんねん…正解は緑のこたえ', '아쉬워요… 정답은 초록색', 'Not quite… the green one is right'],
   qzTryMore: ['今日のクイズ6問に挑戦する', '오늘의 퀴즈 6문제 도전하기', 'Try today’s 6 questions'],
-  qzTryAbout: ['멍켓 ってなに？', '멍켓이 뭐예요?', 'What is Mung Cat?'],
-  qzShareText: ['멍켓 今日のペットクイズ {s}/{n} {marks} あなたも挑戦してみて！', '멍켓 오늘의 반려동물 퀴즈 {s}/{n} {marks} 너도 도전해 봐!', 'Mung Cat pet quiz today: {s}/{n} {marks} Can you beat me?'],
+  qzTryAbout: ['Mung Cat ってなに？', 'Mung Cat이 뭐예요?', 'What is Mung Cat?'],
+  qzShareText: ['Mung Cat 今日のペットクイズ {s}/{n} {marks} あなたも挑戦してみて！', 'Mung Cat 오늘의 반려동물 퀴즈 {s}/{n} {marks} 너도 도전해 봐!', 'Mung Cat pet quiz today: {s}/{n} {marks} Can you beat me?'],
   qaH: ['クイズの問題', '퀴즈 문제 관리', 'Quiz questions'],
   qaHelp: ['毎日30問（6問×5セット）を番号の順に出し、きのうの問題は出ません。番号を押すと直せます。止めたい問題は「出す」を外してください。', '매일 30문제(6문제×5세트)를 번호 순서대로 내고, 어제 문제는 다시 나오지 않아요. 번호를 누르면 고칠 수 있어요. 빼고 싶은 문제는 「출제」를 끄세요.', '30 new questions a day (5 sets of 6), in number order — never yesterday’s. Tap one to edit; untick “Use” to skip it.'],
   qaCount: ['全部で {n}問', '모두 {n}문제', '{n} questions'],
@@ -415,7 +415,7 @@ const D = {
   tabCommunity: ['コミュニティ', '커뮤니티', 'Community'],
   mapGoPlaces: ['いっしょに行ける場所（ドッグラン・カフェ・イベント）', '함께 갈 수 있는 곳 (도그런·카페·이벤트)', 'Places to go together (dog runs, cafés, events)'],
   comH: ['コミュニティ', '커뮤니티', 'Community'],
-  comComic: ['멍켓まんが', '멍켓툰', 'Mung Cat Toons'],
+  comComic: ['Mung Cat まんが', 'Mung Cat 툰', 'Mung Cat Toons'],
   cwT: ['窓があいた、その一瞬', '창문이 열린 그 순간', 'The moment the window opened'],
   comSoonH: ['ご近所の話、まもなくオープン', '동네 이야기, 곧 열려요', 'Neighbourhood posts — coming soon'],
   comSoon: ['質問・情報・うちの子自慢・目撃情報を、近所の飼い主さんと分かち合える場所を準備中です。', '질문·정보·우리 아이 자랑·목격담을 동네 반려인과 나누는 공간을 준비하고 있어요.', 'A place to share questions, tips, pet photos and sightings with owners nearby is on its way.'],
@@ -452,7 +452,7 @@ const D = {
   msLv0: ['新芽', '새싹', 'Sprout'],
   msLv1: ['散歩なかま', '산책 친구', 'Walk buddy'],
   msLv2: ['まちの見守り隊', '동네 지킴이', 'Neighborhood guardian'],
-  msLv3: ['멍켓ヒーロー', '멍켓 히어로', 'Mung Cat hero'],
+  msLv3: ['Mung Cat ヒーロー', 'Mung Cat 히어로', 'Mung Cat hero'],
   msNext: ['次のレベルまで {n}P', '다음 레벨까지 {n}P', '{n}P to next level'],
   msDone: ['今日は完了', '오늘 완료', 'Done today'],
   careT: ['今日のお世話チェック', '오늘의 돌봄 체크', "Today's care check"],
@@ -472,8 +472,8 @@ const D = {
   msWrong: ['正解は「{a}」。', '정답은 「{a}」.', 'The answer is “{a}”.'],
   msShareT: ['迷子をシェア', '미아 전단 공유하기', 'Share a missing pet'],
   msShareLost: ['{region}の「{name}」を探しています。シェアで見つかる確率が上がります。', '{region}의 「{name}」를 찾고 있어요. 공유하면 찾을 확률이 높아져요.', '“{name}” is missing in {region}. Sharing raises the chance of reunion.'],
-  msShareNone: ['いま探している子はいません。멍켓 を友だちに知らせましょう（使う人が多いほど早く見つかります）。', '지금 찾고 있는 아이가 없어요. 멍켓을 친구에게 알려 주세요 (쓰는 사람이 많을수록 빨리 찾아요).', 'No pets are missing now. Tell a friend about Mung Cat — more users means faster reunions.'],
-  msShareApp: ['うちの子の迷子札、QRで連絡が届く 멍켓 を使ってみて！', '우리 아이 이름표, QR로 바로 연락받는 멍켓 써 봐!', 'Try Mung Cat — a QR pet tag that reaches you instantly!'],
+  msShareNone: ['いま探している子はいません。Mung Cat を友だちに知らせましょう（使う人が多いほど早く見つかります）。', '지금 찾고 있는 아이가 없어요. Mung Cat을 친구에게 알려 주세요 (쓰는 사람이 많을수록 빨리 찾아요).', 'No pets are missing now. Tell a friend about Mung Cat — more users means faster reunions.'],
+  msShareApp: ['うちの子の迷子札、QRで連絡が届く Mung Cat を使ってみて！', '우리 아이 이름표, QR로 바로 연락받는 Mung Cat 써 봐!', 'Try Mung Cat — a QR pet tag that reaches you instantly!'],
   msShareSwipe: ['横にめくると、ほかの子も見られます（{n}匹）', '옆으로 넘기면 다른 아이도 볼 수 있어요 ({n}마리)', 'Swipe to see the others ({n})'],
   msShareBtn: ['シェアする', '공유하기', 'Share'],
   msShareAgain: ['もう一度シェア', '한 번 더 공유', 'Share again'],
@@ -503,7 +503,7 @@ const D = {
   authUnknown: ['エラーが発生しました（{code}）', '오류가 발생했습니다 ({code})', 'Something went wrong ({code})'],
 
   // 公開ページ
-  petTitle: ['{name}｜Mung Cat', '{name}｜멍켓', '{name} | Mung Cat'],
+  petTitle: ['{name}｜Mung Cat', '{name}｜Mung Cat', '{name} | Mung Cat'],
   photoAlt: ['{name}の写真{n}', '{name} 사진 {n}', 'Photo {n} of {name}'],
   lostTitle: ['迷子になっています', '잃어버린 아이입니다', 'This pet is lost'],
   lostDefault: ['見つけてくださった方は、下のボタンから飼い主に連絡をお願いします。', '발견하신 분은 아래 버튼으로 보호자에게 연락 부탁드립니다.', 'If you found this pet, please contact the owner with the buttons below.'],
@@ -553,7 +553,7 @@ const D = {
   locFinding: ['場所を確認しています…', '위치를 확인하고 있어요…', 'Finding your location…'],
   locSms: ['{name}を見つけました。いまここにいます：{url}', '{name}를 발견했어요. 지금 여기 있어요: {url}', 'I found {name}. We are here: {url}'],
   locSent: ['場所を保存しました。飼い主のマイページに表示されます。すぐ気づいてもらえるよう、下のボタンで直接も連絡してください。', '위치를 저장했어요. 보호자의 마이페이지에 표시돼요. 바로 알 수 있게 아래 버튼으로 직접도 연락해 주세요.', 'Location saved to the owner\'s My Page. Please also contact them directly below so they notice quickly.'],
-  locSentOnly: ['場所を保存しました。飼い主が멍켓（マイページ）を開くと、地図で確認できます。', '위치를 저장했어요. 보호자가 멍켓 마이페이지를 열면 지도에서 확인할 수 있어요.', 'Location saved. The owner will see it on the map in their My Page.'],
+  locSentOnly: ['場所を保存しました。飼い主が Mung Cat（マイページ）を開くと、地図で確認できます。', '위치를 저장했어요. 보호자가 Mung Cat 마이페이지를 열면 지도에서 확인할 수 있어요.', 'Location saved. The owner will see it on the map in their My Page.'],
   locBySms: ['SMS で場所を送る', '문자로 위치 보내기', 'Send location by SMS'],
   locByMail: ['メールで場所を送る', '메일로 위치 보내기', 'Send location by email'],
   locMap: ['地図で見る', '지도에서 보기', 'Open map'],
@@ -768,7 +768,7 @@ const D = {
   noTags: ['まだ登録した迷子札はありません。', '아직 등록한 이름표가 없습니다.', 'You have not registered any tags yet.'],
 
   // 管理画面
-  adminTitle: ['管理画面｜Mung Cat', '관리 화면｜멍켓', 'Admin | Mung Cat'],
+  adminTitle: ['管理画面｜Mung Cat', '관리 화면｜Mung Cat', 'Admin | Mung Cat'],
   adminLogin: ['管理者ログイン', '관리자 로그인', 'Admin login'],
   adminH1: ['管理画面', '관리 화면', 'Admin'],
   notAdmin: ['管理者ではありません', '관리자가 아닙니다', 'You are not an admin'],

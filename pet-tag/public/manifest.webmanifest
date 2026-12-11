@@ -1,6 +1,6 @@
 {
-  "name": "멍켓 Mung Cat",
-  "short_name": "멍켓",
+  "name": "Mung Cat",
+  "short_name": "Mung Cat",
   "start_url": "/mypage",
   "scope": "/",
   "display": "standalone",

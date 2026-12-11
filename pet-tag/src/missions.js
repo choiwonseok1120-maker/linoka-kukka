@@ -114,7 +114,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   };
 
   // 迷子のシェア：探している子を写真つきで1枚ずつ（横にめくれる）。近い地域の子が先。
-  // 1日1回だけポイント。迷子がいなければ 멍켓 を知らせる
+  // 1日1回だけポイント。迷子がいなければ Mung Cat を知らせる
   const share = async () => {
     const done = m.shareDay === today;
     const lost = (await lostProfiles(30).catch(() => []))
