@@ -151,15 +151,28 @@ step('迷子チラシ画像（A4・1200px）・トップに掲載・公開ペー
 // 3b-3. 住んでいる地域を選ぶと、同じ地域の迷子がマイページに出る
 await owner.goto(`${BASE}/mypage`);
 await owner.getByText('東京都の利用者のマイページにも表示中').waitFor();
-await owner.locator('.nearby select.region').first().selectOption('JP-27');
+// 地域は1つのボタン → 小さな選択画面で2つまで（3つ目は選べない）・上の ✕ で閉じると保存
+const pickRegions = async (codes) => {
+  await owner.locator('.nearby .region-btn').click();
+  const dlg = owner.locator('dialog.region-sheet');
+  await dlg.waitFor();
+  await dlg.getByRole('button', { name: '選び直す' }).click();
+  for (const c of codes) await dlg.locator(`input[value="${c}"]`).check();
+  return dlg;
+};
+let dlg = await pickRegions(['JP-27']);
+await dlg.locator('.rs-close').click();
 await owner.getByText('大阪府でいま探している子はいません。').waitFor();
-// 地域は2つまで：大阪府＋東京都
-await owner.locator('.nearby select.region').nth(1).selectOption('JP-13');
+// 地域は2つまで：大阪府＋東京都。3つ目は押せない
+dlg = await pickRegions(['JP-27', 'JP-13']);
+assert.ok(await dlg.locator('input[value="JP-01"]').isDisabled());
+await dlg.getByText('2/2').waitFor();
+await dlg.getByRole('button', { name: '決定' }).click();
 await owner.getByText('大阪府 · 東京都でいま 1 匹を探しています').waitFor();
 await owner.reload();
 await owner.getByText('大阪府 · 東京都でいま 1 匹を探しています').waitFor();
-await owner.locator('.nearby select.region').first().selectOption('JP-13');
-await owner.locator('.nearby select.region').nth(1).selectOption('');
+dlg = await pickRegions(['JP-13']);
+await dlg.locator('.rs-close').click();
 await owner.getByText(/^🚨 東京都でいま 1 匹を探しています/).waitFor();
 assert.equal(await owner.evaluate(() => localStorage.getItem('region')), 'JP-13');
 // プッシュ通知：できることを説明（鍵の設定前は「まもなく」）

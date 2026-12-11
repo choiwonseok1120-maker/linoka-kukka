@@ -9,7 +9,7 @@ import { picture, shuffledIdx } from '../quizplay.js';
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
 import { placePicker, hasGeo } from '../geo.js';
-import { regionSelect, regionName } from '../regions.js';
+import { regionSelect, regionName, regionMulti } from '../regions.js';
 import { pushBox, updatePushRegion } from '../push.js';
 
 const main = $('#main');
@@ -100,8 +100,6 @@ function celebrate(d) {
 // 住んでいる地域：同じ地域で迷子になった子がここに出る
 async function nearbyBox(user) {
   const box = el('section', { class: 'card nearby' });
-  const sel = regionSelect(myRegion, { emptyLabel: t('regionPick') });
-  const sel2 = regionSelect(myRegion2, { emptyLabel: t('region2None') });
   const list = el('div');
   const msg = el('div');
   async function draw() {
@@ -123,24 +121,20 @@ async function nearbyBox(user) {
         })))
       : el('p', { class: 'small' }, `✓ ${t('nearbyNone', { region: name })}`));
   }
-  const save = async () => {
+  const save = async ([r1 = '', r2 = ''] = []) => {
     try {
-      const r1 = sel.value || sel2.value;
-      const r2 = sel.value && sel2.value !== sel.value ? sel2.value : '';
       await setDoc(doc(db, 'members', user.uid), { region: r1, ...(r2 ? { region2: r2 } : {}), updatedAt: serverTimestamp() });
       myRegion = r1; myRegion2 = r2;
-      sel.value = r1; sel2.value = r2;
       localStorage.setItem('region', r1);
       await updatePushRegion(user, myRegions());
       showMessage(msg, t('regionSaved'), 'ok');
       draw();
     } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
   };
-  sel.addEventListener('change', save);
-  sel2.addEventListener('change', save);
+  const pick = regionMulti(myRegions(), { max: 2, onChange: save });
   await draw();
   box.append(el('h2', {}, `🏠 ${t('nearbyH')}`), el('p', { class: 'small' }, t('nearbyRegionsHelp')),
-    el('div', { class: 'nearby-sels' }, el('label', {}, t('myRegion'), sel), el('label', {}, t('myRegion2'), sel2)), msg, list);
+    pick, msg, list);
   box.append(await pushBox(user, myRegions));
   return box;
 }
