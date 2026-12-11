@@ -3,6 +3,11 @@ import { el, t } from './core.js';
 import { L, quizImage } from './quizdb.js';
 import { shareLink } from './share.js';
 
+// 입체 아이콘（img/ms/*.webp）
+export const msIcon = (name, cls = '') => el('img', { class: `ms-ic ${cls}`.trim(), src: `/img/ms/${name}.webp`, alt: '', width: 24, height: 24 });
+// 맞음・틀림 동그라미 줄（간격을 두고, 몇 번째 문제인지도 보이게）
+export const markRow = (marks) => el('div', { class: 'mk-row' }, marks.map((m, i) => el('span', { class: `mk ${m ? 'ok' : 'ng'}`, title: `${i + 1}` }, msIcon(m ? 'ok' : 'ng'))));
+
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
 export function picture(db, q) {
@@ -59,7 +64,7 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
         if (q.a.includes(+b.dataset.j)) b.classList.add('right');
         else if (done.has(+b.dataset.j)) b.classList.add('wrong');
       }
-      why.replaceChildren(el('strong', {}, ok ? `⭕ ${t('msRight')}` : `❌ ${t('qzWrong')}`), el('p', {}, L(q.w)));
+      why.replaceChildren(el('strong', { class: 'qz-verdict' }, msIcon(ok ? 'ok' : 'ng'), ok ? t('msRight') : t('qzWrong')), el('p', {}, L(q.w)));
       why.hidden = false; submit.hidden = true; next.hidden = false;
     };
     const judge = () => {
@@ -92,7 +97,7 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
       el('div', { class: 'qz-top' },
         el('div', { class: 'qz-dots' }, questions.map((_, k) => el('i', { class: k === i ? 'now' : picked[k] !== undefined ? (marks[k] ? 'ok' : 'ng') : '' }))),
         el('span', { class: 'small' }, `${i + 1} / ${questions.length}`)),
-      q.lv >= 3 ? el('span', { class: 'qz-hard' }, `🔥 ${t('qzHard')}`) : null,
+      q.lv >= 3 ? el('span', { class: 'qz-hard' }, msIcon('hard'), t('qzHard')) : null,
       picture(db, q),
       el('h2', { class: 'qz-q' }, L(q.q)),
       multi ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
@@ -127,7 +132,7 @@ export function shuffledIdx(n) {
 // 採点表：点数・○×の並び・1問ずつの答えと解説
 export function scoreBoard(questions, marks, { picked = [], practice = false, open = true } = {}) {
   const score = marks.filter(Boolean).length;
-  const face = score === questions.length ? '🏆' : score >= questions.length - 2 ? '😆' : score >= 2 ? '🙂' : '🐶';
+  const face = msIcon(score === questions.length ? 'trophy' : score >= questions.length - 2 ? 'medal' : score >= 2 ? 'sparkle' : 'bone', 'big');
   const shareBtn = el('button', { type: 'button' }, `📤 ${t('qzShare')}`);
   shareBtn.addEventListener('click', () => shareLink({
     url: `${location.origin}/mission`, title: 'Mung Cat',
@@ -137,10 +142,10 @@ export function scoreBoard(questions, marks, { picked = [], practice = false, op
     el('div', { class: 'qz-score' },
       el('div', { class: 'qz-face' }, face),
       el('div', {}, el('b', {}, t('qzScore', { s: score, n: questions.length })),
-        el('div', { class: 'qz-marks' }, marks.map((m) => el('span', { class: m ? 'ok' : 'ng' }, m ? '⭕' : '❌'))),
+        markRow(marks),
         practice ? el('span', { class: 'small' }, t('qzPractice')) : el('span', { class: 'small' }, t('qzPoints', { p: quizPoints(marks) })))),
     el('div', { class: 'qz-review' }, questions.map((q, i) => el('details', open && !marks[i] ? { open: '' } : {},
-      el('summary', {}, el('span', { class: marks[i] ? 'ok' : 'ng' }, marks[i] ? '⭕' : '❌'), ` ${i + 1}. ${L(q.q)}`),
+      el('summary', {}, msIcon(marks[i] ? 'ok' : 'ng', 'sum'), ` ${i + 1}. ${L(q.q)}`),
       el('p', {}, el('b', {}, `${t('qzAnswer')}: `), q.a.map((j) => L(q.o[j])).join(' / ')),
       picked[i] && !marks[i] ? el('p', { class: 'small' }, `${t('qzYours')}: ${picked[i].map((j) => L(q.o[j])).join(' / ')}`) : null,
       el('p', { class: 'small' }, L(q.w))))),

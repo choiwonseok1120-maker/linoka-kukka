@@ -668,3 +668,26 @@ body.no-scroll{overflow:hidden}
 .my-pets .ti-btns .btn{margin:0;padding:5px 12px;min-height:0;font-size:13px;line-height:1.4;width:auto}
 .my-pets .more-tag{margin:4px 0 0;padding:9px 18px;font-size:15px}
 .my-pets .ti-main .badge{display:inline-block;white-space:nowrap;margin:2px 4px 2px 0;vertical-align:middle}
+/* 미션・퀴즈 입체 아이콘 */
+.ms-ic{display:inline-block;width:20px;height:20px;object-fit:contain;vertical-align:-4px;flex:none}
+.ms-icon .ms-ic.big{width:34px;height:34px;vertical-align:middle}
+.ms-lv{background:#f4f5f8}
+.ms-lv .ms-ic.big{width:46px;height:46px}
+.qz-face .ms-ic.big{width:56px;height:56px}
+.qz-hard .ms-ic{width:15px;height:15px;margin-right:3px;vertical-align:-2px}
+.qz-verdict{display:flex;align-items:center;gap:6px}
+.qz-verdict .ms-ic{width:22px;height:22px}
+.qz-review summary .ms-ic.sum{width:18px;height:18px;vertical-align:-3px}
+/* 방금 결과：한 줄에 라벨・점수・포인트, 아래 줄에 동그라미（간격 넉넉히） */
+.qz-last{display:block;background:#f7f8fa;border:1px solid #eceef2;border-radius:16px;padding:12px 14px;margin:6px 0 14px}
+.ql-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ql-label{font-size:14px;color:#6b665d;font-weight:600}
+.ql-score{font-size:14px;color:#6b665d}
+.ql-score b{font-size:20px;color:#1f2a1a;margin-right:1px}
+.ql-pts{margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:#fff6dc;color:#a86b00;font-weight:700;font-size:13px;border-radius:99px;padding:3px 10px 3px 6px}
+.ql-pts .ms-ic{width:18px;height:18px}
+.mk-row{display:flex;gap:10px;flex-wrap:wrap}
+.mk{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,30,40,.08)}
+.mk .ms-ic{width:26px;height:26px}
+.qz-score .mk-row{margin:8px 0 4px;gap:8px}
+.qz-score .mk-row{gap:6px;flex-wrap:nowrap}.qz-score .mk{width:30px;height:30px}.qz-score .mk .ms-ic{width:22px;height:22px}

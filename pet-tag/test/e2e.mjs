@@ -366,7 +366,9 @@ await owner.locator('.qz-pop').getByRole('button', { name: '▶ クイズをも�
 await solve(setOf(1), '', false);
 await owner.locator('.qz-pop .qz-board ~ button', { hasText: '閉じる' }).click();
 await owner.getByText(/^44 P$/).waitFor();
-await owner.locator('.qz-last').getByText('⭕⭕⭕⭕⭕⭕').waitFor();
+await owner.locator('.qz-last .mk.ok').nth(5).waitFor();
+assert.equal(await owner.locator('.qz-last .mk.ng').count(), 0);
+if (SHOTS) await owner.locator('.ms-card', { has: owner.locator('.qz-last') }).screenshot({ path: `${SHOTS}/1f-last.png` });
 await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByText('「モカ」を探しています', { exact: false }).waitFor();
 await owner.locator('.sh-slide .sh-img img[src^="blob:"]').waitFor();

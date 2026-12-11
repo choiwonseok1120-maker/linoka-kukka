@@ -2,7 +2,7 @@
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db, el, t, photoSrc } from './app.js';
 import { todaysQuiz, dayNo, ROUNDS, L } from './quizdb.js';
-import { playQuiz, scoreBoard, quizPoints, picture, shuffledIdx } from './quizplay.js';
+import { playQuiz, scoreBoard, quizPoints, picture, shuffledIdx, msIcon, markRow } from './quizplay.js';
 import { shareLink, toast } from './share.js';
 import { lostProfiles } from './lostlist.js';
 import { regionName } from './regions.js';
@@ -13,7 +13,7 @@ import { photoById } from './cache.js';
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 const today = day();
 const yesterday = day(new Date(Date.now() - 864e5));
-const LEVELS = [[0, '🌱'], [100, '🐾'], [300, '🏡'], [1000, '🦸']];
+const LEVELS = [[0, 'lv0'], [100, 'lv1'], [300, 'lv2'], [1000, 'lv3']];
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
 export async function missionBox(user, { member, afterScore } = {}) {
@@ -49,7 +49,7 @@ export async function missionBox(user, { member, afterScore } = {}) {
     });
     const nextPet = PETS[(laps + 1) % PETS.length].icon;
     const hint = el('p', { class: 'small tr-next' }, t('msPetHint', { k: n % 7 === 0 && n ? 7 : 7 - (n % 7), pet: nextPet }));
-    return card('📅', t('msCheckT'), t('msCheckS', { n }), '+10P', done, el('div', {}, run.node, hint, b));
+    return card(msIcon('checkin', 'big'), t('msCheckT'), t('msCheckS', { n }), '+10P', done, el('div', {}, run.node, hint, b));
   };
 
   // クイズ（1セット6問・1日5セットまで。毎日すべて新しい問題。セット数は画面に出さない）
@@ -85,25 +85,29 @@ export async function missionBox(user, { member, afterScore } = {}) {
     return el('div', { class: 'qz-teaser' },
       el('div', { class: 'qz-t-head' }, picture(db, q),
         el('div', {}, el('span', { class: 'small' }, `1 / ${questions.length}`),
-          q.lv >= 3 ? el('span', { class: 'qz-hard' }, `🔥 ${t('qzHard')}`) : null,
+          q.lv >= 3 ? el('span', { class: 'qz-hard' }, msIcon('hard'), t('qzHard')) : null,
           el('h3', { class: 'qz-q' }, L(q.q)))),
       q.a.length > 1 ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
       opts);
   };
+  // 방금 결과：맞음・틀림 동그라미（간격을 두고）＋ 점수 ＋ 받은 포인트
   const lastLine = (marks) => el('div', { class: 'qz-last' },
-    el('span', {}, t('qzLast')), el('b', {}, marks.map((x) => (x ? '⭕' : '❌')).join('')),
-    el('span', { class: 'small' }, `${marks.filter(Boolean).length}/${marks.length} · +${quizPoints(marks)}P`));
+    el('div', { class: 'ql-top' },
+      el('span', { class: 'ql-label' }, t('qzLast')),
+      el('span', { class: 'ql-score' }, el('b', {}, `${marks.filter(Boolean).length}`), ` / ${marks.length}`),
+      el('span', { class: 'ql-pts' }, msIcon('coin'), `+${quizPoints(marks)}P`)),
+    markRow(marks));
   const quiz = () => {
     const r = roundsDone();
-    if (!questions.length) return card('🧠', t('msQuizT'), t('qzNone'), '', false, el('span'));
+    if (!questions.length) return card(msIcon('quiz', 'big'), t('msQuizT'), t('qzNone'), '', false, el('span'));
     const marks = [...(r ? m.quizMarks || '' : '')].map((c) => c === 'O');
     if (r >= ROUNDS) {
       const board = marks.length && marks.length === lastQs.length ? scoreBoard(lastQs, marks, { open: false }) : null;
       const again = el('button', { type: 'button' }, `🔁 ${t('qzAgain')}`);
       again.addEventListener('click', () => playQuiz(db, lastQs, { practice: true }));
-      return card('🧠', t('msQuizT'), t('qzAllDone'), '', true, el('div', {}, board, again));
+      return card(msIcon('quiz', 'big'), t('msQuizT'), t('qzAllDone'), '', true, el('div', {}, board, again));
     }
-    return card('🧠', r ? t('qzMore') : t('msQuizT'), r ? '' : t('qzHook'), t('qzPts'), false,
+    return card(msIcon('quiz', 'big'), r ? t('qzMore') : t('msQuizT'), r ? '' : t('qzHook'), t('qzPts'), false,
       el('div', {}, marks.length ? lastLine(marks) : null, teaser()));
   };
 
@@ -121,7 +125,7 @@ export async function missionBox(user, { member, afterScore } = {}) {
     if (!lost.length) {
       const b = el('button', { type: 'button', class: 'primary' }, label);
       b.addEventListener('click', () => doShare({ url: `${location.origin}/install`, title: 'Mung Cat', text: t('msShareApp') }, b));
-      return card('📣', t('msShareT'), t('msShareNone'), '+20P', done, b);
+      return card(el('img', { class: 'ms-ic big', src: '/img/ic/megaphone.webp?v=2', alt: '' }), t('msShareT'), t('msShareNone'), '+20P', done, b);
     }
     const items = lost.slice(0, 10);
     const slide = (d) => {
@@ -136,7 +140,7 @@ export async function missionBox(user, { member, afterScore } = {}) {
         b);
     };
     const n = items.length;
-    return card('📣', t('msShareT'), '', '+20P', done, carousel(n, (i) => slide(items[i])));
+    return card(el('img', { class: 'ms-ic big', src: '/img/ic/megaphone.webp?v=2', alt: '' }), t('msShareT'), '', '+20P', done, carousel(n, (i) => slide(items[i])));
   };
 
   const fail = (b) => (e) => { console.error(e); b.disabled = false; alert(`${t('saveFailed')} (${e?.code || e})`); };
@@ -146,7 +150,7 @@ export async function missionBox(user, { member, afterScore } = {}) {
     const nextAt = LEVELS[lv + 1]?.[0];
     box.replaceChildren(
       el('div', { class: 'ms-score' },
-        el('div', { class: 'ms-lv' }, LEVELS[lv][1]),
+        el('div', { class: 'ms-lv' }, msIcon(LEVELS[lv][1], 'big')),
         el('div', {},
           el('b', {}, t(`msLv${lv}`)),
           el('div', { class: 'ms-pt' }, `${m.points} P`),
