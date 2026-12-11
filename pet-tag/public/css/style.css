@@ -656,3 +656,15 @@ body.no-scroll{overflow:hidden}
 .feat .ic3d{width:44px;height:44px;padding:6px;border-radius:14px;background:#f4f5f8}
 .feat:nth-child(even) .ic3d{background:#f4f5f8}
 .ic3d.sm{display:inline-block;width:20px;height:20px;vertical-align:-4px}
+/* 마이페이지：내 아이 카드（얇게. 수정・공개 페이지는 오른쪽 위） */
+.my-pets{margin:10px 0 14px}
+.my-pets .tag-list{margin:0}
+.my-pets .tag-item{align-items:flex-start;gap:10px;padding:10px 12px;margin:8px 0}
+.my-pets .tag-item img,.my-pets .tag-item .noimg{width:58px;height:58px;border-radius:12px}
+.my-pets .ti-main{flex:1;min-width:0}
+.my-pets .ti-main strong{font-size:17px;margin-right:4px}
+.my-pets .ti-main .small{margin-top:2px}
+.my-pets .ti-btns{display:flex;flex-direction:column;gap:6px;flex:none}
+.my-pets .ti-btns .btn{margin:0;padding:5px 12px;min-height:0;font-size:13px;line-height:1.4;width:auto}
+.my-pets .more-tag{margin:4px 0 0;padding:9px 18px;font-size:15px}
+.my-pets .ti-main .badge{display:inline-block;white-space:nowrap;margin:2px 4px 2px 0;vertical-align:middle}

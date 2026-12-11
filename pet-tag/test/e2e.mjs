@@ -498,6 +498,9 @@ await home2.getByText('ご近所のスマホが、いっせいに').waitFor();
 step('プッシュ通知：鍵が設定されると、マイページにボタン・トップに説明');
 
 // 6c. 再会：迷子モードをオフ → お祝い → 公開ページとトップに「再会できた」
+await owner.evaluate(() => scrollTo(0, 0));
+await owner.locator('.ms-box .my-pets .tag-item').first().waitFor();
+await shot(owner, '6b-mypage-top', false);
 await owner.locator('.found-btn').scrollIntoViewIfNeeded();
 if (SHOTS) await owner.locator('.lost-switch.on').screenshot({ path: `${SHOTS}/6c-found-btn.png` });
 await owner.getByRole('button', { name: '見つかったのでオフにする' }).click();

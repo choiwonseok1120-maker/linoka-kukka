@@ -16,7 +16,7 @@ const yesterday = day(new Date(Date.now() - 864e5));
 const LEVELS = [[0, '🌱'], [100, '🐾'], [300, '🏡'], [1000, '🦸']];
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
-export async function missionBox(user, { member } = {}) {
+export async function missionBox(user, { member, afterScore } = {}) {
   const box = el('div', { class: 'ms-box' });
   const ref = doc(db, 'missions', user.uid);
   const m = { points: 0, streak: 0, ...((await getDoc(ref).catch(() => null))?.data() || {}) };
@@ -152,6 +152,7 @@ export async function missionBox(user, { member } = {}) {
           el('div', { class: 'ms-pt' }, `${m.points} P`),
           nextAt ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (m.points - LEVELS[lv][0]) / (nextAt - LEVELS[lv][0]) * 100)}%` })) : null,
           nextAt ? el('span', { class: 'small' }, t('msNext', { n: nextAt - m.points })) : null)),
+      afterScore || null, // 마이페이지：레벨 바로 아래에 내 아이들
       quiz(), check(), await share(),
       el('p', { class: 'small' }, t('msNote')));
   };

@@ -33,7 +33,9 @@ async function start() {
   const knowSlot = el('div', { class: 'slot know-slot' });
   const nearSlot = el('div', { class: 'slot' });
   const listSlot = el('p', { class: 'loading' }, t('loading'));
-  const more = el('a', { class: 'btn primary', href: '/register', hidden: '' });
+  const more = el('a', { class: 'btn primary more-tag', href: '/register', hidden: '' });
+  // 순서：레벨 → 내 아이들（미아 모드도 여기서 바로 보이게）→ 퀴즈・출석・공유 → 우리 동네
+  const pets = el('div', { class: 'my-pets' }, listSlot, more);
   main.replaceChildren(
     saved,
     el('h1', {}, t('mypage')),
@@ -41,12 +43,12 @@ async function start() {
       who: user.email || '',
       how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
     })),
-    knowSlot, nearSlot, listSlot, more);
+    knowSlot, pets, nearSlot);
   if (saved) scrollTo(0, 0);
   const fail = (slot) => (e) => { console.error(e); slot.replaceWith(el('p', { class: 'msg err' }, `${t('saveFailed')} (${e?.code || e})`)); };
 
   // 퀴즈·출석（강아지）·미아 공유를 마이페이지 안에서 바로（다른 화면으로 넘어가지 않음）
-  missionBox(user, { member: meReady }).then((ms) => knowSlot.replaceWith(ms.box)).catch(fail(knowSlot));
+  missionBox(user, { member: meReady, afterScore: pets }).then((ms) => knowSlot.replaceWith(ms.box)).catch(fail(knowSlot));
   meReady.then(() => nearbyBox(user)).then((b) => nearSlot.replaceWith(b)).catch(fail(nearSlot));
   try {
     const [owned] = await Promise.all([ownedReady, meReady]);
@@ -57,14 +59,14 @@ async function start() {
       const first = d?.photos?.[0] ? await photoById(db, d.photos[0]) : '';
       return el('li', { class: 'tag-item' },
         first ? el('img', { src: first, alt: '' }) : el('span', { class: 'noimg' }, t('noPhoto')),
-        el('div', {},
+        el('div', { class: 'ti-main' },
           el('strong', {}, d?.name || t('noName')),
           d?.lost ? el('span', { class: 'badge' }, t('lostMode')) : null,
           seen ? el('a', { class: 'badge seen', href: `/edit?t=${o.id}` }, `📍 ${t('sightBadge', { n: seen })}`) : null,
-          el('div', { class: 'small' }, `${t('tagNo')}: ${o.id}`),
-          el('div', { class: 'row' },
-            el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
-            el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage')))),
+          el('div', { class: 'small' }, `${t('tagNo')}: ${o.id}`)),
+        el('div', { class: 'ti-btns' },
+          el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
+          el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank' }, t('publicPage'))),
         lostSwitch(o.id, d));
     }));
     listSlot.replaceWith(items.length ? el('ul', { class: 'tag-list' }, items) : el('p', {}, t('noTags')));
