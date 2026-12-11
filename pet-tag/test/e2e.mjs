@@ -530,6 +530,11 @@ await finder.goto(`${BASE}/t/${TAG}`);
 await finder.getByText('🎉 モカはおうちに帰りました！').waitFor();
 await finder.getByText('上野公園で見かけて知らせてくださった方、本当にありがとうございました。').waitFor();
 assert.equal(await finder.getByText('迷子になっています').count(), 0);
+// ✕ で閉じると、もう一度開いても出ない
+await finder.locator('.reunited .ru-close').click();
+await finder.reload();
+await finder.locator('h1.pet-name').waitFor();
+assert.equal(await finder.locator('.reunited').count(), 0);
 // 一覧は3分間スマホに保存される：3分たったことにして（保存を消して）読み直す
 await home2.evaluate(() => sessionStorage.clear());
 await home2.reload();

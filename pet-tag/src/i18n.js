@@ -35,7 +35,7 @@ const D = {
   catTip3: ['静かな夜や早朝に、いつもの声で小さく名前を呼ぶと出てきやすいです。', '조용한 밤이나 이른 아침에 평소 목소리로 작게 이름을 불러 보세요. 잘 나와요.', 'Call softly in your usual voice at night or early morning, when it is quiet.'],
   catTip4: ['いつものトイレ砂や毛布を玄関の外に置くと、においをたどって戻ってくることがあります。', '늘 쓰던 모래나 담요를 현관 밖에 두면 냄새를 따라 돌아오기도 해요.', 'Put used litter or a familiar blanket outside the door — the scent can lead them home.'],
   catFinderTip: ['猫は追いかけると逃げてしまいます。そっと写真を撮って、見かけた場所を飼い主に知らせてください。', '고양이는 쫓아가면 도망가요. 살짝 사진만 찍고, 본 곳을 보호자에게 알려 주세요.', 'Cats run if chased. Quietly take a photo and tell the owner where you saw it.'],
-  publicShort: ['公開', '공개', 'Public'],
+  publicShort: ['QR画面', 'QR 화면', 'QR page'],
   tagNo: ['タグ番号', '태그 번호', 'Tag number'],
   claimCode: ['登録コード', '등록 코드', 'Registration code'],
   notFoundTitle: ['ページが見つかりません', '페이지를 찾을 수 없습니다', 'Page not found'],

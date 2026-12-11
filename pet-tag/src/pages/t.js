@@ -102,6 +102,17 @@ function row(label, value) {
   return value ? el('div', { class: 'row-item' }, el('dt', {}, label), el('dd', {}, value)) : null;
 }
 
+// 「おうちに帰りました」：30日まで。✕ を押した人には（この再会のあいだ）もう出さない
+function reunitedBanner(p) {
+  const key = `seenReunited:${location.pathname.toUpperCase()}:${p.foundAt?.toMillis?.() || 0}`;
+  if (localStorage.getItem(key)) return null;
+  const close = el('button', { type: 'button', class: 'ru-close', 'aria-label': t('close') }, '✕');
+  const box = el('div', { class: 'reunited' }, close,
+    el('strong', {}, `🎉 ${t('reunitedBanner', { name: p.name })}`), el('p', { class: 'thanks-msg' }, txt(p.thanksMsg) || t('reunitedThanks')));
+  close.addEventListener('click', () => { try { localStorage.setItem(key, '1'); } catch { /* 저장 못 해도 닫기만 */ } box.remove(); });
+  return box;
+}
+
 function render(p) {
   document.title = t('petTitle', { name: p.name });
   const photos = (p.photos || []).map((id, i) => {
@@ -126,8 +137,7 @@ function render(p) {
 
   main.replaceChildren(...[
     DEMO ? el('div', { class: 'demo-banner' }, t('demoBanner')) : null,
-    !p.lost && p.reunited && Date.now() - (p.foundAt?.toMillis?.() || 0) < 30 * 864e5
-      ? el('div', { class: 'reunited' }, el('strong', {}, `🎉 ${t('reunitedBanner', { name: p.name })}`), el('p', { class: 'thanks-msg' }, txt(p.thanksMsg) || t('reunitedThanks'))) : null,
+    !p.lost && p.reunited && Date.now() - (p.foundAt?.toMillis?.() || 0) < 30 * 864e5 ? reunitedBanner(p) : null,
     p.lost ? el('div', { class: 'lost' },
       el('strong', {}, t('lostTitle')),
       el('p', {}, txt(p.lostMessage) || t('lostDefault')),
