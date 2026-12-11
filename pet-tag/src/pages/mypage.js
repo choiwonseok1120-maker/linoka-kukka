@@ -10,6 +10,7 @@ import { placePicker, hasGeo } from '../geo.js';
 import { regionSelect, regionName, regionMulti, inRegion } from '../regions.js';
 import { pushBox, updatePushRegion, vapidKey } from '../push.js';
 import { missionBox } from '../missions.js';
+import { carousel } from '../carousel.js';
 import { photoById, cachedList, clearLists } from '../cache.js';
 
 const main = $('#main');
@@ -48,8 +49,10 @@ async function start() {
   const fail = (slot) => (e) => { console.error(e); slot.replaceWith(el('p', { class: 'msg err' }, `${t('saveFailed')} (${e?.code || e})`)); };
 
   // 퀴즈·출석（강아지）·미아 공유를 마이페이지 안에서 바로（다른 화면으로 넘어가지 않음）
-  missionBox(user, { member: meReady, afterScore: pets }).then((ms) => knowSlot.replaceWith(ms.box)).catch(fail(knowSlot));
-  meReady.then(() => nearbyBox(user)).then((b) => nearSlot.replaceWith(b)).catch(fail(nearSlot));
+  // 미아 공유는 '우리 동네' 칸과 하나로 합쳤다（공유 포인트는 미션 쪽에서）
+  const msReady = missionBox(user, { member: meReady, afterScore: pets, share: false });
+  msReady.then((ms) => knowSlot.replaceWith(ms.box)).catch(fail(knowSlot));
+  meReady.then(() => nearbyBox(user, msReady.catch(() => null))).then((b) => nearSlot.replaceWith(b)).catch(fail(nearSlot));
   try {
     const [owned] = await Promise.all([ownedReady, meReady]);
     const items = await Promise.all(owned.docs.map(async (o) => {
@@ -127,7 +130,7 @@ function thanksPop(d, tagId) {
 
 
 // 住んでいる地域：同じ地域で迷子になった子がここに出る
-async function nearbyBox(user) {
+async function nearbyBox(user, msReady) {
   const box = el('section', { class: 'card nearby' });
   const list = el('div');
   const msg = el('div');
@@ -140,17 +143,34 @@ async function nearbyBox(user) {
     const snap = await cachedList(wide ? 'lost100' : `near:${rs.join(',')}`, () => getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true),
       ...(wide ? [limit(100)] : [where('lostRegion', 'in', rs), limit(30)])))).catch((e) => { console.error(e); return null; });
     const docs = (snap?.docs || []).filter((d) => rs.some((r) => inRegion(d.data().lostRegion, r))).slice(0, 30);
+    const ms = await msReady;
+    // 공유하기（하루 1번 +20P）. 지금 찾는 아이가 없으면 멍켓을 친구에게 알리기
+    const shareBtn = (target) => {
+      const b = el('button', { type: 'button', class: 'primary' }, `📤 ${t(ms?.sharedToday() ? 'msShareAgain' : 'msShareBtn')}`);
+      b.addEventListener('click', async () => {
+        await shareLink(target);
+        if (ms && !ms.sharedToday()) ms.shared().catch((e) => { console.error(e); alert(`${t('saveFailed')} (${e?.code || e})`); });
+      });
+      return b;
+    };
+    const slide = (d) => {
+      const p = d.data();
+      const img = el('img', { alt: p.name, loading: 'lazy' });
+      if (p.photos?.[0]) photoById(db, p.photos[0]).then((u) => { img.src = u; }).catch(() => {});
+      return el('div', { class: 'sh-slide' },
+        el('a', { class: 'sh-img', href: `/t/${d.id}` }, img, el('span', { class: 'sh-tag' }, `🚨 ${t('lostMode')}`)),
+        el('p', {}, t('msShareLost', { name: p.name, region: regionName(p.lostRegion) || '' })),
+        txt(p.lostMessage) ? el('p', { class: 'small sh-msg' }, txt(p.lostMessage)) : null,
+        shareBtn({ url: `${location.origin}/t/${d.id}`, title: t('posterTitle'), text: t('shareText', { name: p.name }) }));
+    };
     list.replaceChildren(docs.length
       ? el('div', {},
         el('p', { class: 'nearby-alert' }, `🚨 ${t('nearbyCount', { region: name, n: docs.length })}`),
-        el('div', { class: 'lost-cards' }, docs.map((d) => {
-          const p = d.data();
-          const img = el('img', { alt: '', loading: 'lazy' });
-          if (p.photos?.[0]) photoById(db, p.photos[0]).then((u) => { img.src = u; }).catch(() => {});
-          return el('a', { class: 'lost-card', href: `/t/${d.id}` }, el('div', { class: 'lc-img' }, img),
-            el('div', { class: 'lc-body' }, el('b', {}, p.name), txt(p.lostMessage) ? el('p', {}, txt(p.lostMessage)) : null));
-        })))
-      : el('p', { class: 'small' }, `✓ ${t('nearbyNone', { region: name })}`));
+        carousel(docs.length, (i) => slide(docs[i])))
+      : el('div', {},
+        el('p', { class: 'small' }, `✓ ${t('nearbyNone', { region: name })}`),
+        el('p', { class: 'small' }, t('msShareNone')),
+        shareBtn({ url: `${location.origin}/install`, title: 'Mung Cat', text: t('msShareApp') })));
   }
   const save = async ([r1 = '', r2 = ''] = []) => {
     try {
@@ -164,7 +184,8 @@ async function nearbyBox(user) {
   };
   const pick = regionMulti(myRegions(), { max: 2, onChange: save, wide: true });
   await draw();
-  box.append(el('h2', {}, `🏠 ${t('nearbyH')}`), el('p', { class: 'small' }, t('nearbyRegionsHelp')),
+  box.append(el('h2', { class: 'nearby-h' }, el('img', { class: 'ms-ic big', src: '/img/ic/megaphone.webp?v=2', alt: '' }), t('nearbyH'), el('span', { class: 'ms-pts' }, '+20P')),
+    el('p', { class: 'small' }, t('nearbyRegionsHelp')),
     pick, msg, list);
   box.append(await pushBox(user, myRegions));
   return box;

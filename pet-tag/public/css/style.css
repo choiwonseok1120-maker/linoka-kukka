@@ -691,3 +691,8 @@ body.no-scroll{overflow:hidden}
 .mk .ms-ic{width:26px;height:26px}
 .qz-score .mk-row{margin:8px 0 4px;gap:8px}
 .qz-score .mk-row{gap:6px;flex-wrap:nowrap}.qz-score .mk{width:30px;height:30px}.qz-score .mk .ms-ic{width:22px;height:22px}
+/* 우리 동네 ＋ 미아 공유（하나로 합침） */
+.nearby .nearby-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nearby-h .ms-ic.big{width:34px;height:34px}
+.nearby .sh-slide p{margin:10px 2px 6px}
+.nearby .sh-msg{color:#6b6255;margin:-2px 2px 10px}

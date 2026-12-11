@@ -196,6 +196,11 @@ dlg = await pickRegions(['JP-13']);
 await dlg.locator('.rs-close').click();
 await owner.getByText(/^🚨 東京都でいま 1 匹を探しています/).waitFor();
 assert.equal(await owner.evaluate(() => localStorage.getItem('region')), 'JP-13');
+// 우리 동네 칸 = 미아 공유 칸（사진 슬라이드 ＋ 공유하기）. 마이페이지에 따로 된 공유 카드는 없다
+await owner.locator('.nearby .sh-slide .sh-img img[src^="blob:"]').waitFor();
+await owner.locator('.nearby .sh-slide', { hasText: '「モカ」を探しています' }).getByRole('button', { name: '📤 シェアする' }).waitFor();
+assert.equal(await owner.locator('.ms-box .sh-slide').count(), 0);
+if (SHOTS) await owner.locator('.nearby').screenshot({ path: `${SHOTS}/6d-nearby-share.png` });
 // プッシュ通知：できることを説明（鍵の設定前は「まもなく」）
 await owner.locator('.push-box', { hasText: 'スマホにお知らせ（プッシュ通知）' }).waitFor();
 step('地域：迷子の場所を東京都に → 東京都に住む人のマイページに表示');

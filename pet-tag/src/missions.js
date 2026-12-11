@@ -16,7 +16,7 @@ const yesterday = day(new Date(Date.now() - 864e5));
 const LEVELS = [[0, 'lv0'], [100, 'lv1'], [300, 'lv2'], [1000, 'lv3']];
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
-export async function missionBox(user, { member, afterScore } = {}) {
+export async function missionBox(user, { member, afterScore, share: withShare = true } = {}) {
   const box = el('div', { class: 'ms-box' });
   const ref = doc(db, 'missions', user.uid);
   const m = { points: 0, streak: 0, ...((await getDoc(ref).catch(() => null))?.data() || {}) };
@@ -157,11 +157,13 @@ export async function missionBox(user, { member, afterScore } = {}) {
           nextAt ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (m.points - LEVELS[lv][0]) / (nextAt - LEVELS[lv][0]) * 100)}%` })) : null,
           nextAt ? el('span', { class: 'small' }, t('msNext', { n: nextAt - m.points })) : null)),
       afterScore || null, // 마이페이지：레벨 바로 아래에 내 아이들
-      quiz(), check(), await share(),
+      quiz(), check(), withShare ? await share() : null,
       el('p', { class: 'small' }, t('msNote')));
   };
   await draw();
-  return { box, play, firstQuestion: () => questions[0], roundsDone };
+  // 마이페이지 '우리 동네' 칸에서 공유하면 여기서 포인트（하루 1번）
+  const shared = () => (m.shareDay === today ? Promise.resolve() : save({ shareDay: today }, 20));
+  return { box, play, firstQuestion: () => questions[0], roundsDone, shared, sharedToday: () => m.shareDay === today };
 }
 
 // 出席のコース（7マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
