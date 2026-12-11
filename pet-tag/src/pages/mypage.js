@@ -105,8 +105,7 @@ function stepPop(...kids) {
 
 // ① 助けてくれた方へのお礼：保存すると公開ページの「おうちに帰りました」の下に出る
 function thanksPop(d, tagId) {
-  // 창 하나로 끝：감사 인사를 공개 페이지에 남기면서, 같은 버튼으로 LINE・카카오톡 등에 바로 공유
-  const url = `${location.origin}/t/${tagId}`;
+  // 감사 인사를 공개 페이지에 남긴다（공유 버튼은 따로. 이 버튼은 저장만）
   const msg = el('textarea', { maxlength: 500, rows: 6, class: 'thanks-input' });
   msg.value = txt(d.thanksMsg) || t('reunitedThanks');
   const send = el('button', { type: 'button', class: 'primary' }, `💌 ${t('thanksSend')}`);
@@ -121,13 +120,9 @@ function thanksPop(d, tagId) {
   send.addEventListener('click', async () => {
     const v = msg.value.trim();
     send.disabled = true;
-    // 공유 메뉴는 누른 순간에 열어야 한다（저장을 기다리면 휴대폰이 막는다）. 저장은 동시에
-    const saved = updateDoc(doc(db, 'profiles', tagId), { thanksMsg: v, updatedAt: serverTimestamp() });
-    const shared = shareLink({ url, title: t('greetH'), text: `${t('greetTitle', { name: d.name })}\n${v}` });
     try {
-      await saved;
+      await updateDoc(doc(db, 'profiles', tagId), { thanksMsg: v, updatedAt: serverTimestamp() });
       d.thanksMsg = v;
-      await shared;
       pop.remove();
     } catch (e) { console.error(e); showMessage(note, `${t('saveFailed')} (${e?.code || e})`); send.disabled = false; }
   });

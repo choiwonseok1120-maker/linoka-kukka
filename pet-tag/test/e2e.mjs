@@ -563,16 +563,13 @@ await shot(owner, '6b-mypage-top', false);
 await owner.locator('.found-btn').scrollIntoViewIfNeeded();
 if (SHOTS) await owner.locator('.lost-switch.on').screenshot({ path: `${SHOTS}/6c-found-btn.png` });
 await owner.getByRole('button', { name: '見つかったのでオフにする' }).click();
-// お祝いの窓は出ずに、すぐ「お礼のことば」の窓ひとつ：押すと公開ページに保存＋そのままシェア
+// お祝いの窓は出ずに、すぐ「お礼のことば」の窓ひとつ：押すと公開ページに保存（シェアはしない）
 await owner.evaluate(() => { navigator.share = async (d) => { window.__shared = d; }; });
 await owner.getByRole('heading', { name: '助けてくれた方へ、お礼のことば' }).waitFor();
 await owner.locator('.celebrate.step .thanks-input').fill('上野公園で見かけて知らせてくださった方、本当にありがとうございました。');
-await owner.getByRole('button', { name: '💌 お礼を届けて、シェアする' }).click();
+await owner.getByRole('button', { name: '💌 お礼を届ける' }).click();
 await owner.locator('.celebrate').waitFor({ state: 'detached' });
-const shared = await owner.evaluate(() => window.__shared);
-assert.match(shared.text, /モカが無事におうちに帰ってきました/);
-assert.match(shared.text, /上野公園で見かけて/);
-assert.match(shared.url, new RegExp(`/t/${TAG}$`));
+assert.equal(await owner.evaluate(() => window.__shared), undefined);
 await finder.goto(`${BASE}/t/${TAG}`);
 await finder.getByText('🎉 モカはおうちに帰りました！').waitFor();
 await finder.getByText('上野公園で見かけて知らせてくださった方、本当にありがとうございました。').waitFor();
