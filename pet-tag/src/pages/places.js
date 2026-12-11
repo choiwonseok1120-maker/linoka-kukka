@@ -60,12 +60,13 @@ function richCard(d, r) {
   if (p.url) acts.append(el('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener' }, `🔗 ${t('plSite')}`));
   if (admin) acts.append(...manageButtons(d));
   return el('article', { class: 'pl-card dr-card', 'data-id': d.id },
-    el('img', { class: 'dr-img', src: r.img, alt: '', loading: 'lazy', width: 120, height: 120 }),
-    el('div', { class: 'dr-body' },
+    el('a', { href: q, target: '_blank', rel: 'noopener' }, el('img', { class: 'dr-img', src: r.img, alt: '', loading: 'lazy', width: 120, height: 120 })),
+    el('a', { class: 'dr-body', href: q, target: '_blank', rel: 'noopener' },
       el('span', { class: 'pl-kind' }, `${kindLabel(p)} · ${regionName(p.region)}${km}`),
       el('b', { class: 'dr-name' }, r.name),
       el('p', { class: 'dr-facts' }, r.facts.join(' · ')),
-      el('p', { class: 'dr-desc' }, r.desc)),
+      el('p', { class: 'dr-desc' }, r.desc),
+      el('span', { class: 'dr-more' }, `📷 ${t('plGoogle')} ›`)),
     acts);
 }
 

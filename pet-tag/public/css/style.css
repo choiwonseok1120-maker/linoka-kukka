@@ -794,3 +794,4 @@ body.no-scroll{overflow:hidden}
 .dr-desc{margin:0;font-size:13.5px;color:#5c5348;line-height:1.45}
 .dr-card .pl-acts{grid-column:1/-1}
 .geo-pop .pop-img{width:100%;max-width:200px;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.dr-body{color:inherit;text-decoration:none}.dr-more{font-size:13px;font-weight:700;color:#7a5a1e}

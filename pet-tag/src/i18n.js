@@ -271,6 +271,7 @@ const D = {
   plNear: ['近い順', '내 주변 가까운 순', 'Nearest first'],
   plKm: ['ここから約 {km}km', '여기서 약 {km}km', 'About {km} km away'],
   plRoute: ['道案内', '길찾기', 'Directions'],
+  plGoogle: ['写真・口コミを見る', '사진·리뷰 보기', 'Photos & reviews'],
   plSite: ['サイト', '홈페이지', 'Website'],
   plDetail: ['くわしく', '자세히', 'Details'],
   plEdit: ['直す', '수정', 'Edit'],
