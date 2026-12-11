@@ -426,7 +426,7 @@ const D = {
   comSrc: ['実話をもとに再構成しています · 出典：', '실화를 바탕으로 재구성했어요 · 출처: ', 'Based on a true story · Source: '],
   comPrev: ['前の事例', '이전 사례', 'Previous case'],
   comNext: ['次の事例', '다음 사례', 'Next case'],
-  comEp: ['事例 {n} / {m}', '사례 {n} / {m}', 'Case {n} / {m}'],
+  comEp: ['{n} / {m}', '{n} / {m}', '{n} / {m}'],
   chT: ['3km先で、1年半', '3km 떨어진 곳에서, 1년 반', 'Just 3 km away, for a year and a half'],
   ch1b: ['窓、あけて〜', '창문 열어 줘~', 'Open the window~'],
   ch1c: ['兵庫県丹波市。毎朝5時、チャコのお散歩タイム。', '효고현 단바시. 매일 새벽 5시는 차코의 산책 시간.', 'Tamba, Hyogo. Every day at 5 a.m., Chako’s walk time.'],

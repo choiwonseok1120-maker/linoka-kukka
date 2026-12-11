@@ -5,7 +5,7 @@ const [ep, n, name] = process.argv.slice(2).map((x, i) => (i < 2 ? +x : x));
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 400, height: 800 } });
   await p.addInitScript(() => localStorage.setItem('lang', 'ko'));
   await p.goto('http://localhost:8765/community.html'); await p.waitForSelector('.cs-slide');
-  for (let k = 0; k < ep; k++) { await p.click('.ep-btn[aria-label="다음 사례"]'); await p.waitForTimeout(400); }
+  for (let k = 0; k < ep; k++) { await p.click('.ep-btn:has-text("다음 사례")'); await p.waitForTimeout(400); }
   const card = p.locator('.comic-card'); const files = [];
   for (let i = 0; i < n; i++) {
     await p.evaluate((i) => { const s = document.querySelector('.cs-strip'); s.scrollLeft = i * s.clientWidth; }, i);

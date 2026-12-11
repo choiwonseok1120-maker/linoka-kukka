@@ -38,21 +38,36 @@ function comicStrip(c) {
     el('div', { class: 'cs-wrap' }, strip, count, prev, next), dots);
 }
 
-// 만화는 한 편씩. 위쪽 화살표로 다른 사례로 넘긴다
+// 만화는 한 편씩. 아래 얇은 화살표로 다른 사례로.
+// 마지막 장（예방 안내）까지 보면 "본 편"으로 이 기기에 기억 → 다음 접속 때 다음 편부터
+const SEEN = 'comicSeen';
+const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN)) || []; } catch { return []; } };
+function markSeen(id) {
+  const s = seen();
+  if (!s.includes(id)) { s.push(id); try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch {} }
+}
 function episodes() {
   const box = el('div', { class: 'com-eps' });
   const show = (i, scroll) => {
     const n = COMICS.length;
-    const prev = el('button', { type: 'button', class: 'ep-btn', 'aria-label': t('comPrev'), disabled: i === 0 }, '‹');
-    const next = el('button', { type: 'button', class: 'ep-btn', 'aria-label': t('comNext'), disabled: i === n - 1 }, '›');
+    const c = COMICS[i];
+    const prev = el('button', { type: 'button', class: 'ep-btn', disabled: i === 0 }, `‹ ${t('comPrev')}`);
+    const next = el('button', { type: 'button', class: 'ep-btn', disabled: i === n - 1 }, `${t('comNext')} ›`);
     prev.addEventListener('click', () => show(i - 1, true));
     next.addEventListener('click', () => show(i + 1, true));
-    box.replaceChildren(
-      el('div', { class: 'ep-nav' }, prev, el('span', { class: 'ep-n' }, t('comEp', { n: i + 1, m: n })), next),
-      comicStrip(COMICS[i]));
+    const card = comicStrip(c);
+    const strip = card.querySelector('.cs-strip');
+    strip.addEventListener('scroll', () => {
+      if (strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4) markSeen(c.id);
+    }, { passive: true });
+    box.replaceChildren(card,
+      el('div', { class: 'ep-nav' }, prev, el('span', { class: 'ep-n' }, t('comEp', { n: i + 1, m: n })), next));
     if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  show(0);
+  // 아직 안 본 편 중 첫 번째부터. 다 봤으면 가장 최근 편
+  const s = seen();
+  const first = COMICS.findIndex((c) => !s.includes(c.id));
+  show(first < 0 ? COMICS.length - 1 : first);
   return box;
 }
 
