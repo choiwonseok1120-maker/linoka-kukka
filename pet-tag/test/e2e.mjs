@@ -501,19 +501,16 @@ step('プッシュ通知：鍵が設定されると、マイページにボタ�
 await owner.locator('.found-btn').scrollIntoViewIfNeeded();
 if (SHOTS) await owner.locator('.lost-switch.on').screenshot({ path: `${SHOTS}/6c-found-btn.png` });
 await owner.getByRole('button', { name: '見つかったのでオフにする' }).click();
-// お祝いの文章の窓は出ずに、すぐ ①お礼のことば（公開ページに出る）→ ②あいさつ文の共有
+// お祝いの窓は出ずに、すぐ「お礼のことば」の窓ひとつ：押すと公開ページに保存＋そのままシェア
+await owner.evaluate(() => { navigator.share = async (d) => { window.__shared = d; }; });
 await owner.getByRole('heading', { name: '助けてくれた方へ、お礼のことば' }).waitFor();
 await owner.locator('.celebrate.step .thanks-input').fill('上野公園で見かけて知らせてくださった方、本当にありがとうございました。');
-await owner.getByRole('button', { name: '💌 お礼を届ける' }).click();
-await owner.getByRole('heading', { name: 'あいさつ文を送る' }).waitFor();
-// 「前にもどる」でお礼のことばの窓へ（書いた文はそのまま）→ もう一度進む
-await owner.getByRole('button', { name: '← 前にもどる' }).click();
-assert.match(await owner.locator('.celebrate.step .thanks-input').inputValue(), /上野公園で見かけて/);
-await owner.getByRole('button', { name: '💌 お礼を届ける' }).click();
-await owner.getByRole('heading', { name: 'あいさつ文を送る' }).waitFor();
-assert.match(await owner.locator('.celebrate.step .thanks-input').inputValue(), /モカが無事におうちに帰ってきました/);
-await owner.locator('.celebrate.step').getByRole('button', { name: '閉じる' }).click();
+await owner.getByRole('button', { name: '💌 お礼を届けて、シェアする' }).click();
 await owner.locator('.celebrate').waitFor({ state: 'detached' });
+const shared = await owner.evaluate(() => window.__shared);
+assert.match(shared.text, /モカが無事におうちに帰ってきました/);
+assert.match(shared.text, /上野公園で見かけて/);
+assert.match(shared.url, new RegExp(`/t/${TAG}$`));
 await finder.goto(`${BASE}/t/${TAG}`);
 await finder.getByText('🎉 モカはおうちに帰りました！').waitFor();
 await finder.getByText('上野公園で見かけて知らせてくださった方、本当にありがとうございました。').waitFor();
