@@ -423,6 +423,7 @@ const D = {
   mapGoPlaces: ['いっしょに行ける場所（ドッグラン・カフェ・イベント）', '함께 갈 수 있는 곳 (도그런·카페·이벤트)', 'Places to go together (dog runs, cafés, events)'],
   comH: ['コミュニティ', '커뮤니티', 'Community'],
   comComic: ['Mung Cat まんが', 'Mung Cat 툰', 'Mung Cat Toons'],
+  comComicSub: ['実際の迷子事例から、予防のコツをお届けします。', '실제 분실 사례로 예방법을 전해 드려요.', 'Real lost-pet stories, and how to prevent them.'],
   cwT: ['窓があいた、その一瞬', '창문이 열린 그 순간', 'The moment the window opened'],
   comSoonH: ['ご近所の話、まもなくオープン', '동네 이야기, 곧 열려요', 'Neighbourhood posts — coming soon'],
   comSoon: ['質問・情報・うちの子自慢・目撃情報を、近所の飼い主さんと分かち合える場所を準備中です。', '질문·정보·우리 아이 자랑·목격담을 동네 반려인과 나누는 공간을 준비하고 있어요.', 'A place to share questions, tips, pet photos and sightings with owners nearby is on its way.'],

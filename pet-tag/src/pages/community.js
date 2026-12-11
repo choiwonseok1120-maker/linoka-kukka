@@ -65,6 +65,7 @@ function about() {
 function start() {
   main.replaceChildren(
     el('h1', { class: 'com-h' }, t('comComic')),
+    el('p', { class: 'com-sub' }, t('comComicSub')),
     ...COMICS.map(comicStrip),
     el('section', { class: 'card com-soon' },
       el('b', {}, `💬 ${t('comSoonH')}`),
