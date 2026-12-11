@@ -14,16 +14,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function query(iso) {
   const q = `[out:json][timeout:180];area["ISO3166-2"="${iso}"]->.a;(nwr["amenity"="veterinary"](area.a);nwr["shop"="pet"](area.a);nwr["leisure"="dog_park"](area.a););out center tags;`;
-  for (let i = 0; i < 6; i += 1) {
+  for (let i = 0; i < 4; i += 1) {
     try {
       const API = APIS[i % APIS.length];
       const r = await fetch(API, { method: 'POST', body: new URLSearchParams({ data: q }), headers: { 'User-Agent': 'mung-cat-map-data/1.0' } });
       if (r.ok) return (await r.json()).elements || [];
       console.log(`${iso}: ${new URL(API).host} HTTP ${r.status}, retry`);
     } catch (e) { console.log(`${iso}: ${e.message} ${e.cause?.code || e.cause?.message || ''}, retry`); }
-    await sleep(15000 * (i + 1));
+    await sleep(10000 * (i + 1));
   }
-  throw new Error(`${iso}: failed`);
+  return null;
 }
 
 // 이미 데이터베이스에 넣어 둔 도그런（places/*.json）과 150m 안이면 겹치니 뺀다
@@ -34,9 +34,15 @@ const near = (la, ln) => known.some((p) => Math.hypot((p.lng - ln) * Math.cos(la
 const seen = new Set();
 const rows = [];
 const count = {};
-for (const code of JP.map(([c]) => c)) {
-  for (const iso of [code]) {
+// 서버가 바쁘면 실패한 현은 나중에 다시 한다（최대 3바퀴）
+let todo = JP.map(([c]) => c);
+for (let pass = 0; pass < 3 && todo.length; pass += 1) {
+  if (pass) { console.log(`retry later: ${todo.join(' ')}`); await sleep(120000); }
+  const failed = [];
+  for (const code of todo) {
+    const iso = code;
     const els = await query(iso);
+    if (!els) { failed.push(code); continue; }
     for (const e of els) {
       const id = `${e.type}${e.id}`;
       if (seen.has(id)) continue;
@@ -57,7 +63,9 @@ for (const code of JP.map(([c]) => c)) {
     console.log(`${iso}: ${els.length}`);
     await sleep(3000);
   }
+  todo = failed;
 }
+if (todo.length) { console.log(`still failed: ${todo.join(' ')}`); process.exit(1); }
 rows.sort((a, b) => a[4].localeCompare(b[4]) || a[0].localeCompare(b[0]));
 writeFileSync(OUT, JSON.stringify({ src: '© OpenStreetMap contributors (ODbL)', cols: ['kind', 'name', 'lat', 'lng', 'region', 'flag', 'nameKo'], rows }));
 const by = (k) => rows.filter((r) => r[0] === k).length;
