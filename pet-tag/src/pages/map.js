@@ -15,17 +15,17 @@ const WORDS = {
   cafe: ['ドッグカフェ', '애견 카페', 'dog cafe'], hospital: ['動物病院', '동물병원', 'animal hospital'], night: ['夜間 動物病院', '24시 동물병원', '24 hour animal hospital'],
   shelter: ['避難所', '대피소', 'evacuation shelter'], park: ['ドッグラン', '애견 공원', 'dog park'], walk: ['犬 散歩コース', '강아지 산책 코스', 'dog walking trail'],
 };
-// 오픈스트리트맵에서 뽑아 둔 동물병원・반려동물 가게（/data/osm-pets-v1.json、파일이라 데이터베이스 비용 없음）
+// 오픈스트리트맵에서 뽑아 둔 동물병원・반려동물 가게（/data/osm-pets-v2.json、일본 전국、파일이라 데이터베이스 비용 없음）
 // 분류마다 어떤 것을 보여 줄지
-const OSM = { all: ['vet', 'shop'], hospital: ['vet'], night: ['vet-n'] };
+const OSM = { all: ['vet', 'shop', 'park'], hospital: ['vet'], night: ['vet-n'], park: ['park'] };
 let osmAll = null;
-const osmLoad = () => (osmAll ??= fetch('/data/osm-pets-v1.json').then((r) => r.json()).then((d) => d.rows.map(([k, n, la, ln, pf, f, ko]) => ({
-  osm: true, kind: 'biz', biz: k, ic: k, night: f === 'n', name: (lang === 'ko' && ko) || n, jaName: n, lat: la, lng: ln, region: `JP-${pf}`,
+const osmLoad = () => (osmAll ??= fetch('/data/osm-pets-v2.json').then((r) => r.json()).then((d) => d.rows.map(([k, n, la, ln, pf, f, ko]) => ({
+  osm: true, kind: 'biz', biz: k, ic: k, night: f === 'n', name: (lang === 'ko' && ko) || n, jaName: n, lat: la, lng: ln, region: String(pf).includes('-') ? pf : `JP-${pf}`,
 }))).catch((e) => { console.warn('osm', e); return []; }));
 const osmFor = (all) => {
   const want = OSM[mode] || [];
   return all.filter((r) => (want.includes(r.biz) || (want.includes('vet-n') && r.biz === 'vet' && r.night)) && inRegion(r.region, region.value))
-    .map((r) => ({ ...r, kindLabel: t(`biz_${r.biz}`), sub: regionName(r.region), q: gSearch(`${r.jaName} ${regionName(r.region)}`) }));
+    .map((r) => ({ ...r, kindLabel: t(r.biz === 'park' ? 'pl_park' : `biz_${r.biz}`), name: r.name || t('pl_park'), sub: regionName(r.region), q: gSearch(`${r.jaName} ${regionName(r.region)}`) }));
 };
 let osmRows = [];
 const gSearch = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
@@ -74,7 +74,7 @@ async function drawPins() {
   // 가까운 핀은 묶어서「+N」（누르면 확대）
   const all = [...rows, ...osmRows];
   pins = await clusterPins(map, all.map((r) => ({ ...r, at: [r.lat, r.lng],
-    node: () => el('div', { class: `ep ${r.kind}` }, icon(r.ic)),
+    node: () => el('div', { class: `ep ${r.kind}${r.osm ? ' osm' : ''}` }, icon(r.ic)),
     pop: () => {
       const b = el('button', { type: 'button', class: 'geo-pop linkish' }, el('b', {}, r.name), el('span', { class: 'small' }, r.kindLabel));
       b.addEventListener('click', () => showPeek(r));

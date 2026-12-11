@@ -296,7 +296,14 @@ await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン
 // 위 지도에도 같은 장소가 핀으로. 누르면 아래에 작은 안내（길찾기・자세히）
 await owner.locator('#map-app .near-map').scrollIntoViewIfNeeded();
 // （자동 시험에서는 화면이 부드럽게 움직이는 중이라 위치 클릭이 흔들려서, 핀에 직접 누름 신호를 보낸다）
-await owner.locator('#map-app .near-map .geo-pin').first().dispatchEvent('click');
+// （오픈스트리트맵 도그런 핀도 함께 있으니, 직접 등록한 장소의 핀을 고른다. 묶여 있으면 목록에서 고른다）
+const peek = owner.locator('.near-peek', { hasText: '駒沢公園ドッグラン' });
+for (let i = 0; i < 6 && !(await peek.count()); i += 1) {
+  await owner.locator('#map-app .near-map .geo-pin:has(.ep:not(.osm))').first().dispatchEvent('click');
+  await owner.waitForTimeout(1500);
+  const pinList = owner.locator('.geo-pop-list .geo-pop', { hasText: '駒沢公園ドッグラン' });
+  if (await pinList.count()) await pinList.click();
+}
 await owner.locator('.near-peek', { hasText: '駒沢公園ドッグラン' }).waitFor();
 await owner.locator('.near-peek button', { hasText: 'くわしく' }).click();
 await shot(owner, '1e-map-pin');
