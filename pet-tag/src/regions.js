@@ -3,14 +3,18 @@ import { el, t, LANG_IDX } from './core.js';
 
 import { JP, KR } from './regiondata.js';
 
-const ALL = new Map([...JP, ...KR].map(([c, ...n]) => [c, n]));
+// 国ぜんたい（JP・KR）も選べる：絞り込み・住んでいる地域で使う。コードの頭2文字が国
+export const WIDE = [['JP', '日本全国', '일본 전역', 'All of Japan'], ['KR', '韓国全域', '한국 전역', 'All of Korea']];
+const ALL = new Map([...WIDE, ...JP, ...KR].map(([c, ...n]) => [c, n]));
+// code が sel の地域に入るか（sel が空ならすべて、sel が国なら国内すべて）
+export const inRegion = (code, sel) => !sel || code === sel || (sel.length === 2 && String(code || '').startsWith(`${sel}-`));
 
 export const regionName = (code) => (ALL.get(code) || [])[LANG_IDX] || '';
 
 // 地域を選ぶ小さな画面（上に ✕ 閉じるボタン）。スマホ標準の選択画面は閉じるボタンがなく大きいので、自前で出す。
 // max = 1：押すとすぐ決まる（いちばん上に emptyLabel の行）。max ≥ 2：チェックで max 個まで、閉じると決まる
 // 戻り値 Promise<string[] | null>（null = 何も変えずに閉じた）
-function openRegionSheet({ selected = [], max = 1, title, emptyLabel }) {
+function openRegionSheet({ selected = [], max = 1, title, emptyLabel, wide = false }) {
   return new Promise((resolve) => {
     let sel = selected.filter(Boolean).slice(0, max);
     let result = null;
@@ -20,7 +24,7 @@ function openRegionSheet({ selected = [], max = 1, title, emptyLabel }) {
     const row = ([c, ...n]) => {
       const cb = el('input', { type: multi ? 'checkbox' : 'radio', name: 'rs', value: c });
       boxes.push(cb);
-      return el('label', { class: 'rs-row', 'data-code': c }, cb, el('span', {}, n[LANG_IDX]));
+      return el('label', { class: `rs-row${c.length === 2 ? ' wide' : ''}`, 'data-code': c }, cb, el('span', {}, n[LANG_IDX]));
     };
     const refresh = () => {
       if (multi) count.textContent = t('regionsMax', { n: max, k: sel.length });
@@ -34,8 +38,8 @@ function openRegionSheet({ selected = [], max = 1, title, emptyLabel }) {
     const close = () => dlg.close();
     const list = el('div', { class: 'rs-list' },
       !multi && emptyLabel ? row(['', emptyLabel, emptyLabel, emptyLabel]) : null,
-      el('p', { class: 'rs-group' }, t('countryJP')), JP.map(row),
-      el('p', { class: 'rs-group' }, t('countryKR')), KR.map(row));
+      el('p', { class: 'rs-group' }, t('countryJP')), wide ? row(WIDE[0]) : null, JP.map(row),
+      el('p', { class: 'rs-group' }, t('countryKR')), wide ? row(WIDE[1]) : null, KR.map(row));
     list.addEventListener('change', (e) => {
       const cb = e.target;
       if (!multi) { result = cb.value ? [cb.value] : []; close(); return; }
@@ -61,7 +65,7 @@ function openRegionSheet({ selected = [], max = 1, title, emptyLabel }) {
 }
 
 // 地域を1つ選ぶボタン（<select> の代わり）。.value で読み書き、選ぶと 'change' イベント
-export function regionSelect(value = '', { emptyLabel } = {}) {
+export function regionSelect(value = '', { emptyLabel, wide = false } = {}) {
   const label = emptyLabel || t('regionNone');
   let v = value || '';
   const name = el('span', { class: 'rb-name' });
@@ -70,7 +74,7 @@ export function regionSelect(value = '', { emptyLabel } = {}) {
   Object.defineProperty(btn, 'value', { get: () => v, set: (x) => { v = x || ''; paint(); } });
   paint();
   btn.addEventListener('click', async () => {
-    const r = await openRegionSheet({ selected: [v], max: 1, title: t('regionsH'), emptyLabel: label });
+    const r = await openRegionSheet({ selected: [v], max: 1, title: t('regionsH'), emptyLabel: label, wide });
     if (!r || (r[0] || '') === v) return;
     v = r[0] || ''; paint();
     btn.dispatchEvent(new Event('change'));
@@ -79,7 +83,7 @@ export function regionSelect(value = '', { emptyLabel } = {}) {
 }
 
 // 地域を最大 max 個まで選ぶボタン。選んだ順に並ぶ（1つ目 = 住んでいる所）。変わったら onChange(codes)
-export function regionMulti(values = [], { max = 2, onChange } = {}) {
+export function regionMulti(values = [], { max = 2, onChange, wide = false } = {}) {
   let picked = values.filter(Boolean).slice(0, max);
   const btn = el('button', { type: 'button', class: 'region-btn' });
   const paint = () => btn.replaceChildren(
@@ -88,7 +92,7 @@ export function regionMulti(values = [], { max = 2, onChange } = {}) {
     el('span', { class: 'rb-edit' }, t('regionsChange')));
   paint();
   btn.addEventListener('click', async () => {
-    const r = await openRegionSheet({ selected: picked, max });
+    const r = await openRegionSheet({ selected: picked, max, wide });
     if (!r || r.join() === picked.join()) return;
     picked = r; paint();
     onChange?.(picked);

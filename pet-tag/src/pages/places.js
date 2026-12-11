@@ -5,7 +5,7 @@ import {
   collection, query, where, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, limit, deleteField,
 } from 'firebase/firestore';
 import { db, el, t, currentUser, requireLogin, showMessage, txt } from '../app.js';
-import { regionSelect, regionName } from '../regions.js';
+import { regionSelect, regionName, inRegion } from '../regions.js';
 import { placePicker, gmapUrl, round } from '../geo.js';
 import { KINDS, BIZ, placeIcon, icon as kindIcon, iconPicker } from '../placekinds.js';
 
@@ -37,7 +37,7 @@ async function load() {
 
 // ---------- 地図とリスト ----------
 const chips = el('div', { class: 'chips' });
-const region = regionSelect('', { emptyLabel: t('mapAll') });
+const region = regionSelect('', { emptyLabel: t('mapAll'), wide: true });
 const near = el('button', { type: 'button', class: 'chip' }, `🎯 ${t('plNear')}`);
 const list = el('div', { class: 'pl-list' });
 const hint = el('p', { class: 'small' });
@@ -99,7 +99,7 @@ async function setStatus(d, status) {
 function draw() {
   for (const c of chips.children) c.setAttribute('aria-pressed', String((c.dataset.k ?? null) === kind));
   near.setAttribute('aria-pressed', String(!!me));
-  let rows = all.filter((d) => { const p = d.data(); return (!kind || p.kind === kind) && (!region.value || p.region === region.value); });
+  let rows = all.filter((d) => { const p = d.data(); return (!kind || p.kind === kind) && inRegion(p.region, region.value); });
   const at = (d) => d.data();
   rows.sort((a, b) => {
     if (me) {

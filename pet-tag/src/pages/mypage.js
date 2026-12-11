@@ -9,7 +9,7 @@ import { picture, shuffledIdx } from '../quizplay.js';
 import { shareButton } from '../share.js';
 import { openPoster } from '../poster.js';
 import { placePicker, hasGeo } from '../geo.js';
-import { regionSelect, regionName, regionMulti } from '../regions.js';
+import { regionSelect, regionName, regionMulti, inRegion } from '../regions.js';
 import { pushBox, updatePushRegion } from '../push.js';
 
 const main = $('#main');
@@ -106,9 +106,11 @@ async function nearbyBox(user) {
     const rs = myRegions();
     if (!rs.length) { list.replaceChildren(el('p', { class: 'small' }, t('nearbyNoRegion'))); return; }
     const name = rs.map(regionName).join(' · ');
+    // 国ぜんたい（日本全国など）を選んだときは、迷子を広めに読んでから地域で絞る
+    const wide = rs.some((r) => r.length === 2);
     const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true),
-      where('lostRegion', 'in', rs), limit(30))).catch((e) => { console.error(e); return null; });
-    const docs = snap?.docs || [];
+      ...(wide ? [limit(100)] : [where('lostRegion', 'in', rs), limit(30)]))).catch((e) => { console.error(e); return null; });
+    const docs = (snap?.docs || []).filter((d) => rs.some((r) => inRegion(d.data().lostRegion, r))).slice(0, 30);
     list.replaceChildren(docs.length
       ? el('div', {},
         el('p', { class: 'nearby-alert' }, `🚨 ${t('nearbyCount', { region: name, n: docs.length })}`),
@@ -131,7 +133,7 @@ async function nearbyBox(user) {
       draw();
     } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
   };
-  const pick = regionMulti(myRegions(), { max: 2, onChange: save });
+  const pick = regionMulti(myRegions(), { max: 2, onChange: save, wide: true });
   await draw();
   box.append(el('h2', {}, `🏠 ${t('nearbyH')}`), el('p', { class: 'small' }, t('nearbyRegionsHelp')),
     pick, msg, list);

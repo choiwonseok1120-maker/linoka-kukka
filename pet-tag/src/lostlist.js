@@ -3,7 +3,7 @@ import {
   getFirestore, connectFirestoreEmulator, collection, query, where, limit, getDocs, getDoc, doc,
 } from 'firebase/firestore/lite';
 import { app, LOCAL, el, photoSrc, t, txt, lostSince } from './core.js';
-import { regionSelect, regionName } from './regions.js';
+import { regionSelect, regionName, inRegion } from './regions.js';
 
 let db;
 function init() {
@@ -68,11 +68,11 @@ export async function showLostList(box, { full = false } = {}) {
         lostSince(p) ? el('span', { class: 'small lc-since' }, `📅 ${lostSince(p)}`) : null,
         txt(p.lostMessage) ? el('p', {}, txt(p.lostMessage)) : null));
   });
-  const filter = regionSelect(localStorage.getItem('region') || '', { emptyLabel: t('regionAll') });
+  const filter = regionSelect(localStorage.getItem('region') || '', { emptyLabel: t('regionAll'), wide: true });
   const empty = el('p', { class: 'small', hidden: '' }, cards.length ? t('regionEmpty') : t('lostNone'));
   const apply = () => {
     let n = 0;
-    for (const c of cards) { c.hidden = !!filter.value && c.dataset.region !== filter.value; n += c.hidden ? 0 : 1; }
+    for (const c of cards) { c.hidden = !inRegion(c.dataset.region, filter.value); n += c.hidden ? 0 : 1; }
     empty.hidden = n > 0;
     localStorage.setItem('region', filter.value);
   };

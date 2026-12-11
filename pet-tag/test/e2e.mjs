@@ -184,6 +184,13 @@ await owner.getByText('大阪府 · 東京都でいま 1 匹を探していま�
 dlg = await pickRegions(['JP-13']);
 await dlg.locator('.rs-close').click();
 await owner.getByText(/^🚨 東京都でいま 1 匹を探しています/).waitFor();
+// 地域に「日本全国」も選べる
+dlg = await pickRegions(['JP']);
+await dlg.locator('.rs-close').click();
+await owner.getByText(/^🚨 日本全国でいま 1 匹を探しています/).waitFor();
+dlg = await pickRegions(['JP-13']);
+await dlg.locator('.rs-close').click();
+await owner.getByText(/^🚨 東京都でいま 1 匹を探しています/).waitFor();
 assert.equal(await owner.evaluate(() => localStorage.getItem('region')), 'JP-13');
 // プッシュ通知：できることを説明（鍵の設定前は「まもなく」）
 await owner.locator('.push-box', { hasText: 'スマホにお知らせ（プッシュ通知）' }).waitFor();
@@ -193,6 +200,11 @@ step('地域：迷子の場所を東京都に → 東京都に住む人のマイ
 await owner.goto(`${BASE}/lost`);
 await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
 await owner.getByText('東京都 · 駒沢オリンピック公園').waitFor();
+// 「日本全国」でも絞り込める（韓国全域では出ない）
+await chooseRegion(owner, '#lost-list .region-btn', 'KR');
+assert.ok(await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).isHidden());
+await chooseRegion(owner, '#lost-list .region-btn', 'JP');
+await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).waitFor();
 await owner.locator('#lost-list .lost-card', { hasText: 'モカ' }).getByText(/から · 1日目$/).waitFor();
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '迷子・発見');
 // 迷子・発見はホームのすぐ隣（2番目）

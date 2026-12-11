@@ -3,7 +3,7 @@
 import '../i18n.js';
 import { collection, query, where, getDocs, limit } from 'firebase/firestore';
 import { db, el, t, lang } from '../app.js';
-import { regionSelect, regionName } from '../regions.js';
+import { regionSelect, regionName, inRegion } from '../regions.js';
 import { JP, KR } from '../regiondata.js';
 import { baseMap, gmapUrl, clusterPins } from '../geo.js';
 import { placeIcon, icon } from '../placekinds.js';
@@ -20,7 +20,7 @@ const WORDS = {
   shelter: ['避難所', '대피소', 'evacuation shelter'],
   park: ['ドッグラン', '애견 공원', 'dog park'],
 };
-const nameIn = (code, i) => ([...JP, ...KR].find((r) => r[0] === code) || [])[i + 1] || '';
+const nameIn = (code, i) => ([['JP', '日本', '일본', 'Japan'], ['KR', '韓国', '한국', 'Korea'], ...JP, ...KR].find((r) => r[0] === code) || [])[i + 1] || '';
 const idxFor = (code) => (code.startsWith('JP') ? 0 : code.startsWith('KR') ? 1 : 2);
 const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
@@ -39,7 +39,7 @@ const show = (q) => {
   openLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 };
 
-const region = regionSelect('', { emptyLabel: t('mapAll') });
+const region = regionSelect('', { emptyLabel: t('mapAll'), wide: true });
 let mode = 'all';
 const chips = el('div', { class: 'chips' });
 const places = (await getDocs(query(collection(db, 'places'), where('status', '==', 'live'), limit(500))).catch(() => ({ docs: [] }))).docs
@@ -55,7 +55,7 @@ function draw() {
   frame.hidden = true; big.hidden = false; add.hidden = false;
   openLink.className = 'small';
   openLink.textContent = t('mapOpen');
-  const here = places.filter((d) => !code || d.data().region === code);
+  const here = places.filter((d) => inRegion(d.data().region, code));
   hint.textContent = here.length ? t('mapPlacesHint') : t('mapPlacesNone');
   openLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(code ? regionName(code) : t('mapHome'))}`;
   // 地図は見えるようになってから作る（隠れたまま作るとピンの位置がずれる）
