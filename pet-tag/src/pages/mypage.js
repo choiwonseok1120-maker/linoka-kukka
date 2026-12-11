@@ -18,7 +18,7 @@ const main = $('#main');
 
 // 밀어서 들어가기（실수로 눌리지 않게）. 끝까지 밀면 /admin, 중간에 놓으면 제자리로
 function adminSlide() {
-  const r = el('input', { type: 'range', min: 0, max: 100, value: 0, class: 'adm-slide-in', 'aria-label': t('adminSlide') });
+  const r = el('input', { type: 'range', min: 0, max: 100, value: 0, class: 'adm-slide-in', 'aria-label': t('adminSlideA') });
   let last = 0;
   const reset = () => { if (+r.value < 90) { r.value = 0; last = 0; r.style.setProperty('--p', '0%'); } };
   r.addEventListener('input', () => {
@@ -60,12 +60,12 @@ async function start() {
   const pets = el('div', { class: 'my-pets' }, listSlot, more);
   main.replaceChildren(
     saved,
-    el('h1', {}, t('mypage')),
+    el('div', { class: 'my-head' }, el('h1', {}, t('mypage')), adminSlot),
     el('p', { class: 'small who' }, t('loggedInAs', {
       who: user.email || '',
       how: user.providerData.some((x) => x.providerId === 'google.com') ? 'Google' : t('emailLogin'),
     })),
-    adminSlot, knowSlot, rulesBox(), nearSlot);
+    knowSlot, rulesBox(), nearSlot);
   if (saved) scrollTo(0, 0);
   // 관리자에게만：밀어서 관리자 모드로 들어가는 버튼
   getDoc(doc(db, 'admins', user.uid)).then((a) => { if (a.exists()) adminSlot.replaceWith(adminSlide()); else adminSlot.remove(); })
