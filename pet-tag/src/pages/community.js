@@ -32,14 +32,13 @@ function comicStrip(c) {
   }, { passive: true });
   prev.hidden = true;
   return el('article', { class: 'card comic-card' },
-    el('div', { class: 'cs-head' }, el('b', {}, t(c.title)), el('span', { class: 'small' }, t('comSwipe'))),
+    el('div', { class: 'cs-head' }, c.tag ? el('span', { class: 'cs-tag' }, t(c.tag)) : null, el('b', {}, t(c.title))),
     el('div', { class: 'cs-wrap' }, strip, count, prev, next), dots);
 }
 
 function start() {
   main.replaceChildren(
-    el('h1', {}, t('comH')),
-    el('h2', { class: 'com-sub' }, `📖 ${t('comComic')}`),
+    el('h1', { class: 'com-h' }, t('comComic')),
     ...COMICS.map(comicStrip),
     el('section', { class: 'card com-soon' },
       el('b', {}, `💬 ${t('comSoonH')}`),

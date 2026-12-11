@@ -779,3 +779,6 @@ body.no-scroll{overflow:hidden}
 .cs-dots i.on{width:18px;background:#4a6b24}
 .com-soon{background:#faf7f0}.com-soon b{display:block;margin-bottom:4px}
 .map-go{display:block;text-align:center;margin-top:12px}
+.com-h{font-size:22px;margin:4px 0 12px}
+.cs-head{justify-content:flex-start;align-items:center}
+.cs-tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:#f6eafa;color:#7b3f8a;flex:none}
