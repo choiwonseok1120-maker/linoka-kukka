@@ -1,6 +1,7 @@
 // 퀴즈 문제(quiz/*.jsonl)를 Firestore quiz/q0001… 에 넣는다. 公開時に GitHub Actions から実行。
 // - 관리자 페이지에서 고친 문서는 덮어쓰지 않는다 (자동으로 넣은 문서만 새 버전으로 바꾼다)
-// - config/quiz.seed 가 SEED_VERSION 이상이면 아무것도 하지 않는다
+// - config/quiz.seed 가 SEED_VERSION 이상이면 기존 문제는 그대로 두고, 새로 붙은 문제（quiz/daily/）만 넣는다
+// - 매일 추가 문제：quiz/daily/YYYY-MM-DD.jsonl（30문제）. 날짜 순서대로 맨 뒤에 붙는다（앞 번호는 절대 바뀌지 않음）
 // - 3문제씩 묶음(블록)으로 섞어서, 매일 보이는 6문제(연속 2블록)에 어려운 문제(lv3)가 1~2개 들어가게 한다
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -31,11 +32,8 @@ function loadArt() {
   return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
 }
 
-export function loadQuestions() {
-  const out = [];
-  const art = loadArt();
-  for (const f of readdirSync(DIR).filter((f) => f.endsWith('.jsonl')).sort()) {
-    const lines = readFileSync(join(DIR, f), 'utf8').split('\n');
+function readFile(dir, f, art, out) {
+    const lines = readFileSync(join(dir, f), 'utf8').split('\n');
     lines.forEach((line, i) => {
       if (!line.trim()) return;
       const [lv, emoji, q, o, a, w] = JSON.parse(line);
@@ -44,9 +42,30 @@ export function loadQuestions() {
       if (id && existsSync(join(ART_DIR, `${id}.webp`))) x.art = id;
       out.push(x);
     });
-  }
+}
+
+// 기본 문제（quiz/*.jsonl）
+export function loadQuestions() {
+  const out = [];
+  const art = loadArt();
+  for (const f of readdirSync(DIR).filter((f) => f.endsWith('.jsonl')).sort()) readFile(DIR, f, art, out);
   return out;
 }
+
+// 매일 추가 문제：날짜별 파일 [[...그날 문제], ...]（날짜 순）
+const DAILY = join(DIR, 'daily');
+export function loadDaily() {
+  if (!existsSync(DAILY)) return [];
+  const art = loadArt();
+  return readdirSync(DAILY).filter((f) => /^\d{4}-\d{2}-\d{2}\.jsonl$/.test(f)).sort().map((f) => {
+    const out = [];
+    readFile(DAILY, f, art, out);
+    return out;
+  });
+}
+
+// 전체 순서：기본 문제（섞은 순서）＋ 날짜별 추가 문제（그날 안에서만 섞음）
+export const allQuestions = () => [...orderQuestions(loadQuestions()), ...loadDaily().flatMap((d) => orderQuestions(d))];
 
 // 블록(3문제)마다 어려운 문제는 최대 1개, 웃긴 문제도 최대 1개.
 // 그래서 하루 6문제(연속 2블록)에는 어려운 문제 1~2개, 웃긴 문제 0~2개, 나머지는 헷갈리는 보통 문제.
@@ -80,11 +99,20 @@ export function orderQuestions(all) {
 export async function seedQuiz(db, FieldValue, log = console.log) {
   const cfgRef = db.doc('config/quiz');
   const cfg = (await cfgRef.get()).data() || {};
+  const qs = allQuestions();
   if ((cfg.seed || 0) >= SEED_VERSION) {
-    log(`quiz: seed ${cfg.seed} — skip (count ${cfg.count})`);
+    // 기존 문제는 그대로. 새로 붙은 문제만 넣는다
+    const from = cfg.count || 0;
+    if (qs.length <= from) { log(`quiz: seed ${cfg.seed} — skip (count ${cfg.count})`); return; }
+    for (let i = from; i < qs.length; i += 400) {
+      const b = db.batch();
+      for (let k = i; k < Math.min(i + 400, qs.length); k++) b.set(db.doc(`quiz/${qid(k + 1)}`), { ...qs[k], seed: SEED_VERSION, updatedAt: FieldValue.serverTimestamp() });
+      await b.commit();
+    }
+    await cfgRef.set({ count: qs.length, seed: cfg.seed });
+    log(`quiz: added ${qs.length - from} (count ${qs.length})`);
     return;
   }
-  const qs = orderQuestions(loadQuestions());
   const refs = qs.map((_, i) => db.doc(`quiz/${qid(i + 1)}`));
   // 관리자가 고친 문제는 덮어쓰지 않는다.
   // 자동으로 넣은 문제는 seed 번호가 있다 (v1 문제는 seed 가 없으므로, v1 을 넣은 시각 근처의 것만 자동 문제로 본다)

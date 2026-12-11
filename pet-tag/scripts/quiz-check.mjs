@@ -1,0 +1,38 @@
+// 매일 추가 문제 파일 검사：node scripts/quiz-check.mjs quiz/daily/2026-12-12.jsonl
+// 형식·3개 언어·보기 4개·정답 번호·난이도 분포·기존 문제와 중복을 확인한다. 문제가 있으면 exit 1
+import { readFileSync } from 'node:fs';
+import { allQuestions } from './quiz-seed.mjs';
+
+const file = process.argv[2];
+const errs = [];
+const norm = (s) => String(s).replace(/[\s\p{P}\p{S}]/gu, '').toLowerCase();
+const seen = new Set();
+for (const q of allQuestions()) { seen.add(norm(q.q.ko)); seen.add(norm(q.q.ja)); }
+const lines = readFileSync(file, 'utf8').split('\n').filter((l) => l.trim());
+if (lines.length !== 30) errs.push(`문제 수 ${lines.length}（30개여야 함）`);
+const tri = (v) => Array.isArray(v) && v.length === 3 && v.every((s) => typeof s === 'string' && s.trim());
+const lv = { 1: 0, 2: 0, 3: 0 };
+const mine = new Set();
+lines.forEach((l, i) => {
+  const at = `${i + 1}행`;
+  let x;
+  try { x = JSON.parse(l); } catch { errs.push(`${at}: JSON 오류`); return; }
+  const [level, emoji, q, o, a, w] = x;
+  if (![1, 2, 3].includes(level)) errs.push(`${at}: 난이도는 1·2·3`); else lv[level]++;
+  if (typeof emoji !== 'string' || !emoji) errs.push(`${at}: 이모지 없음`);
+  if (!tri(q)) errs.push(`${at}: 질문이 3개 언어가 아님`);
+  if (!Array.isArray(o) || o.length !== 4 || !o.every(tri)) errs.push(`${at}: 보기는 4개, 각각 3개 언어`);
+  if (!Array.isArray(a) || !a.length || a.length > 2 || !a.every((n) => Number.isInteger(n) && n >= 0 && n < 4) || new Set(a).size !== a.length) errs.push(`${at}: 정답 번호 오류`);
+  if (!tri(w)) errs.push(`${at}: 설명이 3개 언어가 아님`);
+  else if (w[1].length < 60) errs.push(`${at}: 설명이 너무 짧음（한국어 60자 이상）`);
+  if (tri(q)) {
+    for (const s of [q[0], q[1]]) if (seen.has(norm(s))) errs.push(`${at}: 기존 문제와 같은 질문`);
+    if (mine.has(norm(q[1]))) errs.push(`${at}: 오늘 파일 안에서 중복`);
+    mine.add(norm(q[1]));
+  }
+});
+if (lv[1] > 8) errs.push(`쉬운 문제（1）가 ${lv[1]}개 — 8개 이하로`);
+if (lv[3] < 9) errs.push(`어려운 문제（3）가 ${lv[3]}개 — 9개 이상으로`);
+console.log(`난이도 1:${lv[1]} 2:${lv[2]} 3:${lv[3]}`);
+if (errs.length) { console.log(errs.join('\n')); process.exit(1); }
+console.log('OK');

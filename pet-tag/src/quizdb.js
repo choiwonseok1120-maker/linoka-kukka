@@ -7,6 +7,9 @@ export const PER_DAY = 6;
 export const ROUNDS = 5; // 1日に解けるセット数（1セット6問）
 export const qid = (n) => `q${String(n).padStart(4, '0')}`;
 export const dayNo = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
+// 기준일：이날부터 하루 30문제씩 앞으로 나아간다. 새 문제는 매일 맨 뒤에 30개씩 붙으므로,
+// 날마다 어제 다음 문제가 나오고（어제 문제는 안 나옴）, 새로 붙은 문제도 차례대로 나온다
+export const DAY0 = 20780;
 
 // { ja, ko, en } から今の言語の文を取り出す（ない言語はほかの言語で代わりに）
 export const L = (v) => (v && typeof v === 'object' ? v[lang] || v.ko || v.ja || v.en || '' : v || '');
@@ -16,8 +19,8 @@ export async function todaysQuiz(db, day = dayNo(), round = 0) {
   const conf = (await getDoc(doc(db, 'config', 'quiz')).catch(() => null))?.data();
   const count = conf?.count || 0;
   if (!count) return [];
-  // 하루에 6문제×5세트＝30문제를 새로 쓴다. 어제 나온 문제는 오늘 다시 나오지 않는다（600문제면 20일에 한 바퀴）
-  const start = (day * PER_DAY * ROUNDS + round * PER_DAY) % count;
+  // 하루에 6문제×5세트＝30문제를 새로 쓴다. 어제 나온 문제는 오늘 다시 나오지 않는다
+  const start = ((((day - DAY0) * PER_DAY * ROUNDS + round * PER_DAY) % count) + count) % count;
   const n = Math.min(count, PER_DAY + 6);
   const ids = Array.from({ length: n }, (_, i) => qid(((start + i) % count) + 1));
   const snaps = await Promise.all(ids.map((id) => getDoc(doc(db, 'quiz', id)).catch(() => null)));

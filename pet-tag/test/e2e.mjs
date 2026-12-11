@@ -7,7 +7,8 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, getDocs, collection } from 'firebase/firestore';
 import { initializeApp as adminApp } from 'firebase-admin/app';
 import { getFirestore as adminDb, FieldValue } from 'firebase-admin/firestore';
-import { seedQuiz, orderQuestions, loadQuestions } from '../scripts/quiz-seed.mjs';
+import { seedQuiz, allQuestions } from '../scripts/quiz-seed.mjs';
+
 
 
 // 地域は自前の小さな選択画面（上に ✕）で選ぶ
@@ -285,10 +286,11 @@ await owner.getByText('10 P').waitFor();
 await owner.getByText('連続 1日').waitFor();
 assert.equal(await owner.locator('.tr-road i.on').count(), 1);
 // クイズ：1セット6問を全部正解 → 2P×6 + 5P = 17P。続けて2セット目も（1日5セットまで）
-const allQ = orderQuestions(loadQuestions());
+const allQ = allQuestions();
+const DAY0 = Number(readFileSync(new URL('../src/quizdb.js', import.meta.url), 'utf8').match(/DAY0 = (\d+)/)[1]);
 const now = new Date();
 const dayN = Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5);
-const setOf = (round, d = dayN) => Array.from({ length: 6 }, (_, k) => allQ[(d * 30 + round * 6 + k) % allQ.length]);
+const setOf = (round, d = dayN) => Array.from({ length: 6 }, (_, k) => allQ[((d - DAY0) * 30 + round * 6 + k) % allQ.length]);
 // 毎日すべて新しい問題：きのうの30問と今日の30問は1問も重ならない
 { const ids = (d) => new Set([0, 1, 2, 3, 4].flatMap((r) => setOf(r, d).map((q) => q.q.ja))); const y = ids(dayN - 1); assert.equal([...ids(dayN)].filter((x) => y.has(x)).length, 0); }
 async function solve(qs, shotName, fromCard = true) {
