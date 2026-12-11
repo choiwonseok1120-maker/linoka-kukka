@@ -1,4 +1,4 @@
-# 지도 데이터（오픈스트리트맵의 동물병원・반려동물 가게・도그런, 일본・한국 전국）를 만들어 저장소에 넣는다.
+# 지도 데이터（오픈스트리트맵의 동물병원・반려동물 가게・도그런, 일본 전국）를 만들어 저장소에 넣는다.
 # pet-tag/scripts/osm-pets.mjs 가 바뀌어 push 되면 실행된다. 결과 파일만 커밋한다（개인정보 없음）.
 name: Update map data (OpenStreetMap)
 
@@ -33,5 +33,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data/osm-pets-v2.json
           git diff --cached --quiet && exit 0
-          git commit -m "Map data: OpenStreetMap vets, pet shops and dog parks for Japan and Korea"
+          git commit -m "Map data: OpenStreetMap vets, pet shops and dog parks for all of Japan"
           git push

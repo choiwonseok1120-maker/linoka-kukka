@@ -1,17 +1,15 @@
-// 오픈스트리트맵（© OpenStreetMap contributors, ODbL）에서 일본 전국・한국 전국의
+// 오픈스트리트맵（© OpenStreetMap contributors, ODbL）에서 일본 전국의
 // 동물병원・반려동물 가게・도그런을 뽑아 public/data/osm-pets-v2.json 으로 저장한다.
 // 지도 화면이 이 파일만 읽으므로 데이터베이스 비용이 없다.
 // GitHub Actions（.github/workflows/osm-data.yml）에서 실행. 개인정보는 없다（가게 이름과 위치만）.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { JP, KR } from '../src/regiondata.js';
+import { JP } from '../src/regiondata.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'data', 'osm-pets-v2.json');
 const API = 'https://overpass-api.de/api/interpreter';
-// 한국은 2023년 이후 바뀐 코드도 함께 찾는다（강원 KR-42→51, 전북 KR-45→52）
-const ALT = { 'KR-42': ['KR-42', 'KR-51'], 'KR-45': ['KR-45', 'KR-52'] };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function query(iso) {
@@ -35,8 +33,8 @@ const near = (la, ln) => known.some((p) => Math.hypot((p.lng - ln) * Math.cos(la
 const seen = new Set();
 const rows = [];
 const count = {};
-for (const code of [...JP.map(([c]) => `JP-${c}`), ...KR.map(([c]) => c)]) {
-  for (const iso of ALT[code] || [code]) {
+for (const code of JP.map(([c]) => `JP-${c}`)) {
+  for (const iso of [code]) {
     const els = await query(iso);
     for (const e of els) {
       const id = `${e.type}${e.id}`;
@@ -47,8 +45,8 @@ for (const code of [...JP.map(([c]) => `JP-${c}`), ...KR.map(([c]) => c)]) {
       const ln = e.lon ?? e.center?.lon;
       if (typeof la !== 'number') continue;
       const kind = g.amenity === 'veterinary' ? 'vet' : g.shop === 'pet' ? 'shop' : 'park';
-      const ko = code.startsWith('KR') ? '' : (g['name:ko'] || '');
-      const name = (code.startsWith('KR') ? g.name || g['name:ko'] : g.name || g['name:ja']) || g['name:en'] || '';
+      const ko = g['name:ko'] || '';
+      const name = g.name || g['name:ja'] || g['name:en'] || '';
       if (!name && kind !== 'park') continue;
       if (kind === 'park' && near(la, ln)) continue;
       const night = /24\/7|24時間|24시간/.test(`${g.opening_hours || ''} ${name}`) ? 'n' : '';
