@@ -8,6 +8,7 @@ import { lostProfiles } from './lostlist.js';
 import { regionName } from './regions.js';
 import { carousel } from './carousel.js';
 import { dogToy, spritePlayer, PETS } from './trdog.js';
+import { photoById } from './cache.js';
 
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 const today = day();
@@ -15,12 +16,13 @@ const yesterday = day(new Date(Date.now() - 864e5));
 const LEVELS = [[0, '🌱'], [100, '🐾'], [300, '🏡'], [1000, '🦸']];
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
-export async function missionBox(user) {
+export async function missionBox(user, { member } = {}) {
   const box = el('div', { class: 'ms-box' });
   const ref = doc(db, 'missions', user.uid);
   const m = { points: 0, streak: 0, ...((await getDoc(ref).catch(() => null))?.data() || {}) };
   delete m.updatedAt;
-  const region = (await getDoc(doc(db, 'members', user.uid)).catch(() => null))?.data()?.region || localStorage.getItem('region') || '';
+  // 마이페이지가 이미 읽은 회원 정보가 있으면 다시 읽지 않는다
+  const region = (await (member || getDoc(doc(db, 'members', user.uid)).catch(() => null).then((s) => s?.data())))?.region || localStorage.getItem('region') || '';
 
   const save = async (change, add) => {
     const next = { ...m, ...change, points: m.points + add, updatedAt: serverTimestamp() };
@@ -125,7 +127,7 @@ export async function missionBox(user) {
     const slide = (d) => {
       const p = d.data();
       const img = el('img', { alt: p.name, loading: 'lazy' });
-      if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((x) => { img.src = photoSrc(x); }).catch(() => img.remove());
+      if (p.photos?.[0]) photoById(db, p.photos[0]).then((u) => { img.src = u; }).catch(() => img.remove());
       const b = el('button', { type: 'button', class: 'primary' }, label);
       b.addEventListener('click', () => doShare({ url: `${location.origin}/t/${d.id}`, title: t('posterTitle'), text: t('shareText', { name: p.name }) }, b));
       return el('div', { class: 'sh-slide' },

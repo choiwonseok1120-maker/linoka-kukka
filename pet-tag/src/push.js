@@ -2,13 +2,14 @@
 import { getMessaging, getToken, deleteToken, isSupported } from 'firebase/messaging';
 import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { app, db, el, t, lang, showMessage } from './app.js';
+import { cachedDocData } from './cache.js';
 
 const KEY = 'pushToken';
 
 // 한 페이지에서 한 번만 받는다（여러 곳에서 불러도 같은 결과를 함께 기다린다）
 let keyReady = null;
 export function vapidKey() {
-  keyReady ??= getDoc(doc(db, 'config', 'push')).catch(() => null).then((s) => s?.data()?.vapidKey || '');
+  keyReady ??= cachedDocData(db, 'config/push').then((v) => v?.vapidKey || '');
   return keyReady;
 }
 

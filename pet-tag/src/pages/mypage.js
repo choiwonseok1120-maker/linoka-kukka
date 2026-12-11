@@ -10,6 +10,7 @@ import { placePicker, hasGeo } from '../geo.js';
 import { regionSelect, regionName, regionMulti, inRegion } from '../regions.js';
 import { pushBox, updatePushRegion, vapidKey } from '../push.js';
 import { missionBox } from '../missions.js';
+import { photoById, cachedList, clearLists } from '../cache.js';
 
 const main = $('#main');
 
@@ -23,6 +24,7 @@ async function start() {
     const me = s?.data() || {};
     myRegion = me.region || '';
     myRegion2 = me.region2 || '';
+    return me;
   });
 
   // 화면은 바로 보여 주고, 칸마다 데이터가 오는 대로 채운다
@@ -44,7 +46,7 @@ async function start() {
   const fail = (slot) => (e) => { console.error(e); slot.replaceWith(el('p', { class: 'msg err' }, `${t('saveFailed')} (${e?.code || e})`)); };
 
   // 퀴즈·출석（강아지）·미아 공유를 마이페이지 안에서 바로（다른 화면으로 넘어가지 않음）
-  missionBox(user).then((ms) => knowSlot.replaceWith(ms.box)).catch(fail(knowSlot));
+  missionBox(user, { member: meReady }).then((ms) => knowSlot.replaceWith(ms.box)).catch(fail(knowSlot));
   meReady.then(() => nearbyBox(user)).then((b) => nearSlot.replaceWith(b)).catch(fail(nearSlot));
   try {
     const [owned] = await Promise.all([ownedReady, meReady]);
@@ -52,7 +54,7 @@ async function start() {
       const [p, sightings] = await Promise.all([getDoc(doc(db, 'profiles', o.id)), getDocs(query(collection(db, 'sightings'), where('tagId', '==', o.id))).catch(() => null)]);
       const d = p.exists() ? p.data() : null;
       const seen = sightings?.size || 0;
-      const first = d?.photos?.[0] ? photoSrc(await getDoc(doc(db, 'photos', d.photos[0])).catch(() => null)) : '';
+      const first = d?.photos?.[0] ? await photoById(db, d.photos[0]) : '';
       return el('li', { class: 'tag-item' },
         first ? el('img', { src: first, alt: '' }) : el('span', { class: 'noimg' }, t('noPhoto')),
         el('div', {},
@@ -76,21 +78,13 @@ let myRegion2 = '';
 const myRegions = () => [...new Set([myRegion, myRegion2].filter(Boolean))];
 
 
-// 再会のお祝い → ①助けてくれた方へのお礼（公開ページに出る）→ ②あいさつ文を共有、の順に自動で開く
+// 再会：축하 문구 창은 없이（받는 사람용 문장이라）바로 ①도와준 분들께 감사 인사 → ②인사 문구 공유. 꽃가루만 뿌린다
 function celebrate(d, tagId) {
-  const close = el('button', { type: 'button', class: 'primary' }, t('reuniteClose'));
-  const pop = el('div', { class: 'celebrate' },
-    el('div', { class: 'cel-card' },
-      el('div', { class: 'cel-emoji' }, '🎉🐾🎉'),
-      el('h2', {}, t('reuniteH', { name: d.name })),
-      el('p', {}, t('reuniteText')),
-      d.reunited && d.lostRegion ? el('p', { class: 'small' }, t('reuniteSent', { region: regionName(d.lostRegion) })) : null,
-      close));
+  thanksPop(d, tagId);
+  const pop = document.querySelector('.celebrate.step');
   for (let i = 0; i < 40; i++) {
-    pop.append(el('i', { class: 'confetti', style: `left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.5}s;background:hsl(${Math.random() * 360},80%,60%)` }));
+    pop?.append(el('i', { class: 'confetti', style: `left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.5}s;background:hsl(${Math.random() * 360},80%,60%)` }));
   }
-  close.addEventListener('click', () => { pop.remove(); thanksPop(d, tagId); });
-  document.body.append(pop);
 }
 
 function stepPop(...kids) {
@@ -131,11 +125,14 @@ function greetPop(d, tagId) {
   text.value = t('greetText', { name: d.name });
   const send = el('button', { type: 'button', class: 'primary' }, `📤 ${t('greetSend')}`);
   const done = el('button', { type: 'button', class: 'link' }, t('close'));
+  const back = el('button', { type: 'button', class: 'link step-back' }, `← ${t('prevStep')}`);
   const pop = stepPop(
+    back,
     el('div', { class: 'cel-emoji' }, '🐾'),
     el('h2', {}, t('greetH')),
     el('p', { class: 'small' }, t('greetHelp')),
     text, send, done);
+  back.addEventListener('click', () => { pop.remove(); thanksPop(d, tagId); });
   send.addEventListener('click', () => shareLink({ url, title: t('greetH'), text: text.value.trim() }));
   done.addEventListener('click', () => pop.remove());
 }
@@ -151,8 +148,8 @@ async function nearbyBox(user) {
     const name = rs.map(regionName).join(' · ');
     // 国ぜんたい（日本全国など）を選んだときは、迷子を広めに読んでから地域で絞る
     const wide = rs.some((r) => r.length === 2);
-    const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true),
-      ...(wide ? [limit(100)] : [where('lostRegion', 'in', rs), limit(30)]))).catch((e) => { console.error(e); return null; });
+    const snap = await cachedList(wide ? 'lost100' : `near:${rs.join(',')}`, () => getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true),
+      ...(wide ? [limit(100)] : [where('lostRegion', 'in', rs), limit(30)])))).catch((e) => { console.error(e); return null; });
     const docs = (snap?.docs || []).filter((d) => rs.some((r) => inRegion(d.data().lostRegion, r))).slice(0, 30);
     list.replaceChildren(docs.length
       ? el('div', {},
@@ -160,7 +157,7 @@ async function nearbyBox(user) {
         el('div', { class: 'lost-cards' }, docs.map((d) => {
           const p = d.data();
           const img = el('img', { alt: '', loading: 'lazy' });
-          if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((x) => { img.src = photoSrc(x); }).catch(() => {});
+          if (p.photos?.[0]) photoById(db, p.photos[0]).then((u) => { img.src = u; }).catch(() => {});
           return el('a', { class: 'lost-card', href: `/t/${d.id}` }, el('div', { class: 'lc-img' }, img),
             el('div', { class: 'lc-body' }, el('b', {}, p.name), txt(p.lostMessage) ? el('p', {}, txt(p.lostMessage)) : null));
         })))
@@ -198,7 +195,7 @@ function lostSwitch(tagId, d) {
       off.addEventListener('click', async () => {
         off.disabled = true;
         try {
-          await updateDoc(ref, { lost: false, reunited: !!d.lostPublic, foundAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          clearLists(); await updateDoc(ref, { lost: false, reunited: !!d.lostPublic, foundAt: serverTimestamp(), updatedAt: serverTimestamp() });
           d.lost = false; d.reunited = !!d.lostPublic; draw();
           celebrate(d, tagId);
         }
@@ -224,7 +221,7 @@ function lostSwitch(tagId, d) {
             const m = mt.value.trim();
             const ld = /^\d{4}-\d{2}-\d{2}$/.test(dt.value) ? dt.value : '';
             try {
-              await updateDoc(ref, { lostDate: ld || deleteField(), lostMessage: m || deleteField(), lostPlace: v || deleteField(), lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(), updatedAt: serverTimestamp() });
+              clearLists(); await updateDoc(ref, { lostDate: ld || deleteField(), lostMessage: m || deleteField(), lostPlace: v || deleteField(), lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(), updatedAt: serverTimestamp() });
               Object.assign(d, { lostDate: ld, lostMessage: m, lostPlace: v, lostLat: g?.lat, lostLng: g?.lng });
               draw();
             } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); save.disabled = false; }
@@ -236,7 +233,7 @@ function lostSwitch(tagId, d) {
       const poster = el('button', { type: 'button' }, `🖼 ${t('posterBtn')}`);
       poster.addEventListener('click', async () => {
         poster.disabled = true;
-        const photos = await Promise.all((d.photos || []).slice(0, 5).map(async (id) => photoSrc(await getDoc(doc(db, 'photos', id)).catch(() => null))));
+        const photos = await Promise.all((d.photos || []).slice(0, 5).map(async (id) => await photoById(db, id)));
         await openPoster({
           name: d.name,
           info: [d.species, d.breed, d.sex, d.birthday].filter(Boolean).join(' · '),
@@ -275,7 +272,7 @@ function lostSwitch(tagId, d) {
           const g = pick.value();
           const ld = /^\d{4}-\d{2}-\d{2}$/.test(date.value) ? date.value : todayStr();
           try {
-            await updateDoc(ref, {
+            clearLists(); await updateDoc(ref, {
               lostDate: ld, lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(), lostPlace: pl || deleteField(),
               lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(),
               reunited: false, foundAt: deleteField(), updatedAt: serverTimestamp(),

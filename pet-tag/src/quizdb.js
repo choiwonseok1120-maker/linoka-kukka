@@ -2,6 +2,7 @@
 // 毎日30問（6問×5セット）がすべて新しくなる。順番は初期データで「むずかしい問題」が毎日1〜2問入るように並べてある
 import { doc, getDoc } from 'firebase/firestore';
 import { lang, photoSrc } from './core.js';
+import { dayStore } from './cache.js';
 
 export const PER_DAY = 6;
 export const ROUNDS = 5; // 1日に解けるセット数（1セット6問）
@@ -15,7 +16,25 @@ export const DAY0 = 20780;
 export const L = (v) => (v && typeof v === 'object' ? v[lang] || v.ko || v.ja || v.en || '' : v || '');
 
 // round 0〜4：同じ日のセットは問題番号を大きく離して重ならないようにする
-export const quizConf = (db) => getDoc(doc(db, 'config', 'quiz')).catch(() => null).then((s) => s?.data());
+// 그날의 퀴즈 설정과 문제는 휴대폰에 그날 하루만 저장（같은 날 다시 열면 서버에서 다시 읽지 않는다）
+export const quizConf = async (db) => {
+  const day = dayStore('quiz');
+  if (day.get('conf')) return day.get('conf');
+  const c = await getDoc(doc(db, 'config', 'quiz')).catch(() => null).then((s) => s?.data());
+  if (c?.count) day.set('conf', { count: c.count });
+  return c;
+};
+async function question(db, id) {
+  const day = dayStore('quiz');
+  const hit = day.get(id);
+  if (hit !== undefined) return hit;
+  const s = await getDoc(doc(db, 'quiz', id)).catch(() => null);
+  if (!s) return null; // 통신 실패는 저장하지 않는다
+  const { updatedAt, ...d } = s.exists() ? s.data() : {};
+  const v = s.exists() ? { id: s.id, ...d } : false;
+  day.set(id, v);
+  return v;
+}
 // conf：미리 받아 둔 config/quiz（있으면 한 번 덜 기다린다）
 // want：필요한 문제 수（마이페이지 카드는 1문제만 필요）
 export async function todaysQuiz(db, day = dayNo(), round = 0, conf, want = PER_DAY) {
@@ -26,8 +45,8 @@ export async function todaysQuiz(db, day = dayNo(), round = 0, conf, want = PER_
   const start = ((((day - DAY0) * PER_DAY * ROUNDS + round * PER_DAY) % count) + count) % count;
   const n = Math.min(count, want + (want < PER_DAY ? 2 : 6));
   const ids = Array.from({ length: n }, (_, i) => qid(((start + i) % count) + 1));
-  const snaps = await Promise.all(ids.map((id) => getDoc(doc(db, 'quiz', id)).catch(() => null)));
-  return snaps.filter((s) => s?.exists() && s.data().on !== false).slice(0, want).map((s) => ({ id: s.id, ...s.data() }));
+  const qs = await Promise.all(ids.map((id) => question(db, id)));
+  return qs.filter((q) => q && q.on !== false).slice(0, want);
 }
 
 export async function quizImage(db, id) {

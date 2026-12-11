@@ -345,6 +345,15 @@ async function solve(qs, shotName, fromCard = true) {
     if (q.a.length > 1) await owner.getByRole('button', { name: `${q.a.length}つ選んで答える` }).click();
     await owner.locator('.qz-why').getByText('正解').first().waitFor();
     await owner.getByRole('button', { name: i < 5 ? '次の問題 →' : '採点表を見る' }).click();
+    // 前の問題にもどれる：答えはそのまま（選び直せない）
+    if (i === 1 && shotName === '1e-quiz') {
+      await owner.locator('.qz-pop .qz-back').click();
+      await owner.locator('.qz-pop .qz-q', { hasText: q.q.ja }).waitFor();
+      await owner.locator('.qz-pop .qz-why').getByText('正解').waitFor();
+      assert.ok(await owner.locator('.qz-pop .quiz-opts button').first().isDisabled());
+      await owner.getByRole('button', { name: '次の問題 →' }).click();
+      await owner.locator('.qz-pop .qz-q', { hasText: qs[2].q.ja }).waitFor();
+    }
   }
   await owner.locator('.qz-pop').getByText('6問中 6問 正解').waitFor();
   await owner.locator('.qz-pop').getByText('+17P もらいました').waitFor();
@@ -492,12 +501,14 @@ step('プッシュ通知：鍵が設定されると、マイページにボタ�
 await owner.locator('.found-btn').scrollIntoViewIfNeeded();
 if (SHOTS) await owner.locator('.lost-switch.on').screenshot({ path: `${SHOTS}/6c-found-btn.png` });
 await owner.getByRole('button', { name: '見つかったのでオフにする' }).click();
-await owner.getByText('おかえり、モカ！').waitFor();
-await owner.getByText('東京都のみなさんにも「再会できました！ありがとう」が届きます。').waitFor();
-await owner.getByRole('button', { name: 'よかった！' }).click();
-// 続けて自動で ①お礼のことば（公開ページに出る）→ ②あいさつ文の共有
+// お祝いの文章の窓は出ずに、すぐ ①お礼のことば（公開ページに出る）→ ②あいさつ文の共有
 await owner.getByRole('heading', { name: '助けてくれた方へ、お礼のことば' }).waitFor();
 await owner.locator('.celebrate.step .thanks-input').fill('上野公園で見かけて知らせてくださった方、本当にありがとうございました。');
+await owner.getByRole('button', { name: '💌 お礼を届ける' }).click();
+await owner.getByRole('heading', { name: 'あいさつ文を送る' }).waitFor();
+// 「前にもどる」でお礼のことばの窓へ（書いた文はそのまま）→ もう一度進む
+await owner.getByRole('button', { name: '← 前にもどる' }).click();
+assert.match(await owner.locator('.celebrate.step .thanks-input').inputValue(), /上野公園で見かけて/);
 await owner.getByRole('button', { name: '💌 お礼を届ける' }).click();
 await owner.getByRole('heading', { name: 'あいさつ文を送る' }).waitFor();
 assert.match(await owner.locator('.celebrate.step .thanks-input').inputValue(), /モカが無事におうちに帰ってきました/);
@@ -507,6 +518,8 @@ await finder.goto(`${BASE}/t/${TAG}`);
 await finder.getByText('🎉 モカはおうちに帰りました！').waitFor();
 await finder.getByText('上野公園で見かけて知らせてくださった方、本当にありがとうございました。').waitFor();
 assert.equal(await finder.getByText('迷子になっています').count(), 0);
+// 一覧は3分間スマホに保存される：3分たったことにして（保存を消して）読み直す
+await home2.evaluate(() => sessionStorage.clear());
 await home2.reload();
 await home2.locator('#reunited-list .lost-card', { hasText: 'モカ' }).waitFor();
 assert.equal(await home2.locator('#lost-list .lost-card').count(), 0);
@@ -627,6 +640,41 @@ await env.withSecurityRulesDisabled(async (ctx) => {
 });
 
 
+if (process.env.READS) {
+  // 하루 사용량 측정：보통 사용자가 하루에 둘러보는 화면마다 Firestore 「읽기」가 몇 번인지（요금이 붙는 단위로 계산）
+  // runQuery = 받은 문서 수（0건이어도 1）· 문서 1개 GET = 1 · batchGet = 받은 수
+  let reads = 0;
+  owner.on('response', async (r) => {
+    const u = r.url();
+    if (!u.includes(':8080/') || !u.includes('/documents')) return;
+    const m = r.request().method();
+    let body = '';
+    try { body = await r.text(); } catch { return; }
+    if (u.includes(':runQuery') || u.includes(':runAggregationQuery')) {
+      try { const a = JSON.parse(body); const n = Math.max(1, a.filter((x) => x.document).length); reads += n;
+        if (process.env.READS === '2') console.log('  q', n, JSON.stringify(JSON.parse(r.request().postData() || '{}').structuredQuery?.from), u.replace(/.*documents/, '').slice(0, 60)); } catch { reads += 1; }
+    } else if (u.includes(':batchGet')) {
+      try { const f = JSON.parse(body).filter((x) => x.found || x.missing); reads += f.length;
+        if (process.env.READS === '2') for (const x of f) console.log('  b', (x.found?.name || x.missing).replace(/.*documents/, '')); } catch { reads += 1; }
+    } else if (m === 'GET') { reads += 1; if (process.env.READS === '2') console.log('  g', u.replace(/.*documents/, '').replace(/\?.*/, '')); }
+  });
+  const rows = [];
+  const visit = async (name, fn) => { if (process.env.READS === '2') console.log('--', name); const r0 = reads; await fn(); await owner.waitForTimeout(1500); rows.push([name, reads - r0]); };
+  await visit('トップ', async () => { await owner.goto(`${BASE}/`); await owner.waitForLoadState('networkidle'); });
+  await visit('マイページ', async () => { await owner.goto(`${BASE}/mypage`); await owner.locator('.ms-box').waitFor({ timeout: 60000 }); await owner.locator('.nearby').waitFor(); await owner.waitForLoadState('networkidle'); });
+  await visit('クイズ1セット（6問）', async () => {
+    const q0 = await owner.locator('.ms-box .qz-teaser .qz-q').innerText();
+    const r = [0, 1, 2, 3, 4].find((k) => setOf(k)[0].q.ja === q0.trim());
+    await solve(setOf(r), '', true).catch((e) => console.log('quiz', r, e.message.split('\n')[0]));
+  });
+  await visit('迷子・発見', async () => { await owner.goto(`${BASE}/lost`); await owner.waitForLoadState('networkidle'); });
+  await visit('近くの場所', async () => { await owner.goto(`${BASE}/places`); await owner.waitForLoadState('networkidle'); });
+  await visit('マイページ（2回目）', async () => { await owner.goto(`${BASE}/mypage`); await owner.locator('.ms-box').waitFor({ timeout: 60000 }); await owner.waitForLoadState('networkidle'); });
+  await visit('トップ（2回目）', async () => { await owner.goto(`${BASE}/`); await owner.waitForLoadState('networkidle'); });
+  for (const [n, c] of rows) console.log(`READS ${String(c).padStart(4)}  ${n}`);
+  console.log(`READS ${String(rows.reduce((a, [, c]) => a + c, 0)).padStart(4)}  合計`);
+  process.exit(0);
+}
 if (process.env.PERF) {
   // 느린 휴대폰 회선（왕복 150ms）에서 마이페이지가 무엇을 기다리는지 시간순으로 기록
   const cdp = await owner.context().newCDPSession(owner);

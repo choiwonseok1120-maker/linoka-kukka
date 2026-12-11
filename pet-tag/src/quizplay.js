@@ -31,6 +31,7 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
   preloadArt(questions);
   const marks = [];
   const picked = [];
+  const orders = []; // 문제마다 보기 순서（이전 문제로 돌아가도 같은 순서로）
   const close = el('button', { type: 'button', class: 'v-close', 'aria-label': t('close') }, '✕');
   const body = el('div', { class: 'qz-body' });
   // 화면 가운데의 작은 창（뒤는 흐리게）. 바깥을 누르거나 ✕ 로 닫는다
@@ -49,21 +50,26 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
     const next = el('button', { type: 'button', class: 'primary qz-next', hidden: '' }, i + 1 < questions.length ? t('qzNext') : t('qzResult'));
     const submit = el('button', { type: 'button', class: 'primary qz-next', hidden: '', disabled: '' }, t('qzSubmit', { n: q.a.length }));
     const opts = el('div', { class: 'quiz-opts' });
-    const judge = () => {
-      const ans = [...chosen];
-      const ok = same(ans, q.a);
-      marks[i] = ok; picked[i] = ans;
+    // 답한 결과를 보여 준다（이미 푼 문제로 돌아왔을 때도 같은 화면. 다시 풀 수는 없다）
+    const reveal = (ans) => {
+      const ok = marks[i];
+      const done = new Set(ans);
       for (const b of opts.children) {
         b.disabled = true;
         if (q.a.includes(+b.dataset.j)) b.classList.add('right');
-        else if (chosen.has(+b.dataset.j)) b.classList.add('wrong');
+        else if (done.has(+b.dataset.j)) b.classList.add('wrong');
       }
       why.replaceChildren(el('strong', {}, ok ? `⭕ ${t('msRight')}` : `❌ ${t('qzWrong')}`), el('p', {}, L(q.w)));
       why.hidden = false; submit.hidden = true; next.hidden = false;
+    };
+    const judge = () => {
+      const ans = [...chosen];
+      marks[i] = same(ans, q.a); picked[i] = ans;
+      reveal(ans);
       next.focus();
     };
     // 選択肢は毎回まぜる（正解がいつも同じ位置にならないように）
-    const order = i === 0 && firstOrder ? firstOrder : shuffledIdx(q.o.length);
+    const order = (orders[i] ??= i === 0 && firstOrder ? firstOrder : shuffledIdx(q.o.length));
     order.forEach((j) => {
       const o = q.o[j];
       const b = el('button', { type: 'button', 'data-j': j }, L(o));
@@ -75,18 +81,22 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
       });
       opts.append(b);
     });
-    if (multi) submit.hidden = false;
+    const answered = picked[i] !== undefined;
+    if (multi && !answered) submit.hidden = false;
     submit.addEventListener('click', judge);
+    if (answered) reveal(picked[i]);
+    const back = i > 0 ? el('button', { type: 'button', class: 'link qz-back' }, `← ${t('qzPrev')}`) : null;
+    back?.addEventListener('click', () => ask(i - 1));
     next.addEventListener('click', () => (i + 1 < questions.length ? ask(i + 1) : finish()));
     body.replaceChildren(...[
       el('div', { class: 'qz-top' },
-        el('div', { class: 'qz-dots' }, questions.map((_, k) => el('i', { class: k < i ? (marks[k] ? 'ok' : 'ng') : k === i ? 'now' : '' }))),
+        el('div', { class: 'qz-dots' }, questions.map((_, k) => el('i', { class: k === i ? 'now' : picked[k] !== undefined ? (marks[k] ? 'ok' : 'ng') : '' }))),
         el('span', { class: 'small' }, `${i + 1} / ${questions.length}`)),
       q.lv >= 3 ? el('span', { class: 'qz-hard' }, `🔥 ${t('qzHard')}`) : null,
       picture(db, q),
       el('h2', { class: 'qz-q' }, L(q.q)),
       multi ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
-      opts, submit, why, next].filter(Boolean));
+      opts, submit, why, next, back].filter(Boolean));
     pop.scrollTop = 0;
   };
 

@@ -7,6 +7,7 @@ import {
 import { app, LOCAL, el, $, photoSrc, t, txt, lostSince } from '../core.js';
 import { gallery } from '../gallery.js';
 import { shareButton } from '../share.js';
+import { photoById } from '../cache.js';
 
 const db = getFirestore(app);
 if (LOCAL) connectFirestoreEmulator(db, '127.0.0.1', 8080);
@@ -106,7 +107,7 @@ function render(p) {
   const photos = (p.photos || []).map((id, i) => {
     const img = el('img', { alt: t('photoAlt', { name: p.name, n: i + 1 }) });
     if (DEMO) img.src = id;
-    else getDoc(doc(db, 'photos', id)).then((s) => { img.src = photoSrc(s); }).catch(() => img.remove());
+    else photoById(db, id).then((u) => { img.src = u; }).catch(() => img.remove());
     return img;
   });
 

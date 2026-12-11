@@ -15,8 +15,6 @@ const LANGS = ['ja', 'ko', 'en'];
 const TEXT = {
   lostTitle: ['🚨 迷子のお知らせ（{region}）', '🚨 미아 알림 ({region})', '🚨 Lost pet alert ({region})'],
   lostBody: ['「{name}」を探しています。見かけたら押して飼い主に知らせてください。{msg}', '「{name}」를 찾고 있어요. 보시면 눌러서 보호자에게 알려 주세요. {msg}', 'We are looking for {name}. If you see them, tap to let the owner know. {msg}'],
-  foundTitle: ['🎉 再会できました！（{region}）', '🎉 다시 만났어요! ({region})', '🎉 Reunited! ({region})'],
-  foundBody: ['「{name}」がおうちに帰りました。一緒に探してくださったみなさん、本当にありがとうございました！', '「{name}」가 집으로 돌아왔어요. 함께 찾아주신 모든 분들 정말 감사합니다!', '{name} is back home. Thank you so much to everyone who helped!'],
 };
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 
@@ -24,7 +22,8 @@ export const neighborAlert = onDocumentWritten({ document: 'profiles/{tagId}', r
   const before = event.data?.before?.data() || {};
   const after = event.data?.after?.data();
   if (!after?.lostPublic || !after.lostRegion) return;
-  const kind = !before.lost && after.lost ? 'lost' : before.lost && !after.lost && after.reunited ? 'found' : null;
+  // 찾았을 때는 자동으로 보내지 않는다（보호자가 「감사 인사」창에서 직접 전한다）
+  const kind = !before.lost && after.lost ? 'lost' : null;
   if (!kind) return;
 
   const { tagId } = event.params;

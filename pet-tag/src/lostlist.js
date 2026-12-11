@@ -4,6 +4,7 @@ import {
 } from 'firebase/firestore/lite';
 import { app, LOCAL, el, photoSrc, t, txt, lostSince } from './core.js';
 import { regionSelect, regionName, inRegion } from './regions.js';
+import { photoById, cachedList, cachedDocData } from './cache.js';
 
 let db;
 function init() {
@@ -15,15 +16,14 @@ function init() {
 // プッシュ通知の準備ができていれば、説明に「近所へ自動でお知らせ」を出す
 export async function showPushInfo() {
   init();
-  const s = await getDoc(doc(db, 'config', 'push')).catch(() => null);
-  if (s?.data()?.vapidKey) document.querySelectorAll('.push-only').forEach((n) => { n.hidden = false; });
+  if ((await cachedDocData(db, 'config/push'))?.vapidKey) document.querySelectorAll('.push-only').forEach((n) => { n.hidden = false; });
 }
 
 // 再会できた子たち（30日以内）
 export async function showReunited(box) {
   init();
   if (!box) return;
-  const snap = await getDocs(query(collection(db, 'profiles'), where('reunited', '==', true), where('lostPublic', '==', true), limit(30)));
+  const snap = await cachedList('reunited', () => getDocs(query(collection(db, 'profiles'), where('reunited', '==', true), where('lostPublic', '==', true), limit(30))));
   const docs = snap.docs.filter((d) => Date.now() - (d.data().foundAt?.toMillis?.() || 0) < 30 * 864e5)
     .sort((a, b) => b.data().foundAt.toMillis() - a.data().foundAt.toMillis());
   if (!docs.length) return;
@@ -33,7 +33,7 @@ export async function showReunited(box) {
     el('div', { class: 'lost-cards' }, docs.map((d) => {
       const p = d.data();
       const img = el('img', { alt: '', loading: 'lazy' });
-      if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((x) => { img.src = photoSrc(x); }).catch(() => {});
+      if (p.photos?.[0]) photoById(db, p.photos[0]).then((u) => { img.src = u; }).catch(() => {});
       return el('a', { class: 'lost-card found', href: `/t/${d.id}` }, el('div', { class: 'lc-img' }, img),
         el('div', { class: 'lc-body' }, el('b', {}, `${p.name} 🏠`), el('p', {}, t('reunitedCard'))));
     })));
@@ -42,24 +42,24 @@ export async function showReunited(box) {
 
 export async function lostProfiles(n = 30) {
   init();
-  const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), limit(n)));
+  const snap = await cachedList(`lost${n}`, () => getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), limit(n))));
   return snap.docs.sort((a, b) => (b.data().updatedAt?.toMillis?.() || 0) - (a.data().updatedAt?.toMillis?.() || 0));
 }
 
 export function firstPhoto(p, img) {
   init();
-  if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((s) => { img.src = photoSrc(s); }).catch(() => {});
+  if (p.photos?.[0]) photoById(db, p.photos[0]).then((u) => { img.src = u; }).catch(() => {});
 }
 
 export async function showLostList(box, { full = false } = {}) {
   init();
-  const snap = await getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), limit(full ? 100 : 30)));
+  const snap = await cachedList(`lost${full ? 100 : 30}`, () => getDocs(query(collection(db, 'profiles'), where('lost', '==', true), where('lostPublic', '==', true), limit(full ? 100 : 30))));
   if (snap.empty && !full) return;
   const docs = snap.docs.sort((a, b) => (b.data().updatedAt?.toMillis?.() || 0) - (a.data().updatedAt?.toMillis?.() || 0));
   const cards = docs.map((d) => {
     const p = d.data();
     const img = el('img', { alt: '', loading: 'lazy' });
-    if (p.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((s) => { img.src = photoSrc(s); }).catch(() => {});
+    if (p.photos?.[0]) photoById(db, p.photos[0]).then((u) => { img.src = u; }).catch(() => {});
     return el('a', { class: 'lost-card', href: `/t/${d.id}`, 'data-region': p.lostRegion || '' },
       el('div', { class: 'lc-img' }, img),
       el('div', { class: 'lc-body' },

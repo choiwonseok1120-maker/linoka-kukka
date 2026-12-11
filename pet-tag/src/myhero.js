@@ -1,6 +1,7 @@
 // トップページ：ログイン中で登録済みの子がいれば「登録中の子」と「追加で登録する」を出す
 import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
 import { db, el, t, photoSrc, currentUser } from './app.js';
+import { photoById } from './cache.js';
 
 export async function showMyPets(btns) {
   const user = await currentUser();
@@ -10,7 +11,7 @@ export async function showMyPets(btns) {
   const pets = await Promise.all(owned.docs.map(async (o) => {
     const p = (await getDoc(doc(db, 'profiles', o.id)).catch(() => null))?.data();
     const img = el('img', { alt: '' });
-    if (p?.photos?.[0]) getDoc(doc(db, 'photos', p.photos[0])).then((s) => { img.src = photoSrc(s); }).catch(() => {});
+    if (p?.photos?.[0]) photoById(db, p.photos[0]).then((u) => { img.src = u; }).catch(() => {});
     return el('a', { class: 'my-pet', href: `/edit?t=${o.id}` },
       p?.photos?.[0] ? img : el('span', { class: 'mp-noimg' }, '🐾'),
       el('div', {},

@@ -646,3 +646,6 @@ body.no-scroll{overflow:hidden}
 .tr-art.pet-cat{background-image:url(/img/pet-cat.webp)}
 .tr-art.pet-shiba{background-image:url(/img/pet-shiba.webp)}
 .tr-next{margin:4px 0 0;text-align:center}
+/* 이전으로 */
+.celebrate.step .cel-card>button.step-back{position:absolute;top:12px;left:14px;width:auto;margin:0;padding:6px 8px;font-size:14px}
+.qz-back{display:block;margin:10px auto 0;font-size:15px}

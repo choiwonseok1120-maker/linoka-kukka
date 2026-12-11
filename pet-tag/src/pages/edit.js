@@ -6,6 +6,7 @@ import {
   db, el, $, param, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode, t, has,
 } from '../app.js';
 import { cropImage } from '../crop.js';
+import { photoById } from '../cache.js';
 
 const MAX_PHOTOS = 5;
 const main = $('#main');
@@ -95,7 +96,7 @@ async function start() {
 
   // 写真
   let photos = await Promise.all((p.photos || []).map(async (id) => ({
-    id, src: photoSrc(await getDoc(doc(db, 'photos', id)).catch(() => null)),
+    id, src: await photoById(db, id),
   })));
   const removed = [];
   const grid = el('div', { class: 'photo-grid' });
