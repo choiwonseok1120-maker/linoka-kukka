@@ -569,3 +569,7 @@ body.no-scroll{overflow:hidden}
 .rs-row:has(input:disabled){opacity:.45}
 .rs-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-top:1px solid #eee7da}
 .rs-foot button{margin:0}
+.region-btn.one{justify-content:space-between;min-height:48px;font-size:16px}
+.region-btn.one.empty .rb-name{color:#6b6457}
+.rb-arrow{color:#8a8273;font-size:14px}
+.rs-row input[type=radio]{accent-color:#4a6b24}

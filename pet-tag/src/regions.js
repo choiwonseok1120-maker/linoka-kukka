@@ -7,19 +7,78 @@ const ALL = new Map([...JP, ...KR].map(([c, ...n]) => [c, n]));
 
 export const regionName = (code) => (ALL.get(code) || [])[LANG_IDX] || '';
 
-// <select>：国ごとにまとめる。value は地域コード（空 = 選ばない）
-export function regionSelect(value = '', { emptyLabel } = {}) {
-  const opt = ([c, ...n]) => el('option', { value: c }, n[LANG_IDX]);
-  const s = el('select', { class: 'region' },
-    el('option', { value: '' }, emptyLabel || t('regionNone')),
-    el('optgroup', { label: t('countryJP') }, JP.map(opt)),
-    el('optgroup', { label: t('countryKR') }, KR.map(opt)));
-  s.value = value || '';
-  return s;
+// 地域を選ぶ小さな画面（上に ✕ 閉じるボタン）。スマホ標準の選択画面は閉じるボタンがなく大きいので、自前で出す。
+// max = 1：押すとすぐ決まる（いちばん上に emptyLabel の行）。max ≥ 2：チェックで max 個まで、閉じると決まる
+// 戻り値 Promise<string[] | null>（null = 何も変えずに閉じた）
+function openRegionSheet({ selected = [], max = 1, title, emptyLabel }) {
+  return new Promise((resolve) => {
+    let sel = selected.filter(Boolean).slice(0, max);
+    let result = null;
+    const multi = max > 1;
+    const count = el('p', { class: 'rs-count' });
+    const boxes = [];
+    const row = ([c, ...n]) => {
+      const cb = el('input', { type: multi ? 'checkbox' : 'radio', name: 'rs', value: c });
+      boxes.push(cb);
+      return el('label', { class: 'rs-row', 'data-code': c }, cb, el('span', {}, n[LANG_IDX]));
+    };
+    const refresh = () => {
+      if (multi) count.textContent = t('regionsMax', { n: max, k: sel.length });
+      for (const cb of boxes) {
+        cb.checked = cb.value ? sel.includes(cb.value) : !sel.length;
+        cb.disabled = multi && !cb.checked && sel.length >= max;
+        cb.closest('.rs-row').classList.toggle('on', cb.checked);
+      }
+    };
+    const dlg = el('dialog', { class: 'region-sheet' });
+    const close = () => dlg.close();
+    const list = el('div', { class: 'rs-list' },
+      !multi && emptyLabel ? row(['', emptyLabel, emptyLabel, emptyLabel]) : null,
+      el('p', { class: 'rs-group' }, t('countryJP')), JP.map(row),
+      el('p', { class: 'rs-group' }, t('countryKR')), KR.map(row));
+    list.addEventListener('change', (e) => {
+      const cb = e.target;
+      if (!multi) { result = cb.value ? [cb.value] : []; close(); return; }
+      sel = cb.checked ? [...sel, cb.value].slice(0, max) : sel.filter((c) => c !== cb.value);
+      result = sel;
+      refresh();
+    });
+    dlg.append(
+      el('div', { class: 'rs-head' },
+        el('div', {}, el('b', {}, title || t('regionsH')), multi ? count : null),
+        el('button', { type: 'button', class: 'rs-close', 'aria-label': t('close'), onclick: close }, '✕')),
+      list,
+      multi ? el('div', { class: 'rs-foot' },
+        el('button', { type: 'button', class: 'link', onclick: () => { sel = []; result = sel; refresh(); } }, t('regionsClear')),
+        el('button', { type: 'button', class: 'primary rs-done', onclick: close }, t('regionsDone'))) : null);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); }); // 外側を押しても閉じる
+    dlg.addEventListener('close', () => { dlg.remove(); resolve(result); });
+    refresh();
+    document.body.append(dlg);
+    dlg.showModal();
+    list.querySelector('.rs-row.on')?.scrollIntoView({ block: 'center' });
+  });
 }
 
-// 地域を最大 max 個まで選ぶボタン。押すと小さな選択画面（上に閉じるボタン）が開く。
-// 選んだ順に並ぶ（1つ目 = 住んでいる所）。閉じると onChange(codes) が呼ばれる（変わったときだけ）
+// 地域を1つ選ぶボタン（<select> の代わり）。.value で読み書き、選ぶと 'change' イベント
+export function regionSelect(value = '', { emptyLabel } = {}) {
+  const label = emptyLabel || t('regionNone');
+  let v = value || '';
+  const name = el('span', { class: 'rb-name' });
+  const btn = el('button', { type: 'button', class: 'region region-btn one' }, name, el('span', { class: 'rb-arrow', 'aria-hidden': 'true' }, '▾'));
+  const paint = () => { name.textContent = v ? regionName(v) : label; btn.classList.toggle('empty', !v); btn.dataset.value = v; };
+  Object.defineProperty(btn, 'value', { get: () => v, set: (x) => { v = x || ''; paint(); } });
+  paint();
+  btn.addEventListener('click', async () => {
+    const r = await openRegionSheet({ selected: [v], max: 1, title: t('regionsH'), emptyLabel: label });
+    if (!r || (r[0] || '') === v) return;
+    v = r[0] || ''; paint();
+    btn.dispatchEvent(new Event('change'));
+  });
+  return btn;
+}
+
+// 地域を最大 max 個まで選ぶボタン。選んだ順に並ぶ（1つ目 = 住んでいる所）。変わったら onChange(codes)
 export function regionMulti(values = [], { max = 2, onChange } = {}) {
   let picked = values.filter(Boolean).slice(0, max);
   const btn = el('button', { type: 'button', class: 'region-btn' });
@@ -28,55 +87,11 @@ export function regionMulti(values = [], { max = 2, onChange } = {}) {
       : el('span', { class: 'rb-empty' }, t('regionsPick', { n: max })),
     el('span', { class: 'rb-edit' }, t('regionsChange')));
   paint();
-  btn.value = picked;
-
-  btn.addEventListener('click', () => {
-    let sel = [...picked];
-    const count = el('p', { class: 'rs-count' });
-    const boxes = [];
-    const row = ([c, ...n]) => {
-      const cb = el('input', { type: 'checkbox', value: c });
-      cb.checked = sel.includes(c);
-      boxes.push(cb);
-      return el('label', { class: 'rs-row' }, cb, el('span', {}, n[LANG_IDX]));
-    };
-    const refresh = () => {
-      count.textContent = t('regionsMax', { n: max, k: sel.length });
-      for (const cb of boxes) {
-        cb.checked = sel.includes(cb.value);
-        cb.disabled = !cb.checked && sel.length >= max;
-        cb.closest('.rs-row').classList.toggle('on', cb.checked);
-      }
-    };
-    const list = el('div', { class: 'rs-list' },
-      el('p', { class: 'rs-group' }, t('countryJP')), JP.map(row),
-      el('p', { class: 'rs-group' }, t('countryKR')), KR.map(row));
-    list.addEventListener('change', (e) => {
-      const cb = e.target;
-      sel = cb.checked ? [...sel, cb.value].slice(0, max) : sel.filter((c) => c !== cb.value);
-      refresh();
-    });
-    const dlg = el('dialog', { class: 'region-sheet' });
-    const close = () => dlg.close();
-    dlg.append(
-      el('div', { class: 'rs-head' },
-        el('div', {}, el('b', {}, t('regionsH')), count),
-        el('button', { type: 'button', class: 'rs-close', 'aria-label': t('close'), onclick: close }, '✕')),
-      list,
-      el('div', { class: 'rs-foot' },
-        el('button', { type: 'button', class: 'link', onclick: () => { sel = []; refresh(); } }, t('regionsClear')),
-        el('button', { type: 'button', class: 'primary rs-done', onclick: close }, t('regionsDone'))));
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); }); // 外側を押しても閉じる
-    dlg.addEventListener('close', () => {
-      dlg.remove();
-      if (sel.join() === picked.join()) return;
-      picked = sel; btn.value = picked; paint();
-      onChange?.(picked);
-    });
-    refresh();
-    document.body.append(dlg);
-    dlg.showModal();
-    list.querySelector('.rs-row.on')?.scrollIntoView({ block: 'center' });
+  btn.addEventListener('click', async () => {
+    const r = await openRegionSheet({ selected: picked, max });
+    if (!r || r.join() === picked.join()) return;
+    picked = r; paint();
+    onChange?.(picked);
   });
   return btn;
 }

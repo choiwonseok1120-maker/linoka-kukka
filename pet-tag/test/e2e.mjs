@@ -9,6 +9,16 @@ import { initializeApp as adminApp } from 'firebase-admin/app';
 import { getFirestore as adminDb, FieldValue } from 'firebase-admin/firestore';
 import { seedQuiz, orderQuestions, loadQuestions } from '../scripts/quiz-seed.mjs';
 
+
+// 地域は自前の小さな選択画面（上に ✕）で選ぶ
+async function chooseRegion(page, btn, code) {
+  await page.locator(btn).click();
+  const dlg = page.locator('dialog.region-sheet');
+  await dlg.locator('.rs-close').waitFor();
+  await dlg.locator(`.rs-row[data-code="${code}"]`).click();
+  await dlg.waitFor({ state: 'detached' });
+}
+
 const BASE = 'http://127.0.0.1:5000';
 const SHOTS = process.env.SHOTS || '';
 const TAG = 'TESTTAG2';
@@ -95,7 +105,7 @@ step('プロフィールと写真2枚を保存 → マイページに移動し�
 // 3b. 迷子モードはマイページからオンにする
 await owner.goto(`${BASE}/mypage`);
 await owner.getByRole('button', { name: '🚨 迷子モードをオンにする' }).click();
-await owner.locator('.lost-switch select.region').selectOption('JP-13');
+await chooseRegion(owner, '.lost-switch .region-btn', 'JP-13');
 await owner.fill('.lost-switch textarea', '駒沢公園の近くではぐれました');
 await owner.fill('.lost-switch input:not([type])', '駒沢オリンピック公園');
 // 地図をタップしてピンを立てる（いなくなった正確な場所）
@@ -194,14 +204,18 @@ await owner.locator('#lost-map .geo-pin').first().click();
 await owner.locator('.geo-pop', { hasText: 'モカ' }).waitFor();
 await owner.goto(`${BASE}/map`);
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '近くの場所');
-assert.equal(await owner.locator('select.region').inputValue(), '');
+assert.equal(await owner.locator('.region-btn').getAttribute('data-value'), '');
 // 最初は「すべて」：ペットのお店を Google マップでまとめて（東京）
 assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E3%83%9A%E3%83%83%E3%83%88.*%E6%9D%B1%E4%BA%AC/);
 await owner.getByRole('button', { name: '動物病院', exact: true }).click();
 assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E5%8B%95%E7%89%A9%E7%97%85%E9%99%A2.*%E6%9D%B1%E4%BA%AC/);
-await owner.locator('select.region').selectOption('KR-11');
+await chooseRegion(owner, '.region-btn', 'KR-11');
 assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%EB%8F%99%EB%AC%BC%EB%B3%91%EC%9B%90/);
-await owner.locator('select.region').selectOption('');
+// ✕ で閉じると何も変わらない
+await owner.locator('.region-btn').click();
+await owner.locator('dialog.region-sheet .rs-close').click();
+assert.equal(await owner.locator('.region-btn').getAttribute('data-value'), 'KR-11');
+await chooseRegion(owner, '.region-btn', '');
 await owner.getByRole('button', { name: 'おでかけの場所', exact: true }).click();
 await owner.locator('.geo-big.leaflet-container').waitFor();
 await shot(owner, '1d-map');
@@ -213,7 +227,7 @@ await owner.getByRole('button', { name: '＋ 場所・イベントを教える' 
 await owner.locator('.icon-pick label', { hasText: 'ノーリードOK' }).click();
 assert.ok(await owner.locator('input[name=kind][value=offleash]').isChecked());
 await owner.fill('input[name=name]', '駒沢公園ドッグラン');
-await owner.locator('.pl-form select.region').selectOption('JP-13');
+await chooseRegion(owner, '.pl-form .region-btn', 'JP-13');
 await owner.fill('textarea[name=desc]', '小型犬エリアあり');
 await owner.locator('.pl-form .geo-map.leaflet-container').waitFor();
 await owner.locator('.pl-form .geo-map').click();
@@ -236,7 +250,7 @@ await owner.locator('.pl-card.flash', { hasText: '駒沢公園ドッグラン' }
 await owner.getByRole('button', { name: '業者として宣伝する' }).click();
 await owner.locator('.icon-pick label', { hasText: 'ペット葬儀' }).click();
 await owner.fill('input[name=name]', 'にじの橋ペット葬儀');
-await owner.locator('.pl-form select.region').selectOption('JP-13');
+await chooseRegion(owner, '.pl-form .region-btn', 'JP-13');
 await owner.locator('.pl-form .check input').check();
 await owner.getByRole('button', { name: '確認を申し込む' }).click();
 await owner.getByText('✅ 受け付けました').waitFor();
