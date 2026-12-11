@@ -227,9 +227,9 @@ assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) =
   await com.locator('.cs-count', { hasText: '1 / 7' }).waitFor();
   await com.locator('.cs-nav.next').click();
   await com.locator('.cs-count', { hasText: '2 / 7' }).waitFor();
-  await com.locator('.ep-n', { hasText: '1 / 4' }).waitFor();
+  await com.locator('.ep-n', { hasText: '1 / 5' }).waitFor();
   await com.locator('.ep-btn', { hasText: '次の話' }).click();
-  await com.locator('.ep-n', { hasText: '2 / 4' }).waitFor();
+  await com.locator('.ep-n', { hasText: '2 / 5' }).waitFor();
   await com.locator('.cs-head', { hasText: '強い風で、ドアが開いた' }).waitFor();
   assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://maidonanews.jp/article/16013352');
   if (SHOTS) await com.screenshot({ path: `${SHOTS}/7-community.png` });

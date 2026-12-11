@@ -9,10 +9,10 @@ const main = $('#main');
 function comicStrip(c) {
   const ar = c.ratio ? { style: `aspect-ratio:${c.ratio}` } : {};
   const slides = c.panels.map((p, i) => el('div', { class: 'cs-slide', ...ar },
-    el('img', { src: `${c.dir}/${i + 1}.webp`, alt: '', width: 455, height: 516, loading: i < 2 ? 'eager' : 'lazy', decoding: 'async' }),
+    el('img', { src: `${c.dir}/${i + 1}${c.v || ''}.webp`, alt: '', width: 480, height: 360, loading: i < 2 ? 'eager' : 'lazy', decoding: 'async' }),
     ...p.bubbles.map((b) => el('span', { class: `cb${b.cls ? ` ${b.cls}` : ''}`, style: b.at }, t(b.key))),
     p.cap ? el('span', { class: 'cc' }, t(p.cap)) : null));
-  slides.push(el('div', { class: 'cs-slide cs-info', ...ar },
+  slides.push(el('div', { class: `cs-slide cs-info${c.ratio === '4/3' ? ' wide' : ''}`, ...ar },
     el('b', {}, t(c.tipH)),
     el('ul', {}, c.tips.map((k) => el('li', {}, t(k)))),
     c.src ? el('p', { class: 'cs-src' }, t('comSrc'), el('a', { href: c.src.url, target: '_blank', rel: 'noopener' }, c.src.name)) : null,));

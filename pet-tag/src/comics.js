@@ -13,12 +13,12 @@ export const COMICS = [{
   tipH: 'cwTipH', tips: ['cwTip1', 'cwTip2', 'cwTip3', 'cwTip4', 'cwTip5'],
 }, {
   // 실화：니가타, 강풍에 열린 현관문（まいどなニュース 2025）
-  id: 'hime', dir: '/img/comic/hime', title: 'hmT', tag: 'rule_cat', ratio: '1/1',
+  id: 'hime', dir: '/img/comic/hime', title: 'hmT', tag: 'rule_cat', ratio: '1/1', v: '-v2',
   panels: [
     { bubbles: [], cap: 'hm1c' },
     { bubbles: [], cap: 'hm2c' },
     { bubbles: [{ key: 'hm3b', cls: 'th', at: 'right:4%;top:12%' }] },
-    { bubbles: [{ key: 'hm4b', at: 'right:3%;top:12%' }], cap: 'hm4c' },
+    { bubbles: [{ key: 'hm4b', at: 'left:3%;top:3%' }], cap: 'hm4c' },
     { bubbles: [{ key: 'hm5b', at: 'left:3%;top:70%' }] },
     { bubbles: [{ key: 'hm6b', at: 'left:3%;top:3%' }], cap: 'hm6c' },
   ],
@@ -26,7 +26,7 @@ export const COMICS = [{
   src: { name: 'まいどなニュース（2025年9月）', url: 'https://maidonanews.jp/article/16013352' },
 }, {
   // 실화：구마모토 지진, 목걸이 전화번호（Hint-Pot 2026）
-  id: 'koharu', dir: '/img/comic/koharu', title: 'khT', tag: 'rule_dog', ratio: '1/1',
+  id: 'koharu', dir: '/img/comic/koharu', title: 'khT', tag: 'rule_dog', ratio: '4/3', v: '-v2',
   panels: [
     { bubbles: [], cap: 'kh1c' },
     { bubbles: [{ key: 'kh2b', cls: 'shout', at: 'right:3%;top:12%' }] },
@@ -39,15 +39,31 @@ export const COMICS = [{
   src: { name: 'Hint-Pot（2026年）', url: 'https://hint-pot.jp/archives/336042/2' },
 }, {
   // 실화：노토반도 지진, 맡겨 둔 집에서（まいどなニュース 2024）
-  id: 'zun', dir: '/img/comic/zun', title: 'znT', tag: 'rule_cat', ratio: '1/1',
+  id: 'zun', dir: '/img/comic/zun', title: 'znT', tag: 'rule_cat', ratio: '1/1', v: '-v2',
   panels: [
     { bubbles: [], cap: 'zn1c' },
     { bubbles: [], cap: 'zn2c' },
-    { bubbles: [{ key: 'zn3b', at: 'right:3%;top:12%' }], cap: 'zn3c' },
+    { bubbles: [{ key: 'zn3b', at: 'left:26%;top:3%' }], cap: 'zn3c' },
     { bubbles: [{ key: 'zn4b', cls: 'th', at: 'left:3%;top:3%' }] },
-    { bubbles: [{ key: 'zn5b', cls: 'shout', at: 'left:3%;top:3%' }], cap: 'zn5c' },
+    { bubbles: [{ key: 'zn5b', cls: 'shout', at: 'right:3%;top:12%' }], cap: 'zn5c' },
     { bubbles: [], cap: 'zn6c' },
   ],
   tipH: 'znTipH', tips: ['znTip1', 'znTip2', 'znTip3', 'znTip4'],
   src: { name: 'まいどなニュース（2024年）', url: 'https://maidonanews.jp/article/15163977' },
+}, {
+  // 실화：효고현 단바시, 3km 떨어진 제재소의 남성이 1년 반 돌봄（神戸新聞NEXT 2022.5.18）
+  id: 'chako', dir: '/img/comic/chako', title: 'chT', tag: 'rule_cat', ratio: '4/3',
+  panels: [
+    { bubbles: [{ key: 'ch1b', cls: 'th', at: 'right:3%;top:12%' }], cap: 'ch1c' },
+    { bubbles: [{ key: 'ch2b', at: 'left:3%;top:3%' }], cap: 'ch2c' },
+    { bubbles: [{ key: 'ch3b', cls: 'shout', at: 'right:3%;top:12%' }], cap: 'ch3c' },
+    { bubbles: [], cap: 'ch4c' },
+    { bubbles: [{ key: 'ch5b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'ch5c' },
+    { bubbles: [{ key: 'ch6b', at: 'left:3%;top:3%' }], cap: 'ch6c' },
+    { bubbles: [], cap: 'ch7c' },
+    { bubbles: [{ key: 'ch8b', at: 'left:30%;top:3%' }], cap: 'ch8c' },
+    { bubbles: [{ key: 'ch9b', at: 'left:40%;top:2%' }], cap: 'ch9c' },
+  ],
+  tipH: 'chTipH', tips: ['chTip1', 'chTip2', 'chTip3'],
+  src: { name: '神戸新聞NEXT（2022年5月18日）', url: 'https://www.kobe-np.co.jp/news/tanba/202205/0015309195.shtml' },
 }];
