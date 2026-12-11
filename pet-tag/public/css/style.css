@@ -876,3 +876,11 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .geo-pin.near .ep .ico.pic{width:28px;height:28px}
 .geo-pin.near .gp-wrap{width:40px;height:50px}
 .near-peek-h .pl-ic .ico.pic{width:34px;height:34px}
+.in-view[hidden]{display:none}
+.in-view-by{gap:8px;margin-top:14px}
+.in-view-by .chip[aria-pressed=true]{background:#4a6b24;color:#fff}
+.in-view .pl-head.linkish{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%}
+.in-view .pl-head.linkish>div{display:grid;flex:1;min-width:0}
+.near-peek-h>div{display:grid;gap:1px;min-width:0}
+.near-peek{gap:6px;padding:10px 12px}
+.near-peek .gp-from{margin:0;text-align:right}

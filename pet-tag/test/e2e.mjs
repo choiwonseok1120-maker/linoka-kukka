@@ -242,7 +242,14 @@ assert.equal(await owner.locator('#map-app .region-btn').getAttribute('data-valu
 await owner.locator('#map-app .near-map[data-ready] canvas').waitFor();
 assert.match(decodeURIComponent(await owner.locator('#map-app .map-foot a').getAttribute('href')), /ペット 東京都/);
 await owner.getByRole('button', { name: '動物病院', exact: true }).click();
-await owner.getByText('赤い丸が動物病院です').waitFor();
+await owner.getByText('動物病院の情報は OpenStreetMap から').waitFor();
+// 지도에 보이는 병원 목록（오픈스트리트맵）
+await owner.locator('#map-app .in-view .pl-card').first().waitFor();
+assert.ok(await owner.locator('#map-app .in-view .pl-card').count() <= 10);
+assert.match(await owner.locator('#map-app .in-view .pl-card a.btn').first().getAttribute('href'), /^https:\/\/www\.google\.com\/maps\//);
+// 목록을 누르면 지도 위 안내 카드
+await owner.locator('#map-app .in-view .pl-card .pl-head').first().click();
+await owner.locator('.near-peek', { hasText: '動物病院' }).waitFor();
 assert.match(decodeURIComponent(await owner.locator('#map-app .map-foot a').getAttribute('href')), /動物病院 東京都/);
 await chooseRegion(owner, '#map-app .region-btn', 'KR-11');
 await owner.waitForFunction(() => /동물병원/.test(decodeURIComponent(document.querySelector('#map-app .map-foot a')?.href || '')));

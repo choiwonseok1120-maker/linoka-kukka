@@ -1,11 +1,11 @@
 // /map：주변 장소 지도（MapLibre ＋ OpenFreeMap、무료）
-// 핀 = 우리 장소 목록（아래 places.js 가 고른 것 그대로） + 동물병원은 오픈스트리트맵 지도 안에 들어 있는 병원
+// 핀 = 우리 장소 목록（아래 places.js 가 고른 것 그대로） + 오픈스트리트맵에서 뽑아 둔 동물병원・반려동물 가게
 // 누르면 아래에 작은 카드：이름・종류・길찾기・구글 지도에서 리뷰 보기（링크라 무료）
 import '../i18n.js';
 import { el, t, lang } from '../app.js';
-import { regionSelect, regionName } from '../regions.js';
+import { regionSelect, regionName, inRegion } from '../regions.js';
 import { icon, placeKey } from '../placekinds.js';
-import { baseMap, fit, searchPlace, clusterPins } from '../geo.js';
+import { baseMap, fit, searchPlace, clusterPins, maplibre } from '../geo.js';
 
 const box = document.querySelector('#map-app');
 const ICONS = { all: 'all', hospital: 'vet', night: 'moon', grooming: 'grooming', hotel: 'hotel', cafe: 'cafe', park: 'park', walk: 'walk', shelter: 'home' };
@@ -15,8 +15,19 @@ const WORDS = {
   cafe: ['ドッグカフェ', '애견 카페', 'dog cafe'], hospital: ['動物病院', '동물병원', 'animal hospital'], night: ['夜間 動物病院', '24시 동물병원', '24 hour animal hospital'],
   shelter: ['避難所', '대피소', 'evacuation shelter'], park: ['ドッグラン', '애견 공원', 'dog park'], walk: ['犬 散歩コース', '강아지 산책 코스', 'dog walking trail'],
 };
-// 오픈스트리트맵 지도 안에 들어 있는 장소를 바로 핀으로（데이터를 따로 모을 필요 없음）
-const OSM = { hospital: ['veterinary'], night: ['veterinary'] };
+// 오픈스트리트맵에서 뽑아 둔 동물병원・반려동물 가게（/data/osm-pets-v1.json、파일이라 데이터베이스 비용 없음）
+// 분류마다 어떤 것을 보여 줄지
+const OSM = { all: ['vet', 'shop'], hospital: ['vet'], night: ['vet-n'] };
+let osmAll = null;
+const osmLoad = () => (osmAll ??= fetch('/data/osm-pets-v1.json').then((r) => r.json()).then((d) => d.rows.map(([k, n, la, ln, pf, f, ko]) => ({
+  osm: true, kind: 'biz', biz: k, ic: k, night: f === 'n', name: (lang === 'ko' && ko) || n, jaName: n, lat: la, lng: ln, region: `JP-${pf}`,
+}))).catch((e) => { console.warn('osm', e); return []; }));
+const osmFor = (all) => {
+  const want = OSM[mode] || [];
+  return all.filter((r) => (want.includes(r.biz) || (want.includes('vet-n') && r.biz === 'vet' && r.night)) && inRegion(r.region, region.value))
+    .map((r) => ({ ...r, kindLabel: t(`biz_${r.biz}`), sub: regionName(r.region), q: gSearch(`${r.jaName} ${regionName(r.region)}`) }));
+};
+let osmRows = [];
 const gSearch = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 
 const region = regionSelect('', { emptyLabel: t('mapAll'), wide: true });
@@ -54,47 +65,90 @@ function showPeek({ name, kindLabel, ic, sub, q, id, osm }) {
   peek.hidden = false;
 }
 
+let pinSeq = 0;
 async function drawPins() {
   if (!map) return;
+  const seq = ++pinSeq;
   pins?.remove();
+  pins = null;
   // 가까운 핀은 묶어서「+N」（누르면 확대）
-  pins = await clusterPins(map, rows.map((r) => ({ ...r, at: [r.lat, r.lng],
+  const all = [...rows, ...osmRows];
+  pins = await clusterPins(map, all.map((r) => ({ ...r, at: [r.lat, r.lng],
     node: () => el('div', { class: `ep ${r.kind}` }, icon(r.ic)),
     pop: () => {
       const b = el('button', { type: 'button', class: 'geo-pop linkish' }, el('b', {}, r.name), el('span', { class: 'small' }, r.kindLabel));
       b.addEventListener('click', () => showPeek(r));
       return b;
     } })),
-  { px: 40, onPick: showPeek, cls: 'geo-pin near' });
+  { px: 40, onPick: showPeek, cls: 'geo-pin near' }).then((p) => { if (seq !== pinSeq) { p.remove(); return pins; } return p; });
+  if (seq !== pinSeq) return;
   // 지역이나 분류가 바뀌었을 때만 화면을 맞춘다（핀을 눌러 움직인 화면은 그대로）
   const key = `${region.value}|${mode}`;
   if (key === fitted) return;
   fitted = key;
-  if (rows.length) return fit(map, rows.map((r) => [r.lat, r.lng]), 14);
+  if (all.length) return fit(map, all.map((r) => [r.lat, r.lng]), 14);
   if (region.value) {
     const r = await searchPlace(regionName(region.value)).catch(() => []);
     if (r[0]) map.jumpTo({ center: [r[0].lng, r[0].lat], zoom: 10 });
   }
 }
 
-// 오픈스트리트맵 장소（지도 그림 안의 정보）를 동그라미 핀으로
-function osmLayer() {
-  if (!map?.getSource('openmaptiles')) return;
-  const subs = OSM[mode] || [];
-  if (!map.getLayer('mc-osm')) {
-    map.addLayer({ id: 'mc-osm', type: 'circle', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 12,
-      filter: ['in', ['get', 'subclass'], ['literal', subs]],
-      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 4, 16, 9], 'circle-color': '#d9534f', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-    map.on('click', 'mc-osm', (e) => {
-      const p = e.features?.[0]?.properties;
-      if (!p) return;
-      const nm = (lang === 'ko' && p['name:ko']) || (lang === 'en' && (p['name:en'] || p.name_en)) || p.name || t('map_hospital');
-      showPeek({ name: nm, kindLabel: t('map_hospital'), ic: 'vet', q: gSearch(`${p.name || nm} ${regionName(region.value) || ''}`.trim()), osm: true });
+// 지도 아래 목록：병원・가게를 가까운 순으로 10곳. 기준은 「지도 가운데」 또는 「내 위치」（고를 수 있음）
+const N = 10;
+let by = 'map'; // 'map' | 'me'
+let me = null;
+const byMap = el('button', { type: 'button', class: 'chip' }, `🗺 ${t('mapByMap')}`);
+const byMe = el('button', { type: 'button', class: 'chip' }, `🎯 ${t('mapByMe')}`);
+const inView = el('section', { class: 'g-list in-view', hidden: '' });
+const listBox = el('div', { class: 'g-list' });
+inView.append(el('div', { class: 'row in-view-by' }, byMap, byMe), listBox);
+byMap.addEventListener('click', () => { by = 'map'; listInView(); });
+byMe.addEventListener('click', () => {
+  if (!navigator.geolocation) return;
+  byMe.disabled = true;
+  navigator.geolocation.getCurrentPosition((g) => {
+    byMe.disabled = false;
+    me = { lat: g.coords.latitude, lng: g.coords.longitude };
+    by = 'me';
+    map?.jumpTo({ center: [me.lng, me.lat], zoom: Math.max(map.getZoom(), 14) });
+    listInView();
+  }, () => { byMe.disabled = false; listBox.prepend(el('p', { class: 'small' }, t('geoDenied'))); }, { enableHighAccuracy: true, timeout: 15000 });
+});
+function listInView() {
+  if (!map || !osmRows.length) { inView.hidden = true; return; }
+  byMap.setAttribute('aria-pressed', String(by === 'map'));
+  byMe.setAttribute('aria-pressed', String(by === 'me'));
+  const c = by === 'me' && me ? me : map.getCenter();
+  const km = (r) => Math.hypot((r.lng - c.lng) * Math.cos(c.lat * Math.PI / 180), r.lat - c.lat) * 111;
+  // 지도 가운데 기준은 지금 화면에 보이는 곳만、내 위치 기준은 화면과 상관없이 나에게서 가까운 곳
+  const b = map.getBounds();
+  const pool = by === 'me' && me ? osmRows : osmRows.filter((r) => b.contains([r.lng, r.lat]));
+  const near = pool.map((r) => [km(r), r]).sort((x, y) => x[0] - y[0]).slice(0, N);
+  const cards = near.map(([d, r]) => {
+    const head = el('button', { type: 'button', class: 'pl-head linkish' }, el('span', { class: 'pl-ic' }, icon(r.ic)),
+      el('div', {}, el('span', { class: 'pl-kind' }, r.kindLabel), el('b', {}, r.name),
+        el('span', { class: 'pl-meta' }, `📍 ${r.sub} · ${t(by === 'me' && me ? 'mapFromMe' : 'mapFromCenter', { km: d.toFixed(1) })}`)));
+    // 누르면 지도에서 그 곳으로 가서 안내 카드를 띄운다
+    head.addEventListener('click', () => {
+      map.jumpTo({ center: [r.lng, r.lat], zoom: Math.max(map.getZoom(), 15) });
+      showPeek(r);
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-    map.on('mouseenter', 'mc-osm', () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'mc-osm', () => { map.getCanvas().style.cursor = ''; });
-  } else map.setFilter('mc-osm', ['in', ['get', 'subclass'], ['literal', subs]]);
-  map.setLayoutProperty('mc-osm', 'visibility', subs.length ? 'visible' : 'none');
+    return el('article', { class: 'pl-card' }, head,
+      el('div', { class: 'row pl-acts' }, el('a', { class: 'btn', href: r.q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`),
+        el('a', { class: 'btn', href: r.q, target: '_blank', rel: 'noopener' }, `⭐ ${t('mapReviews')}`), el('span', { class: 'pl-src' }, '© OpenStreetMap')));
+  });
+  inView.hidden = false;
+  listBox.replaceChildren(el('h2', {}, `🗺 ${t(by === 'me' && me ? 'mapNearMeH' : 'mapInViewH', { n: near.length })}`),
+    ...(cards.length ? cards : [el('p', { class: 'pl-empty' }, t('mapInViewNone'))]));
+}
+let viewT = 0;
+const onMove = () => { clearTimeout(viewT); viewT = setTimeout(listInView, 250); };
+
+async function loadOsm() {
+  osmRows = OSM[mode] ? osmFor(await osmLoad()) : [];
+  await drawPins();
+  listInView();
 }
 
 function draw() {
@@ -104,11 +158,9 @@ function draw() {
   const q = `${WORDS[mode][i]} ${code ? regionName(code) : '東京都'}`;
   more.href = gSearch(q);
   more.textContent = `🔎 ${t('mapMoreGoogle', { k: t(`map_${mode}`) })}`;
-  hint.textContent = OSM[mode] ? t('mapOsmHint') : t('mapPinTap');
+  hint.textContent = mode === 'night' ? t('mapNightHint') : mode === 'hospital' ? t('mapOsmHint') : t('mapPinTap');
   peek.hidden = true;
-  osmLayer();
-  // 병원 동그라미는 가까이 봐야 다 나온다
-  if (OSM[mode] && map && map.getZoom() < 14) map.easeTo({ zoom: 14 });
+  loadOsm();
 }
 
 for (const [k, ic] of Object.entries(ICONS)) {
@@ -124,12 +176,12 @@ document.addEventListener('mc-rows', (e) => {
 });
 rows = rows.filter((r) => typeof r.lat === 'number').map((r) => ({ ...r, ic: placeKey(r) }));
 
-box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, wrap, el('div', { class: 'map-foot' }, more));
+box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, wrap, el('div', { class: 'map-foot' }, more), inView);
 draw();
 map = await baseMap(node, { center: [35.681, 139.767], zoom: 11 });
-map.on('click', (e) => {
-  if (map.getLayer('mc-osm') && map.queryRenderedFeatures(e.point, { layers: ['mc-osm'] }).length) return;
-  peek.hidden = true;
-});
-osmLayer();
-drawPins();
+map.on('click', () => { peek.hidden = true; });
+map.on('moveend', onMove);
+// 내 위치 버튼（지도 오른쪽 위）
+const M = await maplibre();
+map.addControl(new M.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 14 } }), 'top-right');
+loadOsm();
