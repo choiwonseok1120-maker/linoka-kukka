@@ -37,7 +37,9 @@ function comicStrip(c) {
 }
 
 // 만든 사람들 소개（커뮤니티 맨 아래）. 연락처는 비어 있으면 숨긴다
-const CONTACT = { line: '', mail: '' };
+const CONTACT = { line: 'won.tt', mail: 'coi1120@naver.com' };
+const IG = { won: 'wontattoos', kaneli: 'kaneli_tattoo' };
+const WORKS = ['won-1', 'kaneli-1', 'kaneli-2', 'won-2', 'kaneli-3', 'kaneli-4'];
 function about() {
   const links = el('div', { class: 'maker-links' },
     el('a', { href: 'https://www.instagram.com/wontattoos/', target: '_blank', rel: 'noopener' }, '📷 @wontattoos'),
@@ -48,7 +50,10 @@ function about() {
   return el('section', { class: 'card com-about' },
     el('h2', {}, `🐾 ${t('aboutH')}`),
     el('p', {}, t('about1')), el('p', {}, t('about2')), el('p', {}, t('about3')), el('p', {}, t('about4')),
-    el('b', { class: 'com-about-sub' }, t('aboutInsta')), links,
+    el('b', { class: 'com-about-sub' }, `📷 ${t('aboutWorks')}`),
+    el('div', { class: 'works' }, ...WORKS.map((w) => el('a', { href: `https://www.instagram.com/${IG[w.split('-')[0]]}/`, target: '_blank', rel: 'noopener' },
+      el('img', { src: `/img/works/${w}.webp`, alt: `@${IG[w.split('-')[0]]}`, loading: 'lazy', width: 360, height: 360 })))),
+    links,
     contact.length ? el('b', { class: 'com-about-sub' }, t('aboutContact')) : null,
     contact.length ? el('div', { class: 'maker-links' }, ...contact) : null);
 }

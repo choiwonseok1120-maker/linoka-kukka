@@ -889,3 +889,5 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .com-about p{margin:0 0 12px}
 .com-about-sub{display:block;margin-top:14px;font-size:14px;color:#6b6257;text-align:center}
 .com-about .maker-links{margin-top:8px}
+.works{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px;border-radius:14px;overflow:hidden}
+.works img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block}
