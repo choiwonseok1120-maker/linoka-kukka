@@ -518,7 +518,7 @@ const D = {
   m2: ['メダルを読み取ると、「この子を探しています」という言葉と、あなたのメッセージがいちばん上に大きく表示されます。', '메달을 스캔하면 「이 아이를 애타게 찾고 있어요」라는 말과 당신의 메시지가 맨 위에 크게 보여요.', 'Scanning the medal shows, right at the top, that this pet is being searched for — along with your message.'],
   m3T: ['1秒で、たくさんの目に', '1초 만에, 수많은 눈으로', 'In a second, many more eyes'],
   m3: ['カカオトーク・LINE・インスタへそのままシェア。見つけてくれた人も、友だちに広めてくれます。', '카카오톡·LINE·인스타로 바로 공유해요. 발견한 사람도 자기 친구들에게 함께 퍼뜨려 줄 수 있어요.', 'Share straight to KakaoTalk, LINE or Instagram — and finders can pass it on to their friends too.'],
-  m4T: ['震える手でも、チラシはすぐ完成', '떨리는 손으로도, 전단지는 바로 완성', 'Even with shaking hands, a poster is ready'],
+  m4T: ['ボタンひとつで、チラシが完成', '버튼 한 번에, 전단지 완성', 'One tap, and your poster is ready'],
   m4: ['写真・連絡先・QR 入りのチラシ画像をすぐ作ります。SNS に載せるのも、コンビニで印刷するのも、すぐです。', '사진·연락처·QR이 들어간 전단지 이미지를 바로 만들어요. SNS에 올리는 것도, 편의점에서 인쇄하는 것도 금방이에요.', 'A poster with photos, contacts and a QR code is made at once — ready to post online or print at a convenience store.'],
   m5T: ['同じまちの人たちが、一緒に探してくれる', '같은 동네 사람들이, 함께 찾아 줘요', 'People in your town search with you'],
   m5: ['トップページと、同じ地域に住む人のマイページに「いま探している子」として表示されます。散歩の途中、誰かがきっと気づいてくれます。', '첫 화면과 같은 지역 회원의 마이페이지에 「지금 찾고 있는 아이」로 올라가요. 산책길 어딘가에서 누군가 꼭 알아봐 줄 거예요.', 'It appears on the home page and on My page of people in the same area. Somewhere on a walk, someone will notice.'],
