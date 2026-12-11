@@ -66,6 +66,9 @@ service cloud.firestore {
         && optStr(d, 'vet', 200)
         && optStr(d, 'microchip', 30)
         && optStr(d, 'phone', 30)
+        && optStr(d, 'regNo', 40)
+        && (!('regNA' in d) || d.regNA is bool)
+        && (!('regOk' in d) || d.regOk is bool)
         && optStr(d, 'line', 200)
         && optStr(d, 'email', 120)
         && optStr(d, 'letter', 2000)
@@ -141,7 +144,7 @@ service cloud.firestore {
     // places/{id}：함께 가요（이벤트・동반 카페・산책 코스・노리드 존・애견 파크・업체 홍보）
     // ふつうの場所はすぐ公開（status 'live'）、業者（kind 'biz'）は管理者の確認後に公開（'pending' → 'live'）
     function validPlace(d) {
-      return d.keys().hasOnly(['kind', 'biz', 'name', 'region', 'addr', 'desc', 'url', 'phone', 'lat', 'lng', 'start', 'end', 'uid', 'status', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['kind', 'biz', 'name', 'region', 'addr', 'desc', 'url', 'phone', 'lat', 'lng', 'start', 'end', 'uid', 'status', 'regNo', 'regNA', 'regOk', 'createdAt', 'updatedAt'])
         && d.kind in ['event', 'cafe', 'walk', 'offleash', 'park', 'biz']
         && (d.kind != 'biz' || (d.biz is string && d.biz in ['funeral', 'grooming', 'hotel', 'vet', 'shop', 'training', 'cafe', 'other']))
         && str(d.name, 60) && d.name.size() > 0
@@ -163,12 +166,14 @@ service cloud.firestore {
       allow create: if signedIn() && validPlace(request.resource.data)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.createdAt == request.time
+        && !('regOk' in request.resource.data) // 동물취급업 번호 확인은 관리자만
         && request.resource.data.status == (request.resource.data.kind == 'biz' ? 'pending' : 'live');
       // 本人が直すとき：業者は再び確認待ちに。管理者が隠したものは隠れたまま
       allow update: if signedIn() && validPlace(request.resource.data)
         && ((resource.data.uid == request.auth.uid
              && request.resource.data.uid == resource.data.uid
              && request.resource.data.createdAt == resource.data.createdAt
+             && !('regOk' in request.resource.data)
              && request.resource.data.status == (resource.data.status == 'hidden' ? 'hidden'
                   : request.resource.data.kind == 'biz' ? 'pending' : 'live'))
           || isAdmin());

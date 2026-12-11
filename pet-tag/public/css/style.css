@@ -734,3 +734,8 @@ body.no-scroll{overflow:hidden}
 .rl-tag.law{background:#fdecea;color:#b3261e}
 .rl-h{display:block;font-size:17px;margin:10px 0 6px}
 .rules .sh-slide.rule p{margin:0;font-size:14.5px;line-height:1.65;color:#4a4339}
+/* 동물취급업 등록번호 */
+.pl-regbox{background:#faf7f0;border:1px solid #eee5d4;border-radius:12px;padding:10px 12px;margin:8px 0}
+.pl-regbox p.small{margin:4px 0 6px}
+.pl-reg{font-size:13.5px;color:#5a5246;margin:4px 0}
+.pl-reg-ok{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#2f6b3f;background:#e3f2e7;border-radius:99px;padding:1px 8px}

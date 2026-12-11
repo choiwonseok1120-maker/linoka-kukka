@@ -56,6 +56,7 @@ function card(d, { manage = false } = {}) {
   if (p.kind === 'event' && p.start) lines.push(el('p', { class: 'pl-date' }, `📅 ${p.start}${p.end && p.end !== p.start ? ` 〜 ${p.end}` : ''}`));
   lines.push(el('p', { class: 'small' }, `📍 ${[regionName(p.region), p.addr].filter(Boolean).join(' · ')}`));
   if (me && typeof p.lat === 'number') lines.push(el('p', { class: 'small' }, `🚶 ${t('plKm', { km: dist(me, p).toFixed(1) })}`));
+  if (p.kind === 'biz' && p.regNo) lines.push(el('p', { class: 'pl-reg' }, `🔖 ${t('plRegShow')}: ${p.regNo}`, p.regOk ? el('span', { class: 'pl-reg-ok' }, `✓ ${t('plRegOk')}`) : null));
   if (txt(p.desc)) lines.push(el('p', { class: 'pl-desc' }, p.desc));
   const acts = el('div', { class: 'row pl-acts' });
   const q = typeof p.lat === 'number' ? gmapUrl(p.lat, p.lng) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, p.addr, regionName(p.region)].filter(Boolean).join(' '))}`;
@@ -82,6 +83,14 @@ function manageButtons(d) {
     const ok = el('button', { type: 'button', class: 'primary' }, `✓ ${t('plApprove')}`);
     ok.addEventListener('click', () => setStatus(d, 'live'));
     out.push(ok);
+  }
+  if (admin && p.kind === 'biz' && p.regNo && !p.regOk) {
+    const rc = el('button', { type: 'button' }, `🔖 ${t('plRegCheck')}`);
+    rc.addEventListener('click', async () => {
+      try { await updateDoc(d.ref, { regOk: true, updatedAt: serverTimestamp() }); await refresh(); }
+      catch (e) { showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
+    });
+    out.push(rc);
   }
   if (admin && p.status !== 'hidden') {
     const h = el('button', { type: 'button' }, `🙈 ${t('plHide')}`);
@@ -139,6 +148,16 @@ async function openForm(isBiz, edit = null) {
   const url = el('input', { type: 'url', name: 'url', maxlength: 300, value: p.url || '', placeholder: 'https://' });
   const phone = el('input', { type: 'tel', name: 'phone', maxlength: 30, value: p.phone || '' });
   const pick = placePicker({ help: 'geoHelpPlace', lat: p.lat, lng: p.lng, hint: [addr.value, regionName(reg.value)].filter(Boolean).join(' '), onName: (n) => { if (!name.value.trim()) name.value = n; } });
+  // 동물취급업（動物取扱業）등록번호：업체는 번호를 적거나 '대상 아님'에 체크. 관리자가 확인하면 '확인 완료'
+  const regNo = el('input', { name: 'regNo', maxlength: 40, value: p.regNo || '', placeholder: t('plRegNoPh') });
+  const regNA = el('input', { type: 'checkbox', name: 'regNA' });
+  regNA.checked = !!p.regNA;
+  const syncReg = () => { regNo.disabled = regNA.checked; };
+  regNA.addEventListener('change', syncReg); syncReg();
+  const regBox = isBiz ? el('div', { class: 'pl-regbox' },
+    el('label', {}, t('plRegNo'), regNo),
+    el('p', { class: 'small' }, t('plRegHelp')),
+    el('label', { class: 'check' }, regNA, t('plRegNA'))) : null;
   const agree = el('input', { type: 'checkbox' });
   const dates = el('div', { class: 'row pl-dates' }, el('label', {}, t('plStart'), start), el('label', {}, t('plEnd'), end));
   const showDates = () => { dates.hidden = isBiz || kindSel.value !== 'event'; };
@@ -159,6 +178,7 @@ async function openForm(isBiz, edit = null) {
     el('label', {}, t('plDesc'), desc),
     el('label', {}, t('plUrl'), url),
     el('label', {}, t('plPhone'), phone),
+    regBox,
     el('label', { class: 'check' }, agree, t(isBiz ? 'plAgreeBiz' : 'plAgree')),
     save, cancel, fmsg);
   form.addEventListener('submit', async (ev) => {
@@ -168,6 +188,7 @@ async function openForm(isBiz, edit = null) {
     const k = isBiz ? 'biz' : kindSel.value;
     if (k === 'event' && !start.value) return showMessage(fmsg, t('plNeedDate'));
     if (url.value.trim() && !/^https?:\/\/.+/.test(url.value.trim())) return showMessage(fmsg, t('plBadUrl'));
+    if (isBiz && !regNA.checked && !regNo.value.trim()) return showMessage(fmsg, t('plNeedReg'));
     if (!agree.checked) return showMessage(fmsg, t('plNeedAgree'));
     const g = pick.value();
     const opt = (v) => v || (edit ? deleteField() : undefined);
@@ -177,6 +198,10 @@ async function openForm(isBiz, edit = null) {
       addr: opt(addr.value.trim()), desc: opt(desc.value.trim()), url: opt(url.value.trim()), phone: opt(phone.value.trim()),
       lat: g ? round(g.lat) : opt(null), lng: g ? round(g.lng) : opt(null),
       start: k === 'event' ? start.value : opt(''), end: k === 'event' && end.value ? end.value : opt(''),
+      regNo: k === 'biz' && !regNA.checked ? regNo.value.trim() : opt(''),
+      regNA: k === 'biz' && regNA.checked ? true : opt(''),
+      // 번호를 고친 업체는 다시 확인（관리자가 고칠 때는 그대로）
+      ...(edit && !admin ? { regOk: deleteField() } : {}),
       status: edit && p.status === 'hidden' ? 'hidden' : k !== 'biz' ? 'live' : admin && edit ? p.status : 'pending',
       updatedAt: serverTimestamp(),
     };

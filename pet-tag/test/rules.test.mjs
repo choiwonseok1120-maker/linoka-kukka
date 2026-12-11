@@ -287,7 +287,12 @@ test('함께 가요：ふつうの場所はすぐ公開、業者は確認待ち�
   await assertSucceeds(setDoc(doc(db('u1'), 'places/p1'), pl({ lat: 35.6, lng: 139.6, url: 'https://example.com' })));
   await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ url: 'javascript:alert(1)' })));
   await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ kind: 'biz', biz: 'funeral' }))); // 業者がいきなり公開
-  await assertSucceeds(setDoc(doc(db('u1'), 'places/p2'), pl({ kind: 'biz', biz: 'funeral', status: 'pending' })));
+  await assertSucceeds(setDoc(doc(db('u1'), 'places/p2'), pl({ kind: 'biz', biz: 'funeral', status: 'pending', regNA: true })));
+  // 동물취급업 번호：업체는 적기만, '확인됨' 표시는 관리자만
+  await assertFails(setDoc(doc(db('u1'), 'places/p4'), pl({ kind: 'biz', biz: 'hotel', status: 'pending', regNo: '東京都 第123456号', regOk: true })));
+  await assertSucceeds(setDoc(doc(db('u1'), 'places/p4'), pl({ kind: 'biz', biz: 'hotel', status: 'pending', regNo: '東京都 第123456号' })));
+  await assertFails(updateDoc(doc(db('u1'), 'places/p4'), { regOk: true, updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(db('admin1'), 'places/p4'), { regOk: true, updatedAt: serverTimestamp() }));
   await assertFails(setDoc(doc(db('u1'), 'places/p3'), pl({ kind: 'event', start: '12/10' })));
   await assertSucceeds(setDoc(doc(db('u1'), 'places/p3'), pl({ kind: 'event', start: '2026-12-20', end: '2026-12-21' })));
   // 一覧：公開中はだれでも、確認待ちは本人と管理者だけ

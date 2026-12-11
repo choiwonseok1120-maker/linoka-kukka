@@ -255,7 +255,7 @@ await owner.locator('.pl-form .geo-map').click();
 await owner.locator('.pl-form .geo-map .geo-pin').waitFor();
 await owner.getByRole('button', { name: '登録する' }).click();
 await owner.getByText('確認のチェックを入れてください').waitFor();
-await owner.locator('.pl-form .check input').check();
+await owner.locator('.pl-form > .check input').check();
 await owner.getByRole('button', { name: '登録する' }).click();
 await owner.getByText('✅ 登録しました').waitFor();
 await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).waitFor();
@@ -271,8 +271,10 @@ await owner.locator('.pl-card.flash', { hasText: '駒沢公園ドッグラン' }
 await owner.getByRole('button', { name: '業者として宣伝する' }).click();
 await owner.locator('.icon-pick label', { hasText: 'ペット葬儀' }).click();
 await owner.fill('input[name=name]', 'にじの橋ペット葬儀');
+// 동물취급업 번호：적거나 '대상 아님' 중 하나는 꼭（장례는 대상 아님）
+await owner.locator('input[name=regNA]').check();
 await chooseRegion(owner, '.pl-form .region-btn', 'JP-13');
-await owner.locator('.pl-form .check input').check();
+await owner.locator('.pl-form > .check input').check();
 await owner.getByRole('button', { name: '確認を申し込む' }).click();
 await owner.getByText('✅ 受け付けました').waitFor();
 await owner.locator('.pl-card', { hasText: 'にじの橋ペット葬儀' }).getByText('確認待ち').waitFor();
