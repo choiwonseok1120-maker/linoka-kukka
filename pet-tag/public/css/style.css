@@ -785,3 +785,12 @@ body.no-scroll{overflow:hidden}
 .places-sec{margin-top:22px}.places-sec>h2{margin-bottom:4px}
 .region-btn,.pl-form,.places-sec{scroll-margin:90px}
 .places-sec :is(button,input,select,textarea,a,label){scroll-margin:90px 0}
+/* 도그런 카드（왼쪽 그림） */
+.dr-card{grid-template-columns:112px 1fr;column-gap:14px;align-items:start}
+.dr-img{width:112px;height:112px;border-radius:14px;object-fit:cover;background:#eef3e3}
+.dr-body{display:grid;gap:3px;min-width:0}
+.dr-name{font-size:17px;line-height:1.3}
+.dr-facts{margin:0;font-weight:700;color:#4a6b24;font-size:14px}
+.dr-desc{margin:0;font-size:13.5px;color:#5c5348;line-height:1.45}
+.dr-card .pl-acts{grid-column:1/-1}
+.geo-pop .pop-img{width:100%;max-width:200px;aspect-ratio:1;object-fit:cover;border-radius:10px}

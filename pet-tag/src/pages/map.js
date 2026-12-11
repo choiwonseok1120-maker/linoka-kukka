@@ -1,6 +1,7 @@
 // /map：주변 장소（みんなが教えてくれた「いっしょに行ける場所」・近くの動物病院・避難所・ドッグラン）と災害への備え
 // 迷子の地図は /lost（迷子・発見）にある
 import '../i18n.js';
+import { dogrun } from '../dogruns.js';
 import { collection, query, where, getDocs, limit } from 'firebase/firestore';
 import { db, el, t, lang } from '../app.js';
 import { regionSelect, regionName, inRegion } from '../regions.js';
@@ -72,12 +73,14 @@ function draw() {
     return {
       at: [p.lat, p.lng],
       node: () => el('div', { class: `ep ${p.kind}` }, placeIcon(p)),
-      pop: () => el('div', { class: 'geo-pop' },
+      pop: () => { const r = dogrun(d.id); return el('div', { class: 'geo-pop' },
+        r ? el('img', { class: 'pop-img', src: r.img, alt: '' }) : null,
         el('span', { class: 'small' }, p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`)),
-        el('b', {}, p.name),
+        el('b', {}, r ? r.name : p.name),
+        r ? el('span', { class: 'small' }, r.facts.join(' · ')) : null,
         p.kind === 'event' && p.start ? el('span', { class: 'small' }, `📅 ${p.start}`) : null,
-        el('a', { href: gmapUrl(p.lat, p.lng), target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`),
-        el('a', { href: `/places#${d.id}` }, `${t('plDetail')} →`)),
+        el('a', { href: p.addr || r ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r ? r.jaName : p.name} ${p.addr || ''}`.trim())}` : gmapUrl(p.lat, p.lng), target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`),
+        el('a', { href: `/places#${d.id}` }, `${t('plDetail')} →`)); },
     };
   });
   if (items.length > 1) lmap.fitBounds(L.latLngBounds(items.map((i) => i.at)).pad(0.2), { maxZoom: 14 });

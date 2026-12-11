@@ -8,6 +8,7 @@ import { db, el, t, currentUser, requireLogin, showMessage, txt } from '../app.j
 import { regionSelect, regionName, inRegion } from '../regions.js';
 import { placePicker, gmapUrl, round } from '../geo.js';
 import { KINDS, BIZ, placeIcon, icon as kindIcon, iconPicker } from '../placekinds.js';
+import { dogrun } from '../dogruns.js';
 
 const box = document.querySelector('#places-app');
 const kindLabel = (p) => (p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`));
@@ -50,7 +51,27 @@ const list = el('div', { class: 'pl-list' });
 const hint = el('p', { class: 'small' });
 const top = el('div');
 
+// 운영팀이 정리한 도그런：당근마켓처럼 왼쪽 그림 + 이름 + 넓이·요금·시간
+function richCard(d, r) {
+  const p = d.data();
+  const q = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.jaName} ${p.addr || ''}`.trim())}`;
+  const km = me && typeof p.lat === 'number' ? ` · ${t('plKm', { km: dist(me, p).toFixed(1) })}` : '';
+  const acts = el('div', { class: 'row pl-acts' }, el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`));
+  if (p.url) acts.append(el('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener' }, `🔗 ${t('plSite')}`));
+  if (admin) acts.append(...manageButtons(d));
+  return el('article', { class: 'pl-card dr-card', 'data-id': d.id },
+    el('img', { class: 'dr-img', src: r.img, alt: '', loading: 'lazy', width: 120, height: 120 }),
+    el('div', { class: 'dr-body' },
+      el('span', { class: 'pl-kind' }, `${kindLabel(p)} · ${regionName(p.region)}${km}`),
+      el('b', { class: 'dr-name' }, r.name),
+      el('p', { class: 'dr-facts' }, r.facts.join(' · ')),
+      el('p', { class: 'dr-desc' }, r.desc)),
+    acts);
+}
+
 function card(d, { manage = false } = {}) {
+  const r = !manage && dogrun(d.id);
+  if (r) return richCard(d, r);
   const p = d.data();
   const lines = [];
   if (p.kind === 'event' && p.start) lines.push(el('p', { class: 'pl-date' }, `📅 ${p.start}${p.end && p.end !== p.start ? ` 〜 ${p.end}` : ''}`));
@@ -59,7 +80,8 @@ function card(d, { manage = false } = {}) {
   if (p.kind === 'biz' && p.regNo) lines.push(el('p', { class: 'pl-reg' }, `🔖 ${t('plRegShow')}: ${p.regNo}`, p.regOk ? el('span', { class: 'pl-reg-ok' }, `✓ ${t('plRegOk')}`) : null));
   if (txt(p.desc)) lines.push(el('p', { class: 'pl-desc' }, p.desc));
   const acts = el('div', { class: 'row pl-acts' });
-  const q = typeof p.lat === 'number' ? gmapUrl(p.lat, p.lng) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, p.addr, regionName(p.region)].filter(Boolean).join(' '))}`;
+  // 길찾기：이름·주소로 찾아야 구글 지도에 장소 이름이 나온다（좌표만 주면 숫자만 보인다）
+  const q = p.addr || typeof p.lat !== 'number' ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, p.addr || regionName(p.region)].filter(Boolean).join(' '))}` : gmapUrl(p.lat, p.lng);
   acts.append(el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`));
   if (p.url) acts.append(el('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener nofollow ugc' }, `🔗 ${t('plSite')}`));
   if (p.phone) acts.append(el('a', { class: 'btn', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, `📞 ${p.phone}`));
