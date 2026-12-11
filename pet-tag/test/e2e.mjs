@@ -239,11 +239,11 @@ await owner.goto(`${BASE}/map`);
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '近くの場所');
 assert.equal(await owner.locator('#map-app .region-btn').getAttribute('data-value'), '');
 // 最初は「すべて」：ペットのお店を Google マップでまとめて（東京）
-assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E3%83%9A%E3%83%83%E3%83%88.*%E6%9D%B1%E4%BA%AC/);
+await owner.waitForFunction((re) => new RegExp(re).test(document.querySelector('iframe.map-frame')?.getAttribute('src') || ''), /%E3%83%9A%E3%83%83%E3%83%88.*%E6%9D%B1%E4%BA%AC/.source);
 await owner.getByRole('button', { name: '動物病院', exact: true }).click();
-assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E5%8B%95%E7%89%A9%E7%97%85%E9%99%A2.*%E6%9D%B1%E4%BA%AC/);
+await owner.waitForFunction((re) => new RegExp(re).test(document.querySelector('iframe.map-frame')?.getAttribute('src') || ''), /%E5%8B%95%E7%89%A9%E7%97%85%E9%99%A2.*%E6%9D%B1%E4%BA%AC/.source);
 await chooseRegion(owner, '#map-app .region-btn', 'KR-11');
-assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%EB%8F%99%EB%AC%BC%EB%B3%91%EC%9B%90/);
+await owner.waitForFunction((re) => new RegExp(re).test(document.querySelector('iframe.map-frame')?.getAttribute('src') || ''), /%EB%8F%99%EB%AC%BC%EB%B3%91%EC%9B%90/.source);
 // ✕ で閉じると何も変わらない
 await owner.locator('#map-app .region-btn').click();
 await owner.locator('dialog.region-sheet .rs-close').click();
@@ -273,7 +273,7 @@ await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン
 await owner.getByRole('button', { name: '動物病院', exact: true }).click();
 assert.equal(await owner.locator('.pl-list:not(.pl-events) .pl-card').count(), 0);
 await owner.getByRole('button', { name: 'ドッグラン・ノーリード', exact: true }).click();
-assert.match(await owner.locator('iframe.map-frame').getAttribute('src'), /%E3%83%89%E3%83%83%E3%82%B0%E3%83%A9%E3%83%B3/);
+await owner.waitForFunction((re) => new RegExp(re).test(document.querySelector('iframe.map-frame')?.getAttribute('src') || ''), /%E3%83%89%E3%83%83%E3%82%B0%E3%83%A9%E3%83%B3/.source);
 await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).waitFor();
 await owner.locator('.pl-events h2').waitFor();
 // 누르면 구글 지도（사진·리뷰）로

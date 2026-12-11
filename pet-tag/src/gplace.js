@@ -48,26 +48,35 @@ export function decorate(p, imgBox, links) {
   if (io) io.observe(imgBox); else imgBox.__gp();
 }
 
-// 구글 지도 연동：분류·지역으로 구글에서 검색한 장소（최대 20곳）를 사진·별점·리뷰 수와 함께 목록으로
-// - 검색은 분류를 바꿀 때 1번（같은 방문 중엔 다시 안 함）. 사진은 화면에 보일 때만 받는다（loading=lazy）
-// - 누르면 구글 지도의 그 장소 페이지（리뷰 전부）
-const LIST_FIELDS = ['id', 'displayName', 'photos', 'rating', 'userRatingCount', 'formattedAddress', 'googleMapsURI'];
-export async function searchList(textQuery, language) {
-  const k = `gls:${language}:${textQuery}`;
+// 구글 지도 연동：분류·지역（또는 지금 보이는 지도 범위）으로 구글에서 찾은 장소（최대 20곳）
+// - 검색 1번에 사진 주소·별점·리뷰 수·영업 여부·웹사이트·전화까지 한꺼번에 받는다（장소마다 따로 부르지 않음）
+// - 사진은 화면에 보일 때만 실제로 받는다. 같은 방문 중엔 같은 검색을 다시 하지 않는다（sessionStorage）
+const LIST_FIELDS = ['id', 'displayName', 'location', 'photos', 'rating', 'userRatingCount', 'formattedAddress', 'googleMapsURI',
+  'regularOpeningHours', 'utcOffsetMinutes', 'websiteURI', 'nationalPhoneNumber'];
+const cleanAddr = (a) => (a || '').replace(/^(日本|일본|Japan)[、,]?\s*/, '').replace(/〒?\d{3}-\d{4}\s*/, '');
+export async function searchList(textQuery, language, bounds) {
+  const k = `gls2:${language}:${textQuery}:${bounds ? Object.values(bounds).map((v) => v.toFixed(3)).join(',') : ''}`;
   try { const c = sessionStorage.getItem(k); if (c) return JSON.parse(c); } catch {}
   const g = await google();
   if (!g?.maps?.importLibrary) return null;
   const { Place } = await g.maps.importLibrary('places');
-  const { places } = await Place.searchByText({ textQuery, fields: LIST_FIELDS, language, region: 'jp', maxResultCount: 20 });
-  const out = (places || []).map((f) => {
-    const ph = f.photos?.[0];
+  const req = { textQuery, fields: LIST_FIELDS, language, region: 'jp', maxResultCount: 20 };
+  if (bounds) req.locationRestriction = bounds;
+  const { places } = await Place.searchByText(req);
+  const out = await Promise.all((places || []).map(async (f) => {
+    let open = null;
+    try { open = f.regularOpeningHours ? await f.isOpen() : null; } catch { open = null; }
+    const photos = (f.photos || []).slice(0, 8).map((ph) => ({
+      img: ph.getURI({ maxWidth: 800, maxHeight: 800 }),
+      by: (ph.authorAttributions || []).map((a) => a.displayName).filter(Boolean).join(', '),
+    }));
     return {
-      name: f.displayName || '', addr: (f.formattedAddress || '').replace(/^(日本|일본|Japan)[、,]?\s*/, '').replace(/〒?\d{3}-\d{4}\s*/, ''), rating: f.rating || 0, count: f.userRatingCount || 0,
+      id: f.id, name: f.displayName || '', addr: cleanAddr(f.formattedAddress), rating: f.rating || 0, count: f.userRatingCount || 0,
+      lat: f.location?.lat(), lng: f.location?.lng(), open, web: f.websiteURI || '', tel: f.nationalPhoneNumber || '',
       url: f.googleMapsURI || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.displayName || '')}&query_place_id=${f.id}`,
-      img: ph ? ph.getURI({ maxWidth: 400, maxHeight: 400 }) : '',
-      by: ph ? (ph.authorAttributions || []).map((a) => a.displayName).filter(Boolean).join(', ') : '',
+      img: photos[0]?.img || '', by: photos[0]?.by || '', photos,
     };
-  });
+  }));
   try { sessionStorage.setItem(k, JSON.stringify(out)); } catch {}
   return out;
 }
