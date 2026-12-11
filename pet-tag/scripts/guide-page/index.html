@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mung Cat 작업 안내</title>
+<meta name="claude:search" content="Mung Cat 앱 작업을 이어 가기 위한 안내 페이지. 새 대화를 시작할 때 붙여 넣을 문장을 복사하고, 앱·저장소·만화 규칙으로 바로 가는 링크를 누를 수 있다. 정보가 어디에 저장되는지와 꼭 지킬 약속을 정리한 초록·크림색 카드 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친절한 사용 설명서, 짧고 쉬운 말
+   IDEA: 반려동물 이름표(메달)처럼 — 맨 위에 꼭 필요한 한 장
+   PICTURE: 복사 버튼이 있는 "시작 문장" 이름표 카드
+   COLOUR and TYPE: 앱의 숲 초록 + 크림 + 살구 포인트, Noto Sans KR / Gowun Dodum
+   LAYOUT: 한 줄 세로 흐름, 큰 카드 → 바로가기 → 저장 위치 → 약속 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f2e8,#141a10);--card:light-dark(#fffdf8,#1e2618);--ink:light-dark(#26301c,#eef0e6);
+--mute:light-dark(#6b6a5e,#a9ae9c);--green:light-dark(#4a6b24,#9cc46a);--deep:light-dark(#36501a,#2c3d1b);
+--peach:light-dark(#f2a65a,#f2a65a);--line:light-dark(#e6dfd0,#323d29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 26px}
+h2{font-size:20px;margin:40px 0 12px;font-weight:800}
+.tag{position:relative;background:var(--deep);color:#fff;border-radius:28px;padding:30px 24px 24px;box-shadow:0 14px 30px -18px #00000080}
+.tag::before{content:"";position:absolute;top:14px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 3px #0005}
+.tag b{display:block;font-size:14px;opacity:.85;margin:10px 0 10px}
+.say{font-family:"Gowun Dodum",sans-serif;font-size:clamp(18px,3.4vw,21px);line-height:1.55;background:#ffffff14;border:1px dashed #ffffff55;border-radius:16px;padding:16px 18px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 22px;border-radius:99px;border:0;background:var(--peach);color:#2b1a08;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.ok{font-size:14px;opacity:0;transition:opacity .3s}.ok.on{opacity:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.links a{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px}
+.links a b{display:block;color:var(--green);font-size:17px}
+.links a span{font-size:14px;color:var(--mute)}
+.store{display:grid;gap:10px}
+.store div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+.store h3{margin:0 0 4px;font-size:17px}
+.store p{margin:0;color:var(--mute);font-size:15px}
+.store .keep{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px;margin-left:6px;vertical-align:2px;background:light-dark(#e7f1d9,#2d3d1c);color:var(--green)}
+.store .gone{background:light-dark(#fbe6dc,#3b2419);color:light-dark(#a24a1c,#f2a65a)}
+ul.rules{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.rules li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 16px 11px 44px;position:relative}
+ul.rules li::before{content:"";position:absolute;left:16px;top:17px;width:14px;height:14px;border-radius:50%;background:var(--green)}
+.foot{margin-top:36px;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){.ok{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Mung Cat 작업 안내</h1>
+  <p class="lead">다음에 새 대화를 열 때, 이 페이지 하나면 바로 이어서 시작할 수 있어요.</p>
+
+  <section class="tag" aria-labelledby="say-h">
+    <b id="say-h">새 대화를 열면 이 문장을 붙여 넣으세요</b>
+    <p class="say" id="say">linoka-kukka 저장소의 pet-tag 폴더, claude/brave-volta-4gfdus 브랜치에서 이어서 작업해줘. 먼저 CLAUDE.md 를 읽고, 만화는 pet-tag/scripts/comic/DAILY.md 규칙대로 해줘.</p>
+    <div class="row">
+      <button type="button" id="copy">문장 복사</button>
+      <span class="ok" id="ok" role="status"></span>
+    </div>
+  </section>
+
+  <h2>바로 가기</h2>
+  <nav class="links">
+    <a href="https://mung-cat.web.app"><b>Mung Cat 앱</b><span>실제 서비스 화면</span></a>
+    <a href="https://mung-cat.web.app/community"><b>Mung Cat 툰</b><span>커뮤니티 만화</span></a>
+    <a href="https://github.com/choiwonseok1120-maker/linoka-kukka/tree/claude/brave-volta-4gfdus"><b>GitHub 저장소</b><span>코드와 그림이 모두 있는 곳</span></a>
+    <a href="https://github.com/choiwonseok1120-maker/linoka-kukka/blob/claude/brave-volta-4gfdus/CLAUDE.md"><b>작업 약속 파일</b><span>Claude가 먼저 읽는 안내 (CLAUDE.md)</span></a>
+    <a href="https://github.com/choiwonseok1120-maker/linoka-kukka/blob/claude/brave-volta-4gfdus/pet-tag/scripts/comic/DAILY.md"><b>만화 규칙</b><span>매일 2편 · 다룬 사례 목록</span></a>
+    <a href="https://github.com/choiwonseok1120-maker/linoka-kukka/actions"><b>배포 기록</b><span>올린 뒤 성공했는지 확인</span></a>
+    <a href="https://console.firebase.google.com/"><b>Firebase</b><span>고객 데이터 · 사용량</span></a>
+    <a href="https://claude.ai/code"><b>Claude Code</b><span>새 대화 · 예약 작업</span></a>
+  </nav>
+
+  <h2>정보는 어디에 저장되나요</h2>
+  <div class="store">
+    <div><h3>GitHub 저장소 <span class="keep">영구 보관</span></h3>
+      <p>앱 코드, 화면, 만화 그림과 글자, 만화 규칙, 작업 약속. 여기에 올리면 앱에 자동으로 배포돼요. 공개 저장소라 고객 정보는 넣지 않아요.</p></div>
+    <div><h3>Firebase <span class="keep">영구 보관</span></h3>
+      <p>반려동물 프로필, 사진, 회원 정보 같은 실제 고객 데이터(도쿄 서버). 무료 요금제.</p></div>
+    <div><h3>Claude 설정 <span class="keep">영구 보관</span></h3>
+      <p>작업 환경 "LINOKA projects"(챗GPT 연결 설치, 지도 사이트 허용)와 매일 오후 1시 41분 만화 2편 예약 작업(50편이 되면 자동 종료).</p></div>
+    <div><h3>대화 내용 · 임시 파일 <span class="keep gone">사라질 수 있음</span></h3>
+      <p>새 대화에서는 이전 대화를 기억하지 못해요. 그래서 중요한 약속은 위의 약속 파일에 적어 두었어요. 챗GPT 로그인은 오래 쉬면 다시 해야 할 수 있어요.</p></div>
+  </div>
+
+  <h2>꼭 지키는 약속</h2>
+  <ul class="rules">
+    <li>고객 개인정보는 GitHub와 배포 기록에 절대 넣지 않아요.</li>
+    <li>비밀 키는 채팅에 붙여 넣지 않아요.</li>
+    <li>등록 코드는 메달에 새기지 않아요.</li>
+    <li>main 에 합치지 않고, 요청 없이 PR 을 만들지 않아요.</li>
+    <li>보호자가 직접 넘기는 기능(셀프 이전)은 만들지 않아요.</li>
+    <li>유료 지도나 자동 결제 서비스는 쓰지 않아요.</li>
+    <li>다른 사이트 사진과 Google 지도 데이터는 복사하지 않아요.</li>
+    <li>만화는 실화 그대로, 멍캣 직접 홍보 없이, 홈 화면 그림체로.</li>
+  </ul>
+
+  <p class="foot">이 페이지는 나만 볼 수 있어요. 필요하면 오른쪽 위 공유 메뉴에서 공유할 수 있어요.</p>
+</main>
+<script>
+{
+  const btn = document.getElementById('copy'), ok = document.getElementById('ok');
+  btn.addEventListener('click', async () => {
+    const text = document.getElementById('say').textContent.trim();
+    try { await navigator.clipboard.writeText(text); ok.textContent = '복사했어요!'; }
+    catch { ok.textContent = '길게 눌러 직접 복사해 주세요'; }
+    ok.classList.add('on'); setTimeout(() => ok.classList.remove('on'), 2200);
+  });
+}
+</script>
+</body>
+</html>
