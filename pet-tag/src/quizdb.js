@@ -1,11 +1,11 @@
 // 今日のクイズ（データベースの quiz/q0001… から1日6問）
-// 毎日30問（6問×5セット）がすべて新しくなる。順番は初期データで「むずかしい問題」が毎日1〜2問入るように並べてある
+// 毎日18問（6問×3セット）がすべて新しくなる。順番は初期データで「むずかしい問題」が毎日1〜2問入るように並べてある
 import { doc, getDoc } from 'firebase/firestore';
 import { lang, photoSrc } from './core.js';
 import { dayStore } from './cache.js';
 
 export const PER_DAY = 6;
-export const ROUNDS = 5; // 1日に解けるセット数（1セット6問）
+export const ROUNDS = 3; // 1日に解けるセット数（1セット6問）→ 1日18問
 export const qid = (n) => `q${String(n).padStart(4, '0')}`;
 export const dayNo = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
 // 기준일：이날부터 하루 30문제씩 앞으로 나아간다. 새 문제는 매일 맨 뒤에 30개씩 붙으므로,
@@ -41,7 +41,7 @@ export async function todaysQuiz(db, day = dayNo(), round = 0, conf, want = PER_
   conf ??= await quizConf(db);
   const count = conf?.count || 0;
   if (!count) return [];
-  // 하루에 6문제×5세트＝30문제를 새로 쓴다. 어제 나온 문제는 오늘 다시 나오지 않는다
+  // 하루에 6문제×3세트＝18문제를 새로 쓴다. 어제 나온 문제는 오늘 다시 나오지 않는다
   const start = ((((day - DAY0) * PER_DAY * ROUNDS + round * PER_DAY) % count) + count) % count;
   const n = Math.min(count, want + (want < PER_DAY ? 2 : 6));
   const ids = Array.from({ length: n }, (_, i) => qid(((start + i) % count) + 1));

@@ -441,16 +441,16 @@ assert.equal(await owner.locator('.tr-road > i').count(), 5);
 await owner.locator('.tr-road .tr-mystery img').waitFor();
 await owner.getByText('あと 4日 出席すると、新しいお友だちに会えます').waitFor();
 if (SHOTS) await owner.locator('.ms-card', { has: owner.locator('.tr-road') }).screenshot({ path: `${SHOTS}/1f-checkin-card.png` });
-// クイズ：1セット6問を全部正解 → 2P×6 + 5P = 17P。続けて2セット目も（1日5セットまで）
+// クイズ：1セット6問を全部正解 → 2P×6 + 5P = 17P。続けて2セット目も（1日3セットまで）
 const allQ = allQuestions();
 const DAY0 = Number(readFileSync(new URL('../src/quizdb.js', import.meta.url), 'utf8').match(/DAY0 = (\d+)/)[1]);
 const now = new Date();
 const dayN = Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5);
 const mod = (n, m) => ((n % m) + m) % m;
-const setOf = (round, d = dayN) => Array.from({ length: 6 }, (_, k) => allQ[mod((d - DAY0) * 30 + round * 6 + k, allQ.length)]);
+const setOf = (round, d = dayN) => Array.from({ length: 6 }, (_, k) => allQ[mod((d - DAY0) * 18 + round * 6 + k, allQ.length)]);
 // 毎日すべて新しい問題：きのうの30問と今日の30問は1問も重ならない
 // （문제가 60개 이상일 때만 확인. 새로 시작한 첫날은 30문제뿐）
-if (allQ.length >= 60) { const ids = (d) => new Set([0, 1, 2, 3, 4].flatMap((r) => setOf(r, d).map((q) => q.q.ja))); const y = ids(dayN - 1); assert.equal([...ids(dayN)].filter((x) => y.has(x)).length, 0); }
+if (allQ.length >= 36) { const ids = (d) => new Set([0, 1, 2].flatMap((r) => setOf(r, d).map((q) => q.q.ja))); const y = ids(dayN - 1); assert.equal([...ids(dayN)].filter((x) => y.has(x)).length, 0); }
 async function solve(qs, shotName, fromCard = true) {
   // 1問目はミッションのカードに出ている：答えを押すと全画面で答え合わせ
   const q0 = qs[0];
@@ -855,7 +855,7 @@ if (process.env.READS) {
   await visit('マイページ', async () => { await owner.goto(`${BASE}/mypage`); await owner.locator('.ms-box').waitFor({ timeout: 60000 }); await owner.locator('.nearby').waitFor(); await owner.waitForLoadState('networkidle'); });
   await visit('クイズ1セット（6問）', async () => {
     const q0 = await owner.locator('.ms-box .qz-teaser .qz-q').innerText();
-    const r = [0, 1, 2, 3, 4].find((k) => setOf(k)[0].q.ja === q0.trim());
+    const r = [0, 1, 2].find((k) => setOf(k)[0].q.ja === q0.trim());
     await solve(setOf(r), '', true).catch((e) => console.log('quiz', r, e.message.split('\n')[0]));
   });
   await visit('迷子・発見', async () => { await owner.goto(`${BASE}/lost`); await owner.waitForLoadState('networkidle'); });

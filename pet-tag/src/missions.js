@@ -55,7 +55,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     return card(msIcon('checkin', 'big'), t('msCheckT'), t('msCheckS', { n }), '+10P', done, el('div', {}, run.node, hint, b));
   };
 
-  // クイズ（1セット6問・1日5セットまで。毎日すべて新しい問題。セット数は画面に出さない）
+  // クイズ（1セット6問・1日3セットまで。毎日すべて新しい問題。セット数は画面に出さない）
   // 문제를 크게 고친 날은 QUIZ_V 를 올린다 → 그날 푼 기록이 초기화되어 고친 문제를 처음부터 다시 풀 수 있다
   const roundsDone = () => (m.quizDay === today && (m.quizV || 0) >= QUIZ_V ? m.quizRound || 1 : 0);
   let questions = await todaysQuiz(db, dayNo(), roundsDone() % ROUNDS).catch(() => []);
