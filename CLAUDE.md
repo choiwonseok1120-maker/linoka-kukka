@@ -13,6 +13,8 @@
   - 자세한 구조는 `pet-tag/README.md`.
 - 커뮤니티 만화(Mung Cat 툰): 규칙과 다룬 사례 목록은 `pet-tag/scripts/comic/DAILY.md`.
   매일 2편씩 50편까지 자동으로 만드는 예약 작업이 있다.
+- 퀴즈: 원본은 `pet-tag/quiz/*.jsonl`. 고치기 전에 `pet-tag/quiz/REVIEW.md` 를 읽는다.
+  사용자가 싫다고 한 문제만 그 줄만 고치고, 고친 기록을 REVIEW.md 에 남긴다.
 
 ## 꼭 지킬 것
 - 저장소는 **공개**다. 고객 개인정보(이메일·이름·연락처 등)를 저장소·커밋·Actions 로그에 절대 넣거나 출력하지 않는다.
