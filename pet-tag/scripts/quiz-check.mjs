@@ -31,8 +31,8 @@ lines.forEach((l, i) => {
     mine.add(norm(q[1]));
   }
 });
-if (lv[1] > 8) errs.push(`쉬운 문제（1）가 ${lv[1]}개 — 8개 이하로`);
-if (lv[3] < 9) errs.push(`어려운 문제（3）가 ${lv[3]}개 — 9개 이상으로`);
+if (lv[1] > 5) errs.push(`쉬운 문제（1）가 ${lv[1]}개 — 5개 이하로`);
+if (lv[3] < 12) errs.push(`어려운 문제（3）가 ${lv[3]}개 — 12개 이상으로`);
 console.log(`난이도 1:${lv[1]} 2:${lv[2]} 3:${lv[3]}`);
 if (errs.length) { console.log(errs.join('\n')); process.exit(1); }
 console.log('OK');
