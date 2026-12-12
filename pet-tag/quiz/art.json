@@ -10,5 +10,11 @@
  "01-core:9": "q-choco",
  "01-core:10": "q-catbelly",
  "01-core:11": "q-evac",
- "01-core:12": "q-noeat"
+ "01-core:12": "q-noeat",
+ "01-core:13": "q-jumpup",
+ "01-core:14": "q-teeth",
+ "01-core:15": "q-milk",
+ "01-core:16": "q-yawn",
+ "01-core:17": "q-peewater",
+ "01-core:18": "q-heatstroke"
 }

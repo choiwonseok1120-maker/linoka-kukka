@@ -770,7 +770,7 @@ const D = {
   usGlance: ['いまの状況', '지금 현황', 'Overview'],
   usPics: ['{n}枚', '{n}장', '{n}'],
   usSpots: ['{n}か所', '{n}곳', '{n}'],
-  usTodo: ['管理者のやること', '관리자가 할 일', 'Admin checklist'],
+  usTodo: ['運営メモ（気楽に）', '운영 메모 (부담 없이)', 'Running notes (no pressure)'],
   usIntro: ['データベース（帳簿・引き出し）にどれだけ入っているかです。無料プランなので、こえても料金はかかりません。', '데이터베이스(장부·서랍장)에 얼마나 들어 있는지예요. 무료 요금제라 넘어도 돈은 나가지 않아요.', 'How much is in the database. On the free plan, going over never costs money.'],
   usSvcH: ['私たちのサーバーのしくみ', '우리 서버는 이렇게 되어 있어요', 'How our server works'],
   usSvcHelp: ['Mung Cat は Google の Firebase を借りて動いています。お店にたとえると、この4つでできています。', 'Mung Cat은 구글의 Firebase를 빌려서 움직여요. 가게에 비유하면 이 4가지로 되어 있어요.', 'Mung Cat runs on Google Firebase. Think of a shop made of these four parts.'],

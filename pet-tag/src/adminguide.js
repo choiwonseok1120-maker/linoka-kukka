@@ -59,10 +59,11 @@ export const FAQ = [
 
 // 관리자가 할 일（체크리스트）
 export const TODO = [
-  ['毎日：「状況」で迷子の子を確認', '매일: "현황"에서 미아인 아이 확인', 'Daily: check missing pets in Overview'],
-  ['毎日：おでかけ場所の「確認待ち」を公開・非公開', '매일: 주변 장소 "확인 대기"를 공개·비공개', 'Daily: approve pending places'],
-  ['毎週：このページで保存スペースを確認（80%まで余裕）', '매주: 이 페이지에서 저장 공간 확인 (80%까지 여유)', 'Weekly: check storage here (fine until 80%)'],
-  ['毎月：Firebase コンソールで「使用量と請求」を見る', '매달: Firebase 콘솔에서 "사용량 및 결제" 보기', 'Monthly: look at Usage and billing in the Firebase console'],
+  ['毎日やることはありません。アプリは自動で動きます。', '매일 할 일은 없어요. 앱은 알아서 돌아가요.', 'Nothing to do daily — the app runs on its own.'],
+  ['月に1回くらい：売上・注文を確認', '한 달에 한 번쯤: 매출·주문 확인', 'About once a month: check sales and orders'],
+  ['月に1回くらい：「使用量」タブが赤くなっていないか見る（80%までは大丈夫）', '한 달에 한 번쯤: "사용량" 탭이 빨갛지 않은지 보기 (80%까지는 괜찮아요)', 'About once a month: glance at the Usage tab (fine until 80%)'],
+  ['ひまなときに：おでかけ場所の「確認待ち」を公開・非公開', '시간 날 때: 주변 장소 "확인 대기"를 공개·비공개', 'When you have time: approve pending places'],
+  ['アプリが開かない・おかしいときだけ：画面を撮って Claude に送る', '앱이 안 열리거나 이상할 때만: 화면을 찍어서 Claude에게 보내기', 'Only if something breaks: send a screenshot to Claude'],
 ];
 
 export function serviceCards(extra = {}) {
