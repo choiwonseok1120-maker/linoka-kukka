@@ -1,0 +1,38 @@
+# 운영팀이 조사한 도쿄 도그런・산책 공원에 지도 좌표를 붙여 저장소에 넣는다（사실 정보만, 개인정보 없음）.
+# pet-tag/places/curated/** 또는 스크립트가 바뀌어 push 되면 실행된다.
+name: Update dog run data (Tokyo)
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["pet-tag/places/curated/**", "pet-tag/scripts/dogruns-geo.mjs", ".github/workflows/dogruns-data.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dogruns-data
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pet-tag
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/dogruns-geo.mjs
+      - name: Commit the data file
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A scripts/geo-cache.json public/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Map data: locations for the Tokyo dog runs and walking parks"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push

@@ -1,0 +1,1805 @@
+{
+"note": "2026-12-12 공개 자료 조사（사실 정보만. 사진・후기는 넣지 않음）",
+"rows": [
+{
+"id": "tk001",
+"type": "public",
+"name": {
+"ja": "代々木公園ドッグラン",
+"ko": "요요기 공원 도그런",
+"en": "Yoyogi Park Dog Run"
+},
+"addr": "東京都渋谷区代々木神園町2-1",
+"area": 3626,
+"hours": "24h-day",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk002",
+"type": "public",
+"name": {
+"ja": "駒沢オリンピック公園ドッグラン",
+"ko": "고마자와 올림픽 공원 도그런",
+"en": "Komazawa Olympic Park Dog Run"
+},
+"addr": "東京都世田谷区駒沢公園1-1（第2駐車場隣）",
+"area": 1200,
+"hours": "24h-day",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk003",
+"type": "public",
+"name": {
+"ja": "蘆花恒春園ドッグラン",
+"ko": "로카코슌엔 도그런",
+"en": "Roka Koshun-en Dog Run"
+},
+"addr": "東京都世田谷区（粕谷1-20-1、蘆花恒春園内）",
+"area": 1450,
+"hours": "毎日 5:00〜22:00",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk004",
+"type": "public",
+"name": {
+"ja": "木場公園ドッグラン",
+"ko": "기바 공원 도그런",
+"en": "Kiba Park Dog Run"
+},
+"addr": "東京都江東区木場5丁目8-8",
+"area": 2040,
+"hours": "24h-day",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk005",
+"type": "public",
+"name": {
+"ja": "辰巳の森海浜公園 たつみの森ドッグラン",
+"ko": "다쓰미노모리 해변공원 도그런",
+"en": "Tatsumi no Mori Seaside Park Dog Run"
+},
+"addr": "東京都江東区（辰巳2-1-35、辰巳の森海浜公園内）",
+"area": null,
+"hours": "毎日 6:00〜21:00",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk006",
+"type": "public",
+"name": {
+"ja": "豊洲ぐるりドッグラン",
+"ko": "도요스 구루리 도그런",
+"en": "Toyosu Gururi Dog Run"
+},
+"addr": "東京都江東区豊洲6-5-33（豊洲ぐるり公園内）",
+"area": 1000,
+"hours": "24時間",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk007",
+"type": "public",
+"name": {
+"ja": "旧中川ドッグラン",
+"ko": "규나카가와 도그런",
+"en": "Kyu-Nakagawa Dog Run"
+},
+"addr": "東京都江東区大島九丁目10番地先〜亀戸八丁目25番地先（詳細番地は管理事務所 050-3666-2095 にご確認ください）",
+"area": null,
+"hours": "毎日 9:00〜17:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk008",
+"type": "public",
+"name": {
+"ja": "水元公園ドッグラン",
+"ko": "미즈모토 공원 도그런",
+"en": "Mizumoto Park Dog Run"
+},
+"addr": "東京都葛飾区（水元公園3-2、水元公園内）",
+"area": 3500,
+"hours": "24h-day",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk009",
+"type": "public",
+"name": {
+"ja": "舎人公園ドッグラン",
+"ko": "도네리 공원 도그런",
+"en": "Toneri Park Dog Run"
+},
+"addr": "東京都足立区（舎人公園1-1、舎人公園内）",
+"area": 1970,
+"hours": "24h-day",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk010",
+"type": "public",
+"name": {
+"ja": "篠崎公園ドッグラン",
+"ko": "시노자키 공원 도그런",
+"en": "Shinozaki Park Dog Run"
+},
+"addr": "東京都江戸川区（篠崎公園内）",
+"area": null,
+"hours": "24h-day",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk011",
+"type": "public",
+"name": {
+"ja": "新左近川親水公園ドッグラン",
+"ko": "신사콘가와 친수공원 도그런",
+"en": "Shin-Sakongawa Waterfront Park Dog Run"
+},
+"addr": "東京都江戸川区臨海町2丁目地先（新左近川親水公園内）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk012",
+"type": "public",
+"name": {
+"ja": "城北中央公園ドッグラン",
+"ko": "조호쿠 중앙공원 도그런",
+"en": "Johoku Central Park Dog Run"
+},
+"addr": "東京都板橋区・練馬区（城北中央公園内）",
+"area": 2000,
+"hours": "毎日 9:00〜17:00",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk013",
+"type": "public",
+"name": {
+"ja": "荒川岩淵関緑地ドッグラン",
+"ko": "아라카와 이와부치세키 녹지 도그런",
+"en": "Arakawa Iwabuchiseki Green Space Dog Run"
+},
+"addr": "東京都北区志茂5丁目41-1（荒川岩淵関緑地内）",
+"area": null,
+"hours": "毎日 9:00〜17:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk014",
+"type": "public",
+"name": {
+"ja": "平和の森公園 犬の広場",
+"ko": "헤이와노모리 공원 반려견 광장",
+"en": "Heiwa no Mori Park Dog Area"
+},
+"addr": "東京都中野区新井3-37-78（平和の森公園内）",
+"area": null,
+"hours": "毎日 7:00〜22:30",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk015",
+"type": "public",
+"name": {
+"ja": "杉並区立ドッグラン広場（和田堀公園）",
+"ko": "스기나미 구립 도그런 광장",
+"en": "Suginami Dog Run Area at Wadabori Park"
+},
+"addr": "東京都杉並区松ノ木1-1-4（都立和田堀公園内）",
+"area": 1500,
+"hours": "毎日 7:00〜18:00",
+"closed": "",
+"fee": "free",
+"cond": ""
+},
+{
+"id": "tk016",
+"type": "public",
+"name": {
+"ja": "落合公園 犬の広場",
+"ko": "오치아이 공원 반려견 광장",
+"en": "Ochiai Park Dog Area"
+},
+"addr": "東京都新宿区中井2-28-11（落合公園内）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk017",
+"type": "public",
+"name": {
+"ja": "落合中央公園 犬の広場",
+"ko": "오치아이 중앙공원 반려견 광장",
+"en": "Ochiai Central Park Dog Area"
+},
+"addr": "東京都新宿区上落合1-2（落合中央公園内）",
+"area": null,
+"hours": "毎日 6:00〜22:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk018",
+"type": "public",
+"name": {
+"ja": "目白台運動公園 わんわん広場",
+"ko": "메지로다이 운동공원 반려견 광장",
+"en": "Mejirodai Sports Park Dog Area"
+},
+"addr": "東京都文京区目白台1-19・20",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk019",
+"type": "public",
+"name": {
+"ja": "Dog Garden ～飯田橋～",
+"ko": "이다바시 도그 가든",
+"en": "Dog Garden Iidabashi"
+},
+"addr": "東京都千代田区飯田橋3丁目9番17号",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk020",
+"type": "public",
+"name": {
+"ja": "浜町公園 わんわん広場",
+"ko": "하마초 공원 반려견 광장",
+"en": "Hamacho Park Dog Area"
+},
+"addr": "東京都中央区日本橋浜町3-43（浜町公園内）",
+"area": null,
+"hours": "月・火・水・木・金 7:00〜20:30 / 土・日 15:30〜20:30",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk021",
+"type": "public",
+"name": {
+"ja": "晴海臨海公園 わんわん広場",
+"ko": "하루미 임해공원 반려견 광장",
+"en": "Harumi Rinkai Park Dog Area"
+},
+"addr": "東京都中央区晴海2-4-27",
+"area": null,
+"hours": "毎日 7:00〜20:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk022",
+"type": "public",
+"name": {
+"ja": "築地川公園 わんわん広場",
+"ko": "쓰키지가와 공원 반려견 광장",
+"en": "Tsukijigawa Park Dog Area"
+},
+"addr": "東京都中央区明石町10-2",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "free",
+"cond": ""
+},
+{
+"id": "tk023",
+"type": "public",
+"name": {
+"ja": "台東区ペットコミュニティエリア",
+"ko": "다이토구 펫 커뮤니티 구역",
+"en": "Taito Pet Community Area"
+},
+"addr": "東京都台東区今戸1-1-1（隅田公園内）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk024",
+"type": "public",
+"name": {
+"ja": "すみだドッグパーク",
+"ko": "스미다 도그파크",
+"en": "Sumida Dog Park"
+},
+"addr": "東京都墨田区向島1丁目3番（墨田区立隅田公園内）",
+"area": null,
+"hours": "毎日 7:00〜19:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk025",
+"type": "public",
+"name": {
+"ja": "芝浦中央公園ドッグラン",
+"ko": "시바우라 중앙공원 도그런",
+"en": "Shibaura Central Park Dog Run"
+},
+"addr": "東京都港区港南1-2-28（芝浦中央公園内）",
+"area": 1058,
+"hours": "10〜4月 7:00〜17:00 / 5〜9月 6:00〜19:00",
+"closed": "年末年始",
+"fee": "free",
+"cond": "minato"
+},
+{
+"id": "tk026",
+"type": "public",
+"name": {
+"ja": "港南緑水公園ドッグラン",
+"ko": "고난 료쿠스이 공원 도그런",
+"en": "Konan Ryokusui Park Dog Run"
+},
+"addr": "東京都港区港南四丁目7番47号（港南緑水公園内）",
+"area": 531,
+"hours": "7:00〜19:00",
+"closed": "",
+"fee": "free",
+"cond": "minato"
+},
+{
+"id": "tk027",
+"type": "public",
+"name": {
+"ja": "新広尾公園ドッグラン",
+"ko": "신히로오 공원 도그런",
+"en": "Shin-Hiroo Park Dog Run"
+},
+"addr": "東京都港区麻布十番4丁目5番1号（新広尾公園内）",
+"area": 130,
+"hours": "7:00〜19:00",
+"closed": "毎年6〜8月は休止",
+"fee": "free",
+"cond": "minato"
+},
+{
+"id": "tk028",
+"type": "public",
+"name": {
+"ja": "城南島海浜公園 つばさドッグラン",
+"ko": "조난지마 해변공원 쓰바사 도그런",
+"en": "Jonanjima Seaside Park Tsubasa Dog Run"
+},
+"addr": "東京都大田区（城南島4-2-2、城南島海浜公園内）",
+"area": 2800,
+"hours": "毎日 7:00〜21:00",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk029",
+"type": "public",
+"name": {
+"ja": "大井ふ頭中央海浜公園 しおさいドッグラン",
+"ko": "오이 부두 중앙해변공원 시오사이 도그런",
+"en": "Oi Wharf Central Seaside Park Shiosai Dog Run"
+},
+"addr": "東京都品川区（八潮4-1-19、大井ふ頭中央海浜公園内）",
+"area": null,
+"hours": "",
+"closed": "12月31日・1月1日",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk030",
+"type": "public",
+"name": {
+"ja": "東品川海上公園ドッグラン",
+"ko": "히가시시나가와 해상공원 도그런",
+"en": "Higashi-Shinagawa Marine Park Dog Run"
+},
+"addr": "東京都品川区東品川3-9-21",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk031",
+"type": "public",
+"name": {
+"ja": "国営昭和記念公園ドッグラン",
+"ko": "국영 쇼와기념공원 도그런",
+"en": "Showa Kinen Park Dog Run"
+},
+"addr": "東京都立川市緑町3173（国営昭和記念公園内）",
+"area": null,
+"hours": "毎日 8:30〜16:30",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk032",
+"type": "public",
+"name": {
+"ja": "小金井公園ドッグラン",
+"ko": "고가네이 공원 도그런",
+"en": "Koganei Park Dog Run"
+},
+"addr": "東京都小金井市関野町1-13（小金井公園内）",
+"area": 3180,
+"hours": "毎日 9:00〜17:00",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk033",
+"type": "public",
+"name": {
+"ja": "神代植物公園ドッグラン",
+"ko": "진다이 식물공원 도그런",
+"en": "Jindai Botanical Gardens Dog Run"
+},
+"addr": "東京都調布市（神代植物公園内）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk034",
+"type": "public",
+"name": {
+"ja": "桜ヶ丘公園ドッグラン",
+"ko": "사쿠라가오카 공원 도그런",
+"en": "Sakuragaoka Park Dog Run"
+},
+"addr": "東京都多摩市連光寺3-17（桜ヶ丘公園内）",
+"area": null,
+"hours": "毎日 6:00〜18:30",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk035",
+"type": "public",
+"name": {
+"ja": "小山内裏公園 わんわんふれあい広場",
+"ko": "오야마다이리 공원 반려견 광장",
+"en": "Oyamadairi Park Dog Area"
+},
+"addr": "東京都町田市（小山内裏公園内）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "free",
+"cond": "metro"
+},
+{
+"id": "tk036",
+"type": "public",
+"name": {
+"ja": "野津田公園ドッグラン",
+"ko": "노즈타 공원 도그런",
+"en": "Nozuta Park Dog Run"
+},
+"addr": "東京都町田市野津田町2035",
+"area": 510,
+"hours": "毎日 8:00〜18:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk037",
+"type": "public",
+"name": {
+"ja": "七国公園ドッグラン",
+"ko": "나나쿠니 공원 도그런",
+"en": "Nanakuni Park Dog Run"
+},
+"addr": "東京都八王子市七国3-52-125（七国公園内）",
+"area": null,
+"hours": "毎日 9:00〜16:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk038",
+"type": "public",
+"name": {
+"ja": "北野公園ミニドッグラン",
+"ko": "기타노 공원 미니 도그런",
+"en": "Kitano Park Mini Dog Run"
+},
+"addr": "東京都八王子市北野町585-1（北野公園内）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk039",
+"type": "public",
+"name": {
+"ja": "日野市営ドッグラン わんパークひの",
+"ko": "히노시립 완파크 히노",
+"en": "Wan Park Hino Municipal Dog Run"
+},
+"addr": "東京都日野市上田633（駒形公園内）",
+"area": 1250,
+"hours": "",
+"closed": "",
+"fee": "free",
+"cond": ""
+},
+{
+"id": "tk040",
+"type": "public",
+"name": {
+"ja": "昭島市エコ・パーク ドッグラン",
+"ko": "아키시마 에코파크 도그런",
+"en": "Akishima Eco Park Dog Run"
+},
+"addr": "東京都昭島市美堀町3-16（環境コミュニケーションセンター隣接）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk041",
+"type": "public",
+"name": {
+"ja": "みずほエコパーク ドッグラン",
+"ko": "미즈호 에코파크 도그런",
+"en": "Mizuho Eco Park Dog Run"
+},
+"addr": "東京都西多摩郡瑞穂町箱根ケ崎1736（みずほエコパーク内）",
+"area": null,
+"hours": "毎日 6:00〜16:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk042",
+"type": "private",
+"name": {
+"ja": "DOG RUN TOKYO",
+"ko": "도그런 도쿄",
+"en": "DOG RUN TOKYO"
+},
+"addr": "東京都渋谷区千駄ケ谷3丁目50-3 アーバンノット原宿1階",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk043",
+"type": "private",
+"name": {
+"ja": "GREEN DOG & CAT 代官山 ドッグガーデン",
+"ko": "그린 도그 앤 캣 다이칸야마 도그 가든",
+"en": "GREEN DOG & CAT Daikanyama Dog Garden"
+},
+"addr": "東京都渋谷区猿楽町16-15代官山T-SITE GARDEN 1号棟",
+"area": null,
+"hours": "毎日 9:00〜19:30",
+"closed": "不定休",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk044",
+"type": "private",
+"name": {
+"ja": "Dog RunM",
+"ko": "도그런 엠",
+"en": "Dog RunM"
+},
+"addr": "〒150-0013 東京都渋谷区恵比寿4-10-17 GrandM 4F",
+"area": null,
+"hours": "月・火・木・金 12:00〜16:00 / 土・日 12:00〜17:00",
+"closed": "水曜日",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk045",
+"type": "private",
+"name": {
+"ja": "4＆2 梅ヶ丘店",
+"ko": "포 앤 투 우메가오카점",
+"en": "4&2 Umegaoka"
+},
+"addr": "東京都世田谷区梅丘1-43-37",
+"area": null,
+"hours": "毎日 10:00〜19:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk046",
+"type": "private",
+"name": {
+"ja": "BUDDYS",
+"ko": "버디스",
+"en": "BUDDYS"
+},
+"addr": "東京都世田谷区岡本１丁目１５−１３ 2f",
+"area": null,
+"hours": "毎日 10:00〜18:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk047",
+"type": "private",
+"name": {
+"ja": "DOG SOCIALIZE CLUB",
+"ko": "도그 소셜라이즈 클럽",
+"en": "DOG SOCIALIZE CLUB"
+},
+"addr": "東京都世田谷区経堂1-41-21（らんぼりー経堂1F A）",
+"area": null,
+"hours": "毎日 12:30〜20:30",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk048",
+"type": "private",
+"name": {
+"ja": "ドッグカフェマッシュルーム",
+"ko": "도그 카페 머시룸",
+"en": "Dog Cafe Mushroom"
+},
+"addr": "東京都世田谷区等々力１丁目１３−７",
+"area": null,
+"hours": "",
+"closed": "月曜日",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk049",
+"type": "private",
+"name": {
+"ja": "フォレストモモ 成城店",
+"ko": "포레스트 모모 세이조점",
+"en": "Forest Momo Seijo"
+},
+"addr": "東京都世田谷区成城1-2-7 メポⅢ2F、3F",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk050",
+"type": "private",
+"name": {
+"ja": "Brown 中目黒店",
+"ko": "브라운 나카메구로점",
+"en": "Brown Nakameguro"
+},
+"addr": "東京都目黒区青葉台2-16-11 2F",
+"area": null,
+"hours": "月・火・木・金・土・日 10:00〜19:00",
+"closed": "水曜日",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk051",
+"type": "private",
+"name": {
+"ja": "ILIO ららぽーと豊洲店",
+"ko": "일리오 라라포트 도요스점",
+"en": "ILIO LaLaport Toyosu"
+},
+"addr": "東京都江東区豊洲2-4-9（アーバンドック ららぽーと豊洲内）",
+"area": null,
+"hours": "毎日 10:00〜21:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk052",
+"type": "private",
+"name": {
+"ja": "イーノの森 Dog Garden",
+"ko": "이노노모리 도그 가든",
+"en": "Eno no Mori Dog Garden"
+},
+"addr": "東京都江東区（夢の島3丁目、東京夢の島マリーナ内）",
+"area": null,
+"hours": "月・水・木・金・土・日 10:00〜17:00",
+"closed": "",
+"fee": "1日530円",
+"cond": ""
+},
+{
+"id": "tk053",
+"type": "private",
+"name": {
+"ja": "HOT DOG TOWN Ariake",
+"ko": "핫도그 타운 아리아케",
+"en": "HOT DOG TOWN Ariake"
+},
+"addr": "東京都江東区有明1-13-7（livedoor URBAN SPORTS PARK内）",
+"area": 120,
+"hours": "10:00〜13:00 / 14:00〜18:00",
+"closed": "貸切・訓練の日は変更あり",
+"fee": "member",
+"cond": "member"
+},
+{
+"id": "tk054",
+"type": "private",
+"name": {
+"ja": "THE DOG PARK TOYOSU",
+"ko": "더 도그파크 도요스",
+"en": "THE DOG PARK TOYOSU"
+},
+"addr": "東京都江東区豊洲6-1-9",
+"area": null,
+"hours": "毎日 6:00〜22:00",
+"closed": "年中無休（悪天候・整備時は臨時休業あり）",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk055",
+"type": "private",
+"name": {
+"ja": "Brown 豊洲店",
+"ko": "브라운 도요스점",
+"en": "Brown Toyosu"
+},
+"addr": "東京都江東区豊洲2-1-9 豊洲セイルパーク B棟内",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk056",
+"type": "private",
+"name": {
+"ja": "inumo 芝公園 by ヴィラフォンテーヌ",
+"ko": "이누모 시바코엔 바이 빌라 퐁텐",
+"en": "inumo Shibakoen by Villa Fontaine"
+},
+"addr": "東京都港区（芝公園）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk057",
+"type": "private",
+"name": {
+"ja": "Bullson",
+"ko": "불슨",
+"en": "Bullson"
+},
+"addr": "東京都港区芝浦３丁目１２−１８ バウパレス 5階",
+"area": null,
+"hours": "火・水・木・金・土 11:00〜20:00 / 日 10:00〜19:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk058",
+"type": "private",
+"name": {
+"ja": "Tokyo Dog Club Health & Retreat",
+"ko": "도쿄 도그 클럽 헬스 앤 리트리트",
+"en": "Tokyo Dog Club Health & Retreat"
+},
+"addr": "東京都港区六本木3丁目8-2（WHARF六本木 B02）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk059",
+"type": "private",
+"name": {
+"ja": "OMOドッグガーデン（OMO5東京五反田）",
+"ko": "오모 도그 가든 고탄다",
+"en": "OMO Dog Garden at OMO5 Tokyo Gotanda"
+},
+"addr": "東京都品川区西五反田8丁目4-13（OMO5東京五反田 by 星野リゾート内）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk060",
+"type": "private",
+"name": {
+"ja": "わんこのしっぽ",
+"ko": "완코노싯포",
+"en": "Wanko no Shippo"
+},
+"addr": "東京都大田区中馬込2-23-7",
+"area": null,
+"hours": "月・水・木・金・土・日 10:00〜19:00",
+"closed": "",
+"fee": "ask",
+"cond": ""
+},
+{
+"id": "tk061",
+"type": "private",
+"name": {
+"ja": "羽田空港ペットホテル 第2ターミナル店",
+"ko": "하네다공항 펫 호텔 제2터미널점",
+"en": "Haneda Airport Pet Hotel Terminal 2"
+},
+"addr": "東京都大田区（羽田空港3-4-5、第2旅客ターミナル P4駐車場1階）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk062",
+"type": "private",
+"name": {
+"ja": "PET SMILE サンロード蒲田店",
+"ko": "펫 스마일 선로드 가마타점",
+"en": "PET SMILE Sunroad Kamata"
+},
+"addr": "東京都大田区西蒲田7-66-12",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk063",
+"type": "private",
+"name": {
+"ja": "DOGLY DOGRUN",
+"ko": "도글리 도그런",
+"en": "DOGLY DOGRUN"
+},
+"addr": "東京都台東区根岸3-1-10",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk064",
+"type": "private",
+"name": {
+"ja": "ノンノバドール",
+"ko": "논노바도르",
+"en": "Nonno Badoll"
+},
+"addr": "東京都荒川区東尾久5-28-1",
+"area": null,
+"hours": "木・金・土・日 11:00〜22:00",
+"closed": "月・火・水",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk065",
+"type": "private",
+"name": {
+"ja": "ロイヤルホームセンター南千住店 ドッグラン",
+"ko": "로열 홈센터 미나미센주점 도그런",
+"en": "Royal Home Center Minami-Senju Dog Run"
+},
+"addr": "東京都荒川区南千住4-1-4",
+"area": null,
+"hours": "毎日 6:30〜21:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk066",
+"type": "private",
+"name": {
+"ja": "BONZ DOGRUN",
+"ko": "본즈 도그런",
+"en": "BONZ DOGRUN"
+},
+"addr": "東京都北区滝野川3-51-3 コグレビルB1F",
+"area": null,
+"hours": "月・火・水・木・金 9:00〜18:00 / 土・日 11:00〜18:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk067",
+"type": "private",
+"name": {
+"ja": "WANCHANCHI",
+"ko": "완찬치",
+"en": "WANCHANCHI"
+},
+"addr": "東京都板橋区志村3-2-10",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk068",
+"type": "private",
+"name": {
+"ja": "ドッグタウン小豆沢",
+"ko": "도그 타운 아즈사와",
+"en": "Dog Town Azusawa"
+},
+"addr": "東京都板橋区小豆沢2-35-8",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk069",
+"type": "private",
+"name": {
+"ja": "LAVITA池袋本店",
+"ko": "라비타 이케부쿠로 본점",
+"en": "LAVITA Ikebukuro Main Store"
+},
+"addr": "東京都豊島区南池袋1-28-1（別館）",
+"area": null,
+"hours": "月・火・水・木・金・土 10:00〜21:00 / 日 10:00〜20:00",
+"closed": "",
+"fee": "2,200円（延長10分ごと220円）",
+"cond": ""
+},
+{
+"id": "tk070",
+"type": "private",
+"name": {
+"ja": "ANDog 神楽坂店",
+"ko": "앤도그 가구라자카점",
+"en": "ANDog Kagurazaka"
+},
+"addr": "東京都新宿区神楽坂",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk071",
+"type": "private",
+"name": {
+"ja": "ドッグランSunny",
+"ko": "도그런 서니",
+"en": "Dog Run Sunny"
+},
+"addr": "東京都新宿区早稲田鶴巻町544 サングループビル2階",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk072",
+"type": "private",
+"name": {
+"ja": "PAWHAUS",
+"ko": "포하우스",
+"en": "PAWHAUS"
+},
+"addr": "東京都杉並区下高井戸1-25-12 2F",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk073",
+"type": "private",
+"name": {
+"ja": "colors Dog cafe&run",
+"ko": "컬러스 도그 카페 앤 런",
+"en": "colors Dog cafe&run"
+},
+"addr": "東京都中野区上鷺宮",
+"area": null,
+"hours": "火・水・金・土・日 10:00〜17:30",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk074",
+"type": "private",
+"name": {
+"ja": "Besties Tokyo",
+"ko": "베스티즈 도쿄",
+"en": "Besties Tokyo"
+},
+"addr": "東京都葛飾区新小岩2-15-10",
+"area": null,
+"hours": "火・水・木・金・土・日 9:00〜21:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk075",
+"type": "private",
+"name": {
+"ja": "室内ドッグランNIKO",
+"ko": "니코 실내 도그런",
+"en": "NIKO Indoor Dog Run"
+},
+"addr": "東京都足立区西竹の塚2-13-15",
+"area": null,
+"hours": "毎日 9:00〜0:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk076",
+"type": "private",
+"name": {
+"ja": "Akahai Dog-run and Cafe",
+"ko": "아카하이 도그런 앤 카페",
+"en": "Akahai Dog-run and Cafe"
+},
+"addr": "東京都町田市上小山田町1997-1",
+"area": 1819,
+"hours": "火・水・木・金・土・日 9:00〜20:00",
+"closed": "月曜日",
+"fee": "free",
+"cond": ""
+},
+{
+"id": "tk077",
+"type": "private",
+"name": {
+"ja": "CHIRO & PERO HOT DOG RUN",
+"ko": "치로 앤 페로 핫 도그런",
+"en": "CHIRO & PERO HOT DOG RUN"
+},
+"addr": "東京都町田市小野路町4445（公式サイトは「ナビは小野路町4392でセットするとスムーズ」と案内。公式フッターには小野路町4452-55の表記もあり）",
+"area": null,
+"hours": "月・火・木・金・土・日 10:00〜20:00",
+"closed": "水曜日",
+"fee": "小型犬 1,000円",
+"cond": ""
+},
+{
+"id": "tk078",
+"type": "private",
+"name": {
+"ja": "Dog Field LOCO",
+"ko": "도그 필드 로코",
+"en": "Dog Field LOCO"
+},
+"addr": "東京都町田市旭町2-13-10",
+"area": null,
+"hours": "毎日 10:00〜19:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk079",
+"type": "private",
+"name": {
+"ja": "Dog Hotel L & Roi",
+"ko": "도그 호텔 엘 앤 로이",
+"en": "Dog Hotel L & Roi"
+},
+"addr": "東京都町田市真光寺町２６８−２",
+"area": null,
+"hours": "毎日 8:00〜20:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk080",
+"type": "private",
+"name": {
+"ja": "カインズ町田多摩境店",
+"ko": "카인즈 마치다 다마사카이점",
+"en": "CAINZ Machida Tamasakai"
+},
+"addr": "東京都町田市小山ヶ丘 3-6-6",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk081",
+"type": "private",
+"name": {
+"ja": "DOG&CAT JOKER 南町田グランベリーパーク店",
+"ko": "도그 앤 캣 조커 미나미마치다 그랜베리파크점",
+"en": "DOG&CAT JOKER Minami-Machida Grandberry Park"
+},
+"addr": "東京都町田市鶴間3-4-1",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk082",
+"type": "private",
+"name": {
+"ja": "DOG&CAT JOKER コピス吉祥寺店",
+"ko": "도그 앤 캣 조커 코피스 기치조지점",
+"en": "DOG&CAT JOKER Coppice Kichijoji"
+},
+"addr": "東京都武蔵野市吉祥寺本町1-11-5 A館 ４F",
+"area": null,
+"hours": "毎日 10:00〜21:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk083",
+"type": "private",
+"name": {
+"ja": "わんダフルネイチャーヴィレッジ",
+"ko": "완더풀 네이처 빌리지",
+"en": "Wonderful Nature Village"
+},
+"addr": "東京都あきる野市上代継600",
+"area": null,
+"hours": "月・火・水・金・土・日 10:00〜18:00",
+"closed": "木曜日",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk084",
+"type": "private",
+"name": {
+"ja": "やすらぎの森 ドッグランフィールド",
+"ko": "야스라기노모리 도그런 필드",
+"en": "Yasuragi no Mori Dog Run Field"
+},
+"addr": "東京都あきる野市牛沼620-1（深大寺動物霊園分院 やすらぎの森）",
+"area": null,
+"hours": "毎日 9:00〜16:30",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk085",
+"type": "private",
+"name": {
+"ja": "West Dog Park",
+"ko": "웨스트 도그 파크",
+"en": "West Dog Park"
+},
+"addr": "東京都福生市福生867-14（シーザーレジデンス福生110）",
+"area": null,
+"hours": "水・木・土・日 10:00〜20:00 / 金 10:00〜20:20",
+"closed": "月・火",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk086",
+"type": "private",
+"name": {
+"ja": "Honey indoor dog run",
+"ko": "허니 실내 도그런",
+"en": "Honey Indoor Dog Run"
+},
+"addr": "東京都東大和市向原1-12-9",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk087",
+"type": "private",
+"name": {
+"ja": "Tokyo Doggies Garden",
+"ko": "도쿄 도기스 가든",
+"en": "Tokyo Doggies Garden"
+},
+"addr": "東京都青梅市今井5丁目2348-1",
+"area": null,
+"hours": "月・水・木・金・土・日 11:00〜17:00",
+"closed": "火曜日",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk088",
+"type": "private",
+"name": {
+"ja": "カインズ青梅インター店",
+"ko": "카인즈 오메 인터점",
+"en": "CAINZ Ome Inter"
+},
+"addr": "東京都青梅市新町6-9-4（カインズ青梅インター店）",
+"area": null,
+"hours": "毎日 9:00〜20:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk089",
+"type": "private",
+"name": {
+"ja": "カインズ昭島店",
+"ko": "카인즈 아키시마점",
+"en": "CAINZ Akishima"
+},
+"addr": "東京都昭島市つつじが丘2-8-55",
+"area": null,
+"hours": "毎日 9:00〜20:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk090",
+"type": "private",
+"name": {
+"ja": "カインズ八王子長房店",
+"ko": "카인즈 하치오지 나가후사점",
+"en": "CAINZ Hachioji Nagafusa"
+},
+"addr": "東京都八王子市長房町340-39",
+"area": null,
+"hours": "毎日 9:00〜20:00",
+"closed": "",
+"fee": "",
+"cond": ""
+},
+{
+"id": "tk091",
+"type": "walk",
+"name": {
+"ja": "砧公園",
+"ko": "기누타 공원",
+"en": "Kinuta Park"
+},
+"addr": "東京都世田谷区砧公園・大蔵1丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk092",
+"type": "walk",
+"name": {
+"ja": "光が丘公園",
+"ko": "히카리가오카 공원",
+"en": "Hikarigaoka Park"
+},
+"addr": "東京都練馬区光が丘4丁目・板橋区赤塚新町3丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk093",
+"type": "walk",
+"name": {
+"ja": "石神井公園",
+"ko": "샤쿠지이 공원",
+"en": "Shakujii Park"
+},
+"addr": "東京都練馬区石神井台1・2丁目、石神井町5丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk094",
+"type": "walk",
+"name": {
+"ja": "善福寺川緑地",
+"ko": "젠푸쿠지강 녹지",
+"en": "Zenpukujigawa Green Space"
+},
+"addr": "東京都杉並区成田西・成田東・荻窪",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk095",
+"type": "walk",
+"name": {
+"ja": "林試の森公園",
+"ko": "린시노모리 공원",
+"en": "Rinshi no Mori Park"
+},
+"addr": "東京都目黒区下目黒五丁目、品川区小山台二丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk096",
+"type": "walk",
+"name": {
+"ja": "お台場海浜公園",
+"ko": "오다이바 해변공원",
+"en": "Odaiba Seaside Park"
+},
+"addr": "東京都港区台場1丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk097",
+"type": "walk",
+"name": {
+"ja": "台場公園",
+"ko": "다이바 공원",
+"en": "Daiba Park"
+},
+"addr": "東京都港区台場1丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk098",
+"type": "walk",
+"name": {
+"ja": "潮風公園",
+"ko": "시오카제 공원",
+"en": "Shiokaze Park"
+},
+"addr": "東京都品川区東八潮",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk099",
+"type": "walk",
+"name": {
+"ja": "シンボルプロムナード公園",
+"ko": "심볼 프롬나드 공원",
+"en": "Symbol Promenade Park"
+},
+"addr": "東京都江東区青海・有明、港区台場",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk100",
+"type": "walk",
+"name": {
+"ja": "有明親水海浜公園",
+"ko": "아리아케 친수해변공원",
+"en": "Ariake Shinsui Seaside Park"
+},
+"addr": "東京都江東区有明1丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk101",
+"type": "walk",
+"name": {
+"ja": "葛西臨海公園",
+"ko": "가사이 임해공원",
+"en": "Kasai Rinkai Park"
+},
+"addr": "東京都江戸川区臨海町6丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk102",
+"type": "walk",
+"name": {
+"ja": "大島小松川公園",
+"ko": "오지마 고마쓰가와 공원",
+"en": "Ojima Komatsugawa Park"
+},
+"addr": "東京都江東区大島9丁目・江戸川区小松川1丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk103",
+"type": "walk",
+"name": {
+"ja": "夢の島公園",
+"ko": "유메노시마 공원",
+"en": "Yumenoshima Park"
+},
+"addr": "東京都江東区夢の島2-1-2",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk104",
+"type": "walk",
+"name": {
+"ja": "尾久の原公園",
+"ko": "오구노하라 공원",
+"en": "Ogunohara Park"
+},
+"addr": "東京都荒川区東尾久七丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk105",
+"type": "walk",
+"name": {
+"ja": "戸山公園",
+"ko": "도야마 공원",
+"en": "Toyama Park"
+},
+"addr": "東京都新宿区戸山一・二・三丁目、新宿区大久保三丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk106",
+"type": "walk",
+"name": {
+"ja": "日比谷公園",
+"ko": "히비야 공원",
+"en": "Hibiya Park"
+},
+"addr": "東京都千代田区日比谷公園",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk107",
+"type": "walk",
+"name": {
+"ja": "東綾瀬公園",
+"ko": "히가시아야세 공원",
+"en": "Higashi-Ayase Park"
+},
+"addr": "東京都足立区東綾瀬一・二・三丁目、綾瀬三・五・六丁目、谷中一丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk108",
+"type": "walk",
+"name": {
+"ja": "東白鬚公園",
+"ko": "히가시시라히게 공원",
+"en": "Higashi-Shirahige Park"
+},
+"addr": "東京都墨田区堤通2丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk109",
+"type": "walk",
+"name": {
+"ja": "井の頭恩賜公園",
+"ko": "이노카시라 은사공원",
+"en": "Inokashira Park"
+},
+"addr": "東京都武蔵野市御殿山1-18-31（案内所）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk110",
+"type": "walk",
+"name": {
+"ja": "武蔵野公園",
+"ko": "무사시노 공원",
+"en": "Musashino Park"
+},
+"addr": "미확인",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk111",
+"type": "walk",
+"name": {
+"ja": "武蔵野の森公園",
+"ko": "무사시노노모리 공원",
+"en": "Musashino no Mori Park"
+},
+"addr": "東京都府中市朝日町三丁目、調布市西町、三鷹市大沢五・六丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk112",
+"type": "walk",
+"name": {
+"ja": "武蔵野中央公園",
+"ko": "무사시노 중앙공원",
+"en": "Musashino Central Park"
+},
+"addr": "東京都武蔵野市八幡町二丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk113",
+"type": "walk",
+"name": {
+"ja": "府中の森公園",
+"ko": "후추노모리 공원",
+"en": "Fuchu no Mori Park"
+},
+"addr": "東京都府中市浅間町一丁目・緑町二丁目・天神町二丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk114",
+"type": "walk",
+"name": {
+"ja": "東大和南公園",
+"ko": "히가시야마토 남공원",
+"en": "Higashiyamato South Park"
+},
+"addr": "東京都東大和市桜が丘二・三丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk115",
+"type": "walk",
+"name": {
+"ja": "東村山中央公園",
+"ko": "히가시무라야마 중앙공원",
+"en": "Higashimurayama Central Park"
+},
+"addr": "東京都東村山市富士見町五丁目・美住町一丁目",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk116",
+"type": "walk",
+"name": {
+"ja": "狭山公園",
+"ko": "사야마 공원",
+"en": "Sayama Park"
+},
+"addr": "미확인",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk117",
+"type": "walk",
+"name": {
+"ja": "武蔵国分寺公園",
+"ko": "무사시 고쿠분지 공원",
+"en": "Musashi Kokubunji Park"
+},
+"addr": "미확인",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk118",
+"type": "walk",
+"name": {
+"ja": "草花公園",
+"ko": "구사바나 공원",
+"en": "Kusabana Park"
+},
+"addr": "미확인",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk119",
+"type": "walk",
+"name": {
+"ja": "八丈植物公園",
+"ko": "하치조 식물공원",
+"en": "Hachijo Botanical Park"
+},
+"addr": "東京都八丈島八丈町大賀郷2843",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+},
+{
+"id": "tk120",
+"type": "walk",
+"name": {
+"ja": "八丈町プラザ公園",
+"ko": "하치조마치 플라자 공원",
+"en": "Hachijo Town Plaza Park"
+},
+"addr": "東京都八丈島八丈町大賀郷（東里）",
+"area": null,
+"hours": "",
+"closed": "",
+"fee": "",
+"cond": "leash"
+}
+]
+}
