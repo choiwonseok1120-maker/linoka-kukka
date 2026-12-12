@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-export const SEED_VERSION = 12;
+export const SEED_VERSION = 13;
 // QUIZ_DIR: 화면 테스트는 test/quiz 의 연습용 문제를 쓴다（실제 문제가 0개여도 테스트 가능）
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = process.env.QUIZ_DIR || join(ROOT, 'quiz');
