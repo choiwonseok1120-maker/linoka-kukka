@@ -9,6 +9,7 @@ import { regionName } from './regions.js';
 import { carousel } from './carousel.js';
 import { dogToy, spritePlayer, PETS } from './trdog.js';
 import { photoById } from './cache.js';
+const QUIZ_V = 7;
 
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 const today = day();
@@ -55,7 +56,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   };
 
   // クイズ（1セット6問・1日5セットまで。毎日すべて新しい問題。セット数は画面に出さない）
-  const roundsDone = () => (m.quizDay === today ? m.quizRound || 1 : 0);
+  // 문제를 크게 고친 날은 QUIZ_V 를 올린다 → 그날 푼 기록이 초기화되어 고친 문제를 처음부터 다시 풀 수 있다
+  const roundsDone = () => (m.quizDay === today && (m.quizV || 0) >= QUIZ_V ? m.quizRound || 1 : 0);
   let questions = await todaysQuiz(db, dayNo(), roundsDone() % ROUNDS).catch(() => []);
   let lastQs = roundsDone() ? await todaysQuiz(db, dayNo(), roundsDone() - 1).catch(() => []) : [];
   let ready = Promise.resolve();
@@ -69,7 +71,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
         // 次のセットを先に読みこんでから保存（画面の描き直しで新しいセットが出るように）
         ready = (r + 1 < ROUNDS ? todaysQuiz(db, dayNo(), r + 1).catch(() => []) : Promise.resolve([]))
           .then((n) => { if (n.length) questions = n; })
-          .then(() => save({ quizDay: today, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks)))
+          .then(() => save({ quizDay: today, quizV: QUIZ_V, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks)))
           .catch((e) => { console.error(e); alert(`${t('saveFailed')} (${e?.code || e})`); });
       },
       next: r + 1 < ROUNDS ? { label: t('qzMore'), go: () => ready.then(() => play()) } : null,
