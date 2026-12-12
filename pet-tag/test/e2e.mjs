@@ -271,6 +271,7 @@ await owner.locator('#map-app').getByRole('button', { name: '散歩コース', e
 await owner.locator('#map-app .in-view .pl-card', { hasText: 'Mung Cat が整理' }).first().locator('.pl-head').click();
 await owner.locator('.near-peek', { hasText: '犬と散歩できる公園' }).waitFor();
 await owner.locator('.near-peek .gp-from', { hasText: '公開情報をもとに' }).waitFor();
+await owner.locator('.near-peek .peek-scene img[src^="/img/dr/"]').waitFor();
 await owner.locator('.near-peek .rv-open').waitFor();
 await owner.getByRole('button', { name: '動物病院', exact: true }).click();
 await chooseRegion(owner, '#map-app .region-btn', 'KR-11');

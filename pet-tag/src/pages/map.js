@@ -61,6 +61,7 @@ function showPeek(r) {
   const key = keyOf(r);
   rvArea.replaceChildren();
   const pic = el('span', { class: 'pl-ic' }, icon(ic));
+  const scene = r.cur ? el('div', { class: 'peek-scene' }, el('img', { src: sceneOf(r), alt: '', decoding: 'async' }), el('span', {}, t('drImage'))) : null;
   // 작은 글씨 두 줄：영업시간 / 전화・홈페이지（오픈스트리트맵에 적혀 있는 곳만）
   const info = el('div', { class: 'peek-info' });
   if (r.cur) info.append(...curatedLines(r).map((l) => el('p', {}, l)));
@@ -79,7 +80,8 @@ function showPeek(r) {
     loadReviews(key).then(async (l) => {
       if (l.length) rv.textContent = `💬 ${t('rvBtn')} ${summary(l)}`;
       const src = await firstPhoto(l);
-      if (src) pic.replaceChildren(el('img', { class: 'peek-pic', src, alt: '' }));
+      if (src && scene) scene.replaceChildren(el('img', { src, alt: '' }));
+      else if (src) pic.replaceChildren(el('img', { class: 'peek-pic', src, alt: '' }));
     });
     // 후기 칸은 지도 아래에 펼친다（지도 위 작은 칸이 길어져 화면을 가리지 않게）
     rv.addEventListener('click', () => {
@@ -93,12 +95,16 @@ function showPeek(r) {
   acts.append(el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `⭐ ${t('mapReviews')}`));
   const x = el('button', { type: 'button', class: 'peek-x', 'aria-label': t('close') }, '✕');
   x.addEventListener('click', () => { peek.hidden = true; });
-  peek.replaceChildren(el('div', { class: 'near-peek' }, x,
+  peek.replaceChildren(el('div', { class: 'near-peek' }, x, scene,
     el('div', { class: 'near-peek-h' }, pic,
       el('div', {}, el('span', { class: 'pl-kind' }, kindLabel), el('b', {}, name), sub ? el('p', { class: 'small' }, sub) : null, info)),
     acts, osm ? el('p', { class: 'gp-from' }, '© OpenStreetMap') : r.cur ? el('p', { class: 'gp-from' }, t('drSrc')) : null));
   peek.hidden = false;
 }
+
+// 조사한 장소에는 분위기 그림（새로 그린 일반 그림. 실제 장소 사진이 아님 →「イメージ」표시）. 후기 사진이 생기면 그 사진으로
+const SEA = /海浜|臨海|海上|お台場|若洲|葛西|夢の島|豊洲|晴海|潮風|城南島|東京港/;
+const sceneOf = (r) => `/img/dr/${r.biz === 'walk' ? 'walk' : SEA.test(r.jaName) ? 'sea' : r.type === 'private' ? 'private' : 'public'}.webp`;
 
 let pinSeq = 0;
 async function drawPins() {

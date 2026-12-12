@@ -281,6 +281,7 @@ const D = {
   drCond_minato: ['港区の利用登録が必要', '미나토구 이용 등록 필요', 'Minato City registration needed'],
   drCond_member: ['会員登録が必要', '회원 가입 필요', 'Membership needed'],
   drCond_leash: ['リード着用', '목줄 필수', 'Leash required'],
+  drImage: ['イメージ', '이미지', 'Illustration'],
   drSrc: ['公開情報をもとに Mung Cat が整理', '공개 정보를 바탕으로 Mung Cat 정리', 'Compiled by Mung Cat from public info'],
   pl_biz: ['ペットの業者', '반려동물 업체', 'Pet businesses'],
   biz_funeral: ['ペット葬儀', '반려동물 장례', 'Pet funeral'],

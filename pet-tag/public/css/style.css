@@ -1047,3 +1047,9 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .geo-pin.near .ep::after{bottom:-7px;margin-left:-6px;border-width:6px;border-top-width:8px}
 .map-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
 .map-add button{margin:0;min-height:46px;padding:6px 8px;font-size:14.5px}
+
+/* 조사한 장소의 분위기 그림（실제 사진 아님 표시） */
+.peek-scene{position:relative;margin:-10px -12px 0;height:96px;border-radius:16px 16px 0 0;overflow:hidden;background:#eef3e6}
+.peek-scene img{width:100%;height:100%;object-fit:cover;display:block}
+.peek-scene span{position:absolute;left:8px;bottom:6px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;padding:1px 7px;border-radius:9px}
+.near-peek:has(.peek-scene) .peek-x{background:rgba(255,255,255,.85);z-index:2}
