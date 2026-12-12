@@ -6,6 +6,7 @@ import {
 import qrcode from 'qrcode-generator';
 import { zip } from '../zip.js';
 import { quizAdmin } from '../quizadmin.js';
+import { placeAdmin } from '../placeadmin.js';
 import { serviceCards, faq, todo, pushHelp, roadmap } from '../adminguide.js';
 import {
   db, el, $, requireLogin, accountBar, showMessage, randomId, formatCode, normalizeCode, t,
@@ -354,6 +355,7 @@ const TABS = [
   ['dash', '📊', 'admTabDash', () => [dashboard()]],
   ['usage', '🔋', 'admTabUsage', () => usage()],
   ['tags', '🏷', 'admTabTags', () => [generator(), history(), lookup()]],
+  ['places', '📍', 'admTabPlaces', () => placeAdmin()],
   ['quiz', '🧠', 'admTabQuiz', () => [quizAdmin(db)]],
   ['settings', '⚙️', 'admTabSet', () => [pushSetting(), addAdmin()]],
 ];
@@ -373,6 +375,8 @@ function adminTabs() {
     bar.append(b);
   });
   show(location.hash.slice(1));
+  // 주소의 #탭 이름만 바뀌어도（뒤로 가기・링크） 그 탭으로
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
   return el('div', {}, bar, body, roadmap(t('roadH'), t('roadHelp')));
 }
 

@@ -269,7 +269,7 @@ await owner.locator('dialog.region-sheet .rs-close').click();
 assert.equal(await owner.locator('#map-app .region-btn').getAttribute('data-value'), 'KR-11');
 await chooseRegion(owner, '#map-app .region-btn', '');
 await shot(owner, '1d-map');
-// 함께 가요：場所を教える（すぐ公開）・業者は確認待ち（ほかの人には見えない）
+// 함께 가요：場所も業者もすぐ公開（承認なし）・50m 以内の似た場所は先に知らせる・Mung Cat 口コミと報告
 await owner.goto(`${BASE}/places`);
 assert.equal(await owner.locator('.tabbar a[aria-current=page]').innerText(), '近くの場所'); // 함께 가요는 지도 탭 안으로
 await owner.getByText('まだ登録がありません').waitFor();
@@ -305,29 +305,71 @@ for (let i = 0; i < 6 && !(await peek.count()); i += 1) {
   if (await pinList.count()) await pinList.click();
 }
 await owner.locator('.near-peek', { hasText: '駒沢公園ドッグラン' }).waitFor();
+// Mung Cat 口コミ：星・当てはまるもの・ひとこと・写真
+await owner.locator('.near-peek .rv-open').click();
+await owner.locator('.near-rv .rv').getByText('まだ口コミがありません').waitFor();
+await owner.locator('.near-rv .rv-write').click();
+await owner.locator('.near-rv .rv-form').getByRole('button', { name: '口コミを載せる' }).click();
+await owner.getByText('星をえらんでください').waitFor();
+await owner.locator('.near-rv .rv-pick button').nth(3).click();
+await owner.locator('.near-rv .rv-tagpick label', { hasText: '大型犬OK' }).click();
+await owner.locator('.near-rv .rv-form textarea').fill('広くて大型犬も安心');
+await owner.locator('.near-rv .rv-form input[type=file]').setInputFiles([photo]);
+await owner.locator('.near-rv .rv-form').getByRole('button', { name: '口コミを載せる' }).click();
+await owner.getByText('口コミを載せました').waitFor();
+const myRv = owner.locator('.near-rv .rv-item', { hasText: '広くて大型犬も安心' });
+await myRv.locator('.rv-pics img[src^="blob:"]').waitFor();
+assert.equal(await myRv.locator('.rv-stars').innerText(), '★★★★☆');
+await myRv.getByText('大型犬OK').waitFor();
+await owner.locator('.near-rv .rv-sum').getByText('★ 4.0（1件）').waitFor();
+await shot(owner, '1e-review');
+// 報告：運営の一覧にすぐ出る（3人で自動で非表示）
+await owner.locator('.near-rv .rp-btn').click();
+await owner.locator('.near-rv .rp-form label', { hasText: '名前・場所がちがう' }).click();
+await owner.locator('.near-rv .rp-form input[maxlength="200"]').fill('入口は北側');
+await owner.locator('.near-rv .rp-form').getByRole('button', { name: '報告する' }).click();
+await owner.getByText('報告しました').waitFor();
+await owner.locator('.near-rv .rp-btn').click();
+await owner.getByText('この場所はすでに報告済みです').waitFor();
 await owner.locator('.near-peek button', { hasText: 'くわしく' }).click();
 await shot(owner, '1e-map-pin');
 await owner.locator('.pl-events h2').waitFor();
 // 누르면 구글 지도（사진·리뷰）로
 assert.match(await owner.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).locator('a.pl-head').getAttribute('href'), /^https:\/\/www\.google\.com\/maps\//);
+// 同じ所（50m 以内・似た業種・似た名前）をもう一度登録しようとすると、先に知らせる
+await owner.getByRole('button', { name: '＋ 場所・イベントを教える' }).click();
+await owner.locator('.icon-pick label', { hasText: 'ドッグラン' }).first().click();
+await owner.fill('input[name=name]', '駒沢公園 ドッグラン');
+await chooseRegion(owner, '.pl-form .region-btn', 'JP-13');
+await owner.locator('.pl-form .geo-map[data-ready]').waitFor();
+await owner.locator('.pl-form .geo-map').click();
+await owner.locator('.pl-form .geo-map .geo-pin').waitFor();
+await owner.locator('.pl-form > .check input').check();
+await owner.getByRole('button', { name: '登録する' }).click();
+await owner.getByText('近くに似た場所がすでにあります：「駒沢公園ドッグラン」').waitFor();
+await owner.locator('.pl-form').getByRole('button', { name: 'やめる' }).click();
+// 業者もすぐ公開。動物取扱業の番号は該当する場合だけ（空でも登録できる）
 await owner.getByRole('button', { name: 'すべて', exact: true }).click();
 await owner.getByRole('button', { name: '業者として宣伝する' }).click();
 await owner.locator('.icon-pick label', { hasText: 'ペット葬儀' }).click();
 await owner.fill('input[name=name]', 'にじの橋ペット葬儀');
-// 동물취급업 번호：적거나 '대상 아님' 중 하나는 꼭（장례는 대상 아님）
-await owner.locator('input[name=regNA]').check();
+assert.equal(await owner.locator('input[name=regNA]').count(), 0);
 await chooseRegion(owner, '.pl-form .region-btn', 'JP-13');
 await owner.locator('.pl-form > .check input').check();
-await owner.getByRole('button', { name: '確認を申し込む' }).click();
-await owner.getByText('✅ 受け付けました').waitFor();
-await owner.locator('.pl-card', { hasText: 'にじの橋ペット葬儀' }).getByText('確認待ち').waitFor();
+await owner.getByRole('button', { name: '登録する' }).click();
+await owner.getByText('✅ 登録しました').waitFor();
+await owner.locator('.pl-list .pl-card', { hasText: 'にじの橋ペット葬儀' }).waitFor();
+assert.equal(await owner.getByText('確認待ち').count(), 0);
 await owner.getByRole('button', { name: 'ドッグラン・ノーリード', exact: true }).click();
 assert.equal(await owner.locator('.pl-list:not(.pl-events) .pl-card').count(), 1);
 await shot(owner, '1e-places');
 const guest = await newPage();
 await guest.goto(`${BASE}/places`);
 await guest.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).waitFor();
-assert.equal(await guest.getByText('にじの橋ペット葬儀').count(), 0);
+await guest.locator('.pl-list .pl-card', { hasText: 'にじの橋ペット葬儀' }).waitFor();
+// ログインしていない人も口コミは読める
+await guest.locator('.pl-list .pl-card', { hasText: '駒沢公園ドッグラン' }).getByRole('button', { name: '💬 口コミ' }).click();
+await guest.locator('.rv-item', { hasText: '広くて大型犬も安心' }).waitFor();
 await guest.close();
 await owner.goto(`${BASE}/mission`);
 await owner.getByText('0 P').waitFor();
@@ -706,12 +748,17 @@ await fm.getByText('保存しました。').waitFor();
 await qa.getByText('全部で 601問').waitFor();
 await shot(admin, '3-quiz-admin');
 step('管理画面：最初の管理者登録・3件発行・CSV・QR 画像 ZIP・発行の履歴');
-await admin.goto(`${BASE}/places`);
-await admin.getByText('確認待ちの業者（1件）').waitFor();
-await admin.locator('.pl-card', { hasText: 'にじの橋ペット葬儀' }).first().getByRole('button', { name: '✓ 公開する' }).click();
-await admin.locator('.pl-list .pl-card', { hasText: 'にじの橋ペット葬儀' }).waitFor();
+// 管理者「場所」タブ：1人の報告でもすぐ出る・最近の口コミ
+await admin.goto(`${BASE}/admin#places`);
+const rep = admin.locator('.ap-card', { hasText: '駒沢公園ドッグラン' }).filter({ hasText: '報告 1件' });
+await rep.waitFor();
+await rep.getByText('“入口は北側”').waitFor();
+await admin.locator('.ap-card', { hasText: '広くて大型犬も安心' }).waitFor();
+await shot(admin, '3-places-admin');
+await rep.getByRole('button', { name: '✅ 問題なし' }).click();
+await admin.getByText('報告はありません').waitFor();
 await admin.goto(`${BASE}/admin#tags`);
-step('おでかけ：場所はすぐ公開・業者は管理者が確認して公開');
+step('おでかけ：場所も業者もすぐ公開・口コミ・報告は管理者の一覧へ');
 
 // 7b. 番号とコード入りの登録 URL：入力なしで登録 → 2回目は編集画面
 const buyer = await newPage();

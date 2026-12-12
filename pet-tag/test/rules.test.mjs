@@ -280,38 +280,102 @@ test('ミッション：クイズの点数と○×を保存できる', async () 
   await assertFails(setDoc(doc(db('alice'), 'missions/alice'), { ...m, quizRound: 6 }));
 });
 
-test('함께 가요：ふつうの場所はすぐ公開、業者は確認待ち。本人と管理者だけ直せる', async () => {
+test('함께 가요：業者も含めてすぐ公開（承認なし）・1日5か所まで。本人と管理者だけ直せる', async () => {
   const pl = (extra = {}) => ({ kind: 'offleash', name: '駒沢ドッグラン', region: 'JP-13', uid: 'u1', status: 'live', createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra });
+  // 등록은 하루 횟수（placeQuota）와 같은 번에
+  const n = {};
+  const add = (uid, id, data) => {
+    const f = db(uid);
+    const b = writeBatch(f);
+    b.set(doc(f, `placeQuota/${uid}`), { n: (n[uid] || 0) + 1, at: serverTimestamp() });
+    b.set(doc(f, `places/${id}`), data);
+    return b.commit().then(() => { n[uid] = (n[uid] || 0) + 1; });
+  };
   await assertFails(setDoc(doc(db(null), 'places/p1'), pl()));
-  await assertFails(setDoc(doc(db('u2'), 'places/p1'), pl())); // 他人の uid
-  await assertSucceeds(setDoc(doc(db('u1'), 'places/p1'), pl({ lat: 35.6, lng: 139.6, url: 'https://example.com' })));
-  await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ url: 'javascript:alert(1)' })));
-  await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ kind: 'biz', biz: 'funeral' }))); // 業者がいきなり公開
-  await assertFails(setDoc(doc(db('u1'), 'places/p2'), pl({ src: 'osm' }))); // 出典「OpenStreetMap」は運営だけ
-  await assertSucceeds(setDoc(doc(db('u1'), 'places/p2'), pl({ kind: 'biz', biz: 'funeral', status: 'pending', regNA: true })));
-  // 동물취급업 번호：업체는 적기만, '확인됨' 표시는 관리자만
-  await assertFails(setDoc(doc(db('u1'), 'places/p4'), pl({ kind: 'biz', biz: 'hotel', status: 'pending', regNo: '東京都 第123456号', regOk: true })));
-  await assertSucceeds(setDoc(doc(db('u1'), 'places/p4'), pl({ kind: 'biz', biz: 'hotel', status: 'pending', regNo: '東京都 第123456号' })));
-  await assertFails(updateDoc(doc(db('u1'), 'places/p4'), { regOk: true, updatedAt: serverTimestamp() }));
-  await assertSucceeds(updateDoc(doc(db('admin1'), 'places/p4'), { regOk: true, updatedAt: serverTimestamp() }));
-  await assertFails(setDoc(doc(db('u1'), 'places/p3'), pl({ kind: 'event', start: '12/10' })));
-  await assertSucceeds(setDoc(doc(db('u1'), 'places/p3'), pl({ kind: 'event', start: '2026-12-20', end: '2026-12-21' })));
-  // 一覧：公開中はだれでも、確認待ちは本人と管理者だけ
+  await assertFails(add('u2', 'p1', pl())); // 他人の uid
+  await assertFails(setDoc(doc(db('u1'), 'places/p1'), pl())); // 횟수 기록 없이
+  await assertSucceeds(add('u1', 'p1', pl({ lat: 35.6, lng: 139.6, url: 'https://example.com' })));
+  await assertFails(add('u1', 'p2', pl({ url: 'javascript:alert(1)' })));
+  await assertFails(add('u1', 'p2', pl({ kind: 'biz', biz: 'funeral', status: 'pending' }))); // 확인 대기는 이제 없음
+  await assertFails(add('u1', 'p2', pl({ src: 'osm' }))); // 出典「OpenStreetMap」は運営だけ
+  await assertSucceeds(add('u1', 'p2', pl({ kind: 'biz', biz: 'funeral' })));
+  // 동물취급업 번호：적고 싶은 업체만（확인 표시는 없음）
+  await assertFails(add('u1', 'p4', pl({ kind: 'biz', biz: 'hotel', regNo: '東京都 第123456号', regOk: true })));
+  await assertSucceeds(add('u1', 'p4', pl({ kind: 'biz', biz: 'hotel', regNo: '東京都 第123456号' })));
+  await assertFails(add('u1', 'p3', pl({ kind: 'event', start: '12/10' })));
+  await assertSucceeds(add('u1', 'p3', pl({ kind: 'event', start: '2026-12-20', end: '2026-12-21' })));
+  // 하루 5곳까지（p1・p2・p4・p3 다음 p5 가 5번째）
+  await assertSucceeds(add('u1', 'p5', pl()));
+  await assertFails(add('u1', 'p6', pl()));
+  // 횟수를 건너뛰거나 되돌릴 수 없음
+  await assertFails(setDoc(doc(db('u1'), 'placeQuota/u1'), { n: 1, at: serverTimestamp() }));
+  await assertFails(setDoc(doc(db('u2'), 'placeQuota/u1'), { n: 1, at: serverTimestamp() }));
+  // 一覧：公開中はだれでも
   await assertSucceeds(getDocs(query(collection(db(null), 'places'), where('status', '==', 'live'))));
   await assertFails(getDocs(collection(db('u2'), 'places')));
-  await assertFails(getDoc(doc(db('u2'), 'places/p2')));
-  await assertSucceeds(getDoc(doc(db('u1'), 'places/p2')));
+  await assertSucceeds(getDoc(doc(db('u2'), 'places/p2')));
   await assertSucceeds(getDocs(query(collection(db('u1'), 'places'), where('uid', '==', 'u1'))));
   await assertSucceeds(getDocs(collection(db('admin1'), 'places')));
-  // 本人は自分で公開にできない・他人は直せない・管理者は公開にできる
-  await assertFails(updateDoc(doc(db('u1'), 'places/p2'), { status: 'live', updatedAt: serverTimestamp() }));
+  // 他人は直せない・管理者は隠せる・隠されたものは本人が戻せない
+  await assertSucceeds(updateDoc(doc(db('u1'), 'places/p2'), { name: '新しい名前', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db('u1'), 'places/p2'), { regOk: true, updatedAt: serverTimestamp() }));
   await assertFails(updateDoc(doc(db('u2'), 'places/p1'), { name: 'x', updatedAt: serverTimestamp() }));
-  await assertSucceeds(updateDoc(doc(db('admin1'), 'places/p2'), { status: 'live', updatedAt: serverTimestamp() }));
-  await assertSucceeds(getDoc(doc(db('u2'), 'places/p2')));
   await assertSucceeds(updateDoc(doc(db('admin1'), 'places/p1'), { status: 'hidden', updatedAt: serverTimestamp() }));
   await assertFails(updateDoc(doc(db('u1'), 'places/p1'), { status: 'live', updatedAt: serverTimestamp() }));
+  await assertFails(getDoc(doc(db('u2'), 'places/p1')));
   await assertFails(deleteDoc(doc(db('u2'), 'places/p3')));
   await assertSucceeds(deleteDoc(doc(db('u1'), 'places/p3')));
+});
+
+test('후기：누구나 읽고、본인만 한 곳에 하나（별점 1〜5・사진 3장까지）', async () => {
+  const rv = (extra = {}) => ({ place: 'o-n123', uid: 'u1', stars: 4, text: '広くてきれい', tags: ['big'], photos: [], at: serverTimestamp(), ...extra });
+  await assertFails(setDoc(doc(db(null), 'reviews/o-n123__u1'), rv()));
+  await assertFails(setDoc(doc(db('u2'), 'reviews/o-n123__u1'), rv())); // 남의 이름으로
+  await assertFails(setDoc(doc(db('u1'), 'reviews/o-n999__u1'), rv())); // 열쇠와 장소가 다름
+  await assertFails(setDoc(doc(db('u1'), 'reviews/x-1__u1'), rv({ place: 'x-1' })));
+  await assertFails(setDoc(doc(db('u1'), 'reviews/o-n123__u1'), rv({ stars: 6 })));
+  await assertFails(setDoc(doc(db('u1'), 'reviews/o-n123__u1'), rv({ photos: ['a', 'b', 'c', 'd'] })));
+  await assertFails(setDoc(doc(db('u1'), 'reviews/o-n123__u1'), rv({ text: 'あ'.repeat(301) })));
+  await assertSucceeds(setDoc(doc(db('u1'), 'reviews/o-n123__u1'), rv()));
+  await assertSucceeds(setDoc(doc(db('u1'), 'reviews/o-n123__u1'), rv({ stars: 5 }))); // 고치기
+  await assertSucceeds(setDoc(doc(db('u2'), 'reviews/p-abc__u2'), rv({ place: 'p-abc', uid: 'u2' })));
+  await assertSucceeds(getDocs(query(collection(db(null), 'reviews'), where('place', '==', 'o-n123'))));
+  await assertFails(deleteDoc(doc(db('u2'), 'reviews/o-n123__u1')));
+  await assertSucceeds(deleteDoc(doc(db('admin1'), 'reviews/p-abc__u2')));
+  await assertSucceeds(deleteDoc(doc(db('u1'), 'reviews/o-n123__u1')));
+  // 사진
+  const ph = { uid: 'u1', jpeg, createdAt: serverTimestamp() };
+  await assertFails(setDoc(doc(db(null), 'reviewPhotos/r1'), ph));
+  await assertFails(setDoc(doc(db('u2'), 'reviewPhotos/r1'), ph));
+  await assertSucceeds(setDoc(doc(db('u1'), 'reviewPhotos/r1'), ph));
+  await assertSucceeds(getDoc(doc(db(null), 'reviewPhotos/r1')));
+  await assertFails(getDocs(collection(db('u1'), 'reviewPhotos')));
+  await assertFails(deleteDoc(doc(db('u2'), 'reviewPhotos/r1')));
+  await assertSucceeds(deleteDoc(doc(db('u1'), 'reviewPhotos/r1')));
+});
+
+test('신고：한 사람이 한 곳에 한 번、관리자만 목록을 본다. 신고 수는 같은 번에 1씩만', async () => {
+  const rp = (uid, extra = {}) => ({ place: 'o-n123', uid, reason: 'closed', name: 'ABC動物病院', at: serverTimestamp(), ...extra });
+  const report = async (uid, n, extra) => {
+    const f = db(uid);
+    const b = writeBatch(f);
+    b.set(doc(f, `reports/o-n123__${uid}`), rp(uid, extra));
+    b.set(doc(f, 'flags/o-n123'), { n, at: serverTimestamp() });
+    return b.commit();
+  };
+  await assertFails(report('u1', 5)); // 한 번에 5
+  await assertFails(report('u1', 1, { reason: 'hate' }));
+  await assertFails(setDoc(doc(db('u1'), 'flags/o-n123'), { n: 1, at: serverTimestamp() })); // 신고 없이
+  await assertSucceeds(report('u1', 1));
+  await assertFails(report('u1', 2)); // 같은 사람이 또
+  await assertFails(setDoc(doc(db('u1'), 'flags/o-n123'), { n: 2, at: serverTimestamp() }));
+  await assertSucceeds(report('u2', 2));
+  await assertSucceeds(report('u3', 3));
+  await assertSucceeds(getDocs(query(collection(db(null), 'flags'), where('n', '>=', 3))));
+  await assertFails(getDocs(collection(db('u1'), 'reports')));
+  await assertSucceeds(getDocs(collection(db('admin1'), 'reports')));
+  await assertSucceeds(deleteDoc(doc(db('admin1'), 'reports/o-n123__u1')));
+  await assertSucceeds(deleteDoc(doc(db('admin1'), 'flags/o-n123')));
 });
 
 test('使用量：管理者だけ数を数えて保存・閲覧できる（他の人は不可・余計な項目は不可）', async () => {

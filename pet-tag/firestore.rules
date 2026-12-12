@@ -142,7 +142,8 @@ service cloud.firestore {
     }
 
     // places/{id}：함께 가요（이벤트・동반 카페・산책 코스・노리드 존・애견 파크・업체 홍보）
-    // ふつうの場所はすぐ公開（status 'live'）、業者（kind 'biz'）は管理者の確認後に公開（'pending' → 'live'）
+    // 업체도 포함해 모두 바로 공개（status 'live'）。관리자 승인 없음. 신고 3명이면 숨김（flags）
+    // 한 사람이 하루 5곳까지（placeQuota 를 같은 번에 같이 써야 등록된다）
     function validPlace(d) {
       return d.keys().hasOnly(['kind', 'biz', 'name', 'region', 'addr', 'desc', 'url', 'phone', 'lat', 'lng', 'start', 'end', 'uid', 'status', 'regNo', 'regNA', 'regOk', 'src', 'createdAt', 'updatedAt'])
         && (!('src' in d) || d.src == 'osm') // OpenStreetMap から運営が入れた場所（出典表示用）
@@ -167,19 +168,94 @@ service cloud.firestore {
       allow create: if signedIn() && validPlace(request.resource.data)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.createdAt == request.time
-        && !('regOk' in request.resource.data) // 동물취급업 번호 확인은 관리자만
+        && !('regOk' in request.resource.data)
         && !('src' in request.resource.data)
-        && request.resource.data.status == (request.resource.data.kind == 'biz' ? 'pending' : 'live');
-      // 本人が直すとき：業者は再び確認待ちに。管理者が隠したものは隠れたまま
+        && request.resource.data.status == 'live'
+        && (isAdmin() || getAfter(/databases/$(database)/documents/placeQuota/$(request.auth.uid)).data.at == request.time);
+      // 本人が直すとき：管理者が隠したものは隠れたまま
       allow update: if signedIn() && validPlace(request.resource.data)
         && ((resource.data.uid == request.auth.uid
              && request.resource.data.uid == resource.data.uid
              && request.resource.data.createdAt == resource.data.createdAt
-             && !('regOk' in request.resource.data)
-             && request.resource.data.status == (resource.data.status == 'hidden' ? 'hidden'
-                  : request.resource.data.kind == 'biz' ? 'pending' : 'live'))
+             && request.resource.data.get('regOk', false) == resource.data.get('regOk', false)
+             && request.resource.data.status == (resource.data.status == 'hidden' ? 'hidden' : 'live'))
           || isAdmin());
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // placeQuota/{uid}：장소 등록 횟수（하루 5곳까지）. 마지막 등록과 같은 날（UTC）이면 n+1、아니면 1
+    match /placeQuota/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'at'])
+        && request.resource.data.n == ((resource != null && resource.data.at.date() == request.time.date()) ? resource.data.n + 1 : 1)
+        && request.resource.data.n <= 5
+        && request.resource.data.at == request.time;
+    }
+
+    // 장소 열쇠：우리 장소 'p-{문서번호}'、오픈스트리트맵 장소 'o-{n123 / w45 / r6}'
+    function placeKeyOk(k) {
+      return k is string && k.matches('^(p-[A-Za-z0-9]{1,40}|o-[nwr][0-9]{1,15})$');
+    }
+
+    // reviews/{열쇠}__{uid}：Mung Cat 후기（별점・한 줄・체크 항목・사진 3장까지）. 누구나 읽기、본인만 쓰기（한 곳에 하나）
+    match /reviews/{id} {
+      allow get, list: if true;
+      allow create, update: if signedIn()
+        && id == request.resource.data.place + '__' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['place', 'uid', 'stars', 'text', 'tags', 'photos', 'name', 'at'])
+        && placeKeyOk(request.resource.data.place)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.stars is int && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && optStr(request.resource.data, 'text', 300)
+        && optStr(request.resource.data, 'name', 60)
+        && (!('tags' in request.resource.data) || (request.resource.data.tags is list && request.resource.data.tags.size() <= 8))
+        && (!('photos' in request.resource.data) || (request.resource.data.photos is list && request.resource.data.photos.size() <= 3))
+        && request.resource.data.at == request.time;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // reviewPhotos/{id}：후기 사진（JPEG・1장 150KB까지）. 누구나 1장씩 읽기
+    match /reviewPhotos/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'jpeg', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.jpeg is bytes && request.resource.data.jpeg.size() <= 150 * 1024
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // reports/{열쇠}__{uid}：장소 신고（한 사람이 한 곳에 한 번）. 관리자 목록에 바로 뜬다
+    match /reports/{id} {
+      allow get: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow list, delete: if isAdmin();
+      allow create: if signedIn()
+        && id == request.resource.data.place + '__' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['place', 'uid', 'reason', 'note', 'name', 'lat', 'lng', 'at'])
+        && placeKeyOk(request.resource.data.place)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.reason in ['closed', 'wrong', 'dup', 'spam', 'other']
+        && optStr(request.resource.data, 'note', 200)
+        && optStr(request.resource.data, 'name', 60)
+        && (!('lat' in request.resource.data) || request.resource.data.lat is number)
+        && (!('lng' in request.resource.data) || request.resource.data.lng is number)
+        && request.resource.data.at == request.time;
+    }
+
+    // flags/{열쇠}：신고한 사람 수（n）. 3명 이상이면 지도와 목록에서 숨긴다. 신고와 같은 번에 1씩만 늘릴 수 있다
+    match /flags/{key} {
+      allow get, list: if true;
+      allow create, update: if (isAdmin() && request.resource.data.keys().hasOnly(['n', 'at', 'name']) && request.resource.data.n is int)
+        || (signedIn()
+          && placeKeyOk(key)
+          && request.resource.data.keys().hasOnly(['n', 'at'])
+          && request.resource.data.n == (resource == null ? 1 : resource.data.n + 1)
+          && request.resource.data.at == request.time
+          && !exists(/databases/$(database)/documents/reports/$(key + '__' + request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/reports/$(key + '__' + request.auth.uid)));
+      allow delete: if isAdmin();
     }
 
     // users/{uid}：会員数を数えるための「来た日」だけ（個人情報なし）。本人が1日1回書く・一覧は管理者

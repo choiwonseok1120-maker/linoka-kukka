@@ -6,6 +6,7 @@ import { el, t, lang } from '../app.js';
 import { regionSelect, regionName, inRegion } from '../regions.js';
 import { icon, placeKey } from '../placekinds.js';
 import { baseMap, fit, searchPlace, clusterPins, maplibre } from '../geo.js';
+import { osmData, hiddenKeys, keyOf, reviewPanel, loadReviews, summary } from '../reviews.js';
 
 const box = document.querySelector('#map-app');
 const ICONS = { all: 'all', hospital: 'vet', night: 'moon', grooming: 'grooming', hotel: 'hotel', cafe: 'cafe', park: 'park', walk: 'walk', shelter: 'home' };
@@ -15,17 +16,13 @@ const WORDS = {
   cafe: ['ドッグカフェ', '애견 카페', 'dog cafe'], hospital: ['動物病院', '동물병원', 'animal hospital'], night: ['夜間 動物病院', '24시 동물병원', '24 hour animal hospital'],
   shelter: ['避難所', '대피소', 'evacuation shelter'], park: ['ドッグラン', '애견 공원', 'dog park'], walk: ['犬 散歩コース', '강아지 산책 코스', 'dog walking trail'],
 };
-// 오픈스트리트맵에서 뽑아 둔 동물병원・반려동물 가게（/data/osm-pets-v2.json、일본 전국、파일이라 데이터베이스 비용 없음）
-// 분류마다 어떤 것을 보여 줄지
+// 오픈스트리트맵에서 뽑아 둔 동물병원・반려동물 가게・도그런（/data/osm-pets-v3.json、일본 전국、파일이라 데이터베이스 비용 없음）
+// 분류마다 어떤 것을 보여 줄지. 신고 3명 이상（flags）인 곳은 뺀다
 const OSM = { all: ['vet', 'shop', 'park'], hospital: ['vet'], night: ['vet-n'], park: ['park'] };
-let osmAll = null;
-const osmLoad = () => (osmAll ??= fetch('/data/osm-pets-v2.json').then((r) => r.json()).then((d) => d.rows.map(([k, n, la, ln, pf, f, ko]) => ({
-  osm: true, kind: 'biz', biz: k, ic: k, night: f === 'n', name: (lang === 'ko' && ko) || n, jaName: n, lat: la, lng: ln, region: String(pf).includes('-') ? pf : `JP-${pf}`,
-}))).catch((e) => { console.warn('osm', e); return []; }));
-const osmFor = (all) => {
+const osmFor = (all, hide) => {
   const want = OSM[mode] || [];
-  return all.filter((r) => (want.includes(r.biz) || (want.includes('vet-n') && r.biz === 'vet' && r.night)) && inRegion(r.region, region.value))
-    .map((r) => ({ ...r, kindLabel: t(r.biz === 'park' ? 'pl_park' : `biz_${r.biz}`), name: r.name || t('pl_park'), sub: regionName(r.region), q: gSearch(`${r.jaName} ${regionName(r.region)}`) }));
+  return all.filter((r) => (want.includes(r.biz) || (want.includes('vet-n') && r.biz === 'vet' && r.night)) && inRegion(r.region, region.value) && !hide.has(keyOf(r)))
+    .map((r) => ({ ...r, kindLabel: t(r.biz === 'park' ? 'pl_park' : `biz_${r.biz}`), name: (lang === 'ko' && r.nameKo) || r.name || t('pl_park'), sub: regionName(r.region), q: gSearch(`${r.jaName} ${regionName(r.region)}`) }));
 };
 let osmRows = [];
 const gSearch = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
@@ -37,6 +34,7 @@ const hint = el('p', { class: 'small' }, t('mapPinTap'));
 const node = el('div', { class: 'geo-big near-map' });
 const peek = el('div', { class: 'g-peek', hidden: '' });
 const wrap = el('div', { class: 'near-wrap' }, node, peek);
+const rvArea = el('section', { class: 'near-rv' });
 const more = el('a', { class: 'small', target: '_blank', rel: 'noopener' });
 
 let map = null;
@@ -44,7 +42,8 @@ let pins = null;
 let rows = window.__mcRows || []; // places.js 가 지금 보여 주는 장소（좌표 있는 것）
 let fitted = '';
 
-function showPeek({ name, kindLabel, ic, sub, q, id, osm }) {
+function showPeek(r) {
+  const { name, kindLabel, ic, sub, q, id, osm } = r;
   const go = el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`);
   const acts = el('div', { class: 'row' }, go);
   if (id) {
@@ -54,6 +53,21 @@ function showPeek({ name, kindLabel, ic, sub, q, id, osm }) {
       if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
     });
     acts.append(b);
+  }
+  // Mung Cat 후기：요약（★ 4.5（3개））을 먼저、누르면 후기 칸（목록・쓰기・신고）
+  const key = keyOf(r);
+  rvArea.replaceChildren();
+  if (key) {
+    const rv = el('button', { type: 'button', class: 'rv-open' }, `💬 ${t('rvBtn')}`);
+    loadReviews(key).then((l) => { if (l.length) rv.textContent = `💬 ${t('rvBtn')} ${summary(l)}`; });
+    // 후기 칸은 지도 아래에 펼친다（지도 위 작은 칸이 길어져 화면을 가리지 않게）
+    rv.addEventListener('click', () => {
+      if (rvArea.childElementCount) return rvArea.replaceChildren();
+      rvArea.replaceChildren(el('div', { class: 'near-rv-h' }, el('b', {}, name), el('span', { class: 'small' }, kindLabel)),
+        reviewPanel({ key, name: r.jaName || name, lat: r.lat, lng: r.lng, osm }));
+      rvArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    acts.append(rv);
   }
   acts.append(el('a', { class: 'btn', href: q, target: '_blank', rel: 'noopener' }, `⭐ ${t('mapReviews')}`));
   const x = el('button', { type: 'button', class: 'peek-x', 'aria-label': t('close') }, '✕');
@@ -146,7 +160,7 @@ let viewT = 0;
 const onMove = () => { clearTimeout(viewT); viewT = setTimeout(listInView, 250); };
 
 async function loadOsm() {
-  osmRows = OSM[mode] ? osmFor(await osmLoad()) : [];
+  osmRows = OSM[mode] ? osmFor(await osmData(), await hiddenKeys()) : [];
   await drawPins();
   listInView();
 }
@@ -176,7 +190,7 @@ document.addEventListener('mc-rows', (e) => {
 });
 rows = rows.filter((r) => typeof r.lat === 'number').map((r) => ({ ...r, ic: placeKey(r) }));
 
-box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, wrap, el('div', { class: 'map-foot' }, more), inView);
+box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, wrap, rvArea, el('div', { class: 'map-foot' }, more), inView);
 draw();
 map = await baseMap(node, { center: [35.681, 139.767], zoom: 11 });
 map.on('click', () => { peek.hidden = true; });

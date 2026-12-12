@@ -67,6 +67,7 @@ button.danger{border-color:#c0392b;color:#c0392b}
 .badge{background:#c0392b;color:#fff;font-size:12px;border-radius:999px;padding:1px 8px;margin-left:6px}
 /* アプリ風の下のタブ */
 body.has-tabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid rgba(0,0,0,.07);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabbar a{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;font-size:11px;font-weight:600;color:#8d877c;text-decoration:none;border-radius:12px}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -347,8 +348,8 @@ select.region{display:block;width:100%;margin:6px 0 10px;font:inherit;font-size:
 .qa-pg[aria-current=page]{background:#4a6b24;color:#fff;font-weight:700;opacity:1}
 .qa-pg-step{color:#6b7a5a;font-weight:600}
 .qa-pg-info{flex-basis:100%;text-align:center;font-size:12px;color:#a39a8a}
-.adm-tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 14px;padding:6px;border-radius:16px;background:#efe8da}
-.adm-tabs button{margin:0;min-height:52px;padding:4px 2px;border:0;border-radius:12px;background:none;color:#5a564d;font-size:12.5px;font-weight:700;line-height:1.25;white-space:pre-line}
+.adm-tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:0 0 14px;padding:6px;border-radius:16px;background:#efe8da}
+.adm-tabs button{margin:0;min-height:52px;padding:4px 1px;border:0;border-radius:12px;background:none;color:#5a564d;font-size:12px;font-weight:700;line-height:1.25;white-space:pre-line}
 .svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .svc{padding:14px;border-radius:14px;background:#f7f3ea;border:1px solid #ece4d4}
 .svc p{margin:6px 0;font-size:14px}
@@ -986,3 +987,44 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .adm-slide-in::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0005}
 .adm-slide-in::-moz-range-track{background:none}
 .adm-slide-in:focus-visible{outline:3px solid #f2a65a;outline-offset:2px;border-radius:99px}
+
+/* Mung Cat 후기・신고 */
+.rv{margin:10px 0 0;padding:12px;border-radius:14px;background:#faf6ee;text-align:left}
+.rv-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.rv-head h3{margin:0;font-size:15px}
+.rv-sum{color:#c47f00;font-weight:800}
+.rv-write{margin:0;min-height:38px;padding:6px 12px;font-size:14px}
+.rv-list{display:grid;gap:8px;margin-top:8px}
+.rv-item{padding:10px;border-radius:12px;background:#fff;box-shadow:0 1px 3px #0001}
+.rv-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rv-stars{color:#f0a500;letter-spacing:1px;font-size:15px}
+.rv-tags,.rv-tagpick{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.rv-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#eef4e4;color:#4a6b24;font-size:12.5px;font-weight:700}
+.rv-tagpick .rv-tag{cursor:pointer;background:#f1ede4;color:#5a564d}
+.rv-tagpick .rv-tag:has(input:checked){background:#dcebc7;color:#3d5a1c}
+.rv-tagpick input{margin:0;width:auto}
+.rv-text{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+.rv-pics{display:flex;gap:6px;margin-top:6px}
+.rv-pics img{width:76px;height:76px;object-fit:cover;border-radius:10px;cursor:zoom-in;background:#eee}
+.rv-from{margin:8px 0 0;color:#8a857a}
+.rv-form{display:grid;gap:8px;margin:10px 0;padding:10px;border-radius:12px;background:#fff}
+.rv-pick{display:flex;gap:2px}
+.rv-pick button{margin:0;min-height:44px;width:44px;padding:0;border:0;background:none;color:#f0a500;font-size:30px;line-height:1}
+.rv-open{min-height:40px}
+.rp{margin-top:8px}
+.rp-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.rp-btn{color:#a3402c}
+.rp-form{display:grid;gap:6px;margin-top:8px;padding:10px;border-radius:12px;background:#fff4f0}
+.rp-reasons{display:grid;gap:2px}
+.pl-dup p{margin:0 0 8px}
+.near-rv{scroll-margin-top:12px}
+.near-rv:empty{display:none}
+.near-rv-h{display:flex;gap:8px;align-items:baseline;margin:10px 2px 0}
+.near-rv-h b{font-size:16px}
+/* 관리자 「장소」 */
+.ap-card{padding:12px}
+.ap-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ap-n{padding:2px 9px;border-radius:999px;background:#fff1d6;color:#8a5a00;font-size:12.5px;font-weight:800;white-space:nowrap}
+.ap-n.on{background:#fde2dc;color:#a3402c}
+.ap-note{margin:4px 0;color:#5a564d}
+.ap-hidden{justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid #eee}
