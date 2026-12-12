@@ -4,6 +4,7 @@
 // - 매일 추가 문제：quiz/daily/YYYY-MM-DD.jsonl（30문제）. 날짜 순서대로 맨 뒤에 붙는다（앞 번호는 절대 바뀌지 않음）
 // - 3문제씩 묶음(블록)으로 섞어서, 매일 보이는 6문제(연속 2블록)에 어려운 문제(lv3)가 1~2개 들어가게 한다
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -102,7 +103,10 @@ export async function seedQuiz(db, FieldValue, log = console.log) {
   const cfgRef = db.doc('config/quiz');
   const cfg = (await cfgRef.get()).data() || {};
   const qs = allQuestions();
-  if ((cfg.seed || 0) >= SEED_VERSION) {
+  // 기본 문제（quiz/*.jsonl）가 바뀌면 순서가 다시 섞이므로 전부 다시 쓴다. 날짜별 추가 문제만 늘었을 때만 뒤에 붙인다
+  const core = createHash('sha1').update(JSON.stringify(loadQuestions())).digest('hex').slice(0, 12);
+  log(`quiz: config seed ${cfg.seed ?? '-'} count ${cfg.count ?? '-'} core ${cfg.core ?? '-'} → seed ${SEED_VERSION} core ${core}`);
+  if ((cfg.seed || 0) >= SEED_VERSION && cfg.core === core) {
     // 기존 문제는 그대로. 새로 붙은 문제만 넣는다
     const from = cfg.count || 0;
     if (qs.length <= from) { log(`quiz: seed ${cfg.seed} — skip (count ${cfg.count})`); return; }
@@ -111,7 +115,7 @@ export async function seedQuiz(db, FieldValue, log = console.log) {
       for (let k = i; k < Math.min(i + 400, qs.length); k++) b.set(db.doc(`quiz/${qid(k + 1)}`), { ...qs[k], seed: SEED_VERSION, updatedAt: FieldValue.serverTimestamp() });
       await b.commit();
     }
-    await cfgRef.set({ count: qs.length, seed: cfg.seed });
+    await cfgRef.set({ count: qs.length, seed: cfg.seed, core });
     log(`quiz: added ${qs.length - from} (count ${qs.length})`);
     return;
   }
@@ -146,7 +150,7 @@ export async function seedQuiz(db, FieldValue, log = console.log) {
     for (const r of extra.slice(i, i + 400)) b.delete(r);
     await b.commit();
   }
-  await cfgRef.set({ count: qs.length, seed: SEED_VERSION });
+  await cfgRef.set({ count: qs.length, seed: SEED_VERSION, core });
   log(`quiz: wrote ${wrote}/${qs.length}, kept ${kept} edited, removed ${extra.length} old`);
 }
 

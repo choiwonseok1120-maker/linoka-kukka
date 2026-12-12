@@ -130,7 +130,7 @@ service cloud.firestore {
     }
     match /config/quiz {
       allow get: if true;
-      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['count', 'seed'])
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['count', 'seed', 'core'])
         && request.resource.data.count is int;
     }
     match /quizImages/{id} {
