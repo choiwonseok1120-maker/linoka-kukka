@@ -97,7 +97,6 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
       el('div', { class: 'qz-top' },
         el('div', { class: 'qz-dots' }, questions.map((_, k) => el('i', { class: k === i ? 'now' : picked[k] !== undefined ? (marks[k] ? 'ok' : 'ng') : '' }))),
         el('span', { class: 'small' }, `${i + 1} / ${questions.length}`)),
-      q.lv >= 3 ? el('span', { class: 'qz-hard' }, msIcon('hard'), t('qzHard')) : null,
       picture(db, q),
       el('h2', { class: 'qz-q' }, L(q.q)),
       multi ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,

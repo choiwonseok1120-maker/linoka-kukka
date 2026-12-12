@@ -89,7 +89,6 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     return el('div', { class: 'qz-teaser' },
       el('div', { class: 'qz-t-head' }, picture(db, q),
         el('div', {}, el('span', { class: 'small' }, `1 / ${questions.length}`),
-          q.lv >= 3 ? el('span', { class: 'qz-hard' }, msIcon('hard'), t('qzHard')) : null,
           el('h3', { class: 'qz-q' }, L(q.q)))),
       q.a.length > 1 ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
       opts);
