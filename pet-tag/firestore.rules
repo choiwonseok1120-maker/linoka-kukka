@@ -103,11 +103,18 @@ service cloud.firestore {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'quizV', 'shareDay', 'careDay', 'care', 'laps', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'quizV', 'shareDay', 'careDay', 'care', 'laps', 'gave', 'updatedAt'])
         && request.resource.data.points is int && request.resource.data.points >= 0
         && request.resource.data.points <= (resource == null ? 0 : resource.data.points) + 30
         && request.resource.data.streak is int
         && (!('laps' in request.resource.data) || (request.resource.data.laps is int && request.resource.data.laps >= 0 && request.resource.data.laps <= (resource == null ? 0 : resource.data.get('laps', 0)) + 1))
+        // 기부：gave 가 1 늘 때는 포인트가 정확히 100 줄어야 한다
+        && (request.resource.data.get('gave', 0) == (resource == null ? 0 : resource.data.get('gave', 0))
+          || (request.resource.data.gave is int && request.resource.data.gave == (resource == null ? 0 : resource.data.get('gave', 0)) + 1
+            && resource != null && request.resource.data.points == resource.data.points - 100))
+        // 10일 완주（laps +1）는 그날 출석과 함께, 연속 일수가 10의 배수일 때만
+        && (request.resource.data.get('laps', 0) == (resource == null ? 0 : resource.data.get('laps', 0))
+          || (request.resource.data.streak % 10 == 0 && request.resource.data.get('lastCheck', '') != (resource == null ? '' : resource.data.get('lastCheck', ''))))
         && optStr(request.resource.data, 'lastCheck', 10)
         && optStr(request.resource.data, 'quizDay', 10)
         && optStr(request.resource.data, 'shareDay', 10)
@@ -118,6 +125,22 @@ service cloud.firestore {
         && (!('quizV' in request.resource.data) || request.resource.data.quizV is int)
         && (!('quizRound' in request.resource.data) || (request.resource.data.quizRound is int && request.resource.data.quizRound >= 0 && request.resource.data.quizRound <= 5))
         && request.resource.data.updatedAt == request.time;
+    }
+
+    // stats/food：みんなで集めたフード（食数）。だれでも読める。
+    // 1回の書き込みで +1 だけ、同じ batch で自分の missions が「10日完走（laps+1）」か「寄付（gave+1）」したときだけ
+    match /stats/food {
+      allow get: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['meals'])
+        && request.resource.data.meals == (resource == null ? 0 : resource.data.meals) + 1
+        && existsAfter(/databases/$(database)/documents/missions/$(request.auth.uid))
+        && (getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('laps', 0) == mPrev('laps') + 1
+          || getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('gave', 0) == mPrev('gave') + 1);
+    }
+    function mPrev(k) {
+      return exists(/databases/$(database)/documents/missions/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get(k, 0) : 0;
     }
 
     // quiz/{q0001…}：毎日のクイズの問題（だれでも1問ずつ読める・一覧と編集は管理者）

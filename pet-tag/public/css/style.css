@@ -1054,3 +1054,37 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .peek-scene img{width:100%;height:100%;object-fit:cover;display:block}
 .peek-scene span{position:absolute;left:8px;bottom:6px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;padding:1px 7px;border-radius:9px}
 .near-peek:has(.peek-scene) .peek-x{background:rgba(255,255,255,.85);z-index:2}
+/* 출석 10일 코스：사료 줍기 → 5일째 친구 → 10일째 선물 상자 */
+.tr10 .tr-road{grid-template-columns:repeat(10,1fr)}
+.tr-road i.tr-kb{width:9px;height:8px;border-radius:50% 45% 50% 45%;background:#a8682f;opacity:.9;filter:none;box-shadow:inset -1px -1px 0 rgba(0,0,0,.18)}
+.tr-road i.tr-kb.on{background:none;box-shadow:none;opacity:1}
+.tr-road i.tr-kb.on::after{content:'🐾';font-size:11px;opacity:.45}
+.tr-road i.tr-meet{width:10px;height:10px}
+.tr-road i.tr-gift{font-size:17px;opacity:.55;filter:none}
+.tr-road i.tr-gift.on{opacity:1}
+.tr-dog.tr-pal{z-index:0;transition:left 1s cubic-bezier(.45,.05,.35,1)}
+.tr-dog.tr-pal.wait{opacity:.85;transform:scale(.78);transform-origin:50% 100%}
+.tr10 .tr-dog.sticker{width:54px;height:56px}
+.fd-line{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff6e8;color:#7a4a12;font-size:14px;line-height:1.55;text-align:center}
+.fd-box{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:10px;border:1px solid #efe4d2;border-radius:14px}
+.fd-img{width:84px;height:84px;border-radius:12px;flex:none}
+.fd-box b{font-size:15px}
+.fd-total{font-size:15px}
+.fd-dots{display:flex;gap:4px;margin:6px 0}
+.fd-dots i{width:12px;height:12px;border-radius:50%;background:#eee5d6}
+.fd-dots i.on{background:#a8682f}
+.fd-total{font-weight:700;color:#2f5b1e;margin-bottom:6px}
+.fd-give{font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid #e3b98a;background:#fff;color:#a0521b}
+.fd-give:disabled{opacity:.5}
+.fd-note{margin-top:6px;color:#8a7a66}
+.fan{position:fixed;inset:0;z-index:1000;background:rgba(40,30,15,.45);display:grid;place-items:center;overflow:hidden}
+.fan-bit{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fan-fall linear both}
+@keyframes fan-fall{to{transform:translateY(110vh) rotate(var(--r))}}
+.fan-card{position:relative;width:min(320px,86vw);background:#fff;border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:fan-in .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes fan-in{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.fan-t{font-size:26px;font-weight:800;color:#e07a1f}
+.fan-img{width:180px;height:180px;margin:8px auto;display:block;border-radius:18px;animation:fan-bob 1.6s .6s ease-in-out infinite}
+@keyframes fan-bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+.fan-s{margin:6px 0;font-size:16px}
+.fan-total{font-weight:800;color:#2f5b1e;margin-bottom:12px;font-size:17px}
+@media (prefers-reduced-motion:reduce){.fan-card,.fan-img{animation:none}}

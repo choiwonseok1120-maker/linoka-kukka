@@ -401,10 +401,10 @@ await guest.locator('.rv-item', { hasText: '広くて大型犬も安心' }).wait
 await guest.close();
 await owner.goto(`${BASE}/mission`);
 await owner.getByText('0 P').waitFor();
-await owner.locator('.tr .tr-dog').waitFor();
+await owner.locator('.tr .tr-dog:not(.tr-pal)').waitFor();
 // 강아지 놀이：탭·더블탭·꾹 누르기마다 반응（2초 안에）
 {
-  const dogEl = owner.locator('.tr .tr-dog');
+  const dogEl = owner.locator('.tr .tr-dog:not(.tr-pal)');
   const toy = () => owner.evaluate(() => document.getAnimations().filter((x) => x.id === 'toy').length);
   await owner.waitForFunction(() => !document.querySelector('.tr-dog.go'));
   await dogEl.click();
@@ -436,10 +436,15 @@ await shot(owner, '1f-checkin', false);
 await owner.getByText('10 P').waitFor();
 await owner.getByText('連続 1日').waitFor();
 assert.equal(await owner.locator('.tr-road i.on').count(), 1);
-// 5일 코스：마지막 칸은 솜사탕 물음표, 안내 글에는 친구 아이콘 없이
-assert.equal(await owner.locator('.tr-road > i').count(), 5);
-await owner.locator('.tr-road .tr-mystery img').waitFor();
-await owner.getByText('あと 4日 出席すると、新しいお友だちに会えます').waitFor();
+// 10일 코스：길에 사료, 5칸째 친구, 10칸째 선물 상자. 아래에 기부 안내와 상자
+assert.equal(await owner.locator('.tr-road > i').count(), 10);
+await owner.locator('.tr-road .tr-gift').waitFor();
+await owner.locator('.tr-pal.wait').waitFor();
+await owner.getByText('あと 4日 出席すると、道でお友だちに会えます').waitFor();
+await owner.getByText('出席するだけで、困っている動物たちの助けになります。').waitFor();
+await owner.getByText('プレゼント箱のフード 1/10').waitFor();
+await owner.getByText('みんなで集めたフード：0食').waitFor();
+assert.ok(await owner.locator('.fd-give').isDisabled());
 if (SHOTS) await owner.locator('.ms-card', { has: owner.locator('.tr-road') }).screenshot({ path: `${SHOTS}/1f-checkin-card.png` });
 // クイズ：1セット6問を全部正解 → 2P×6 + 5P = 17P。続けて2セット目も（1日3セットまで）
 const allQ = allQuestions();
@@ -529,7 +534,7 @@ await owner.goto(`${BASE}/mypage`);
 // 마이페이지에 미션（점수・퀴즈・출석 강아지・공유）이 전부 보이고, 퀴즈는 같은 화면의 작은 창으로 열린다
 await owner.locator('.ms-box .qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByText('64 P').waitFor();
-await owner.locator('.ms-box .tr-dog').first().waitFor();
+await owner.locator('.ms-box .tr-dog:not(.tr-pal)').first().waitFor();
 // 반려생활 수칙：옆으로 넘기는 카드（광견병 주사 등）
 await owner.locator('.rules .rl-h', { hasText: '狂犬病の予防注射は毎年' }).first().waitFor({ state: 'attached' });
 if (SHOTS) { await owner.locator('.rules').scrollIntoViewIfNeeded(); await owner.waitForTimeout(1500); await owner.locator('.rules').screenshot({ path: `${SHOTS}/6f-rules.png` }); }

@@ -8,7 +8,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where,
-  writeBatch, serverTimestamp, Bytes, getCountFromServer,
+  writeBatch, increment, serverTimestamp, Bytes, getCountFromServer,
 } from 'firebase/firestore';
 
 let env;
@@ -243,6 +243,29 @@ test('ミッション：本人だけ読み書きでき、ポイントは1回に3
   await assertFails(getDoc(doc(db('bob'), 'missions/alice')));
   await assertSucceeds(getDoc(doc(db('alice'), 'missions/alice')));
   await assertFails(setDoc(doc(db('bob'), 'missions/bob'), m(31)));
+});
+
+test('フード寄付：10日完走か100P寄付と同じ batch でだけ +1、ほかは不可', async () => {
+  const c = db('carol');
+  const m = (extra = {}) => ({ points: 150, streak: 9, lastCheck: '2026-12-09', updatedAt: serverTimestamp(), ...extra });
+  await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'missions/carol'), { points: 150, streak: 9, lastCheck: '2026-12-09', updatedAt: new Date() }));
+  // 사료만 혼자 늘리기：불가
+  await assertFails(setDoc(doc(c, 'stats/food'), { meals: 1 }));
+  // 10일 완주와 함께：가능
+  let b = writeBatch(c);
+  b.set(doc(c, 'missions/carol'), m({ points: 160, streak: 10, lastCheck: '2026-12-10', laps: 1 }));
+  b.set(doc(c, 'stats/food'), { meals: increment(1) }, { merge: true });
+  await assertSucceeds(b.commit());
+  // 완주가 아닌 날 laps 만 올리기：불가
+  await assertFails(setDoc(doc(c, 'missions/carol'), m({ points: 160, streak: 10, lastCheck: '2026-12-10', laps: 2 })));
+  // 100P 기부와 함께：가능（포인트가 정확히 100 줄어야）
+  b = writeBatch(c);
+  b.set(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 1 }));
+  b.set(doc(c, 'stats/food'), { meals: increment(1) }, { merge: true });
+  await assertSucceeds(b.commit());
+  await assertFails(setDoc(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 2 })));
+  await assertFails(setDoc(doc(c, 'stats/food'), { meals: 99 }));
+  await assertSucceeds(getDoc(doc(db(null), 'stats/food')));
 });
 
 test('迷子：最後に見た場所 lostPlace は100文字まで', async () => {

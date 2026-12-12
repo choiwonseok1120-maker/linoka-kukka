@@ -1,5 +1,5 @@
 // 미션（출석·퀴즈·미아 공유）와 포인트. 마이페이지 안에 그대로 보인다
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, writeBatch, increment, serverTimestamp } from 'firebase/firestore';
 import { db, el, t, photoSrc } from './app.js';
 import { todaysQuiz, dayNo, ROUNDS, L } from './quizdb.js';
 import { playQuiz, scoreBoard, quizPoints, picture, shuffledIdx, msIcon, markRow } from './quizplay.js';
@@ -14,7 +14,9 @@ const QUIZ_V = 13;
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 const today = day();
 const yesterday = day(new Date(Date.now() - 864e5));
-const DAYS = 5; // 출석 코스 길이（5일마다 새 친구）
+const DAYS = 10; // 출석 코스 길이：10일 연속 출석 → 보호소에 사료 한 끼
+const MEET = 5; // 5일째에 길에서 친구를 만나 같이 걷는다
+const MEAL_PTS = 100; // 포인트 100P → 밥 한 끼 기부
 const LEVELS = [[0, 'lv0'], [100, 'lv1'], [300, 'lv2'], [1000, 'lv3']];
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
@@ -28,31 +30,67 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   // 마이페이지가 이미 읽은 회원 정보가 있으면 다시 읽지 않는다
   const region = (await (member || getDoc(doc(db, 'members', user.uid)).catch(() => null).then((s) => s?.data())))?.region || localStorage.getItem('region') || '';
 
-  const save = async (change, add) => {
+  // meal：사료 한 끼를 모두의 상자（stats/food）에 같이 담는다
+  const save = async (change, add, meal = false) => {
     const next = { ...m, ...change, points: m.points + add, updatedAt: serverTimestamp() };
-    await setDoc(ref, next);
+    if (meal) {
+      const b = writeBatch(db);
+      b.set(ref, next);
+      b.set(doc(db, 'stats', 'food'), { meals: increment(1) }, { merge: true });
+      await b.commit();
+      food.meals = (food.meals || 0) + 1;
+    } else await setDoc(ref, next);
     Object.assign(m, change, { points: next.points });
     draw();
   };
+  const food = (await getDoc(doc(db, 'stats', 'food')).catch(() => null))?.data() || { meals: 0 };
 
-  // 出席：7日のコースを犬が1マスずつ走る。押すとぴょんと跳ねて次のマスへ
+  // 出席：10日のコース。道に落ちたフードを拾い、5日目に友だちと合流、10日目で保護施設にフード1食
   const check = () => {
     const done = m.lastCheck === today;
     const n = m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0;
     const next = m.lastCheck === yesterday ? m.streak + 1 : 1;
-    // 5일을 완주할 때마다 다음 친구（푸들 → 고양이 → 시바 → 다시 푸들）
     const laps = m.laps || 0;
-    const run = track(n, PETS[(laps + start) % PETS.length]);
+    const pet = PETS[(laps + start) % PETS.length];
+    const friend = PETS[(laps + start + 1) % PETS.length];
+    const run = track(n, pet, friend);
+    const at = n ? ((n - 1) % DAYS) + 1 : 0;
     const b = el('button', { type: 'button', class: 'primary', disabled: done ? '' : null }, done ? `✓ ${t('msDone')}` : t('msCheckBtn'));
     b.addEventListener('click', async () => {
       b.disabled = true;
       await run.hop(next);
       const lap = next % DAYS === 0;
-      if (lap) toast(t('msNewPet', { pet: PETS[(laps + 1 + start) % PETS.length].icon }));
-      save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10).catch(fail(b));
+      if (next % DAYS === MEET) toast(t('msFriendJoin', { pet: friend.icon }));
+      try {
+        await save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10, lap);
+        if (lap) fanfare(food.meals);
+      } catch (e) { fail(b)(e); }
     });
-    const hint = el('p', { class: 'small tr-next' }, t('msPetHint', { k: n % DAYS === 0 && n ? DAYS : DAYS - (n % DAYS) }));
-    return card(msIcon('checkin', 'big'), t('msCheckT'), t('msCheckS', { n }), '+10P', done, el('div', {}, run.node, hint, b));
+    const left = DAYS - at;
+    const hint = el('p', { class: 'small tr-next' }, at < MEET ? t('msHintFriend', { k: MEET - at }) : at < DAYS ? t('msHintMeal', { k: left }) : t('msHintDone'));
+    return card(msIcon('checkin', 'big'), t('msCheckT'), t('msCheckS', { n }), '+10P', done,
+      el('div', {}, run.node, hint, b,
+        el('p', { class: 'fd-line' }, t('msFoodLine1'), el('br'), t('msFoodLine2')),
+        foodBox(at)));
+  };
+
+  // 선물 상자：내가 모은 사료（10칸）＋ 모두가 모은 사료 끼니 수 ＋ 포인트로 기부
+  const foodBox = (at) => {
+    const img = el('img', { class: 'fd-img', src: `/img/food/box${at >= 8 ? 3 : at >= 4 ? 2 : 1}.webp`, alt: '', width: 96, height: 96 });
+    const give = el('button', { type: 'button', class: 'fd-give', disabled: m.points < MEAL_PTS ? '' : null }, `🎁 ${t('msGive', { p: MEAL_PTS })}`);
+    give.addEventListener('click', async () => {
+      if (!confirm(t('msGiveAsk', { p: MEAL_PTS }))) return;
+      give.disabled = true;
+      try { await save({ gave: (m.gave || 0) + 1 }, -MEAL_PTS, true); toast(t('msGiveDone')); } catch (e) { fail(give)(e); }
+    });
+    return el('div', { class: 'fd-box' }, img,
+      el('div', {},
+        el('b', {}, t('msBoxT', { n: at, d: DAYS })),
+        el('div', { class: 'fd-dots' }, Array.from({ length: DAYS }, (_, i) => el('i', { class: i < at ? 'on' : '' }))),
+        el('div', { class: 'fd-total' }, t('msMeals', { n: food.meals || 0 })),
+        give,
+        m.points < MEAL_PTS ? el('div', { class: 'small' }, t('msGiveNeed', { n: MEAL_PTS - m.points })) : null,
+        el('div', { class: 'small fd-note' }, t('msFoodNote'))));
   };
 
   // クイズ（1セット6問・1日3セットまで。毎日すべて新しい問題。セット数は画面に出さない）
@@ -149,7 +187,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   const fail = (b) => (e) => { console.error(e); b.disabled = false; alert(`${t('saveFailed')} (${e?.code || e})`); };
 
   const draw = async () => {
-    const lv = LEVELS.filter(([p]) => m.points >= p).length - 1;
+    const earned = m.points + (m.gave || 0) * MEAL_PTS; // 기부한 포인트도 레벨에는 그대로 센다
+    const lv = LEVELS.filter(([p]) => earned >= p).length - 1;
     const nextAt = LEVELS[lv + 1]?.[0];
     box.replaceChildren(
       el('div', { class: 'ms-score' },
@@ -157,8 +196,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
         el('div', {},
           el('b', {}, t(`msLv${lv}`)),
           el('div', { class: 'ms-pt' }, `${m.points} P`),
-          nextAt ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (m.points - LEVELS[lv][0]) / (nextAt - LEVELS[lv][0]) * 100)}%` })) : null,
-          nextAt ? el('span', { class: 'small' }, t('msNext', { n: nextAt - m.points })) : null)),
+          nextAt ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (earned - LEVELS[lv][0]) / (nextAt - LEVELS[lv][0]) * 100)}%` })) : null,
+          nextAt ? el('span', { class: 'small' }, t('msNext', { n: nextAt - earned })) : null)),
       afterScore || null, // 마이페이지：레벨 바로 아래에 내 아이들
       quiz(), check(), withShare ? await share() : null,
       el('p', { class: 'small' }, t('msNote')));
@@ -169,20 +208,28 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   return { box, play, firstQuestion: () => questions[0], roundsDone, shared, sharedToday: () => m.shareDay === today };
 }
 
-// 出席のコース（5マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
-function track(n, pet = PETS[0]) {
+// 出席のコース（10マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
+// 道にはフードの粒。5マス目で友だちが待っていて、そこからいっしょに歩く。10マス目はプレゼント箱
+function track(n, pet = PETS[0], friend = PETS[1]) {
   const pos = (k) => (k <= 0 ? 0 : ((k - 1) % DAYS) + 1);
   const at = pos(n);
-  // 마지막 칸은 솜사탕 물음표：누가 올까? 하는 기대감
-  const stops = Array.from({ length: DAYS }, (_, i) => (i === DAYS - 1
-    ? el('i', { class: `tr-mystery${i + 1 <= at ? ' on' : ''}` }, el('img', { src: '/img/ms/mystery.svg', alt: '?' }))
-    : el('i', { class: i + 1 <= at ? 'on' : '' }, '🐾')));
-  // 스티커처럼 강아지만（동그라미 없이）. 제자리에서 통통 뛰고, 출석하면 다음 칸까지 껑충껑충, 누르면 신나서 점프
-  const art = el('span', { class: `tr-art pet-${pet.id}` });
-  const body = el('span', { class: 'tr-body' }, art);
-  const sprite = spritePlayer(art, pet.frames);
-  const move = el('span', { class: 'tr-move' }, el('span', { class: 'tr-shadow' }), body);
-  const dog = el('span', { class: 'tr-dog sticker', role: 'img', 'aria-label': pet.icon }, move);
+  const stops = Array.from({ length: DAYS }, (_, i) => {
+    if (i === DAYS - 1) return el('i', { class: `tr-gift${i + 1 <= at ? ' on' : ''}` }, '🎁');
+    if (i === MEET - 1) return el('i', { class: `tr-meet${i + 1 <= at ? ' on' : ''}` });
+    return el('i', { class: `tr-kb${i + 1 <= at ? ' on' : ''}` });
+  });
+  const sticker = (p) => {
+    const art = el('span', { class: `tr-art pet-${p.id}` });
+    const body = el('span', { class: 'tr-body' }, art);
+    const sprite = spritePlayer(art, p.frames);
+    const move = el('span', { class: 'tr-move' }, el('span', { class: 'tr-shadow' }), body);
+    const node = el('span', { class: 'tr-dog sticker', role: 'img', 'aria-label': p.icon }, move);
+    return { node, move, body, sprite };
+  };
+  const me = sticker(pet);
+  const dog = me.node;
+  const pal = sticker(friend);
+  pal.node.classList.add('tr-pal');
   const puff = (n = 3) => {
     for (let i = 0; i < n; i++) {
       const d = el('i', { class: 'tr-dust' });
@@ -192,27 +239,64 @@ function track(n, pet = PETS[0]) {
       setTimeout(() => d.remove(), 900);
     }
   };
-  dogToy(dog, move, body, puff, sprite); // 누르는 방법마다 다른 반응
+  dogToy(dog, me.move, me.body, puff, me.sprite); // 누르는 방법마다 다른 반응
   const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / DAYS) * 100}% - 33px)` : '-10px');
+  // 친구：5칸째에서 기다리다가, 만나면 강아지 바로 뒤를 따라 걷는다
+  const palAt = (k) => (pos(k) >= MEET ? `calc(${((pos(k) - 0.5) / DAYS) * 100}% - 60px)` : `calc(${((MEET - 0.5) / DAYS) * 100}% - 33px)`);
   dog.style.left = left(n);
-  const node = el('div', { class: 'tr' }, el('div', { class: 'tr-road' }, stops), dog);
+  pal.node.style.left = palAt(n);
+  pal.node.classList.toggle('wait', at < MEET);
+  const node = el('div', { class: 'tr tr10' }, el('div', { class: 'tr-road' }, stops), pal.node, dog);
   const hop = (k) => new Promise((ok) => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ok(); return; }
-    if (pos(k) < at) dog.style.left = left(0); // 5日を走りきったら、また最初から
+    const p = pos(k);
+    const fin = () => {
+      stops[p - 1]?.classList.add('on', 'pop');
+      node.append(el('b', { class: 'tr-plus' }, '+10P'));
+      if (p === DAYS) node.append(el('b', { class: 'tr-plus big' }, '🎉'));
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fin(); ok(); return; }
+    if (p < at) { dog.style.left = left(0); pal.node.style.left = palAt(0); pal.node.classList.add('wait'); } // 10日を走りきったら、また最初から
     requestAnimationFrame(() => {
       dog.classList.add('go');
-      sprite.set('run');
+      me.sprite.set('run');
       dog.style.left = left(k);
+      if (p >= MEET) {
+        setTimeout(() => { pal.node.classList.remove('wait'); pal.node.classList.add('go'); pal.sprite.set('run'); pal.node.style.left = palAt(k); }, p === MEET ? 900 : 150);
+        setTimeout(() => { pal.node.classList.remove('go'); pal.sprite.set('sit'); }, p === MEET ? 1900 : 1150);
+      }
       puff(4);
       setTimeout(() => { puff(3); }, 450);
-      setTimeout(() => { dog.classList.remove('go'); sprite.set('sit'); }, 1000);
-      stops[pos(k) - 1]?.classList.add('on', 'pop');
-      node.append(el('b', { class: 'tr-plus' }, '+10P'));
-      if (pos(k) === DAYS) node.append(el('b', { class: 'tr-plus big' }, '🎉'));
-      setTimeout(ok, 1100);
+      setTimeout(() => { dog.classList.remove('go'); me.sprite.set('sit'); }, 1000);
+      fin();
+      setTimeout(ok, p === MEET ? 1900 : 1100);
     });
   });
   return { node, hop };
+}
+
+// 10日完走：紙ふぶき → フードがいっぱいの箱 → みんなで集めたフードの数
+function fanfare(meals) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const colors = ['#f2b233', '#e8607a', '#7cc47f', '#6aa9e9', '#c98bdb', '#ff9f43'];
+  const bits = calm ? [] : Array.from({ length: 48 }, (_, i) => {
+    const b = el('i', { class: 'fan-bit' });
+    b.style.left = `${Math.random() * 100}%`;
+    b.style.background = colors[i % colors.length];
+    b.style.animationDelay = `${Math.random() * 0.8}s`;
+    b.style.animationDuration = `${2.2 + Math.random() * 1.6}s`;
+    b.style.setProperty('--r', `${Math.random() * 720 - 360}deg`);
+    return b;
+  });
+  const ok = el('button', { type: 'button', class: 'primary' }, t('msFanOk'));
+  const wrap = el('div', { class: 'fan', role: 'dialog', 'aria-modal': 'true' }, bits,
+    el('div', { class: 'fan-card' },
+      el('div', { class: 'fan-t' }, t('msFanT')),
+      el('img', { class: 'fan-img', src: '/img/food/box3.webp', alt: '', width: 180, height: 180 }),
+      el('p', { class: 'fan-s' }, t('msFanS')),
+      el('div', { class: 'fan-total' }, t('msMeals', { n: meals })),
+      ok));
+  ok.addEventListener('click', () => wrap.remove());
+  document.body.append(wrap);
 }
 
 function card(icon, title, sub, pt, done, action) {
