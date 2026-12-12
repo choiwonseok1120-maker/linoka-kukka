@@ -1,3 +1,4 @@
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:#f6f3ee;color:#2b2a28;font:16px/1.7 "Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
@@ -1040,7 +1041,7 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 
 /* 주변 장소 지도：묶음은 숫자 동그라미、하나짜리 핀은 조금 작게（덜 복잡하게） */
 .geo-pin.bub{line-height:1}
-.gp-bubble{display:grid;place-items:center;box-sizing:border-box;border-radius:50%;background:rgba(74,107,36,.9);color:#fff;border:3px solid #fff;font:800 13px/1 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}
+.geo-pin>.gp-bubble{display:grid;place-items:center;box-sizing:border-box;border-radius:50%;background:#4f7a28;color:#fff;border:2px solid #fff;font:700 12px/1 system-ui,sans-serif;letter-spacing:-.3px;white-space:nowrap;box-shadow:0 0 0 4px rgba(79,122,40,.28),0 1px 4px rgba(0,0,0,.25);pointer-events:none;filter:none;-webkit-text-size-adjust:none;text-size-adjust:none}
 .geo-pin.near .gp-wrap{width:32px;height:40px}
 .geo-pin.near .ep{width:30px;height:30px;border-width:2.5px}
 .geo-pin.near .ep .ico.pic{width:22px;height:22px}

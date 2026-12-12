@@ -58,6 +58,8 @@ export async function baseMap(node, { center = [35.681, 139.767], zoom = 12, sti
   node.classList.add('ml-map');
   await new Promise((ok) => { if (map.loaded()) ok(); else map.once('load', ok); setTimeout(ok, 8000); });
   try { localize(map); } catch (e) { console.warn('labels', e); }
+  // 출처 표시는 작은 ⓘ 로 접어 둔다（누르면 펼쳐짐）. 처음부터 펼쳐져 지도 아래를 가리지 않게
+  node.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   node.dataset.ready = '1';
   return map;
 }
@@ -191,9 +193,11 @@ export async function clusterPins(map, items, { px = 52, onPick, cls = 'geo-pin 
       const [head] = list;
       const n = list.length - 1;
       const round = bubble && n;
-      const s = 30 + Math.min(18, Math.round(Math.log10(list.length) * 9));
+      // 크기는 3단계만（작은 묶음 28px、수십 개 34px、수백 개 이상 40px）. 1000 이상은「999+」
+      const c = list.length;
+      const s = c < 10 ? 28 : c < 100 ? 34 : 40;
       const node = round
-        ? el('div', { class: `${cls} bub` }, el('span', { class: 'gp-bubble', style: `width:${s}px;height:${s}px` }, String(list.length)))
+        ? el('div', { class: `${cls} bub` }, el('span', { class: 'gp-bubble', style: `width:${s}px;height:${s}px` }, c > 999 ? '999+' : String(c)))
         : el('div', { class: cls }, el('div', { class: 'gp-wrap' }, head.node(), n ? el('span', { class: 'gp-n' }, `+${n}`) : null));
       // 묶음 동그라미는 가운데가 그 자리、핀은 끝이 그 자리
       const m = new M.Marker({ element: node, anchor: round ? 'center' : 'bottom' }).setLngLat([head.at[1], head.at[0]]).addTo(map);

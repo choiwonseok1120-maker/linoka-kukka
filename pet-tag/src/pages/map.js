@@ -127,6 +127,8 @@ async function drawPins() {
   const key = `${region.value}|${mode}`;
   if (key === fitted) return;
   fitted = key;
+  // 지역을 고르지 않았으면（전체）일본 전체 대신 도쿄 시내에서 시작
+  if (!region.value) return map.jumpTo({ center: [139.72, 35.68], zoom: 11 });
   if (all.length) return fit(map, all.map((r) => [r.lat, r.lng]), 14);
   if (region.value) {
     const r = await searchPlace(regionName(region.value)).catch(() => []);
