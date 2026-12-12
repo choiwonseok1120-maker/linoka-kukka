@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A scripts/osm-cache-v3 scripts/osm-cache-v4 public/data
+          git add -A scripts public/data
           git diff --cached --quiet && exit 0
           git commit -m "Map data: OpenStreetMap vets, pet shops and dog parks for all of Japan"
           git pull --rebase origin "${GITHUB_REF_NAME}" && git push
