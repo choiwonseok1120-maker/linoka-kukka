@@ -1007,6 +1007,8 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .rv-pics{display:flex;gap:6px;margin-top:6px}
 .rv-pics img{width:76px;height:76px;object-fit:cover;border-radius:10px;cursor:zoom-in;background:#eee}
 .rv-from{margin:8px 0 0;color:#8a857a}
+.rv-more{margin:8px 0 0;width:100%}
+.rv-pics img[hidden]{display:none}
 .rv-form{display:grid;gap:8px;margin:10px 0;padding:10px;border-radius:12px;background:#fff}
 .rv-pick{display:flex;gap:2px}
 .rv-pick button{margin:0;min-height:44px;width:44px;padding:0;border:0;background:none;color:#f0a500;font-size:30px;line-height:1}

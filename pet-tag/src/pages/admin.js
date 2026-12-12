@@ -385,6 +385,7 @@ function adminTabs() {
 const FREE = { mb: 1024 };
 const MAX_PHOTOS = 5; // 아이 1마리당 사진 최대 5장
 const PHOTO_MB = 0.22; // 写真 1 枚の平均（長い辺 1280px・280KB 以下に縮小している）
+const RV_PHOTO_MB = 0.1; // 후기 사진 1장 평균
 const DOC_MB = 0.004; // 写真以外の文書 1 件のおおよその大きさ
 const jstDay = (ms = Date.now()) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 const nf = (n) => Number(n).toLocaleString();
@@ -440,21 +441,23 @@ function loadStats() {
     const today = jstDay();
     const users = collection(db, 'users');
     const profs = collection(db, 'profiles');
-    const [pets, members, photos, places, sightings, tags, userN, usersToday, users7, lost, reunited, qImgs] = await Promise.all([
+    const [pets, members, photos, places, sightings, tags, userN, usersToday, users7, lost, reunited, qImgs, rvPics, rvN] = await Promise.all([
       'owners', 'members', 'photos', 'places', 'sightings', 'tags', users,
       query(users, where('day', '==', today)), query(users, where('day', '>=', jstDay(Date.now() - 6 * 864e5))),
-      query(profs, where('lost', '==', true)), query(profs, where('reunited', '==', true)), 'quizImages',
+      query(profs, where('lost', '==', true)), query(profs, where('reunited', '==', true)), 'quizImages', 'reviewPhotos', 'reviews',
     ].map((c) => n(c).catch(() => 0)));
     const quizN = await getDoc(doc(db, 'config', 'quiz')).then((d) => d.data()?.count || 0).catch(() => 0);
     // 회원 수는 「로그인 기록」을 오늘부터 세기 시작했으므로, 태그를 등록한 사람（서로 다른 계정）보다 적을 수 없다
     const owners = pets ? await getDocs(collection(db, 'owners')).then((q) => new Set(q.docs.map((d) => d.data().uid)).size).catch(() => 0) : 0;
-    const etc = userN + members + places + sightings;
+    const etc = userN + members + places + sightings + rvN;
     const parts = [
       { label: t('usPhotos'), n: nf(photos), mb: photos * PHOTO_MB, color: '#4a6b24' },
       { label: t('usQuizImg'), n: nf(qImgs), mb: qImgs * 0.2, color: '#f2a65a' },
       { label: t('usPetInfo'), n: nf(tags + pets), mb: (tags * 2 + pets * 2) * DOC_MB, color: '#7bb3e0' },
       { label: t('usQuiz'), n: nf(quizN), mb: quizN * DOC_MB, color: '#b48ad6' },
       { label: t('usEtc'), n: nf(etc), mb: etc * DOC_MB, color: '#c9c2b3' },
+      // 후기 사진（긴 변 1024px・150KB 이하로 줄여서 평균 약 0.1MB）
+      { label: t('usRvPics'), n: nf(rvPics), mb: rvPics * RV_PHOTO_MB, color: '#e07a8a' },
     ];
     const mb = Math.round(parts.reduce((s, p) => s + p.mb, 0) * 100) / 100;
     await setDoc(doc(db, 'usage', today), { pets, members, photos, places, sightings, mb, users: userN, tags, at: serverTimestamp() }).catch(() => {});

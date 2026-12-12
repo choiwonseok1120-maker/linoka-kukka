@@ -672,6 +672,7 @@ await admin.getByRole('tab', { name: '使用量' }).click();
 await admin.locator('.usage .batt[role=meter]').first().waitFor();
 assert.match(await admin.locator('.usage .u-store-n').innerText(), /\/ 1,024MB$/);
 await admin.getByText('データベース（Firestore）').waitFor();
+await admin.locator('.u-legend tr', { hasText: '口コミの写真' }).waitFor(); // 후기 사진도 용량 막대에 따로
 await admin.locator('.faq summary', { hasText: 'サーバーって何？' }).click();
 await admin.getByText('24時間つけっぱなし', { exact: false }).waitFor();
 await admin.locator('.adm-road', { hasText: '迷子の一覧' }).waitFor();

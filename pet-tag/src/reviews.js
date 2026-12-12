@@ -10,6 +10,7 @@ import {
 import { db, el, t, currentUser, requireLogin, showMessage, randomId, photoSrc } from './app.js';
 
 export const HIDE_AT = 3;
+const PICS_FIRST = 12; // 후기 칸을 열 때 처음 불러오는 사진 수
 export const keyOf = (r) => (r.oid ? `o-${r.oid}` : r.id ? `p-${r.id}` : '');
 
 // 오픈스트리트맵 장소 목록（파일 하나. 데이터베이스 비용 없음）
@@ -93,6 +94,12 @@ export function reviewPanel(p) {
   const msg = el('div');
   let list = [];
   let me = null;
+  // 사진은 처음 12장만 불러온다（한 장 = 읽기 1번）. 나머지는 「사진 더 보기」를 누른 사람만
+  let shown = 0;
+  let later = [];
+  const moreBox = el('div');
+  const loadPic = (im, id) => getDoc(doc(db, 'reviewPhotos', id))
+    .then((s) => { const u = photoSrc(s); if (u) im.src = u; else im.remove(); }).catch(() => im.remove());
 
   async function load() {
     [list, me] = await Promise.all([loadReviews(p.key), currentUser()]);
@@ -100,14 +107,22 @@ export function reviewPanel(p) {
     const write = el('button', { type: 'button', class: 'primary rv-write' }, `✍️ ${t(mine ? 'rvEdit' : 'rvWrite')}`);
     write.addEventListener('click', () => openForm(mine));
     head.replaceChildren(el('h3', {}, `💬 ${t('rvH')}`, list.length ? el('span', { class: 'rv-sum' }, ` ${summary(list)}`) : null), write);
+    shown = 0;
+    later = [];
     listBox.replaceChildren(...(list.length ? list.map(item) : [el('p', { class: 'small' }, t('rvNone'))]));
+    moreBox.replaceChildren();
+    if (later.length) {
+      const more = el('button', { type: 'button', class: 'rv-more' }, `📷 ${t('rvMorePics', { n: later.length })}`);
+      more.addEventListener('click', () => { for (const [im, id] of later) { im.hidden = false; loadPic(im, id); } later = []; moreBox.replaceChildren(); });
+      moreBox.append(more);
+    }
   }
 
   function item(r) {
     const pics = el('div', { class: 'rv-pics' });
     for (const id of r.photos || []) {
       const im = el('img', { alt: '', loading: 'lazy' });
-      getDoc(doc(db, 'reviewPhotos', id)).then((s) => { const u = photoSrc(s); if (u) im.src = u; else im.remove(); }).catch(() => im.remove());
+      if (shown < PICS_FIRST) { shown += 1; loadPic(im, id); } else { im.hidden = true; later.push([im, id]); }
       im.addEventListener('click', () => window.open(im.src, '_blank'));
       pics.append(im);
     }
@@ -193,7 +208,7 @@ export function reviewPanel(p) {
     formBox.replaceChildren(form);
   }
 
-  box.append(head, msg, formBox, listBox, el('p', { class: 'rv-from small' }, t('rvFromUs')), reportBox(p));
+  box.append(head, msg, formBox, listBox, moreBox, el('p', { class: 'rv-from small' }, t('rvFromUs')), reportBox(p));
   load();
   return box;
 }
