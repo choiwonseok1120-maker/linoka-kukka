@@ -11,7 +11,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'data', 'osm-pets-v3.json');
 const APIS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 // 현마다 받은 결과를 저장해 두고, 다음 실행 때는 못 받은 현만 받는다
-const CACHE = join(ROOT, 'scripts', 'osm-cache-v3');
+const CACHE = join(ROOT, 'scripts', 'osm-cache-v4');
+// 영업시간・전화・홈페이지・설명（핀을 눌렀을 때만 읽는 작은 파일）
+const DETAIL = join(ROOT, 'public', 'data', 'osm-detail-v1.json');
 mkdirSync(CACHE, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -60,7 +62,9 @@ for (let pass = 0; pass < 8 && todo.length; pass += 1) {
       if (!name && kind !== 'park') continue;
       if (kind === 'park' && near(la, ln)) continue;
       const night = /24\/7|24時間|24시간/.test(`${g.opening_hours || ''} ${name}`) ? 'n' : '';
-      mine.push([kind, name, Math.round(la * 1e5) / 1e5, Math.round(ln * 1e5) / 1e5, code, night, ko, `${e.type[0]}${e.id}`]);
+      const cut = (v, n) => (v || '').trim().slice(0, n);
+      const info = [cut(g.opening_hours, 160), cut(g.phone || g['contact:phone'], 40), cut(g.website || g['contact:website'], 200), cut(g.description || g['description:ja'], 160)];
+      mine.push([kind, name, Math.round(la * 1e5) / 1e5, Math.round(ln * 1e5) / 1e5, code, night, ko, `${e.type[0]}${e.id}`, info.some(Boolean) ? info : 0]);
     }
     writeFileSync(join(CACHE, `${code}.json`), JSON.stringify(mine));
     console.log(`${iso}: ${els.length}`);
@@ -71,12 +75,19 @@ for (let pass = 0; pass < 8 && todo.length; pass += 1) {
 if (todo.length) { console.log(`still failed (next run continues): ${todo.join(' ')}`); process.exit(0); }
 // 다 모이면 하나로 합친다（현 경계에 걸친 곳은 한 번만）
 const dup = new Set();
+const detail = {};
 for (const [c] of JP) {
   for (const r of JSON.parse(readFileSync(join(CACHE, `${c}.json`), 'utf8'))) {
     const k = r[7];
-    if (!dup.has(k)) { dup.add(k); rows.push(r); }
+    if (dup.has(k)) continue;
+    dup.add(k);
+    if (r[8]) detail[k] = r[8];
+    rows.push(r.slice(0, 8));
   }
 }
+writeFileSync(DETAIL, JSON.stringify({ src: '© OpenStreetMap contributors (ODbL)', cols: ['hours', 'phone', 'web', 'desc'], detail }));
+const has = (i) => Object.values(detail).filter((d) => d[i]).length;
+console.log(`detail ${Object.keys(detail).length} (hours ${has(0)}, phone ${has(1)}, web ${has(2)}, desc ${has(3)})`);
 rows.sort((a, b) => a[4].localeCompare(b[4]) || a[0].localeCompare(b[0]));
 writeFileSync(OUT, JSON.stringify({ src: '© OpenStreetMap contributors (ODbL)', cols: ['kind', 'name', 'lat', 'lng', 'region', 'flag', 'nameKo', 'id'], rows }));
 const by = (k) => rows.filter((r) => r[0] === k).length;
