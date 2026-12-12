@@ -362,6 +362,10 @@ await owner.locator('.pl-form > .check input').check();
 await owner.getByRole('button', { name: '登録する' }).click();
 await owner.getByText('近くに似た場所がすでにあります：「駒沢公園ドッグラン」').waitFor();
 await owner.locator('.pl-form').getByRole('button', { name: 'やめる' }).click();
+// 地図のすぐ下の「お店・病院を登録」でも同じ登録フォームが開く
+await owner.locator('.map-add').getByRole('button', { name: '🏢 お店・病院を登録' }).click();
+await owner.locator('.pl-form h2', { hasText: '業者として宣伝する' }).waitFor();
+await owner.locator('.pl-form').getByRole('button', { name: 'やめる' }).click();
 // 業者もすぐ公開。動物取扱業の番号は該当する場合だけ（空でも登録できる）
 await owner.getByRole('button', { name: 'すべて', exact: true }).click();
 await owner.getByRole('button', { name: '業者として宣伝する' }).click();

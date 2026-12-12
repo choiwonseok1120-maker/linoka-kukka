@@ -323,6 +323,8 @@ const D = {
   plBizNote: ['業者の情報は、運営の確認後に公開されます。', '업체 정보는 운영자 확인 후 공개돼요.', 'Business listings are published after review.'],
   plNone: ['まだ登録がありません。お気に入りの場所を最初に教えてください！', '아직 등록된 곳이 없어요. 좋아하는 장소를 처음으로 알려주세요!', 'Nothing here yet — be the first to share a favorite spot!'],
   plNoneHere: ['この条件ではまだありません。', '이 조건에는 아직 없어요.', 'Nothing matches yet.'],
+  mapAddPlace: ['場所を登録', '장소 등록', 'Add a place'],
+  mapAddBiz: ['お店・病院を登録', '업체 등록', 'Add a business'],
   plAddBtn: ['場所・イベントを教える', '장소·이벤트 알려주기', 'Share a place or event'],
   plBizBtn: ['業者として宣伝する', '업체 홍보 등록', 'List your business'],
   plAddH: ['場所・イベントを教える', '장소·이벤트 알려주기', 'Share a place or event'],

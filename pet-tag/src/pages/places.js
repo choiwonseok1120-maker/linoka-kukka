@@ -331,6 +331,8 @@ region.addEventListener('change', draw);
 region.hidden = true;
 document.addEventListener('mc-region', (e) => { region.value = e.detail; draw(); });
 document.addEventListener('mc-kind', (e) => { kind = e.detail; draw(); });
+// 지도 아래 「장소 알려주기 / 업체 등록」 버튼
+document.addEventListener('mc-add', (e) => openForm(!!e.detail?.biz));
 top.replaceChildren(actions());
 box.replaceChildren(top, msg, el('div', { class: 'row pl-filter' }, region, near), hint, list, events, mineBox);
 await refresh();

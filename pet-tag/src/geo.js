@@ -168,7 +168,8 @@ export async function showPin(node, lat, lng, img) {
 // 가까운 핀을 하나로 묶고「+N」을 붙인다。묶음을 누르면 확대、더 확대할 수 없으면 목록을 띄운다
 // items: [{ at: [lat, lng], node: () => HTMLElement, pop: () => HTMLElement }]
 // onPick(item) が あれば、1つだけのピンを押したとき吹き出しの代わりに呼ぶ。remove() で全部消す
-export async function clusterPins(map, items, { px = 52, onPick, cls = 'geo-pin big' } = {}) {
+// bubble：묶음은 아이콘 대신 숫자만 있는 동그라미（지도가 덜 복잡해 보인다）
+export async function clusterPins(map, items, { px = 52, onPick, cls = 'geo-pin big', bubble = false } = {}) {
   const M = await maplibre();
   let marks = [];
   let last = '';
@@ -177,8 +178,9 @@ export async function clusterPins(map, items, { px = 52, onPick, cls = 'geo-pin 
     const groups = [];
     for (const it of items) {
       const p = map.project([it.at[1], it.at[0]]);
-      const g = groups.find((x) => Math.hypot(x.p.x - p.x, x.p.y - p.y) < px);
-      if (g) g.list.push(it); else groups.push({ p, list: [it] });
+      // solo：묶지 않고 늘 따로 보이는 핀（우리 회원이 등록한 장소）
+      const g = !it.solo && groups.find((x) => !x.solo && Math.hypot(x.p.x - p.x, x.p.y - p.y) < px);
+      if (g) g.list.push(it); else groups.push({ p, list: [it], solo: !!it.solo });
     }
     const top = 18;
     const sig = groups.map((g) => g.list.map((i) => items.indexOf(i)).join(',')).join('|') + (map.getZoom() >= top ? '!' : '');
@@ -188,8 +190,13 @@ export async function clusterPins(map, items, { px = 52, onPick, cls = 'geo-pin 
     marks = groups.map(({ list }) => {
       const [head] = list;
       const n = list.length - 1;
-      const node = el('div', { class: cls }, el('div', { class: 'gp-wrap' }, head.node(), n ? el('span', { class: 'gp-n' }, `+${n}`) : null));
-      const m = new M.Marker({ element: node, anchor: 'bottom' }).setLngLat([head.at[1], head.at[0]]).addTo(map);
+      const round = bubble && n;
+      const s = 30 + Math.min(18, Math.round(Math.log10(list.length) * 9));
+      const node = round
+        ? el('div', { class: `${cls} bub` }, el('span', { class: 'gp-bubble', style: `width:${s}px;height:${s}px` }, String(list.length)))
+        : el('div', { class: cls }, el('div', { class: 'gp-wrap' }, head.node(), n ? el('span', { class: 'gp-n' }, `+${n}`) : null));
+      // 묶음 동그라미는 가운데가 그 자리、핀은 끝이 그 자리
+      const m = new M.Marker({ element: node, anchor: round ? 'center' : 'bottom' }).setLngLat([head.at[1], head.at[0]]).addTo(map);
       node.addEventListener('click', (e) => {
         e.stopPropagation();
         pop?.remove();

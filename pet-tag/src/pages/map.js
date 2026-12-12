@@ -104,14 +104,14 @@ async function drawPins() {
   pins = null;
   // 가까운 핀은 묶어서「+N」（누르면 확대）
   const all = [...rows, ...osmRows];
-  pins = await clusterPins(map, all.map((r) => ({ ...r, at: [r.lat, r.lng],
+  pins = await clusterPins(map, all.map((r) => ({ ...r, at: [r.lat, r.lng], solo: !r.osm,
     node: () => el('div', { class: `ep ${r.kind}${r.osm ? ' osm' : ''}` }, icon(r.ic)),
     pop: () => {
       const b = el('button', { type: 'button', class: 'geo-pop linkish' }, el('b', {}, r.name), el('span', { class: 'small' }, r.kindLabel));
       b.addEventListener('click', () => showPeek(r));
       return b;
     } })),
-  { px: 40, onPick: showPeek, cls: 'geo-pin near' }).then((p) => { if (seq !== pinSeq) { p.remove(); return pins; } return p; });
+  { px: 64, onPick: showPeek, cls: 'geo-pin near', bubble: true }).then((p) => { if (seq !== pinSeq) { p.remove(); return pins; } return p; });
   if (seq !== pinSeq) return;
   // 지역이나 분류가 바뀌었을 때만 화면을 맞춘다（핀을 눌러 움직인 화면은 그대로）
   const key = `${region.value}|${mode}`;
@@ -165,6 +165,9 @@ function listInView() {
       showPeek(r);
       wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
+    const info = el('div', { class: 'peek-info' });
+    if (r.oid) osmDetail().then((dt) => { const x = dt[r.oid]; if (x?.[0]) info.append(el('p', {}, `🕘 ${hoursText(x[0])}`)); });
+    head.querySelector('div').append(info);
     return el('article', { class: 'pl-card' }, head,
       el('div', { class: 'row pl-acts' }, el('a', { class: 'btn', href: r.q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`),
         el('a', { class: 'btn', href: r.q, target: '_blank', rel: 'noopener' }, `⭐ ${t('mapReviews')}`), el('span', { class: 'pl-src' }, '© OpenStreetMap')));
@@ -207,7 +210,14 @@ document.addEventListener('mc-rows', (e) => {
 });
 rows = rows.filter((r) => typeof r.lat === 'number').map((r) => ({ ...r, ic: placeKey(r) }));
 
-box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, wrap, rvArea, el('div', { class: 'map-foot' }, more), inView);
+// 지도 바로 아래：장소・업체 등록（아래 목록의 등록 양식을 연다 → places.js）
+const addRow = el('div', { class: 'map-add' });
+for (const [biz, label] of [[false, `＋ ${t('mapAddPlace')}`], [true, `🏢 ${t('mapAddBiz')}`]]) {
+  const b = el('button', { type: 'button', class: biz ? '' : 'primary' }, label);
+  b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('mc-add', { detail: { biz } })));
+  addRow.append(b);
+}
+box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, wrap, rvArea, addRow, el('div', { class: 'map-foot' }, more), inView);
 draw();
 map = await baseMap(node, { center: [35.681, 139.767], zoom: 11 });
 map.on('click', () => { peek.hidden = true; });
