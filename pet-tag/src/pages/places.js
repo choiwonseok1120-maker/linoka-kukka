@@ -9,7 +9,7 @@ import { regionSelect, regionName, inRegion } from '../regions.js';
 import { placePicker, gmapUrl, round } from '../geo.js';
 import { KINDS, BIZ, placeIcon, icon as kindIcon, iconPicker } from '../placekinds.js';
 import { dogrun } from '../dogruns.js';
-import { reviewPanel, hiddenKeys, osmData, findDup, groupOf } from '../reviews.js';
+import { reviewPanel, hiddenKeys, mapData, findDup, groupOf } from '../reviews.js';
 
 const box = document.querySelector('#places-app');
 const kindLabel = (p) => (p.kind === 'biz' ? `${t('pl_biz')} · ${t(`biz_${p.biz || 'other'}`)}` : t(`pl_${p.kind}`));
@@ -270,7 +270,7 @@ async function openForm(isBiz, edit = null) {
       if (!edit && g && k !== 'event' && !force) {
         const me = { name: data.name, lat: data.lat, lng: data.lng, group: groupOf(k, data.biz) };
         const ours = all.map((d) => d.data()).map((q) => ({ name: q.name, lat: q.lat, lng: q.lng, group: groupOf(q.kind, q.biz) }));
-        const theirs = (await osmData()).map((q) => ({ name: q.name, lat: q.lat, lng: q.lng, group: q.biz }));
+        const theirs = (await mapData()).map((q) => ({ name: q.name, lat: q.lat, lng: q.lng, group: q.biz }));
         const dup = findDup(me, [...ours, ...theirs]);
         if (dup) {
           const go = el('button', { type: 'button' }, t('plDupForce'));

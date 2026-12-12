@@ -6,7 +6,7 @@ import { el, t, lang } from '../app.js';
 import { regionSelect, regionName, inRegion } from '../regions.js';
 import { icon, placeKey } from '../placekinds.js';
 import { baseMap, fit, searchPlace, clusterPins, maplibre } from '../geo.js';
-import { osmData, hiddenKeys, keyOf, reviewPanel, loadReviews, summary, osmDetail, hoursText, firstPhoto } from '../reviews.js';
+import { mapData, hiddenKeys, keyOf, reviewPanel, loadReviews, summary, osmDetail, hoursText, firstPhoto, curatedLines } from '../reviews.js';
 
 const box = document.querySelector('#map-app');
 const ICONS = { all: 'all', hospital: 'vet', night: 'moon', grooming: 'grooming', hotel: 'hotel', cafe: 'cafe', park: 'park', walk: 'walk', shelter: 'home' };
@@ -18,11 +18,14 @@ const WORDS = {
 };
 // 오픈스트리트맵에서 뽑아 둔 동물병원・반려동물 가게・도그런（/data/osm-pets-v3.json、일본 전국、파일이라 데이터베이스 비용 없음）
 // 분류마다 어떤 것을 보여 줄지. 신고 3명 이상（flags）인 곳은 뺀다
-const OSM = { all: ['vet', 'shop', 'park'], hospital: ['vet'], night: ['vet-n'], park: ['park'] };
+// ＋ 운영팀이 조사한 도쿄 도그런・산책 공원（/data/dogruns-tokyo-v1.json）
+const OSM = { all: ['vet', 'shop', 'park', 'walk'], hospital: ['vet'], night: ['vet-n'], park: ['park'], walk: ['walk'] };
 const osmFor = (all, hide) => {
   const want = OSM[mode] || [];
   return all.filter((r) => (want.includes(r.biz) || (want.includes('vet-n') && r.biz === 'vet' && r.night)) && inRegion(r.region, region.value) && !hide.has(keyOf(r)))
-    .map((r) => ({ ...r, kindLabel: t(r.biz === 'park' ? 'pl_park' : `biz_${r.biz}`), name: (lang === 'ko' && r.nameKo) || r.name || t('pl_park'), sub: regionName(r.region), q: gSearch(`${r.jaName} ${regionName(r.region)}`) }));
+    .map((r) => (r.cur
+      ? { ...r, kindLabel: t(r.biz === 'walk' ? 'drWalk' : r.type === 'private' ? 'drPrivate' : 'drPublic'), sub: r.addr.replace(/^東京都/, '').replace(/[（(].*$/, ''), q: gSearch(r.addr.replace(/[（(].*$/, '') ? `${r.jaName} ${r.addr.replace(/[（(].*$/, '')}` : r.jaName) }
+      : { ...r, kindLabel: t(r.biz === 'park' ? 'pl_park' : `biz_${r.biz}`), name: (lang === 'ko' && r.nameKo) || r.name || t('pl_park'), sub: regionName(r.region), q: gSearch(`${r.jaName} ${regionName(r.region)}`) }));
 };
 let osmRows = [];
 const gSearch = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
@@ -60,6 +63,7 @@ function showPeek(r) {
   const pic = el('span', { class: 'pl-ic' }, icon(ic));
   // 작은 글씨 두 줄：영업시간 / 전화・홈페이지（오픈스트리트맵에 적혀 있는 곳만）
   const info = el('div', { class: 'peek-info' });
+  if (r.cur) info.append(...curatedLines(r).map((l) => el('p', {}, l)));
   if (osm && r.oid) {
     osmDetail().then((d) => {
       const [hours, phone, web, desc] = d[r.oid] || [];
@@ -92,7 +96,7 @@ function showPeek(r) {
   peek.replaceChildren(el('div', { class: 'near-peek' }, x,
     el('div', { class: 'near-peek-h' }, pic,
       el('div', {}, el('span', { class: 'pl-kind' }, kindLabel), el('b', {}, name), sub ? el('p', { class: 'small' }, sub) : null, info)),
-    acts, osm ? el('p', { class: 'gp-from' }, '© OpenStreetMap') : null));
+    acts, osm ? el('p', { class: 'gp-from' }, '© OpenStreetMap') : r.cur ? el('p', { class: 'gp-from' }, t('drSrc')) : null));
   peek.hidden = false;
 }
 
@@ -104,8 +108,8 @@ async function drawPins() {
   pins = null;
   // 가까운 핀은 묶어서「+N」（누르면 확대）
   const all = [...rows, ...osmRows];
-  pins = await clusterPins(map, all.map((r) => ({ ...r, at: [r.lat, r.lng], solo: !r.osm,
-    node: () => el('div', { class: `ep ${r.kind}${r.osm ? ' osm' : ''}` }, icon(r.ic)),
+  pins = await clusterPins(map, all.map((r) => ({ ...r, at: [r.lat, r.lng], solo: !r.osm && !r.cur,
+    node: () => el('div', { class: `ep ${r.kind}${r.osm || r.cur ? ' osm' : ''}` }, icon(r.ic)),
     pop: () => {
       const b = el('button', { type: 'button', class: 'geo-pop linkish' }, el('b', {}, r.name), el('span', { class: 'small' }, r.kindLabel));
       b.addEventListener('click', () => showPeek(r));
@@ -167,10 +171,11 @@ function listInView() {
     });
     const info = el('div', { class: 'peek-info' });
     if (r.oid) osmDetail().then((dt) => { const x = dt[r.oid]; if (x?.[0]) info.append(el('p', {}, `🕘 ${hoursText(x[0])}`)); });
+    if (r.cur) { const l = curatedLines(r)[0]; if (l) info.append(el('p', {}, l)); }
     head.querySelector('div').append(info);
     return el('article', { class: 'pl-card' }, head,
       el('div', { class: 'row pl-acts' }, el('a', { class: 'btn', href: r.q, target: '_blank', rel: 'noopener' }, `🧭 ${t('plRoute')}`),
-        el('a', { class: 'btn', href: r.q, target: '_blank', rel: 'noopener' }, `⭐ ${t('mapReviews')}`), el('span', { class: 'pl-src' }, '© OpenStreetMap')));
+        el('a', { class: 'btn', href: r.q, target: '_blank', rel: 'noopener' }, `⭐ ${t('mapReviews')}`), el('span', { class: 'pl-src' }, r.cur ? t('drSrc') : '© OpenStreetMap')));
   });
   inView.hidden = false;
   listBox.replaceChildren(el('h2', {}, `🗺 ${t(by === 'me' && me ? 'mapNearMeH' : 'mapInViewH', { n: near.length })}`),
@@ -180,7 +185,7 @@ let viewT = 0;
 const onMove = () => { clearTimeout(viewT); viewT = setTimeout(listInView, 250); };
 
 async function loadOsm() {
-  osmRows = OSM[mode] ? osmFor(await osmData(), await hiddenKeys()) : [];
+  osmRows = OSM[mode] ? osmFor(await mapData(), await hiddenKeys()) : [];
   await drawPins();
   listInView();
 }

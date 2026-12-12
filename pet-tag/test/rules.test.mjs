@@ -332,6 +332,8 @@ test('후기：누구나 읽고、본인만 한 곳에 하나（별점 1〜5・�
   await assertFails(setDoc(doc(db(null), 'reviews/o-n123__u1'), rv()));
   await assertFails(setDoc(doc(db('u2'), 'reviews/o-n123__u1'), rv())); // 남의 이름으로
   await assertFails(setDoc(doc(db('u1'), 'reviews/o-n999__u1'), rv())); // 열쇠와 장소가 다름
+  await assertSucceeds(setDoc(doc(db('u1'), 'reviews/d-tk001__u1'), rv({ place: 'd-tk001' }))); // 운영팀 조사 장소
+  await assertFails(setDoc(doc(db('u1'), 'reviews/d-x1__u1'), rv({ place: 'd-x1' })));
   await assertFails(setDoc(doc(db('u1'), 'reviews/x-1__u1'), rv({ place: 'x-1' })));
   await assertFails(setDoc(doc(db('u1'), 'reviews/o-n123__u1'), rv({ stars: 6 })));
   await assertFails(setDoc(doc(db('u1'), 'reviews/o-n123__u1'), rv({ photos: ['a', 'b', 'c', 'd'] })));

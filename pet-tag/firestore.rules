@@ -193,9 +193,9 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
     }
 
-    // 장소 열쇠：우리 장소 'p-{문서번호}'、오픈스트리트맵 장소 'o-{n123 / w45 / r6}'
+    // 장소 열쇠：우리 장소 'p-{문서번호}'、오픈스트리트맵 장소 'o-{n123 / w45 / r6}'、운영팀이 조사한 장소 'd-tk001'
     function placeKeyOk(k) {
-      return k is string && k.matches('^(p-[A-Za-z0-9]{1,40}|o-[nwr][0-9]{1,15})$');
+      return k is string && k.matches('^(p-[A-Za-z0-9]{1,40}|o-[nwr][0-9]{1,15}|d-[a-z]{2}[0-9]{3})$');
     }
 
     // reviews/{열쇠}__{uid}：Mung Cat 후기（별점・한 줄・체크 항목・사진 3장까지）. 누구나 읽기、본인만 쓰기（한 곳에 하나）

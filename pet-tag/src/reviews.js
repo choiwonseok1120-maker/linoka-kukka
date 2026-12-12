@@ -11,7 +11,7 @@ import { db, el, t, lang, currentUser, requireLogin, showMessage, randomId, phot
 
 export const HIDE_AT = 3;
 const PICS_FIRST = 12; // 후기 칸을 열 때 처음 불러오는 사진 수
-export const keyOf = (r) => (r.oid ? `o-${r.oid}` : r.id ? `p-${r.id}` : '');
+export const keyOf = (r) => (r.cid ? `d-${r.cid}` : r.oid ? `o-${r.oid}` : r.id ? `p-${r.id}` : '');
 
 // 오픈스트리트맵 장소 목록（파일 하나. 데이터베이스 비용 없음）
 let osm = null;
@@ -20,6 +20,43 @@ const getJson = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.statu
 export const osmData = () => (osm ??= getJson('/data/osm-pets-v3.json').catch(() => getJson('/data/osm-pets-v2.json')).then((d) => d.rows.map(([k, n, la, ln, pf, f, ko, id]) => ({
   osm: true, oid: id, kind: 'biz', biz: k, ic: k, night: f === 'n', name: n, nameKo: ko, jaName: n, lat: la, lng: ln, region: pf,
 }))).catch((e) => { console.warn('osm', e); return []; }));
+
+// 운영팀이 공개 자료로 정리한 도쿄 도그런・산책 공원（/data/dogruns-tokyo-v1.json、사실 정보만. 사진・후기 없음）
+// 같은 곳이 오픈스트리트맵에도 있으면（150m 안 같은 종류）오픈스트리트맵 쪽은 뺀다
+let cur = null;
+export const curatedData = () => (cur ??= getJson('/data/dogruns-tokyo-v1.json').then((d) => d.rows.map(([cid, type, ja, ko, en, la, ln, addr, area, hours, closed, fee, cond]) => ({
+  cur: true, cid, type, kind: 'biz', biz: type === 'walk' ? 'walk' : 'park', ic: type === 'walk' ? 'walk' : 'park',
+  name: lang === 'ko' ? ko || ja : lang === 'ja' ? ja : en || ja, jaName: ja, lat: la, lng: ln, region: 'JP-13', addr, area, hours, closed, fee, cond,
+}))).catch((e) => { console.warn('curated', e); return []; }));
+export async function mapData() {
+  const [o, c] = await Promise.all([osmData(), curatedData()]);
+  const near = (r) => c.some((x) => x.biz === r.biz && Math.abs(x.lat - r.lat) < 0.002 && meters(x, r) < 150);
+  return [...o.filter((r) => r.biz !== 'park' || r.lat < 35.4 || r.lat > 35.95 || !near(r)), ...c];
+}
+// 조사한 장소의 일본어 글（영업시간・휴무일・요금）을 한국어・영어로
+const JA = [
+  [/(\d+)月(\d+)日/g, ['$1月$2日', '$1월 $2일', '$1/$2']], [/(\d+)〜(\d+)月/g, ['', '$1~$2월', '$1–$2 (months)']], [/(\d+)月/g, ['', '$1월', 'month $1']],
+  [/年中無休/g, ['年中無休', '연중무휴', 'open every day']], [/悪天候・整備時は臨時休業あり/g, ['悪天候・整備時は臨時休業あり', '악천후・정비 때 임시 휴업', 'may close for bad weather or maintenance']],
+  [/貸切・訓練の日は変更あり/g, ['貸切・訓練の日は変更あり', '대관・훈련일은 바뀔 수 있음', 'changes on private-hire or training days']],
+  [/毎年/g, ['毎年', '매년 ', 'every year ']], [/は休止/g, ['は休止', ' 휴장', ' closed']], [/年末年始/g, ['年末年始', '연말연시', 'New Year holidays']],
+  [/不定休/g, ['不定休', '부정기 휴무', 'irregular holidays']], [/毎日/g, ['毎日', '매일', 'daily']], [/24時間/g, ['24時間', '24시간', '24 hours']],
+  [/小型犬/g, ['小型犬', '소형견', 'small dogs']], [/延長10分ごと/g, ['延長10分ごと', '연장 10분마다', 'extra 10 min']], [/1日/g, ['1日', '하루', 'per day ']],
+  [/曜日/g, ['曜日', '요일', '']], [/円/g, ['円', '엔', ' yen']],
+  [/月/g, ['月', '월', 'Mon']], [/火/g, ['火', '화', 'Tue']], [/水/g, ['水', '수', 'Wed']], [/木/g, ['木', '목', 'Thu']], [/金/g, ['金', '금', 'Fri']], [/土/g, ['土', '토', 'Sat']], [/日/g, ['日', '일', 'Sun']],
+];
+export function jaText(s) {
+  const i = { ja: 0, ko: 1 }[lang] ?? 2;
+  if (!i || !s) return s || '';
+  return JA.reduce((v, [re, w]) => v.replace(re, w[i]), s).replace(/〜/g, '~');
+}
+// 핀 안내 칸의 작은 글씨 줄（영업시간・휴무일 / 요금・넓이・이용 조건）
+export function curatedLines(r) {
+  const hours = r.hours === '24h-day' ? t('dr24') : jaText(r.hours);
+  const l1 = [hours && `🕘 ${hours}`, r.closed && `${t('drClosed')} ${jaText(r.closed)}`].filter(Boolean).join(' · ');
+  const fee = { free: t('drFree'), member: t('drMember'), ask: t('drAsk') }[r.fee] ?? jaText(r.fee);
+  const l2 = [fee && `💴 ${fee}`, r.area > 0 && `${r.area.toLocaleString()}㎡`, r.cond && t(`drCond_${r.cond}`)].filter(Boolean).join(' · ');
+  return [l1, l2].filter(Boolean);
+}
 
 // 영업시간・전화・홈페이지・설명（{번호: [시간, 전화, 홈페이지, 설명]}）. 핀을 처음 눌렀을 때 한 번만 받는다
 let detail = null;

@@ -266,6 +266,13 @@ await owner.locator('.near-rv .rv').getByText('まだ口コミがありません
 await owner.locator('.near-rv').getByRole('link', { name: /OpenStreetMap に知らせる/ }).waitFor();
 await owner.locator('.near-peek .rv-open').click();
 assert.match(decodeURIComponent(await owner.locator('#map-app .map-foot a').getAttribute('href')), /動物病院 東京都/);
+// 운영팀이 조사한 도쿄 산책 공원（dogruns-tokyo-v1）：시간・요금 줄과 출처
+await owner.locator('#map-app').getByRole('button', { name: '散歩コース', exact: true }).click();
+await owner.locator('#map-app .in-view .pl-card', { hasText: 'Mung Cat が整理' }).first().locator('.pl-head').click();
+await owner.locator('.near-peek', { hasText: '犬と散歩できる公園' }).waitFor();
+await owner.locator('.near-peek .gp-from', { hasText: '公開情報をもとに' }).waitFor();
+await owner.locator('.near-peek .rv-open').waitFor();
+await owner.getByRole('button', { name: '動物病院', exact: true }).click();
 await chooseRegion(owner, '#map-app .region-btn', 'KR-11');
 await owner.waitForFunction(() => /동물병원/.test(decodeURIComponent(document.querySelector('#map-app .map-foot a')?.href || '')));
 // ✕ で閉じると何も変わらない
