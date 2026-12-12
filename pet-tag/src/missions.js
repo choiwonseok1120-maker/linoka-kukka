@@ -9,7 +9,7 @@ import { regionName } from './regions.js';
 import { carousel } from './carousel.js';
 import { dogToy, spritePlayer, PETS } from './trdog.js';
 import { photoById } from './cache.js';
-const QUIZ_V = 9;
+const QUIZ_V = 10;
 
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 const today = day();

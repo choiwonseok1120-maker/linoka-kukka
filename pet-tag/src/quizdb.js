@@ -10,22 +10,22 @@ export const qid = (n) => `q${String(n).padStart(4, '0')}`;
 export const dayNo = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
 // 기준일：이날부터 하루 30문제씩 앞으로 나아간다. 새 문제는 매일 맨 뒤에 30개씩 붙으므로,
 // 날마다 어제 다음 문제가 나오고（어제 문제는 안 나옴）, 새로 붙은 문제도 차례대로 나온다
-export const DAY0 = 20780;
+export const DAY0 = 20799;
 
 // { ja, ko, en } から今の言語の文を取り出す（ない言語はほかの言語で代わりに）
 export const L = (v) => (v && typeof v === 'object' ? v[lang] || v.ko || v.ja || v.en || '' : v || '');
 
 // round 0〜4：同じ日のセットは問題番号を大きく離して重ならないようにする
-// 그날의 퀴즈 설정과 문제는 휴대폰에 그날 하루만 저장（같은 날 다시 열면 서버에서 다시 읽지 않는다）. 문제를 고치면 이름（quiz-v9）을 바꿔 그날 저장분도 새로 받게 한다
+// 그날의 퀴즈 설정과 문제는 휴대폰에 그날 하루만 저장（같은 날 다시 열면 서버에서 다시 읽지 않는다）. 문제를 고치면 이름（quiz-v10）을 바꿔 그날 저장분도 새로 받게 한다
 export const quizConf = async (db) => {
-  const day = dayStore('quiz-v9');
+  const day = dayStore('quiz-v10');
   if (day.get('conf')) return day.get('conf');
   const c = await getDoc(doc(db, 'config', 'quiz')).catch(() => null).then((s) => s?.data());
   if (c?.count) day.set('conf', { count: c.count });
   return c;
 };
 export async function question(db, id) {
-  const day = dayStore('quiz-v9');
+  const day = dayStore('quiz-v10');
   const hit = day.get(id);
   if (hit !== undefined) return hit;
   const s = await getDoc(doc(db, 'quiz', id)).catch(() => null);

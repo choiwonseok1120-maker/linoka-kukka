@@ -444,9 +444,11 @@ const allQ = allQuestions();
 const DAY0 = Number(readFileSync(new URL('../src/quizdb.js', import.meta.url), 'utf8').match(/DAY0 = (\d+)/)[1]);
 const now = new Date();
 const dayN = Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5);
-const setOf = (round, d = dayN) => Array.from({ length: 6 }, (_, k) => allQ[((d - DAY0) * 30 + round * 6 + k) % allQ.length]);
+const mod = (n, m) => ((n % m) + m) % m;
+const setOf = (round, d = dayN) => Array.from({ length: 6 }, (_, k) => allQ[mod((d - DAY0) * 30 + round * 6 + k, allQ.length)]);
 // 毎日すべて新しい問題：きのうの30問と今日の30問は1問も重ならない
-{ const ids = (d) => new Set([0, 1, 2, 3, 4].flatMap((r) => setOf(r, d).map((q) => q.q.ja))); const y = ids(dayN - 1); assert.equal([...ids(dayN)].filter((x) => y.has(x)).length, 0); }
+// （문제가 60개 이상일 때만 확인. 새로 시작한 첫날은 30문제뿐）
+if (allQ.length >= 60) { const ids = (d) => new Set([0, 1, 2, 3, 4].flatMap((r) => setOf(r, d).map((q) => q.q.ja))); const y = ids(dayN - 1); assert.equal([...ids(dayN)].filter((x) => y.has(x)).length, 0); }
 async function solve(qs, shotName, fromCard = true) {
   // 1問目はミッションのカードに出ている：答えを押すと全画面で答え合わせ
   const q0 = qs[0];
@@ -747,14 +749,10 @@ await admin.locator('.qr-x').click();
 // クイズの問題：直す・追加する
 await admin.getByRole('tab', { name: 'クイズ' }).click();
 const qa = admin.locator('.quiz-admin');
-await qa.getByText('全部で 600問').waitFor();
-// 번호 페이지：휴대폰은 1~5 + 다음, 모두 30페이지
-await qa.getByText('1 / 30 ページ').waitFor();
-await qa.locator('.qa-pg', { hasText: '次へ' }).click();
-await qa.getByText('6 / 30 ページ').waitFor();
-await qa.locator('.qa-row .qa-no', { hasText: /^101$/ }).waitFor();
-await qa.locator('.qa-pg', { hasText: '前へ' }).click();
-await qa.locator('.qa-pg', { hasText: /^1$/ }).click();
+await qa.getByText(`全部で ${allQ.length}問`).waitFor();
+// 번호 페이지（한 페이지 20문제）
+{ const pages = Math.ceil(allQ.length / 20); await qa.getByText(`1 / ${pages} ページ`).waitFor();
+  if (pages > 1) { await qa.locator('.qa-pg', { hasText: /^2$/ }).click(); await qa.getByText(`2 / ${pages} ページ`).waitFor(); await qa.locator('.qa-row .qa-no', { hasText: /^21$/ }).waitFor(); await qa.locator('.qa-pg', { hasText: /^1$/ }).click(); } }
 await qa.locator('.qa-row .qa-no', { hasText: /^1$/ }).waitFor();
 await qa.locator('.qa-row').first().click();
 const fm = qa.locator('form.qa-edit');
@@ -772,7 +770,7 @@ await rows.nth(0).locator('input[type=checkbox]').check();
 await fm.locator('input[maxlength="20"]').fill('🐶');
 await fm.getByRole('button', { name: '保存する' }).click();
 await fm.getByText('保存しました。').waitFor();
-await qa.getByText('全部で 601問').waitFor();
+await qa.getByText(`全部で ${allQ.length + 1}問`).waitFor();
 await shot(admin, '3-quiz-admin');
 step('管理画面：最初の管理者登録・3件発行・CSV・QR 画像 ZIP・発行の履歴');
 // 管理者「場所」タブ：1人の報告でもすぐ出る・最近の口コミ

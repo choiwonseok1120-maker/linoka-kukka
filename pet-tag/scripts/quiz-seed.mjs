@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-export const SEED_VERSION = 9;
+export const SEED_VERSION = 10;
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'quiz');
 const qid = (n) => `q${String(n).padStart(4, '0')}`;
 const tri = ([ja, ko, en]) => ({ ja, ko, en });
@@ -137,8 +137,15 @@ export async function seedQuiz(db, FieldValue, log = console.log) {
     }
     await b.commit();
   }
-  await cfgRef.set({ count: Math.max(cfg.count || 0, qs.length), seed: SEED_VERSION });
-  log(`quiz: wrote ${wrote}/${qs.length}, kept ${kept} edited`);
+  // 문제를 새로 시작했을 때（파일의 문제 수가 줄었을 때）: 뒤에 남은 예전 문제 문서는 지운다
+  const extra = (await db.collection('quiz').listDocuments()).filter((r) => /^q\d{4,}$/.test(r.id) && Number(r.id.slice(1)) > qs.length);
+  for (let i = 0; i < extra.length; i += 400) {
+    const b = db.batch();
+    for (const r of extra.slice(i, i + 400)) b.delete(r);
+    await b.commit();
+  }
+  await cfgRef.set({ count: qs.length, seed: SEED_VERSION });
+  log(`quiz: wrote ${wrote}/${qs.length}, kept ${kept} edited, removed ${extra.length} old`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
