@@ -6,7 +6,7 @@ import { el, t, lang } from '../app.js';
 import { regionSelect, regionName, inRegion } from '../regions.js';
 import { icon, placeKey } from '../placekinds.js';
 import { baseMap, fit, searchPlace, clusterPins, maplibre } from '../geo.js';
-import { osmData, hiddenKeys, keyOf, reviewPanel, loadReviews, summary } from '../reviews.js';
+import { osmData, hiddenKeys, keyOf, reviewPanel, loadReviews, summary, osmDetail, hoursText, firstPhoto } from '../reviews.js';
 
 const box = document.querySelector('#map-app');
 const ICONS = { all: 'all', hospital: 'vet', night: 'moon', grooming: 'grooming', hotel: 'hotel', cafe: 'cafe', park: 'park', walk: 'walk', shelter: 'home' };
@@ -57,9 +57,26 @@ function showPeek(r) {
   // Mung Cat 후기：요약（★ 4.5（3개））을 먼저、누르면 후기 칸（목록・쓰기・신고）
   const key = keyOf(r);
   rvArea.replaceChildren();
+  const pic = el('span', { class: 'pl-ic' }, icon(ic));
+  // 작은 글씨 두 줄：영업시간 / 전화・홈페이지（오픈스트리트맵에 적혀 있는 곳만）
+  const info = el('div', { class: 'peek-info' });
+  if (osm && r.oid) {
+    osmDetail().then((d) => {
+      const [hours, phone, web, desc] = d[r.oid] || [];
+      const l1 = hours ? `🕘 ${hoursText(hours)}` : desc ? desc : '';
+      const l2 = [phone ? el('a', { href: `tel:${phone.replace(/[^0-9+]/g, '')}` }, `📞 ${phone}`) : null,
+        web && /^https?:\/\//.test(web) ? el('a', { href: web, target: '_blank', rel: 'noopener nofollow' }, `🌐 ${t('plSite')}`) : null].filter(Boolean);
+      info.replaceChildren(l1 ? el('p', {}, l1) : null, l2.length ? el('p', {}, ...l2.flatMap((a, i) => (i ? [' · ', a] : [a]))) : null);
+    });
+  }
   if (key) {
     const rv = el('button', { type: 'button', class: 'rv-open' }, `💬 ${t('rvBtn')}`);
-    loadReviews(key).then((l) => { if (l.length) rv.textContent = `💬 ${t('rvBtn')} ${summary(l)}`; });
+    // 후기 사진이 있으면 첫 장을 아이콘 자리에（사진 1장 = 읽기 1번）
+    loadReviews(key).then(async (l) => {
+      if (l.length) rv.textContent = `💬 ${t('rvBtn')} ${summary(l)}`;
+      const src = await firstPhoto(l);
+      if (src) pic.replaceChildren(el('img', { class: 'peek-pic', src, alt: '' }));
+    });
     // 후기 칸은 지도 아래에 펼친다（지도 위 작은 칸이 길어져 화면을 가리지 않게）
     rv.addEventListener('click', () => {
       if (rvArea.childElementCount) return rvArea.replaceChildren();
@@ -73,8 +90,8 @@ function showPeek(r) {
   const x = el('button', { type: 'button', class: 'peek-x', 'aria-label': t('close') }, '✕');
   x.addEventListener('click', () => { peek.hidden = true; });
   peek.replaceChildren(el('div', { class: 'near-peek' }, x,
-    el('div', { class: 'near-peek-h' }, el('span', { class: 'pl-ic' }, icon(ic)),
-      el('div', {}, el('span', { class: 'pl-kind' }, kindLabel), el('b', {}, name), sub ? el('p', { class: 'small' }, sub) : null)),
+    el('div', { class: 'near-peek-h' }, pic,
+      el('div', {}, el('span', { class: 'pl-kind' }, kindLabel), el('b', {}, name), sub ? el('p', { class: 'small' }, sub) : null, info)),
     acts, osm ? el('p', { class: 'gp-from' }, '© OpenStreetMap') : null));
   peek.hidden = false;
 }

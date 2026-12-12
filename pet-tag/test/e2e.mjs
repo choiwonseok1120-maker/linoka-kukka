@@ -336,6 +336,15 @@ await owner.locator('.near-rv .rp-form').getByRole('button', { name: '報告す�
 await owner.getByText('報告しました').waitFor();
 await owner.locator('.near-rv .rp-btn').click();
 await owner.getByText('この場所はすでに報告済みです').waitFor();
+// 口コミの写真があれば、地図の案内カードのアイコンの代わりに1枚目（ピンを押し直す）
+await owner.locator('.near-peek .peek-x').click();
+for (let i = 0; i < 6 && !(await peek.isVisible()); i += 1) {
+  await owner.locator('#map-app .near-map .geo-pin:has(.ep:not(.osm))').first().dispatchEvent('click');
+  await owner.waitForTimeout(1500);
+  const pinList = owner.locator('.geo-pop-list .geo-pop', { hasText: '駒沢公園ドッグラン' });
+  if (await pinList.count()) await pinList.click();
+}
+await owner.locator('.near-peek .near-peek-h img.peek-pic[src^="blob:"]').waitFor();
 await owner.locator('.near-peek button', { hasText: 'くわしく' }).click();
 await shot(owner, '1e-map-pin');
 await owner.locator('.pl-events h2').waitFor();

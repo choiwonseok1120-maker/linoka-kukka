@@ -7,7 +7,7 @@
 import {
   collection, query, where, getDocs, getDoc, setDoc, deleteDoc, doc, writeBatch, serverTimestamp, Bytes, limit,
 } from 'firebase/firestore';
-import { db, el, t, currentUser, requireLogin, showMessage, randomId, photoSrc } from './app.js';
+import { db, el, t, lang, currentUser, requireLogin, showMessage, randomId, photoSrc } from './app.js';
 
 export const HIDE_AT = 3;
 const PICS_FIRST = 12; // 후기 칸을 열 때 처음 불러오는 사진 수
@@ -20,6 +20,25 @@ const getJson = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.statu
 export const osmData = () => (osm ??= getJson('/data/osm-pets-v3.json').catch(() => getJson('/data/osm-pets-v2.json')).then((d) => d.rows.map(([k, n, la, ln, pf, f, ko, id]) => ({
   osm: true, oid: id, kind: 'biz', biz: k, ic: k, night: f === 'n', name: n, nameKo: ko, jaName: n, lat: la, lng: ln, region: pf,
 }))).catch((e) => { console.warn('osm', e); return []; }));
+
+// 영업시간・전화・홈페이지・설명（{번호: [시간, 전화, 홈페이지, 설명]}）. 핀을 처음 눌렀을 때 한 번만 받는다
+let detail = null;
+export const osmDetail = () => (detail ??= getJson('/data/osm-detail-v1.json').then((d) => d.detail || {}).catch(() => ({})));
+// 오픈스트리트맵 영업시간（Mo-Fr 09:00-19:00; Sa 09:00-12:00）을 읽기 쉽게
+const DAYS = { Mo: ['月', '월', 'Mon'], Tu: ['火', '화', 'Tue'], We: ['水', '수', 'Wed'], Th: ['木', '목', 'Thu'], Fr: ['金', '금', 'Fri'], Sa: ['土', '토', 'Sat'], Su: ['日', '일', 'Sun'], PH: ['祝', '공휴일', 'Holidays'] };
+export function hoursText(s) {
+  const i = { ja: 0, ko: 1 }[lang] ?? 2;
+  if (/^\s*24\/7\s*$/.test(s)) return [ '24時間', '24시간', '24 hours'][i];
+  return s.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (m) => DAYS[m][i])
+    .replace(/\b(off|closed)\b/gi, ['休み', '휴무', 'closed'][i])
+    .replace(/\s*;\s*/g, ' / ').replace(/,\s*/g, ',');
+}
+// 후기 중 첫 사진（없으면 ''）
+export async function firstPhoto(list) {
+  const id = list.find((r) => r.photos?.length)?.photos[0];
+  if (!id) return '';
+  return getDoc(doc(db, 'reviewPhotos', id)).then((s) => photoSrc(s)).catch(() => '');
+}
 
 // 신고 3명 이상으로 숨겨진 곳（보통 몇 개뿐이라 읽기 부담이 작다）
 let hidden = null;

@@ -1030,3 +1030,10 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .ap-n.on{background:#fde2dc;color:#a3402c}
 .ap-note{margin:4px 0;color:#5a564d}
 .ap-hidden{justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid #eee}
+
+/* 핀 안내 칸：작은 글씨 두 줄（영업시간・전화・홈페이지）과 후기 사진 */
+.peek-info p{margin:2px 0 0;font-size:12px;line-height:1.4;color:#6b665c;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;word-break:break-all}
+.peek-info a{color:#4a6b24}
+.near-peek-h .pl-ic:has(.peek-pic){width:56px;height:56px;padding:0;overflow:hidden}
+.peek-pic{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.near-peek-h:has(.peek-pic){grid-template-columns:56px 1fr}
