@@ -7,7 +7,9 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, getDocs, collection } from 'firebase/firestore';
 import { initializeApp as adminApp } from 'firebase-admin/app';
 import { getFirestore as adminDb, FieldValue } from 'firebase-admin/firestore';
-import { seedQuiz, allQuestions } from '../scripts/quiz-seed.mjs';
+// 퀴즈는 연습용 문제（test/quiz）로 시험한다. 실제 문제（quiz/）는 비어 있어도 된다
+process.env.QUIZ_DIR ??= new URL('./quiz', import.meta.url).pathname;
+const { seedQuiz, allQuestions } = await import('../scripts/quiz-seed.mjs');
 
 
 

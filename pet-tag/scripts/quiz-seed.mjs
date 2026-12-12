@@ -7,8 +7,10 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-export const SEED_VERSION = 10;
-const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'quiz');
+export const SEED_VERSION = 11;
+// QUIZ_DIR: 화면 테스트는 test/quiz 의 연습용 문제를 쓴다（실제 문제가 0개여도 테스트 가능）
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIR = process.env.QUIZ_DIR || join(ROOT, 'quiz');
 const qid = (n) => `q${String(n).padStart(4, '0')}`;
 const tri = ([ja, ko, en]) => ({ ja, ko, en });
 
@@ -26,7 +28,7 @@ function shuffle(arr, r) {
 }
 
 // 문제 그림: quiz/art.json { "08-care:6": "jump" } → public/img/quiz/jump.webp 가 있을 때만 붙인다
-const ART_DIR = join(DIR, '..', 'public', 'img', 'quiz');
+const ART_DIR = join(ROOT, 'public', 'img', 'quiz');
 function loadArt() {
   const f = join(DIR, 'art.json');
   return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
