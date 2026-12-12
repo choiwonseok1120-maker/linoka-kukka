@@ -16,16 +16,16 @@ export const DAY0 = 20780;
 export const L = (v) => (v && typeof v === 'object' ? v[lang] || v.ko || v.ja || v.en || '' : v || '');
 
 // round 0〜4：同じ日のセットは問題番号を大きく離して重ならないようにする
-// 그날의 퀴즈 설정과 문제는 휴대폰에 그날 하루만 저장（같은 날 다시 열면 서버에서 다시 읽지 않는다）. 문제를 고치면 이름（quiz-v8）을 바꿔 그날 저장분도 새로 받게 한다
+// 그날의 퀴즈 설정과 문제는 휴대폰에 그날 하루만 저장（같은 날 다시 열면 서버에서 다시 읽지 않는다）. 문제를 고치면 이름（quiz-v9）을 바꿔 그날 저장분도 새로 받게 한다
 export const quizConf = async (db) => {
-  const day = dayStore('quiz-v8');
+  const day = dayStore('quiz-v9');
   if (day.get('conf')) return day.get('conf');
   const c = await getDoc(doc(db, 'config', 'quiz')).catch(() => null).then((s) => s?.data());
   if (c?.count) day.set('conf', { count: c.count });
   return c;
 };
 export async function question(db, id) {
-  const day = dayStore('quiz-v8');
+  const day = dayStore('quiz-v9');
   const hit = day.get(id);
   if (hit !== undefined) return hit;
   const s = await getDoc(doc(db, 'quiz', id)).catch(() => null);

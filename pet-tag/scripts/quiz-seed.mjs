@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-export const SEED_VERSION = 8;
+export const SEED_VERSION = 9;
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'quiz');
 const qid = (n) => `q${String(n).padStart(4, '0')}`;
 const tri = ([ja, ko, en]) => ({ ja, ko, en });
@@ -70,7 +70,7 @@ export const allQuestions = () => [...orderQuestions(loadQuestions()), ...loadDa
 // 블록(3문제)마다 어려운 문제는 최대 1개, 웃긴 문제도 최대 1개.
 // 그래서 하루 6문제(연속 2블록)에는 어려운 문제 1~2개, 웃긴 문제 0~2개, 나머지는 헷갈리는 보통 문제.
 export function orderQuestions(all) {
-  const r = rng(20261210);
+  const r = rng(20261212);
   const hard = shuffle(all.filter((x) => x.lv >= 3), r);
   const funny = shuffle(all.filter((x) => x.lv < 3 && x.funny), r);
   const normal = shuffle(all.filter((x) => x.lv < 3 && !x.funny), r);
