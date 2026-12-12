@@ -463,7 +463,6 @@ async function solve(qs, shotName, fromCard = true) {
     await owner.locator('.qz-pop .qz-q', { hasText: q.q.ja }).waitFor();
     if (q.art) await owner.locator(`.qz-pop .qz-pic img[src="/img/quiz/${q.art}.webp"]`).waitFor();
     assert.doesNotMatch(await owner.locator('.qz-body').innerText(), /null|undefined/);
-    if (q.lv >= 3) await owner.locator('.qz-pop .qz-hard').waitFor();
     const opts = owner.locator('.qz-pop .quiz-opts button');
     const answers = i === 0 && fromCard ? q.a.slice(1) : q.a;
     if (i > 0 || !fromCard) assert.equal(await owner.locator('.qz-pop button.qz-next:visible').count(), q.a.length > 1 ? 1 : 0);
