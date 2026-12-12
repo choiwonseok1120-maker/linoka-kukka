@@ -621,6 +621,7 @@ const D = {
   msGiveAsk: ['{p}P を使って、保護施設の動物にごはん1食を寄付しますか？', '{p}P를 써서 보호소 동물에게 밥 한 끼를 기부할까요?', 'Use {p}P to donate one meal to a shelter animal?'],
   msGiveDone: ['ありがとう！ごはん1食が箱に入りました 🎁', '고마워요! 밥 한 끼가 상자에 담겼어요 🎁', 'Thank you! One meal went into the box 🎁'],
   msGiveNeed: ['あと {n}P で寄付できます', '{n}P 더 모으면 기부할 수 있어요', '{n}P more to donate'],
+  msStory: ['お金ではなく、ごはんを送る理由', '돈 대신 밥을 보내는 이유', 'Why we send meals, not money'],
   msFoodNote: ['集まったフードは保護施設に寄付し、寄付の記録は公開します。', '모인 사료는 보호소에 기부하고, 기부 내역은 공개할게요.', 'Collected food is donated to shelters, and we publish the records.'],
   msFanT: ['10日完走！🎉', '10일 완주! 🎉', '10 days done! 🎉'],
   msFanS: ['あなたの出席で、フード1食が保護施設へ届きます。', '여러분의 출석으로 사료 한 끼가 보호소로 갑니다.', 'Your check-ins send one meal to a shelter.'],

@@ -445,6 +445,9 @@ await owner.getByText('出席するだけで、困っている動物たちの助
 await owner.getByText('プレゼント箱のフード 1/10').waitFor();
 await owner.getByText('みんなで集めたフード：0食').waitFor();
 assert.ok(await owner.locator('.fd-give').isDisabled());
+await owner.locator('.fd-more').click();
+await owner.getByText('お金は渡しません。動物が本当に食べるもの・使うものだけを送ります。').waitFor();
+await owner.locator('.fd-story').getByRole('button', { name: '閉じる' }).click();
 if (SHOTS) await owner.locator('.ms-card', { has: owner.locator('.tr-road') }).screenshot({ path: `${SHOTS}/1f-checkin-card.png` });
 // クイズ：1セット6問を全部正解 → 2P×6 + 5P = 17P。続けて2セット目も（1日3セットまで）
 const allQ = allQuestions();

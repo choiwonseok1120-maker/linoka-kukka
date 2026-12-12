@@ -9,6 +9,7 @@ import { regionName } from './regions.js';
 import { carousel } from './carousel.js';
 import { dogToy, spritePlayer, PETS } from './trdog.js';
 import { photoById } from './cache.js';
+import { foodStory } from './foodstory.js';
 const QUIZ_V = 13;
 
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
@@ -90,7 +91,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
         el('div', { class: 'fd-total' }, t('msMeals', { n: food.meals || 0 })),
         give,
         m.points < MEAL_PTS ? el('div', { class: 'small' }, t('msGiveNeed', { n: MEAL_PTS - m.points })) : null,
-        el('div', { class: 'small fd-note' }, t('msFoodNote'))));
+        el('div', { class: 'small fd-note' }, t('msFoodNote')),
+        (() => { const a = el('button', { type: 'button', class: 'fd-more' }, `💌 ${t('msStory')}`); a.addEventListener('click', foodStory); return a; })()));
   };
 
   // クイズ（1セット6問・1日3セットまで。毎日すべて新しい問題。セット数は画面に出さない）
