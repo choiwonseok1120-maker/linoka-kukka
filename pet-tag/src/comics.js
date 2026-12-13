@@ -81,19 +81,20 @@ export const COMICS = [{
   src: { name: 'まいどなニュース（2019年）', url: 'https://maidonanews.jp/article/14513273' },
 }, {
   // 실화：산책 중 고함에 놀라 목걸이가 빠져 도망친 시바견, 5일째 밭에서（まいどなニュース 2021.7）
-  id: 'hokuto', dir: '/img/comic/hokuto', title: 'hkT', tag: 'rule_dog', ratio: '4/5', v: '-v3',
-  // 10장. 2장째는 세로로 나눈 장(그때 ↔ 지금), 4장째는 가로로 나눈 장(목걸이가 빠지는 순간 → 달아남)
+  id: 'hokuto', dir: '/img/comic/hokuto', title: 'hkT', tag: 'rule_dog', ratio: '4/5', v: '-v4',
+  // 11장. 2장째는 세로로 나눈 장(데려온 날 ↔ 반년 뒤), 4장째·10장째는 가로로 나눈 장
   panels: [
-    { bubbles: [{ key: 'hk1b', at: 'left:3%;top:3%' }], cap: 'hk1c' },
+    { bubbles: [{ key: 'hk1b', cls: 'shout', at: 'left:3%;top:3%' }], cap: 'hk1c' },
     { bubbles: [], cap: 'hk2c' },
     { bubbles: [{ key: 'hk3b', cls: 'shout', at: 'left:3%;top:3%' }], cap: 'hk3c' },
-    { bubbles: [{ key: 'hk4b', cls: 'shout', at: 'right:3%;top:55%' }], cap: 'hk4c' },
+    { bubbles: [{ key: 'hk4b', cls: 'shout', at: 'right:3%;top:53%' }], cap: 'hk4c' },
     { bubbles: [{ key: 'hk5b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'hk5c' },
-    { bubbles: [], cap: 'hk6c' },
+    { bubbles: [{ key: 'hk6b', at: 'left:3%;top:3%' }], cap: 'hk6c' },
     { bubbles: [{ key: 'hk7b', at: 'left:3%;top:3%' }], cap: 'hk7c' },
     { bubbles: [{ key: 'hk8b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'hk8c' },
     { bubbles: [{ key: 'hk9b', at: 'left:3%;top:3%' }], cap: 'hk9c' },
-    { bubbles: [{ key: 'hk10b', at: 'left:3%;top:3%' }], cap: 'hk10c' },
+    { bubbles: [{ key: 'hk10a', cls: 'th', at: 'left:3%;top:3%' }, { key: 'hk10b', at: 'left:3%;top:53%' }], cap: 'hk10c' },
+    { bubbles: [], cap: 'hk11c' },
   ],
   tipH: 'hkTipH', tips: ['hkTip1', 'hkTip2', 'hkTip3', 'hkTip4'],
   src: { name: 'まいどなニュース（2021年7月）', url: 'https://maidonanews.jp/article/14388083' },
