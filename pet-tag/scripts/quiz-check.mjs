@@ -7,9 +7,16 @@ const file = process.argv[2];
 const errs = [];
 const norm = (s) => String(s).replace(/[\s\p{P}\p{S}]/gu, '').toLowerCase();
 const seen = new Set();
-for (const q of allQuestions()) { seen.add(norm(q.q.ko)); seen.add(norm(q.q.ja)); }
 const lines = readFileSync(file, 'utf8').split('\n').filter((l) => l.trim());
-if (file.includes('daily') && lines.length !== 30) errs.push(`문제 수 ${lines.length}（30개여야 함）`);
+// 검사하는 파일이 이미 quiz/daily 안에 있으면 그 파일의 문제는 「기존 문제」에서 한 번씩 뺀다
+const own = new Map();
+for (const l of lines) { try { const k = norm(JSON.parse(l)[2][0]); own.set(k, (own.get(k) || 0) + 1); } catch { /* 아래에서 JSON 오류로 잡는다 */ } }
+for (const q of allQuestions()) {
+  const k = norm(q.q.ja);
+  if (own.get(k)) { own.set(k, own.get(k) - 1); continue; }
+  seen.add(norm(q.q.ko)); seen.add(k);
+}
+if (file.includes('daily') && lines.length !== 18) errs.push(`문제 수 ${lines.length}（18개여야 함）`);
 const tri = (v) => Array.isArray(v) && v.length === 3 && v.every((s) => typeof s === 'string' && s.trim());
 const lv = { 1: 0, 2: 0, 3: 0 };
 const mine = new Set();
@@ -31,7 +38,7 @@ lines.forEach((l, i) => {
     mine.add(norm(q[1]));
   }
 });
-if (lv[1] > 5) errs.push(`쉬운 문제（1）가 ${lv[1]}개 — 5개 이하로`);
+if (lv[1] > 0) errs.push(`쉬운 문제（1）가 ${lv[1]}개 — 0개로`);
 if (file.includes('daily') && lv[3] < 12) errs.push(`어려운 문제（3）가 ${lv[3]}개 — 12개 이상으로`);
 console.log(`난이도 1:${lv[1]} 2:${lv[2]} 3:${lv[3]}`);
 if (errs.length) { console.log(errs.join('\n')); process.exit(1); }
