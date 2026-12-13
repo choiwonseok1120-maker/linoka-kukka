@@ -14,7 +14,8 @@ args = sys.argv[1:]
 cut = args.index('--')
 out, tail, dirs, layout = args[0], args[1], args[2:cut], args[cut + 1:]
 os.makedirs(out, exist_ok=True)
-W, H, GAP = 480, 600, 8
+W = int(os.environ.get('PAGE_W', 480))  # 고화질：PAGE_W=960 → 960×1200
+H, GAP = W * 5 // 4, max(8, W // 60)
 
 
 def cell(name):
@@ -39,5 +40,5 @@ for k, spec in enumerate(layout, 1):
             page.paste(center(cell(n), W, h), (0, i * (h + GAP)))
     else:
         page = center(cell(spec), W, H)
-    page.save(os.path.join(out, f'{k}{tail}.webp'), quality=82)
+    page.save(os.path.join(out, f'{k}{tail}.webp'), quality=int(os.environ.get('Q', 82)))
     print(k, spec)

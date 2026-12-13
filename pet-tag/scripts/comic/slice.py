@@ -25,5 +25,6 @@ k = 1
 for (y0, y1) in ys:
     for (x0, x1) in xs:
         c = im.crop((x0 + 2, y0 + 2, x1 - 2, y1 - 2))
-        c = c.resize((480, round(480 * c.height / c.width)), Image.LANCZOS)
+        SW = int(os.environ.get('SLICE_W', 480))  # 고화질：SLICE_W=960
+        c = c.resize((SW, round(SW * c.height / c.width)), Image.LANCZOS)
         c.save(f'{out}/{k}.webp', quality=82); k += 1
