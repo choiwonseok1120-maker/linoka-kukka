@@ -1,5 +1,5 @@
 // 미션（출석·퀴즈·미아 공유）와 포인트. 마이페이지 안에 그대로 보인다
-import { doc, getDoc, setDoc, writeBatch, increment, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, writeBatch, increment, serverTimestamp, collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { db, el, t, photoSrc } from './app.js';
 import { todaysQuiz, dayNo, ROUNDS, L } from './quizdb.js';
 import { playQuiz, scoreBoard, quizPoints, picture, shuffledIdx, msIcon, markRow } from './quizplay.js';
@@ -31,18 +31,63 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   // 마이페이지가 이미 읽은 회원 정보가 있으면 다시 읽지 않는다
   const region = (await (member || getDoc(doc(db, 'members', user.uid)).catch(() => null).then((s) => s?.data())))?.region || localStorage.getItem('region') || '';
 
-  // meal：사료 한 끼를 모두의 상자（stats/food）에 같이 담는다
-  const save = async (change, add, meal = false) => {
-    const next = { ...m, ...change, points: m.points + add, updatedAt: serverTimestamp() };
+  // meal：사료 한 끼를 모두의 상자（stats/food）에 같이 담고, 기부자 명단（donors）에 우리 아이 이름을 남긴다
+  // quiz：{ n, ok } 푼 문제・맞힌 문제를 내 누적（qn/qok）과 모두의 분포（stats/quiz）에 같이 더한다
+  const save = async (change, add, { meal = false, quiz = null } = {}) => {
+    const writes = [];
+    if (quiz) {
+      const p0 = m.qn || 0;
+      const k0 = m.qok || 0;
+      Object.assign(change, { qn: p0 + quiz.n, qok: k0 + quiz.ok });
+      const ob = qBucket(k0);
+      const nb = qBucket(k0 + quiz.ok);
+      const h = {};
+      if (!p0 || ob !== nb) h[nb] = increment(1);
+      if (p0 && ob !== nb) h[ob] = increment(-1);
+      writes.push([doc(db, 'stats', 'quiz'), { ...(p0 ? {} : { users: increment(1) }), n: increment(quiz.n), ok: increment(quiz.ok), h }, { merge: true }]);
+      qstat.users = (qstat.users || 0) + (p0 ? 0 : 1);
+      qstat.h = { ...qstat.h };
+      if (h[nb]) qstat.h[nb] = (qstat.h[nb] || 0) + 1;
+      if (h[ob]) qstat.h[ob] = (qstat.h[ob] || 0) - 1;
+    }
     if (meal) {
+      writes.push([doc(db, 'stats', 'food'), { meals: increment(1) }, { merge: true }]);
+      writes.push([doc(collection(db, 'donors')), { pet: await petName(), at: serverTimestamp() }]);
+    }
+    const next = { ...m, ...change, points: m.points + add, updatedAt: serverTimestamp() };
+    if (writes.length) {
       const b = writeBatch(db);
       b.set(ref, next);
-      b.set(doc(db, 'stats', 'food'), { meals: increment(1) }, { merge: true });
+      for (const [r, d, o] of writes) (o ? b.set(r, d, o) : b.set(r, d));
       await b.commit();
-      food.meals = (food.meals || 0) + 1;
+      if (meal) food.meals = (food.meals || 0) + 1;
     } else await setDoc(ref, next);
     Object.assign(m, change, { points: next.points });
     draw();
+  };
+  // 기부자 명단에 쓰는 이름：내가 등록한 첫 아이의 이름（이메일은 쓰지 않는다）
+  const petName = async () => {
+    try {
+      const own = await getDocs(query(collection(db, 'owners'), where('uid', '==', user.uid), limit(5)));
+      for (const o of own.docs) {
+        const name = (await getDoc(doc(db, 'profiles', o.id))).data()?.name;
+        if (name) return String(name).slice(0, 20);
+      }
+    } catch (e) { console.error(e); }
+    return '';
+  };
+  // 퀴즈 지식 레벨：맞힌 문제 6개마다 1레벨. 모두의 분포에서 내 위치（상위 몇 %）
+  const qstat = (await getDoc(doc(db, 'stats', 'quiz')).catch(() => null))?.data() || { users: 0, h: {} };
+  const rank = () => {
+    if (!m.qn) return null;
+    const mine = Number(qBucket(m.qok || 0));
+    const above = Object.entries(qstat.h || {}).reduce((a, [k, v]) => a + (Number(k) > mine ? v : 0), 0);
+    const users = Math.max(qstat.users || 0, above + 1); // 나보다 위에 있는 사람 비율（같은 칸은 같이 위로）
+    return { lv: mine + 1, top: Math.min(100, Math.max(1, Math.ceil((100 * above) / users))) };
+  };
+  const rankBadge = () => {
+    const r = rank();
+    return r ? el('span', { class: 'qz-rank' }, '📚 ', t('qzRank', { lv: r.lv, top: r.top })) : null;
   };
   const food = (await getDoc(doc(db, 'stats', 'food')).catch(() => null))?.data() || { meals: 0 };
 
@@ -63,7 +108,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       const lap = next % DAYS === 0;
       if (next % DAYS === MEET) toast(t('msFriendJoin', { pet: friend.icon }));
       try {
-        await save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10, lap);
+        await save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10, { meal: lap });
         if (lap) fanfare(food.meals);
       } catch (e) { fail(b)(e); }
     });
@@ -82,13 +127,13 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     give.addEventListener('click', async () => {
       if (!confirm(t('msGiveAsk', { p: MEAL_PTS }))) return;
       give.disabled = true;
-      try { await save({ gave: (m.gave || 0) + 1 }, -MEAL_PTS, true); toast(t('msGiveDone')); } catch (e) { fail(give)(e); }
+      try { await save({ gave: (m.gave || 0) + 1 }, -MEAL_PTS, { meal: true }); toast(t('msGiveDone')); } catch (e) { fail(give)(e); }
     });
     return el('div', { class: 'fd-box' }, img,
       el('div', {},
         el('b', {}, t('msBoxT', { n: at, d: DAYS })),
         el('div', { class: 'fd-dots' }, Array.from({ length: DAYS }, (_, i) => el('i', { class: i < at ? 'on' : '' }))),
-        el('div', { class: 'fd-total' }, t('msMeals', { n: food.meals || 0 })),
+        (() => { const a = el('button', { type: 'button', class: 'fd-total' }, t('msMeals', { n: food.meals || 0 }), el('small', {}, ` ${t('dnSee')} ›`)); a.addEventListener('click', () => donorList(food.meals || 0)); return a; })(),
         give,
         m.points < MEAL_PTS ? el('div', { class: 'small' }, t('msGiveNeed', { n: MEAL_PTS - m.points })) : null,
         el('div', { class: 'small fd-note' }, t('msFoodNote')),
@@ -111,7 +156,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
         // 次のセットを先に読みこんでから保存（画面の描き直しで新しいセットが出るように）
         ready = (r + 1 < ROUNDS ? todaysQuiz(db, dayNo(), r + 1).catch(() => []) : Promise.resolve([]))
           .then((n) => { if (n.length) questions = n; })
-          .then(() => save({ quizDay: today, quizV: QUIZ_V, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks)))
+          .then(() => save({ quizDay: today, quizV: QUIZ_V, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks), { quiz: { n: marks.length, ok: marks.filter(Boolean).length } }))
           .catch((e) => { console.error(e); alert(`${t('saveFailed')} (${e?.code || e})`); });
       },
       next: r + 1 < ROUNDS ? { label: t('qzMore'), go: () => ready.then(() => play()) } : null,
@@ -148,10 +193,17 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       const board = marks.length && marks.length === lastQs.length ? scoreBoard(lastQs, marks, { open: false }) : null;
       const again = el('button', { type: 'button' }, `🔁 ${t('qzAgain')}`);
       again.addEventListener('click', () => playQuiz(db, lastQs, { practice: true }));
-      return card(msIcon('quiz', 'big'), t('msQuizT'), t('qzAllDone'), '', true, el('div', {}, board, again));
+      // 다 풀면 결과와 문제 목록은 접어 둔다（눌러서 펼치기）. 대신 지금 내 위치와 응원
+      const rk = rank();
+      const fold = board ? el('details', { class: 'qz-fold' }, el('summary', {}, `📋 ${t('qzFold')}`), board) : null;
+      return card(msIcon('quiz', 'big'), t('msQuizT'), t('qzAllDone'), '', true,
+        el('div', {},
+          rk ? el('p', { class: 'qz-now' }, '📚 ', t('qzRankNow', { lv: rk.lv, top: rk.top })) : null,
+          m.qn && m.qok / m.qn < 0.5 ? el('p', { class: 'qz-cheer' }, `🌱 ${t('qzCheer')}`) : null,
+          fold, again), rankBadge());
     }
     return card(msIcon('quiz', 'big'), r ? t('qzMore') : t('msQuizT'), r ? '' : t('qzHook'), t('qzPts'), false,
-      el('div', {}, marks.length ? lastLine(marks) : null, teaser()));
+      el('div', {}, marks.length ? lastLine(marks) : null, teaser()), rankBadge());
   };
 
   // 迷子のシェア：探している子を写真つきで1枚ずつ（横にめくれる）。近い地域の子が先。
@@ -301,10 +353,33 @@ function fanfare(meals) {
   document.body.append(wrap);
 }
 
-function card(icon, title, sub, pt, done, action) {
+function card(icon, title, sub, pt, done, action, badge = null) {
   return el('section', { class: `card ms-card${done ? ' done' : ''}` },
     el('div', { class: 'ms-head' }, el('span', { class: 'ms-icon' }, icon),
-      el('div', {}, el('b', {}, title), pt ? el('span', { class: 'ms-pts' }, pt) : null)),
+      el('div', {}, el('b', {}, title), pt ? el('span', { class: 'ms-pts' }, pt) : null), badge),
     sub ? el('p', {}, sub) : null, action);
 }
 
+
+// 맞힌 문제 6개마다 한 칸（50칸까지）. firestore.rules 의 qBucket 과 같게
+const qBucket = (ok) => String(ok >= 300 ? 50 : Math.floor(ok / 6));
+
+// 기부자 명단：사료를 보낸 아이들의 이름（최근 순）
+async function donorList(meals) {
+  const ok = el('button', { type: 'button', class: 'primary' }, t('close'));
+  const list = el('ol', { class: 'dn-list' }, el('li', { class: 'loading' }, t('loading')));
+  const wrap = el('div', { class: 'fan', role: 'dialog', 'aria-modal': 'true' },
+    el('div', { class: 'fan-card fd-story dn-card' },
+      el('h2', {}, `🎁 ${t('dnTitle')}`),
+      el('p', { class: 'dn-sum' }, t('msMeals', { n: meals })),
+      list, ok));
+  ok.addEventListener('click', () => wrap.remove());
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
+  document.body.append(wrap);
+  const snap = await getDocs(query(collection(db, 'donors'), orderBy('at', 'desc'), limit(100))).catch((e) => { console.error(e); return null; });
+  const rows = snap?.docs.map((d) => d.data()) || [];
+  list.replaceChildren(...(rows.length ? rows.map((d) => el('li', {},
+    el('b', {}, `🐾 ${d.pet || t('dnAnon')}`),
+    el('span', { class: 'small' }, ` ${t('dnMeal')}${d.at?.toDate ? ` · ${d.at.toDate().toLocaleDateString()}` : ''}`)))
+    : [el('li', { class: 'dn-empty' }, t('dnEmpty'))]));
+}

@@ -445,6 +445,10 @@ await owner.getByText('出席するだけで、困っている動物たちの助
 await owner.getByText('プレゼント箱のフード 1/10').waitFor();
 await owner.getByText('みんなで集めたフード：0食').waitFor();
 assert.ok(await owner.locator('.fd-give').isDisabled());
+// 사료 끼니 수를 누르면 기부자 명단（아직 없음）
+await owner.locator('.fd-total').click();
+await owner.getByText('まだいません。最初の1食を届けてみませんか？').waitFor();
+await owner.locator('.dn-card').getByRole('button', { name: '閉じる' }).click();
 await owner.locator('.fd-more').click();
 await owner.getByText('お金は渡しません。動物が本当に食べるもの・使うものだけを送ります。').waitFor();
 await owner.locator('.fd-story').getByRole('button', { name: '閉じる' }).click();
@@ -528,6 +532,8 @@ await owner.reload();
 await owner.getByText(/^64 P$/).waitFor();
 await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
+// 지식 레벨：2세트 모두 정답（12문제）→ Lv.3, 혼자뿐이라 상위 1%
+await owner.locator('.qz-rank', { hasText: '知識Lv.3・上位1%' }).waitFor();
 await shot(owner, '1e-mission');
 // ミッションは下のタブではなく、マイページから
 assert.equal(await owner.locator('.tabbar a[href="/mission"]').count(), 0);

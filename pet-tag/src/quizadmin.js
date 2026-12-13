@@ -42,7 +42,8 @@ export function quizAdmin(db) {
 
   const load = async () => {
     count = (await getDoc(doc(db, 'config', 'quiz')))?.data()?.count || 0;
-    info.textContent = t('qaCount', { n: count });
+    const st = (await getDoc(doc(db, 'stats', 'quiz')).catch(() => null))?.data();
+    info.textContent = t('qaCount', { n: count }) + (st?.n ? ` / ${t('qaStats', { u: st.users || 0, p: Math.round((100 * (st.ok || 0)) / st.n) })}` : '');
     drawPages();
     const snap = await getDocs(query(collection(db, 'quiz'), orderBy(documentId()), startAt(qid((page - 1) * PER + 1)), limit(PER)));
     list.replaceChildren(...snap.docs.map((d) => {

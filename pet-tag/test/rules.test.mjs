@@ -7,7 +7,7 @@ import {
   initializeTestEnvironment, assertFails, assertSucceeds,
 } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, limit,
   writeBatch, increment, serverTimestamp, Bytes, getCountFromServer,
 } from 'firebase/firestore';
 
@@ -266,6 +266,47 @@ test('フード寄付：10日完走か100P寄付と同じ batch でだけ +1、�
   await assertFails(setDoc(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 2 })));
   await assertFails(setDoc(doc(c, 'stats/food'), { meals: 99 }));
   await assertSucceeds(getDoc(doc(db(null), 'stats/food')));
+});
+
+test('クイズ分布：missions の qn/qok が増えた分だけ stats/quiz を動かせる', async () => {
+  const c = db('dave');
+  const m = (extra = {}) => ({ points: 0, streak: 1, lastCheck: '2026-12-10', updatedAt: serverTimestamp(), ...extra });
+  // 1回目（新しく参加）：users +1、5問正解 → 0番の箱
+  let b = writeBatch(c);
+  b.set(doc(c, 'missions/dave'), m({ points: 10, qn: 6, qok: 5 }));
+  b.set(doc(c, 'stats/quiz'), { users: increment(1), n: increment(6), ok: increment(5), h: { 0: increment(1) } }, { merge: true });
+  await assertSucceeds(b.commit());
+  // 2回目：合計 qok 11 → 1番の箱へ移る
+  b = writeBatch(c);
+  b.set(doc(c, 'missions/dave'), m({ points: 20, qn: 12, qok: 11 }));
+  b.set(doc(c, 'stats/quiz'), { n: increment(6), ok: increment(6), h: { 0: increment(-1), 1: increment(1) } }, { merge: true });
+  await assertSucceeds(b.commit());
+  // 箱を動かさずに人数だけ増やす：不可
+  b = writeBatch(c);
+  b.set(doc(c, 'missions/dave'), m({ points: 20, qn: 18, qok: 12 }));
+  b.set(doc(c, 'stats/quiz'), { users: increment(1), n: increment(6), ok: increment(1) }, { merge: true });
+  await assertFails(b.commit());
+  // 7問以上いっぺんに：不可
+  await assertFails(setDoc(doc(c, 'missions/dave'), m({ points: 20, qn: 30, qok: 11 })));
+  // 正解数が解いた数より多く増える：不可
+  await assertFails(setDoc(doc(c, 'missions/dave'), m({ points: 20, qn: 13, qok: 13 })));
+  // stats だけ：不可
+  await assertFails(setDoc(doc(c, 'stats/quiz'), { users: 9, n: 99, ok: 99, h: {} }));
+  await assertSucceeds(getDoc(doc(db(null), 'stats/quiz')));
+});
+
+test('寄付者名簿：フード +1 と同じ batch でだけ、ペットの名前で', async () => {
+  const c = db('erin');
+  await env.withSecurityRulesDisabled((x) => setDoc(doc(x.firestore(), 'missions/erin'), { points: 150, streak: 1, lastCheck: '2026-12-09', updatedAt: new Date() }));
+  const m = { points: 50, streak: 1, lastCheck: '2026-12-09', gave: 1, updatedAt: serverTimestamp() };
+  await assertFails(setDoc(doc(c, 'donors/x1'), { pet: 'ポチ', at: serverTimestamp() }));
+  let b = writeBatch(c);
+  b.set(doc(c, 'missions/erin'), m);
+  b.set(doc(c, 'stats/food'), { meals: increment(1) }, { merge: true });
+  b.set(doc(c, 'donors/x2'), { pet: 'ポチ', at: serverTimestamp() });
+  await assertSucceeds(b.commit());
+  await assertFails(setDoc(doc(c, 'donors/x3'), { pet: 'ポチ', at: serverTimestamp(), email: 'a@b.c' }));
+  await assertSucceeds(getDocs(query(collection(db(null), 'donors'), limit(5))));
 });
 
 test('迷子：最後に見た場所 lostPlace は100文字まで', async () => {
