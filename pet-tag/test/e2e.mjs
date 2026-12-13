@@ -444,7 +444,7 @@ await owner.locator('.tr-road .tr-gift').waitFor();
 await owner.locator('.tr-pal.wait').waitFor();
 await owner.getByText('あと 4日 出席すると、道でお友だちに会えます').waitFor();
 await owner.getByText('出席するだけで、困っている動物たちの助けになります。').waitFor();
-await owner.getByText('プレゼント箱のフード 1/10').waitFor();
+await owner.getByText('わたしのプレゼント箱 1/10').waitFor();
 await owner.getByText('みんなで集めたフード：0食').waitFor();
 assert.ok(await owner.locator('.fd-give').isDisabled());
 // 사료 끼니 수를 누르면 기부자 명단（아직 없음）

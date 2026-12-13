@@ -139,7 +139,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
 
   // 선물 상자：내가 모은 사료（10칸）＋ 모두가 모은 사료 끼니 수 ＋ 포인트로 기부
   const foodBox = (at) => {
-    const img = el('img', { class: 'fd-img', src: `/img/food/box${at >= 8 ? 3 : at >= 4 ? 2 : 1}.webp`, alt: '', width: 96, height: 96 });
+    const img = el('img', { class: 'fd-img', src: `/img/food/box${at >= 8 ? 3 : at >= 4 ? 2 : at >= 1 ? 1 : 0}.webp`, alt: '', width: 96, height: 96 });
     const give = el('button', { type: 'button', class: 'fd-give', disabled: m.points < MEAL_PTS ? '' : null }, `🎁 ${t('msGive', { p: MEAL_PTS })}`);
     give.addEventListener('click', async () => {
       if (!confirm(t('msGiveAsk', { p: MEAL_PTS }))) return;
