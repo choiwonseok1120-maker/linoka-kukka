@@ -66,4 +66,30 @@ export const COMICS = [{
   ],
   tipH: 'chTipH', tips: ['chTip1', 'chTip2', 'chTip3'],
   src: { name: '神戸新聞NEXT（2022年5月18日）', url: 'https://www.kobe-np.co.jp/news/tanba/202205/0015309195.shtml' },
+}, {
+  // 실화：네리마에서 이사 직후 탈출, 반년 뒤 20km 떨어진 스미다에서 보호（まいどなニュース 2019）
+  id: 'kei', dir: '/img/comic/kei', title: 'keT', tag: 'rule_cat', ratio: '1/1',
+  panels: [
+    { bubbles: [], cap: 'ke1c' },
+    { bubbles: [{ key: 'ke2b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'ke2c' },
+    { bubbles: [{ key: 'ke3b', cls: 'th', at: 'right:3%;top:3%' }], cap: 'ke3c' },
+    { bubbles: [{ key: 'ke4b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'ke4c' },
+    { bubbles: [{ key: 'ke5b', cls: 'th', at: 'right:3%;top:3%' }], cap: 'ke5c' },
+    { bubbles: [{ key: 'ke6b', at: 'left:3%;top:3%' }], cap: 'ke6c' },
+  ],
+  tipH: 'keTipH', tips: ['keTip1', 'keTip2', 'keTip3', 'keTip4'],
+  src: { name: 'まいどなニュース（2019年）', url: 'https://maidonanews.jp/article/14513273' },
+}, {
+  // 실화：산책 중 고함에 놀라 목걸이가 빠져 도망친 시바견, 5일째 밭에서（まいどなニュース 2021.7）
+  id: 'hokuto', dir: '/img/comic/hokuto', title: 'hkT', tag: 'rule_dog', ratio: '1/1',
+  panels: [
+    { bubbles: [{ key: 'hk1b', cls: 'shout', at: 'left:3%;top:3%' }], cap: 'hk1c' },
+    { bubbles: [{ key: 'hk2b', cls: 'shout', at: 'right:3%;top:3%' }], cap: 'hk2c' },
+    { bubbles: [{ key: 'hk3b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'hk3c' },
+    { bubbles: [], cap: 'hk4c' },
+    { bubbles: [], cap: 'hk5c' },
+    { bubbles: [{ key: 'hk6b', at: 'left:3%;top:3%' }], cap: 'hk6c' },
+  ],
+  tipH: 'hkTipH', tips: ['hkTip1', 'hkTip2', 'hkTip3', 'hkTip4'],
+  src: { name: 'まいどなニュース（2021年7月）', url: 'https://maidonanews.jp/article/14388083' },
 }];

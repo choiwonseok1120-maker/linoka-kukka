@@ -46,3 +46,10 @@
 3. koharu — 구마모토 지진 밤, 목걸이 전화번호(Hint-Pot 2026)
 4. zun — まいどなニュース 2024
 5. chako — 단바, 삼색 고양이(神戸新聞NEXT 2022)
+6. kei — 도쿄 네리마→스미다 20km, 이사 직후 탈출, 반년 뒤 재회(まいどなニュース 2019)
+7. hokuto — 산책 중 고함에 놀라 목걸이가 빠진 시바견, 5일째 밭에서(まいどなニュース 2021)
+
+## 기사 읽는 방법(2026-12-13)
+- 네트워크에 열어 둔 사이트: news.yahoo.co.jp, maidonanews.jp, hint-pot.jp, www.kobe-np.co.jp, nlab.itmedia.co.jp, sippo.asahi.com
+- WebFetch(웹 읽기 도구)는 이 사이트들을 못 열 수 있다 → `curl -sL -A "Mozilla/5.0" <주소>` 로 받아 `<p>` 글만 뽑아 읽는다.
+- 찾기: WebSearch 에 `allowed_domains` 로 위 사이트만 지정.
