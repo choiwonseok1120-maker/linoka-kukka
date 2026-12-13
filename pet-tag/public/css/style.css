@@ -1129,3 +1129,11 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .cs-slide .cb.th{border-radius:1.7em}
 .cs-slide .cb.shout{font-size:4.36cqw}
 .cs-slide .cb.sfx{font-size:6.4cqw;padding:0}
+
+/* 폰에서는 만화를 화면 폭 끝까지 크게（세로 4:5 그대로, 양옆 여백 없이） */
+@media (max-width:600px){
+  .comic-card{margin-left:-16px;margin-right:-16px;border-radius:0;padding:10px 0 8px;box-shadow:none}
+  .comic-card .cs-head{margin:0 14px 8px}
+  .comic-card .cs-strip{border-radius:0}
+  .comic-card + .ep-nav{margin-left:0;margin-right:0}
+}
