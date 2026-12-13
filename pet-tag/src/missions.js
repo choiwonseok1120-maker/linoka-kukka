@@ -15,6 +15,18 @@ const QUIZ_V = 13;
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 const today = day();
 const yesterday = day(new Date(Date.now() - 864e5));
+// 퀴즈는 하루 3번 열린다：오전 8시・낮 12시・저녁 8시（새벽엔 새로 열지 않음）.
+// 퀴즈의 '하루'는 오전 8시에 바뀐다（새벽 0~8시는 전날 문제 그대로）
+const OPEN = [8, 12, 20];
+const qNow = () => new Date(Date.now() - OPEN[0] * 36e5);
+const qDay = day(qNow());
+const qDayNo = dayNo(qNow());
+// e2e（127.0.0.1）에서만 시간을 무시하고 3세트 모두 열기
+const openAll = () => location.hostname === '127.0.0.1' && localStorage.getItem('qzOpenAll') === '1';
+const openRounds = () => {
+  const h = new Date().getHours();
+  return openAll() || h < OPEN[0] ? ROUNDS : OPEN.filter((x) => h >= x).length;
+};
 const DAYS = 10; // 출석 코스 길이：10일 연속 출석 → 보호소에 사료 한 끼
 const MEET = 5; // 5일째에 길에서 친구를 만나 같이 걷는다
 const MEAL_PTS = 100; // 포인트 100P → 밥 한 끼 기부
@@ -142,24 +154,25 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
 
   // クイズ（1セット6問・1日3セットまで。毎日すべて新しい問題。セット数は画面に出さない）
   // 문제를 크게 고친 날은 QUIZ_V 를 올린다 → 그날 푼 기록이 초기화되어 고친 문제를 처음부터 다시 풀 수 있다
-  const roundsDone = () => (m.quizDay === today && (m.quizV || 0) >= QUIZ_V ? m.quizRound || 1 : 0);
-  let questions = await todaysQuiz(db, dayNo(), roundsDone() % ROUNDS).catch(() => []);
-  let lastQs = roundsDone() ? await todaysQuiz(db, dayNo(), roundsDone() - 1).catch(() => []) : [];
+  const roundsDone = () => (m.quizDay === qDay && (m.quizV || 0) >= QUIZ_V ? m.quizRound || 1 : 0);
+  let questions = await todaysQuiz(db, qDayNo, roundsDone() % ROUNDS).catch(() => []);
+  let lastQs = roundsDone() ? await todaysQuiz(db, qDayNo, roundsDone() - 1).catch(() => []) : [];
   let ready = Promise.resolve();
   const play = (first = {}) => {
     const r = roundsDone();
+    if (r >= openRounds()) return;
     const qs = questions;
     playQuiz(db, qs, {
       ...first,
       onDone: (marks) => {
         lastQs = qs;
         // 次のセットを先に読みこんでから保存（画面の描き直しで新しいセットが出るように）
-        ready = (r + 1 < ROUNDS ? todaysQuiz(db, dayNo(), r + 1).catch(() => []) : Promise.resolve([]))
+        ready = (r + 1 < ROUNDS ? todaysQuiz(db, qDayNo, r + 1).catch(() => []) : Promise.resolve([]))
           .then((n) => { if (n.length) questions = n; })
-          .then(() => save({ quizDay: today, quizV: QUIZ_V, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks), { quiz: { n: marks.length, ok: marks.filter(Boolean).length } }))
+          .then(() => save({ quizDay: qDay, quizV: QUIZ_V, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks), { quiz: { n: marks.length, ok: marks.filter(Boolean).length } }))
           .catch((e) => { console.error(e); alert(`${t('saveFailed')} (${e?.code || e})`); });
       },
-      next: r + 1 < ROUNDS ? { label: t('qzMore'), go: () => ready.then(() => play()) } : null,
+      next: r + 1 < openRounds() ? { label: t('qzMore'), go: () => ready.then(() => play()) } : null,
     });
   };
   // 1問目をカードにそのまま出す：押すとすぐ答え合わせ → 続きは全画面で
@@ -201,6 +214,11 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
           rk ? el('p', { class: 'qz-now' }, '📚 ', t('qzRankNow', { lv: rk.lv, top: rk.top })) : null,
           m.qn && m.qok / m.qn < 0.5 ? el('p', { class: 'qz-cheer' }, `🌱 ${t('qzCheer')}`) : null,
           fold, again), rankBadge());
+    }
+    // 다음 세트가 아직 안 열렸으면：몇 시에 열리는지
+    if (r >= openRounds()) {
+      return card(msIcon('quiz', 'big'), t('msQuizT'), t('qzNextAt', { h: OPEN[r] }), '', true,
+        el('div', {}, marks.length ? lastLine(marks) : null), rankBadge());
     }
     return card(msIcon('quiz', 'big'), r ? t('qzMore') : t('msQuizT'), r ? '' : t('qzHook'), t('qzPts'), false,
       el('div', {}, marks.length ? lastLine(marks) : null, teaser()), rankBadge());

@@ -46,6 +46,8 @@ const phone = devices['iPhone 13'];
 const errors = [];
 async function newPage() {
   const ctx = await browser.newContext({ ...phone, locale: 'ja-JP' });
+  // 퀴즈는 8・12・20시에 한 세트씩 열린다 → 테스트에서는 시간과 상관없이 3세트 모두 열기
+  await ctx.addInitScript(() => localStorage.setItem('qzOpenAll', '1'));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   return page;
@@ -456,7 +458,7 @@ if (SHOTS) await owner.locator('.ms-card', { has: owner.locator('.tr-road') }).s
 // クイズ：1セット6問を全部正解 → 2P×6 + 5P = 17P。続けて2セット目も（1日3セットまで）
 const allQ = allQuestions();
 const DAY0 = Number(readFileSync(new URL('../src/quizdb.js', import.meta.url), 'utf8').match(/DAY0 = (\d+)/)[1]);
-const now = new Date();
+const now = new Date(Date.now() - 8 * 36e5); // 퀴즈의 하루는 오전 8시에 바뀐다
 const dayN = Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5);
 const mod = (n, m) => ((n % m) + m) % m;
 const setOf = (round, d = dayN) => Array.from({ length: 6 }, (_, k) => allQ[mod((d - DAY0) * 18 + round * 6 + k, allQ.length)]);
