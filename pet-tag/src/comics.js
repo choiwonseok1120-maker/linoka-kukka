@@ -12,12 +12,11 @@ export const COMICS = [{
     { bubbles: [{ key: 'cwS7', cls: 'sfx', at: 'right:4%;top:12%' }], cap: 'cw7c' },
     { bubbles: [{ key: 'cw8b', at: 'left:3%;top:3%' }], cap: 'cw8c' },
     { bubbles: [{ key: 'cw9b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'cw9c' },
-    { bubbles: [], cap: 'cw10c' },
   ],
-  tipH: 'cwTipH', tips: ['cwTip1', 'cwTip2', 'cwTip3', 'cwTip4', 'cwTip5'],
+  story: 'cwStory', tipH: 'cwTipH', tips: ['cwTip1', 'cwTip2', 'cwTip3', 'cwTip4', 'cwTip5'],
 }, {
   // 실화：니가타, 강풍에 열린 현관문（まいどなニュース 2025）
-  id: 'hime', dir: '/img/comic/hime', title: 'hmT', tag: 'rule_cat', ratio: '4/5', v: '-v4',
+  id: 'hime', dir: '/img/comic/hime', title: 'hmT', tag: 'rule_cat', ratio: '4/5', v: '-v5',
   panels: [
     { bubbles: [{ key: 'hm1b', at: 'left:3%;top:3%' }], cap: 'hm1c' },
     { bubbles: [{ key: 'hmS2', cls: 'sfx', at: 'left:6%;top:10%' }], cap: 'hm2c' },
@@ -28,9 +27,8 @@ export const COMICS = [{
     { bubbles: [{ key: 'hm7b', at: 'left:3%;top:3%' }, { key: 'hmS7', cls: 'sfx joy', at: 'left:17%;top:41%' }], cap: 'hm7c' },
     { bubbles: [{ key: 'hm8a', cls: 'th', at: 'left:2%;top:3%' }, { key: 'hm8b', cls: 'th', at: 'right:2%;top:12%' }], cap: 'hm8c' },
     { bubbles: [{ key: 'hm9b', at: 'left:3%;top:3%' }, { key: 'hmS9', cls: 'sfx joy', at: 'left:44%;top:21%' }], cap: 'hm9c' },
-    { bubbles: [], cap: 'hm10c' },
   ],
-  tipH: 'hmTipH', tips: ['hmTip1', 'hmTip2', 'hmTip3', 'hmTip4'],
+  story: 'hmStory', tipH: 'hmTipH', tips: ['hmTip1', 'hmTip2', 'hmTip3', 'hmTip4'],
   src: { name: 'まいどなニュース（2025年9月）', url: 'https://maidonanews.jp/article/16013352' },
 }, {
   // 실화：구마모토 지진, 목걸이 전화번호（Hint-Pot 2026）
@@ -45,9 +43,8 @@ export const COMICS = [{
     { bubbles: [{ key: 'kh7a', at: 'left:3%;top:3%' }, { key: 'khS7', cls: 'sfx joy', at: 'left:32%;top:52%' }], cap: 'kh7c' },
     { bubbles: [{ key: 'kh8b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'kh8c' },
     { bubbles: [{ key: 'kh9b', at: 'left:3%;top:3%' }, { key: 'khS9', cls: 'sfx joy', at: 'left:44%;top:30%' }], cap: 'kh9c' },
-    { bubbles: [], cap: 'kh10c' },
   ],
-  tipH: 'khTipH', tips: ['khTip1', 'khTip2', 'khTip3', 'khTip4'],
+  story: 'khStory', tipH: 'khTipH', tips: ['khTip1', 'khTip2', 'khTip3', 'khTip4'],
   src: { name: 'Hint-Pot（2026年）', url: 'https://hint-pot.jp/archives/336042/2' },
 }, {
   // 실화：노토반도 지진, 맡겨 둔 집에서（まいどなニュース 2024）
@@ -62,13 +59,12 @@ export const COMICS = [{
     { bubbles: [{ key: 'znS7', cls: 'sfx', at: 'left:5%;top:6%' }, { key: 'zn7b', at: 'left:3%;top:53%' }], cap: 'zn7c' },
     { bubbles: [{ key: 'zn8b', cls: 'shout', at: 'left:3%;top:3%' }], cap: 'zn8c' },
     { bubbles: [{ key: 'znS9', cls: 'sfx', at: 'left:62%;top:28%' }], cap: 'zn9c' },
-    { bubbles: [], cap: 'zn10c' },
   ],
-  tipH: 'znTipH', tips: ['znTip1', 'znTip2', 'znTip3', 'znTip4'],
+  story: 'znStory', tipH: 'znTipH', tips: ['znTip1', 'znTip2', 'znTip3', 'znTip4'],
   src: { name: 'まいどなニュース（2024年）', url: 'https://maidonanews.jp/article/15163977' },
 }, {
   // 실화：효고현 단바시, 3km 떨어진 제재소의 남성이 1년 반 돌봄（神戸新聞NEXT 2022.5.18）
-  id: 'chako', dir: '/img/comic/chako', title: 'chT', tag: 'rule_cat', ratio: '4/5', v: '-v3',
+  id: 'chako', dir: '/img/comic/chako', title: 'chT', tag: 'rule_cat', ratio: '4/5', v: '-v4',
   panels: [
     { bubbles: [{ key: 'ch1b', at: 'right:4%;top:12%' }], cap: 'ch1c' },
     { bubbles: [{ key: 'ch2b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'ch2c' },
@@ -79,9 +75,8 @@ export const COMICS = [{
     { bubbles: [], cap: 'ch7c' },
     { bubbles: [{ key: 'ch8b', at: 'left:3%;top:3%' }], cap: 'ch8c' },
     { bubbles: [{ key: 'ch9b', at: 'left:36%;top:3%' }, { key: 'ch9a', cls: 'th', at: 'left:2%;top:22%' }, { key: 'chS9', cls: 'sfx joy', at: 'left:58%;top:62%' }], cap: 'ch9c' },
-    { bubbles: [], cap: 'ch10c' },
   ],
-  tipH: 'chTipH', tips: ['chTip1', 'chTip2', 'chTip3'],
+  story: 'chStory', tipH: 'chTipH', tips: ['chTip1', 'chTip2', 'chTip3'],
   src: { name: '神戸新聞NEXT（2022年5月18日）', url: 'https://www.kobe-np.co.jp/news/tanba/202205/0015309195.shtml' },
 }, {
   // 실화：네리마에서 이사 직후 탈출, 반년 뒤 20km 떨어진 스미다에서 보호（まいどなニュース 2019）
@@ -96,27 +91,24 @@ export const COMICS = [{
     { bubbles: [{ key: 'keS7', cls: 'sfx joy', at: 'right:4%;top:60%' }], cap: 'ke7c' },
     { bubbles: [{ key: 'ke8b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'ke8c' },
     { bubbles: [{ key: 'ke9b', at: 'left:3%;top:3%' }], cap: 'ke9c' },
-    { bubbles: [], cap: 'ke10c' },
   ],
-  tipH: 'keTipH', tips: ['keTip1', 'keTip2', 'keTip3', 'keTip4'],
+  story: 'keStory', tipH: 'keTipH', tips: ['keTip1', 'keTip2', 'keTip3', 'keTip4'],
   src: { name: 'まいどなニュース（2019年）', url: 'https://maidonanews.jp/article/14513273' },
 }, {
   // 실화：산책 중 고함에 놀라 목걸이가 빠져 도망친 시바견, 5일째 밭에서（まいどなニュース 2021.7）
-  id: 'hokuto', dir: '/img/comic/hokuto', title: 'hkT', tag: 'rule_dog', ratio: '4/5', v: '-v7',
-  // 11장. 2장째는 세로로 나눈 장(데려온 날 ↔ 반년 뒤), 4장째·10장째는 가로로 나눈 장
+  id: 'hokuto', dir: '/img/comic/hokuto', title: 'hkT', tag: 'rule_dog', ratio: '4/5', v: '-v8',
+  // 만화 9장 + 10장째 실제 이야기·예방법
   panels: [
     { bubbles: [{ key: 'hk1b', cls: 'shout', at: 'left:38%;top:4%' }], cap: 'hk1c' },
     { bubbles: [], cap: 'hk2c' },
-    { bubbles: [{ key: 'hk3b', cls: 'shout', at: 'right:4%;top:11%' }, { key: 'hkS3', cls: 'sfx', at: 'left:34%;top:58%' }], cap: 'hk3c' },
+    { bubbles: [{ key: 'hk3b', cls: 'shout', at: 'right:4%;top:11%' }, { key: 'hkS3', cls: 'sfx', at: 'left:4%;top:54%' }], cap: 'hk3c' },
     { bubbles: [{ key: 'hkS4', cls: 'sfx', at: 'left:4%;top:5%' }, { key: 'hk4b', cls: 'shout', at: 'left:4%;top:53%' }], cap: 'hk4c' },
     { bubbles: [{ key: 'hk5b', cls: 'th', at: 'left:36%;top:4%' }], cap: 'hk5c' },
     { bubbles: [{ key: 'hk6b', at: 'left:38%;top:4%' }], cap: 'hk6c' },
-    { bubbles: [{ key: 'hk7b', at: 'right:17%;top:2%' }], cap: 'hk7c' },
-    { bubbles: [{ key: 'hk8b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'hk8c' },
     { bubbles: [{ key: 'hk9b', at: 'right:4%;top:11%' }], cap: 'hk9c' },
     { bubbles: [{ key: 'hk10a', cls: 'th', at: 'left:36%;top:1%' }, { key: 'hk10b', at: 'left:40%;top:21%' }, { key: 'hkS10', cls: 'sfx', at: 'left:56%;top:33%' }, { key: 'hkS10b', cls: 'sfx joy', at: 'right:6%;top:58%' }], cap: 'hk10c' },
     { bubbles: [{ key: 'hkS11', cls: 'sfx joy', at: 'left:54%;top:45%' }], cap: 'hk11c' },
   ],
-  tipH: 'hkTipH', tips: ['hkTip1', 'hkTip2', 'hkTip3', 'hkTip4'],
+  story: 'hkStory', tipH: 'hkTipH', tips: ['hkTip1', 'hkTip2', 'hkTip3', 'hkTip4'],
   src: { name: 'まいどなニュース（2021年7月）', url: 'https://maidonanews.jp/article/14388083' },
 }];

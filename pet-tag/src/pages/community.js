@@ -13,7 +13,10 @@ function comicStrip(c) {
     ...p.bubbles.map((b) => el('span', { class: `cb${b.cls ? ` ${b.cls}` : ''}`, style: b.at }, t(b.key))),
     p.cap ? el('span', { class: 'cc' }, t(p.cap)) : null));
   slides.push(el('div', { class: `cs-slide cs-info${c.ratio === '4/3' ? ' wide' : ''}`, ...ar },
-    el('b', {}, t(c.tipH)),
+    // 10장째：실제 이야기（기사 요약）→ 예방법 → 출처
+    c.story ? el('b', { class: 'cs-h' }, t(c.src ? 'comStoryH' : 'comStoryH2')) : null,
+    c.story ? el('p', { class: 'cs-story' }, t(c.story), c.src ? null : el('small', {}, ` ${t('comMadeUp')}`)) : null,
+    el('b', { class: 'cs-h' }, t(c.tipH)),
     el('ul', {}, c.tips.map((k) => el('li', {}, t(k)))),
     c.src ? el('p', { class: 'cs-src' }, t('comSrc'), el('a', { href: c.src.url, target: '_blank', rel: 'noopener' }, c.src.name)) : null,));
   const n = slides.length;
