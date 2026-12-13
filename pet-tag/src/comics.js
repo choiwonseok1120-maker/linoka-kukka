@@ -64,9 +64,9 @@ export const COMICS = [{
   src: { name: 'まいどなニュース（2024年）', url: 'https://maidonanews.jp/article/15163977' },
 }, {
   // 실화：효고현 단바시, 3km 떨어진 제재소의 남성이 1년 반 돌봄（神戸新聞NEXT 2022.5.18）
-  id: 'chako', dir: '/img/comic/chako', title: 'chT', tag: 'rule_cat', ratio: '4/5', v: '-v4',
+  id: 'chako', dir: '/img/comic/chako', title: 'chT', tag: 'rule_cat', ratio: '4/5', v: '-v5',
   panels: [
-    { bubbles: [{ key: 'ch1b', at: 'right:4%;top:12%' }], cap: 'ch1c' },
+    { bubbles: [{ key: 'ch1b', at: 'left:46%;top:33%' }], cap: 'ch1c' },
     { bubbles: [{ key: 'ch2b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'ch2c' },
     { bubbles: [{ key: 'ch3b', cls: 'shout', at: 'left:3%;top:3%' }], cap: 'ch3c' },
     { bubbles: [], cap: 'ch4c' },
