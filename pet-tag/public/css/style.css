@@ -1115,3 +1115,4 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .lost .lost-name{color:#fff;font-size:28px;margin:10px 0 2px}
 .lost .lost-place{font-weight:700;margin-top:6px}
 .lost .geo-seen{height:150px}
+.cs-info>b{display:block;padding-right:64px}

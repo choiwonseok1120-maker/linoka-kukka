@@ -81,7 +81,7 @@ export const COMICS = [{
   src: { name: 'まいどなニュース（2019年）', url: 'https://maidonanews.jp/article/14513273' },
 }, {
   // 실화：산책 중 고함에 놀라 목걸이가 빠져 도망친 시바견, 5일째 밭에서（まいどなニュース 2021.7）
-  id: 'hokuto', dir: '/img/comic/hokuto', title: 'hkT', tag: 'rule_dog', ratio: '4/5', v: '-v2',
+  id: 'hokuto', dir: '/img/comic/hokuto', title: 'hkT', tag: 'rule_dog', ratio: '4/5', v: '-v3',
   // 10장. 2장째는 세로로 나눈 장(그때 ↔ 지금), 4장째는 가로로 나눈 장(목걸이가 빠지는 순간 → 달아남)
   panels: [
     { bubbles: [{ key: 'hk1b', at: 'left:3%;top:3%' }], cap: 'hk1c' },
