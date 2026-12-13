@@ -553,7 +553,7 @@ const D = {
   hk8c: ['3日間ほとんど眠れなかった。SNSで広まったチラシに、たくさんの人が応援の言葉をくれた。', '사흘 동안 거의 잠을 자지 못했다. SNS로 퍼진 전단지에 많은 사람이 응원의 말을 남겨 주었다.', 'She barely slept for three days. The flyer spread on social media, and many people sent words of support.'],
   hk9b: ['📞 お寺の横の畑で、\nチラシの子によく似た\n柴犬を見ましたよ。', '📞 절 옆 밭에서\n전단지 속 아이와 닮은\n시바견을 봤어요.', '📞 We saw a Shiba like\nthe one on your flyer,\nin the field by the temple.'],
   hk9c: ['5日目。近くのお寺から、初めて電話がかかってきた。', '5일째. 근처 절에서 처음으로 전화가 왔다.', 'Day 5. The first call came, from a nearby temple.'],
-  hk10a: ['怒られると思っているかも。\nいつもの声で呼ぼう。', '혼날까 봐 겁먹었을지도 몰라.\n평소 목소리로 부르자.', 'It may fear a scolding.\nI’ll call in my usual voice.'],
+  hk10a: ['怒られると\n思っているかも。\nいつもの声で呼ぼう。', '혼날까 봐\n겁먹었을지도 몰라.\n평소 목소리로 부르자.', 'It may fear\na scolding. I’ll call\nin my usual voice.'],
   hk10b: ['ホクト、おいで。', '호쿠토, 이리 와.', 'Hokuto, come here.'],
   hk10c: ['いつもの声で呼ぶと、ホクトはまっすぐ胸に飛びこんできた。', '평소 목소리로 부르자, 호쿠토가 곧장 품으로 뛰어들었다.', 'At the sound of her usual voice, Hokuto ran straight into her arms.'],
   hk11c: ['その日、ホクトはごはんを丼3杯も食べた。今はハーネスと首輪の両方にリードをつけて、元気に散歩している。', '그날 호쿠토는 밥을 세 그릇이나 먹었다. 지금은 하네스와 목걸이 양쪽에 리드줄을 연결하고 신나게 산책한다.', 'That day Hokuto ate three bowls of food. Now it walks happily with a leash on both its harness and its collar.'],

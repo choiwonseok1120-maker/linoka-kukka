@@ -81,7 +81,7 @@ export const COMICS = [{
   src: { name: 'まいどなニュース（2019年）', url: 'https://maidonanews.jp/article/14513273' },
 }, {
   // 실화：산책 중 고함에 놀라 목걸이가 빠져 도망친 시바견, 5일째 밭에서（まいどなニュース 2021.7）
-  id: 'hokuto', dir: '/img/comic/hokuto', title: 'hkT', tag: 'rule_dog', ratio: '4/5', v: '-v5',
+  id: 'hokuto', dir: '/img/comic/hokuto', title: 'hkT', tag: 'rule_dog', ratio: '4/5', v: '-v6',
   // 11장. 2장째는 세로로 나눈 장(데려온 날 ↔ 반년 뒤), 4장째·10장째는 가로로 나눈 장
   panels: [
     { bubbles: [{ key: 'hk1b', cls: 'shout', at: 'left:38%;top:4%' }], cap: 'hk1c' },
@@ -93,7 +93,7 @@ export const COMICS = [{
     { bubbles: [{ key: 'hk7b', at: 'right:17%;top:2%' }], cap: 'hk7c' },
     { bubbles: [{ key: 'hk8b', cls: 'th', at: 'left:3%;top:3%' }], cap: 'hk8c' },
     { bubbles: [{ key: 'hk9b', at: 'right:4%;top:11%' }], cap: 'hk9c' },
-    { bubbles: [{ key: 'hk10a', cls: 'th', at: 'left:14%;top:2%' }, { key: 'hk10b', at: 'left:34%;top:30%' }, { key: 'hkS10', cls: 'sfx', at: 'right:5%;top:16%' }, { key: 'hkS10b', cls: 'sfx joy', at: 'right:6%;top:58%' }], cap: 'hk10c' },
+    { bubbles: [{ key: 'hk10a', cls: 'th', at: 'left:36%;top:1%' }, { key: 'hk10b', at: 'left:40%;top:21%' }, { key: 'hkS10', cls: 'sfx', at: 'left:56%;top:33%' }, { key: 'hkS10b', cls: 'sfx joy', at: 'right:6%;top:58%' }], cap: 'hk10c' },
     { bubbles: [{ key: 'hkS11', cls: 'sfx joy', at: 'left:54%;top:45%' }], cap: 'hk11c' },
   ],
   tipH: 'hkTipH', tips: ['hkTip1', 'hkTip2', 'hkTip3', 'hkTip4'],

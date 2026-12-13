@@ -1121,3 +1121,11 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .cb.sfx{background:none;border:0;box-shadow:none;padding:0;font-size:22px;font-weight:900;color:#e8590c;transform:rotate(-8deg);
   text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 3px 4px rgba(0,0,0,.25);letter-spacing:.02em}
 .cb.sfx.joy{color:#d6336c;transform:rotate(6deg)}
+
+/* 만화 말풍선은 그림 크기에 맞춰 같이 커지고 작아진다(폰 폭이 달라도 얼굴을 가리는 자리가 바뀌지 않게).
+   기준：그림 폭 344px 일 때 예전 크기와 같다. */
+.cs-slide{container-type:inline-size}
+.cs-slide .cb{font-size:3.78cqw;padding:.38em .77em;border-radius:1.2em;border-width:max(1px,.58cqw)}
+.cs-slide .cb.th{border-radius:1.7em}
+.cs-slide .cb.shout{font-size:4.36cqw}
+.cs-slide .cb.sfx{font-size:6.4cqw;padding:0}

@@ -4,6 +4,7 @@
 #   a1      컷 하나로 한 장：정사각형 컷의 가운데 80%(폭)를 4:5 로
 #   a2|a3   세로로 나눈 장：두 컷의 가운데 40%(폭)만 잘라 좌우로 나란히
 #   a5/a6   가로로 나눈 장：두 컷의 가운데(폭 80%·높이 49%)를 위아래로
+# 컷 이름 뒤 @0.12 ＝ 위에서 12% 지점부터 자르기（기본은 가운데）
 # 컷 이름：a＝첫 번째 컷폴더, b＝두 번째 … , 숫자＝그 폴더의 n.webp
 # 예) ... /tmp/A /tmp/B -- a1 'a2|a3' a4 'a5/a6' b1 b2 b3 b4 b5 b6
 import os
@@ -19,12 +20,15 @@ H, GAP = W * 5 // 4, max(8, W // 60)
 
 
 def cell(name):
+    name = name.split('@')[0]
     im = Image.open(os.path.join(dirs[ord(name[0]) - 97], f'{name[1:]}.webp')).convert('RGB')
     return im.resize((H, H), Image.LANCZOS)  # 600×600
 
 
-def center(c, w, h):
+def center(c, w, h, name=''):
     x0, y0 = (H - w) // 2, (H - h) // 2
+    if '@' in name:  # 예) b4@0.12 → 위에서 12% 지점부터 자른다（얼굴·머리가 잘리지 않게）
+        y0 = min(H - h, int(H * float(name.split('@')[1])))
     return c.crop((x0, y0, x0 + w, y0 + h))
 
 
@@ -33,12 +37,12 @@ for k, spec in enumerate(layout, 1):
     if '|' in spec:
         w = (W - GAP) // 2
         for i, n in enumerate(spec.split('|')):
-            page.paste(center(cell(n), w, H), (i * (w + GAP), 0))
+            page.paste(center(cell(n), w, H, n), (i * (w + GAP), 0))
     elif '/' in spec:
         h = (H - GAP) // 2
         for i, n in enumerate(spec.split('/')):
-            page.paste(center(cell(n), W, h), (0, i * (h + GAP)))
+            page.paste(center(cell(n), W, h, n), (0, i * (h + GAP)))
     else:
-        page = center(cell(spec), W, H)
+        page = center(cell(spec), W, H, spec)
     page.save(os.path.join(out, f'{k}{tail}.webp'), quality=int(os.environ.get('Q', 82)))
     print(k, spec)
