@@ -17,9 +17,11 @@ export const L = (v) => (v && typeof v === 'object' ? v[lang] || v.ko || v.ja ||
 
 // round 0〜4：同じ日のセットは問題番号を大きく離して重ならないようにする
 // 그날의 퀴즈 설정과 문제는 휴대폰에 그날 하루만 저장（같은 날 다시 열면 서버에서 다시 읽지 않는다）. 문제를 고치면 이름（quiz-v10）을 바꿔 그날 저장분도 새로 받게 한다
-export const quizConf = async (db) => {
+// need：오늘 문제까지 다 들어 있으려면 필요한 문제 수. 저장된 수가 모자라면（새벽에 연 뒤 새 문제가 들어옴）서버에서 다시 읽는다
+export const quizConf = async (db, need = 0) => {
   const day = dayStore('quiz-v15');
-  if (day.get('conf')) return day.get('conf');
+  const had = day.get('conf');
+  if (had && had.count >= need) return had;
   const c = await getDoc(doc(db, 'config', 'quiz')).catch(() => null).then((s) => s?.data());
   if (c?.count) day.set('conf', { count: c.count });
   return c;
@@ -38,11 +40,20 @@ export async function question(db, id) {
 // conf：미리 받아 둔 config/quiz（있으면 한 번 덜 기다린다）
 // want：필요한 문제 수（마이페이지 카드는 1문제만 필요）
 export async function todaysQuiz(db, day = dayNo(), round = 0, conf, want = PER_DAY) {
-  conf ??= await quizConf(db);
+  const per = PER_DAY * ROUNDS;
+  const need = (day - DAY0 + 1) * per;
+  conf ??= await quizConf(db, need);
   const count = conf?.count || 0;
   if (!count) return [];
   // 하루에 6문제×3세트＝18문제를 새로 쓴다. 어제 나온 문제는 오늘 다시 나오지 않는다
-  const start = ((((day - DAY0) * PER_DAY * ROUNDS + round * PER_DAY) % count) + count) % count;
+  let start = ((((day - DAY0) * per + round * PER_DAY) % count) + count) % count;
+  // 오늘 문제가 아직 안 들어왔으면（2026-12-14：매번 1번 문제로 돌아가 같은 문제만 나왔다）
+  // 어제 것（맨 뒤 18문제）을 빼고 예전 묶음 가운데 날마다 다른 묶음을 쓴다
+  if (count < need) {
+    const blocks = Math.floor(count / per) - 1;
+    const b = blocks > 0 ? ((day * 7) % blocks + blocks) % blocks : 0;
+    start = (b * per + round * PER_DAY) % count;
+  }
   const n = Math.min(count, want + (want < PER_DAY ? 2 : 6));
   const ids = Array.from({ length: n }, (_, i) => qid(((start + i) % count) + 1));
   const qs = await Promise.all(ids.map((id) => question(db, id)));
