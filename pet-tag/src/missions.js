@@ -95,7 +95,12 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     const mine = Number(qBucket(m.qok || 0));
     const above = Object.entries(qstat.h || {}).reduce((a, [k, v]) => a + (Number(k) > mine ? v : 0), 0);
     const users = Math.max(qstat.users || 0, above + 1); // 나보다 위에 있는 사람 비율（같은 칸은 같이 위로）
-    return { lv: mine + 1, top: Math.min(100, Math.max(1, Math.ceil((100 * above) / users))) };
+    // 단계로만 보여 준다（5·10·20·30·40·50·60%）. 정답률로 정한 칸보다 좋게는 안 나오고, 아무리 틀려도 60% 보다 나쁘게는 안 나온다
+    const p = Math.ceil((100 * above) / users);
+    const acc = (m.qok || 0) / m.qn;
+    const cap = acc >= 1 ? 5 : acc >= 0.9 ? 10 : acc >= 0.8 ? 20 : acc >= 0.7 ? 30 : acc >= 0.5 ? 40 : acc >= 0.1 ? 50 : 60;
+    const tier = [5, 10, 20, 30, 40, 50, 60].find((x) => x >= p) || 60;
+    return { lv: mine + 1, top: Math.max(cap, tier) };
   };
   const rankBadge = () => {
     const r = rank();

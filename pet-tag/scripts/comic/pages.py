@@ -27,8 +27,11 @@ def cell(name):
 
 def center(c, w, h, name=''):
     x0, y0 = (H - w) // 2, (H - h) // 2
-    if '@' in name:  # 예) b4@0.12 → 위에서 12% 지점부터 자른다（얼굴·머리가 잘리지 않게）
-        y0 = min(H - h, int(H * float(name.split('@')[1])))
+    if '@' in name:  # 예) b4@0.12 → 위에서 12% 지점부터 자른다（얼굴·머리가 잘리지 않게）. b4@0.12,0.2 → 왼쪽 20% 지점부터
+        f = name.split('@')[1].split(',')
+        y0 = min(H - h, int(H * float(f[0])))
+        if len(f) > 1:
+            x0 = min(H - w, int(H * float(f[1])))
     return c.crop((x0, y0, x0 + w, y0 + h))
 
 
