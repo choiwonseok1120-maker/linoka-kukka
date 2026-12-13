@@ -25,9 +25,12 @@
 ## 3. 그림 (Codex 로 생성 → 직접 검토)
 - 화풍(2026-12-13 사용자 지정, 꼭 지킨다): **홈 화면 그림(토이푸들 이야기)과 같은 그림체**.
   참고 이미지 `public/img/story/lost.jpg`, `public/img/story/reunion.jpg`, `public/img/story/scan.jpg` 를 첨부하고 이렇게 적는다：
-  따뜻한 황금빛 햇살, 부드럽고 섬세한 손그림·수채화 같은 질감, 크림·베이지·갈색 중심의 따뜻한 색, 털 한 올까지 보이는 동물,
-  아늑하고 자세한 일본 거리・집 배경, 둥글고 다정한 얼굴.
-  피할 것(사용자가 싫다고 함)：쨍한 파란 하늘, 진한 채도, 매끈하고 평평한 디지털 애니 느낌(초기 kei·hokuto 편처럼), 딱딱한 선.
+  프롬프트에 「따뜻한·황금빛·warm·golden·vintage」 같은 말을 **쓰지 않는다**（2026-12-13 사용자 지적：누렇고 오래된 그림처럼 나왔다）.
+  대신 이렇게 적는다：clean natural daylight, neutral white balance, bright clear colors, crisp soft hand-painted anime illustration,
+  detailed fur and backgrounds, gentle round faces — exactly like the attached home illustrations.
+  피할 것：yellow / sepia / beige color cast, faded or vintage look, film grain, washed-out colors,
+  쨍한 파란 하늘・과한 채도, 매끈하고 평평한 디지털 애니 느낌(초기 kei·hokuto 편처럼).
+  그림이 나오면 홈 화면 그림과 나란히 놓고 색이 누렇지 않은지 꼭 비교한다.
 - **장 비율은 4:5 세로**(인스타그램 세로 게시물 1080×1350 과 같은 비율 → 그대로 홍보에 쓸 수 있다). `ratio:'4/5'`.
 - 그림은 정사각형 컷 3열 × 2행 격자 2장(한 번에 하나씩). 장으로 만들 때 가운데 80%(폭)만 쓰므로 **중요한 것은 가로 가운데 80% 안에**.
 - 나눌 컷은 프롬프트에 꼭 적는다：세로로 나눌 컷은 "중요한 것을 가로 폭의 가운데 40% 안에", 가로로 나눌 컷은 "세로 높이의 가운데 절반 안에".

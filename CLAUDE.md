@@ -13,7 +13,7 @@
   - 자세한 구조는 `pet-tag/README.md`.
 - 커뮤니티 만화(Mung Cat 툰): 규칙과 다룬 사례 목록은 `pet-tag/scripts/comic/DAILY.md`.
   매일 2편씩 50편까지 자동으로 만드는 예약 작업이 있다.
-  그림체는 홈 화면 그림(`public/img/story/*.jpg`, 따뜻한 황금빛·부드러운 손그림 느낌)과 같게. 장은 4:5 세로, 한 편 8~10장.
+  그림체는 홈 화면 그림(`public/img/story/*.jpg`)과 같게. 그림 프롬프트에 "따뜻한·황금빛(warm·golden)"이라고 쓰지 않는다(누렇게 나옴). 장은 4:5 세로, 한 편 8~10장.
 - 퀴즈: 원본은 `pet-tag/quiz/*.jsonl`. 고치기 전에 `pet-tag/quiz/REVIEW.md` 를 읽는다.
   사용자가 싫다고 한 문제만 그 줄만 고치고, 고친 기록을 REVIEW.md 에 남긴다.
 
