@@ -63,3 +63,6 @@ if (addBtn && addBox) {
   });
 }
 
+
+// 방문 통계（이 화면은 core.js 를 쓰지 않으므로 따로 켠다）
+import('../analytics.js').then((m) => m.startAnalytics());
