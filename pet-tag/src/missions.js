@@ -13,14 +13,10 @@ import { foodStory } from './foodstory.js';
 const QUIZ_V = 13;
 
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
-const today = day();
-const yesterday = day(new Date(Date.now() - 864e5));
 // 퀴즈는 하루 3번 열린다：오전 8시・낮 12시・저녁 8시（새벽엔 새로 열지 않음）.
 // 퀴즈의 '하루'는 오전 8시에 바뀐다（새벽 0~8시는 전날 문제 그대로）
 const OPEN = [8, 12, 20];
 const qNow = () => new Date(Date.now() - OPEN[0] * 36e5);
-const qDay = day(qNow());
-const qDayNo = dayNo(qNow());
 // e2e（127.0.0.1）에서만 시간을 무시하고 3세트 모두 열기
 const openAll = () => location.hostname === '127.0.0.1' && localStorage.getItem('qzOpenAll') === '1';
 const openRounds = () => {
@@ -35,6 +31,11 @@ const LEVELS = [[0, 'lv0'], [100, 'lv1'], [300, 'lv2'], [1000, 'lv3']];
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
 export async function missionBox(user, { member, afterScore, share: withShare = true, catFirst } = {}) {
   const box = el('div', { class: 'ms-box' });
+  // 날짜는 마이페이지를 열 때마다 새로 계산한다（2026-12-14：앱을 켜 둔 채 다음 날이 되어도 어제 문제가 그대로 나왔다）
+  const today = day();
+  const yesterday = day(new Date(Date.now() - 864e5));
+  const qDay = day(qNow());
+  const qDayNo = dayNo(qNow());
   const ref = doc(db, 'missions', user.uid);
   const m = { points: 0, streak: 0, ...((await getDoc(ref).catch(() => null))?.data() || {}) };
   delete m.updatedAt;
@@ -280,6 +281,16 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       el('p', { class: 'small' }, t('msNote')));
   };
   await draw();
+  // 앱을 켜 둔 채 시간이 지나면：퀴즈 날이 바뀌면（아침 8시）새로 읽고, 다음 세트가 열리면（낮 12시・저녁 8시）다시 그린다
+  let seen = openRounds();
+  const tick = () => {
+    if (!box.isConnected) { clearInterval(timer); document.removeEventListener('visibilitychange', tick); return; }
+    if (document.hidden || document.querySelector('.qz-pop')) return; // 퀴즈를 푸는 중에는 건드리지 않는다
+    if (day(qNow()) !== qDay || day() !== today) { location.reload(); return; }
+    if (openRounds() !== seen) { seen = openRounds(); draw(); }
+  };
+  const timer = setInterval(tick, 60e3);
+  document.addEventListener('visibilitychange', tick);
   // 마이페이지 '우리 동네' 칸에서 공유하면 여기서 포인트（하루 1번）
   const shared = () => (m.shareDay === today ? Promise.resolve() : save({ shareDay: today }, 20));
   return { box, play, firstQuestion: () => questions[0], roundsDone, shared, sharedToday: () => m.shareDay === today };
