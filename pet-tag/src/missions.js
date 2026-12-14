@@ -10,7 +10,7 @@ import { carousel } from './carousel.js';
 import { dogToy, spritePlayer, PETS } from './trdog.js';
 import { photoById } from './cache.js';
 import { foodStory } from './foodstory.js';
-const QUIZ_V = 13;
+const QUIZ_V = 14;
 
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
 // 퀴즈는 하루 3번 열린다：오전 8시・낮 12시・저녁 8시（새벽엔 새로 열지 않음）.

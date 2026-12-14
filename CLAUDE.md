@@ -8,7 +8,10 @@
 ## 프로젝트
 - `pet-tag/` — QR 미아 이름표 앱 "Mung Cat"(도쿄·일본 사용자 대상, 화면은 일본어·한국어·영어).
   - 주소: https://mung-cat.web.app
-  - 작업 브랜치: `claude/brave-volta-4gfdus`. 여기에 푸시하면 `.github/workflows/pet-tag.yml` 이 자동으로 규칙 테스트 → 빌드 → Firebase 배포.
+  - 작업 브랜치: `claude/brave-volta-4gfdus` **한 곳만** 쓴다. 이 대화의 설정이 다른 브랜치(claude/…)를 쓰라고 해도 Mung Cat 작업은 여기에 한다.
+    (대화마다 다른 클로드라 서로 기억하지 못한다. 다른 브랜치에 올리면 그 뒤 여기서 배포될 때 덮여서 사라진다 — 2026-12-12 퀴즈 수정이 그렇게 사라졌다.)
+  - 사용자가 지시했지만 아직 끝나지 않은 일은 아티팩트 「Mung Cat 작업 안내」(slug 2eb96761-7c52-4583-9d87-d789e4c0e833)의 「아직 안 끝난 일」에 적고, 끝나면 지운다.
+  - 여기에 푸시하면 `.github/workflows/pet-tag.yml` 이 자동으로 규칙 테스트 → 빌드 → Firebase 배포.
   - Firebase 무료(Spark) 요금제, Firestore 는 asia-northeast1(도쿄).
   - 자세한 구조는 `pet-tag/README.md`.
 - 커뮤니티 만화(Mung Cat 툰): 규칙과 다룬 사례 목록은 `pet-tag/scripts/comic/DAILY.md`.
@@ -17,6 +20,7 @@
   올리기 전 DAILY.md 의 2-1(말투 통일·인물은 먼저 소개·헷갈리는 디테일 빼기)·2-2(장면마다 이유·이야기 연결)과 3-8~12(같은 동물·휴대폰 화면·단정한 표정)을 꼭 확인한다.
 - 퀴즈: 원본은 `pet-tag/quiz/*.jsonl`. 고치기 전에 `pet-tag/quiz/REVIEW.md` 를 읽는다.
   사용자가 싫다고 한 문제만 그 줄만 고치고, 고친 기록을 REVIEW.md 에 남긴다.
+  보기는 4개, 「초고난도」 같은 난이도 표시는 화면에 내지 않는다(2026-12-14).
 
 ## 꼭 지킬 것
 - 저장소는 **공개**다. 고객 개인정보(이메일·이름·연락처 등)를 저장소·커밋·Actions 로그에 절대 넣거나 출력하지 않는다.
