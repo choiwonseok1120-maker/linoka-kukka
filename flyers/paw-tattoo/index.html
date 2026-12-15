@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>PAW TATTOO 肉球タトゥーご案内</title>
+<!--
+  肉球タトゥー チラシ（1024×1536、2倍で書き出し → 2048×3072）
+  文字・料金はこのファイルの中で直接書き換えられます。
+  書き出し:  node render.js   → paw-tattoo.png
+-->
+<style>
+@font-face{font-family:Mincho;src:url(fonts/ShipporiMincho-500.ttf);font-weight:500}
+@font-face{font-family:Mincho;src:url(fonts/ShipporiMincho-700.ttf);font-weight:700}
+@font-face{font-family:Mincho;src:url(fonts/ShipporiMincho-800.ttf);font-weight:800}
+@font-face{font-family:Playfair;src:url(fonts/PlayfairDisplay-600.ttf);font-weight:600}
+@font-face{font-family:Script;src:url(fonts/MrsSaintDelafield-400.ttf)}
+@font-face{font-family:Cormorant;src:url(fonts/CormorantGaramond-600.ttf);font-weight:600}
+
+:root{
+  --ink:#3a2c24;       /* 本文の文字色 */
+  --head:#5e4839;      /* 表の見出しの色 */
+  --line:#a8968b;      /* 表の線 */
+  --cellA:#eadcd2;     /* 表の左の列 */
+  --cellB:#f8f0ea;     /* 表の右の列 */
+  --light:#f6ede5;     /* 写真の上の文字 */
+  --orange:#e0975e;    /* 筆記体の色 */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1024px;height:1536px}
+body{position:relative;overflow:hidden;font-family:Mincho,serif;font-weight:500;color:var(--ink);
+  background:url(img/background.jpg) 0 0/1024px 1536px no-repeat;
+  -webkit-font-smoothing:antialiased}
+.a{position:absolute}
+
+/* ===== タイトル ===== */
+.title{left:60px;top:58px;width:440px;text-align:center;color:var(--light);
+  text-shadow:0 2px 10px rgba(40,25,15,.35)}
+.title .en{font-family:Playfair;font-weight:600;line-height:1;letter-spacing:.06em}
+.title .paw{font-size:74px;margin-left:.06em}
+.title .tattoo{font-size:75px;margin-top:24px;margin-left:.06em}
+.title .script{position:absolute;left:-20px;right:0;top:47px;font-family:Script;font-size:66px;-webkit-text-stroke:.8px var(--orange);
+  color:var(--orange);transform:rotate(-7deg);letter-spacing:.01em;text-shadow:0 1px 6px rgba(40,25,15,.4)}
+.title .ja{font-size:25px;font-weight:700;letter-spacing:.2em;margin-top:2px;margin-left:.2em}
+
+/* ===== 施術詳細 ===== */
+.detail{left:68px;top:296px;color:var(--light);text-shadow:0 1px 6px rgba(40,25,15,.45)}
+.detail h2{font-size:30px;font-weight:700;letter-spacing:.14em;margin-bottom:8px}
+.detail dl{display:grid;grid-template-columns:132px 27px auto;font-size:19.5px;letter-spacing:.1em;line-height:34px}
+.detail dd.sub{grid-column:3;line-height:20px;margin-top:-6px;font-size:17px;letter-spacing:.04em}
+.detail .notes{margin-top:20px;font-size:16px;letter-spacing:.04em;line-height:27px}
+
+/* ===== 写真 ===== */
+.photo{top:671px;width:214px;height:202px;object-fit:cover}
+
+/* ===== 料金表 ===== */
+table{border-collapse:collapse;position:absolute;font-weight:800}
+.price{top:895px;width:432px}
+.price th{background:var(--head);color:#fbf3ec;font-size:23px;letter-spacing:.08em;height:40px;font-weight:700;border:1px solid var(--head)}
+.price td{height:41px;border:1px solid var(--line);font-size:21px;text-align:center;letter-spacing:.1em}
+.price td:first-child{background:var(--cellA);width:45%}
+.price td:last-child{background:var(--cellB);font-size:24px;letter-spacing:.04em}
+.note1{left:66px;top:1070px;font-size:18.5px;font-weight:800;letter-spacing:.06em}
+
+.letter{left:63px;top:1124px;width:899px}
+.letter th.cap{background:var(--head);color:#fbf3ec;font-size:21px;letter-spacing:.08em;height:38px;border:1px solid var(--head);font-weight:700;font-size:23px}
+.letter td{border:1px solid var(--line);text-align:center}
+.letter tr.k td{background:var(--cellA);height:40px;font-size:18px;letter-spacing:.04em}
+.letter tr.v td{background:var(--cellB);height:41px;font-size:21.5px;letter-spacing:.02em}
+.letter tr.v td:first-child{background:var(--cellA);font-size:17px;letter-spacing:.1em}
+
+/* ===== お支払い・アクセス ===== */
+.sec h3{font-size:26px;font-weight:800;letter-spacing:.06em;padding-bottom:8px;border-bottom:1px solid #b5a59d;margin-bottom:12px}
+.pay{left:66px;top:1294px;width:301px}
+.pay p{font-size:21px;font-weight:800;letter-spacing:.08em}
+.pay small{display:block;font-size:16px;font-weight:800;margin:6px 0 0 22px;letter-spacing:.04em}
+.brand{left:62px;top:1446px;width:311px;display:flex;align-items:center;gap:14px;
+  font-family:Cormorant;font-weight:600;font-size:19.5px;letter-spacing:.3em}
+.brand::before,.brand::after{content:"";flex:1;height:1px;background:var(--ink)}
+.vline{left:403px;top:1300px;width:1px;height:172px;background:#b5a59d}
+.access{left:443px;top:1294px;width:519px}
+.access p{font-size:20px;font-weight:800;letter-spacing:.06em;line-height:30px}
+.access .s{font-size:15px;font-weight:800;letter-spacing:0;line-height:28px;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="a title">
+  <div class="en paw">PAW</div>
+  <div class="script">Paw Print Tattoo</div>
+  <div class="en tattoo">TATTOO</div>
+  <div class="ja">肉球タトゥーご案内</div>
+</div>
+
+<div class="a detail">
+  <h2>施術詳細</h2>
+  <dl>
+    <dt>カラー</dt><dd>：</dd><dd>モノクロ</dd>
+    <dt>サイズ</dt><dd>：</dd><dd>4cmまで（実寸代も可）</dd>
+    <dt>所要時間</dt><dd>：</dd><dd>30分〜1時間</dd>
+    <dt>事前準備</dt><dd>：</dd><dd>肉球スタンプ、または実際の</dd>
+    <dd class="sub">肉球を撮影したお写真をご用意ください。</dd>
+  </dl>
+  <div class="notes">
+    ※ サイズは施術当日にお選びいただけます。<br>
+    ※ 4cmを超えるサイズについては別途お見積りいたします。
+  </div>
+</div>
+
+<img class="a photo" style="left:66px"  src="img/photo1.jpg" alt="">
+<img class="a photo" style="left:289px" src="img/photo2.jpg" alt="">
+<img class="a photo" style="left:522px" src="img/photo3.jpg" alt="">
+<img class="a photo" style="left:743px" src="img/photo4.jpg" alt="">
+
+<table class="price" style="left:66px">
+  <tr><th colspan="2">写真ベース料金</th></tr>
+  <tr><td>1個</td><td>¥25,000</td></tr>
+  <tr><td>2個</td><td>¥35,000</td></tr>
+  <tr><td>3個目以降</td><td>＋¥10,000</td></tr>
+</table>
+<table class="price" style="left:527px">
+  <tr><th colspan="2">スタンプベース料金</th></tr>
+  <tr><td>1個</td><td>¥28,000</td></tr>
+  <tr><td>2個</td><td>¥43,000</td></tr>
+  <tr><td>3個目以降</td><td>＋¥15,000</td></tr>
+</table>
+<div class="a note1">※ 2個目以降の料金は同日の施術の場合に適用されます。</div>
+
+<table class="letter">
+  <colgroup><col style="width:144px"><col style="width:121px"><col style="width:117px"><col style="width:187px"><col style="width:165px"><col style="width:165px"></colgroup>
+  <tr><th class="cap" colspan="6">シンプルなレタリング料金</th></tr>
+  <tr class="k"><td></td><td>お名前</td><td>日付け</td><td>お名前＋日付け</td><td>その他フォント</td><td>英文（文章）</td></tr>
+  <tr class="v"><td>1匹あたり</td><td colspan="2">＋¥4,000</td><td>＋¥7,000</td><td>＋¥5,000〜</td><td>＋¥8,000〜</td></tr>
+</table>
+
+<div class="a sec pay">
+  <h3>お支払い方法</h3>
+  <p>・現金 / PayPay</p>
+  <small>※予約金不要</small>
+</div>
+<div class="a brand">KANELI TATTOO</div>
+<div class="a vline"></div>
+<div class="a sec access">
+  <h3>アクセス</h3>
+  <p>東京都台東区小島 2-21-16 3F<br>最寄り駅：新御徒町（A4出口より徒歩 10秒）</p>
+  <p class="s">A4出口を出てすぐのセブンイレブンの横にビルの入り口があるので、<br>階段、もしくは2階からのエレベーターで3階までお越しください。</p>
+</div>
+
+</body>
+</html>
