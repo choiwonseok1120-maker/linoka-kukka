@@ -171,4 +171,19 @@ export const COMICS = [{
   ],
   story: 'tsStory', tipH: 'tsTipH', tips: ['tsTip1', 'tsTip2', 'tsTip3', 'tsTip4'],
   src: { name: 'まいどなニュース（2023年6月）', url: 'https://maidonanews.jp/article/14937133' },
+}, {
+  id: 'lead', dir: '/img/comic/lead', title: 'ldT', tag: 'rule_dog', ratio: '4/5', v: '-v1',
+  panels: [
+    { bubbles: [], cap: 'ld1c' },
+    { bubbles: [], cap: 'ld2c' },
+    { bubbles: [{ key: 'ld3b', at: 'left:4%;top:11%' }], cap: 'ld3c' },
+    { bubbles: [{ key: 'ld4b', cls: 'th', at: 'left:4%;top:4%' }], cap: 'ld4c' },
+    { bubbles: [{ key: 'ld5b', at: 'left:4%;top:8%' }, { key: 'ldS5', cls: 'sfx joy', at: 'right:18%;top:36%' }], cap: 'ld5c' },
+    { bubbles: [{ key: 'ld6b', at: 'right:32%;top:50%' }], cap: 'ld6c' },
+    { bubbles: [{ key: 'ld7b', at: 'left:4%;top:8%' }, { key: 'ldS7', cls: 'sfx', at: 'right:30%;top:66%' }], cap: 'ld7c' },
+    { bubbles: [{ key: 'ldS8', cls: 'sfx', at: 'right:8%;top:58%' }], cap: 'ld8c' },
+    { bubbles: [{ key: 'ld9b', at: 'left:4%;top:11%' }, { key: 'ldS9', cls: 'sfx joy', at: 'left:48%;top:44%' }], cap: 'ld9c' },
+  ],
+  story: 'ldStory', tipH: 'ldTipH', tips: ['ldTip1', 'ldTip2', 'ldTip3', 'ldTip4'],
+  src: { name: 'ねとらぼ（2023年11月）', url: 'https://nlab.itmedia.co.jp/cont/articles/3367355/' },
 }];
