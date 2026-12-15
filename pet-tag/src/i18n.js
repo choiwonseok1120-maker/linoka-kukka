@@ -502,7 +502,6 @@ const D = {
   comComic: ['Mung Cat まんが', 'Mung Cat 툰', 'Mung Cat Toons'],
   comStoryH: ['📰 実際のできごと', '📰 실제 이야기', '📰 What really happened'],
   comStoryH2: ['📖 このお話のまとめ', '📖 이야기 정리', '📖 About this story'],
-  comBased: ['まんがは記事をもとに、想像をまじえて描き直したものです。', '만화는 기사를 바탕으로 상상을 더해 다시 꾸민 이야기예요.', 'The comic retells the article, with some imagined details.'],
   comMadeUp: ['よくある脱走のケースをもとにした創作です。', '자주 일어나는 탈출 사례를 바탕으로 만든 이야기예요.', 'A made-up story based on common escape cases.'],
   cwStory: ['掃除のために窓を全開にしたすきに、室内飼いの猫2匹が外へ。2匹とも家から数十メートルの物かげに隠れていました。室内猫は遠くへ行かず、近くの暗くせまい場所でじっとしていることが多いです。', '청소하려고 창문을 활짝 연 사이, 실내 고양이 두 마리가 밖으로 나갔어요. 두 마리 모두 집에서 몇십 미터 떨어진 그늘에 숨어 있었어요. 실내 고양이는 멀리 가지 않고 가까운 어둡고 좁은 곳에 가만히 있는 경우가 많아요.', 'While the window was wide open for cleaning, two indoor cats slipped out. Both were hiding in shady spots a few dozen meters from home. Indoor cats usually stay close, frozen in dark, narrow places.'],
   hmStory: ['2025年7月、新潟市のマンションで強風により玄関ドアが開き、三毛猫ヒメが外へ。協力者がXに投稿し、約2,000回シェアされました。8月中旬、首輪のない猫を保護した人が首の首輪あとに気づいてXを検索し、投稿を見つけて連絡。9月3日、ヒメは家に戻りました。', '2025년 7월, 니가타시의 아파트에서 강풍에 현관문이 열려 삼색 고양이 히메가 밖으로 나갔어요. 도와준 분이 X에 올린 글은 약 2,000번 공유됐어요. 8월 중순, 목걸이 없는 고양이를 맡은 사람이 목의 목걸이 자국을 보고 X를 찾아보다 그 글을 발견해 연락했어요. 9월 3일, 히메는 집으로 돌아왔어요.', 'In July 2025, a strong gust blew open an apartment door in Niigata and calico Hime got out. A helper’s post on X was shared about 2,000 times. In mid-August, a finder noticed a collar mark on a collarless cat, searched X, found the post and called. Hime went home on September 3.'],
