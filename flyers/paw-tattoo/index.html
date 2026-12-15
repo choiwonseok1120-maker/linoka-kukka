@@ -5,7 +5,7 @@
 <title>PAW TATTOO 肉球タトゥーご案内</title>
 <!--
   肉球タトゥー チラシ（1024×1536、2倍で書き出し → 2048×3072）
-  文字・料金はこのファイルの中で直接書き換えられます。
+  背景（写真込み）は img/background.jpg。文字・料金はこのファイルの中で直接書き換えられます。
   書き出し:  node render.js   → paw-tattoo.png
 -->
 <style>
@@ -49,8 +49,6 @@ body{position:relative;overflow:hidden;font-family:Mincho,serif;font-weight:500;
 .detail dd.sub{grid-column:3;line-height:20px;margin-top:-6px;font-size:17px;letter-spacing:.04em}
 .detail .notes{margin-top:20px;font-size:16px;letter-spacing:.04em;line-height:27px}
 
-/* ===== 写真 ===== */
-.photo{top:671px;width:214px;height:202px;object-fit:cover}
 
 /* ===== 料金表 ===== */
 table{border-collapse:collapse;position:absolute;font-weight:800}
@@ -106,10 +104,6 @@ table{border-collapse:collapse;position:absolute;font-weight:800}
   </div>
 </div>
 
-<img class="a photo" style="left:66px"  src="img/photo1.jpg" alt="">
-<img class="a photo" style="left:289px" src="img/photo2.jpg" alt="">
-<img class="a photo" style="left:522px" src="img/photo3.jpg" alt="">
-<img class="a photo" style="left:743px" src="img/photo4.jpg" alt="">
 
 <table class="price" style="left:66px">
   <tr><th colspan="2">写真ベース料金</th></tr>
