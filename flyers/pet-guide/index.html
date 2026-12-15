@@ -5,45 +5,34 @@
 @font-face{font-family:Mincho;font-weight:500;src:url(../paw-tattoo/fonts/ShipporiMincho-500.ttf)}
 @font-face{font-family:Mincho;font-weight:700;src:url(../paw-tattoo/fonts/ShipporiMincho-700.ttf)}
 @font-face{font-family:Playfair;font-weight:600;src:url(../paw-tattoo/fonts/PlayfairDisplay-600.ttf)}
-@font-face{font-family:Cormorant;font-weight:600;src:url(../paw-tattoo/fonts/CormorantGaramond-600.ttf)}
 *{margin:0;padding:0;box-sizing:border-box}
 /* 色：アイボリー地・ダークブラウン文字（真っ黒は使わない） */
-:root{--bg:#fdfaf5;--ink:#4a362c;--sub:#6e584b;--line:#dccfc2}
+:root{--bg:#fdfaf5;--ink:#4a362c;--sub:#634e42;--line:#dccfc2}
 html,body{width:1024px;height:1536px;background:var(--bg);color:var(--ink);font-family:Mincho;font-weight:500;overflow:hidden}
-.page{position:absolute;inset:0;padding:0 88px}
 .num{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
-h1{position:absolute;top:84px;left:0;right:0;text-align:center;font-size:33px;letter-spacing:.24em;font-weight:500}
-.sec{position:absolute;left:88px;right:88px;display:grid;grid-template-columns:1fr 340px;column-gap:36px}
-.sec + .rule{position:absolute;left:88px;right:88px;height:1px;background:var(--line)}
-.head{display:flex;align-items:baseline;gap:22px;font-size:21px;letter-spacing:.12em}
-.head .n{font-family:Playfair;font-weight:600;font-size:22px;letter-spacing:.04em;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
-.body{padding-left:52px}
-.lead{margin-top:16px;font-size:23px;letter-spacing:.1em}
-.note{margin-top:14px;font-size:14.5px;line-height:2;letter-spacing:.06em;color:var(--sub)}
+h1{position:absolute;top:80px;left:0;right:0;text-align:center;font-size:36px;letter-spacing:.22em;font-weight:500}
+.sec{position:absolute;left:88px;right:88px;display:grid;grid-template-columns:1fr 330px;column-gap:36px}
+.rule{position:absolute;left:88px;right:88px;height:1px;background:var(--line)}
+.head{display:flex;align-items:baseline;gap:22px;font-size:24px;letter-spacing:.12em}
+.head .n{font-family:Playfair;font-weight:600;font-size:25px;letter-spacing:.04em;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.body{padding-left:56px}
+.lead{margin-top:16px;font-size:26px;letter-spacing:.08em}
+.note{margin-top:14px;font-size:17px;line-height:1.95;letter-spacing:.05em;color:var(--sub)}
 .right{display:flex;justify-content:center;align-items:center}
-/* 03 料金 */
-.price{margin-top:18px;display:grid;grid-template-columns:auto auto auto auto;justify-content:start;column-gap:18px;row-gap:6px;font-size:17px;letter-spacing:.08em}
-.price .y{font-family:Mincho;letter-spacing:.04em}
-.small{margin-top:10px;font-size:13.5px;letter-spacing:.04em;color:var(--sub)}
-/* サイズ比較写真 */
-.photo{position:relative;width:268px;height:503px;margin-top:22px}
-.photo img{width:100%;height:100%;display:block}
-.mark{position:absolute;display:flex;align-items:center;height:0;color:var(--ink)}
-.mark i{width:6px;height:6px;border-radius:50%;background:var(--ink);flex:none}
-.mark b{height:1px;background:#a58e7e}
-.mark i{box-shadow:0 0 0 1.5px #fdfaf5}
-.mark span{font-family:Playfair;font-weight:600;font-size:16px;margin-left:7px;white-space:nowrap;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
-.mark small{font-family:Cormorant;font-size:12.5px;margin-left:3px}
-.cap{position:absolute;left:0;width:340px;top:-22px;text-align:center;font-size:12px;letter-spacing:.3em;color:var(--sub)}
-.cap em{font-style:normal;font-family:Cormorant;font-weight:600;letter-spacing:.32em;font-size:11px;margin-left:10px}
-.strip{position:absolute;left:132px;width:760px;top:1146px;display:block}
-.closing{position:absolute;left:0;right:0;top:1360px;text-align:center;font-size:15px;line-height:1.95;letter-spacing:.1em;color:var(--ink)}
-</style></head><body><div class="page">
+/* 03 料金表：数字の位置をそろえる */
+.price{margin-top:22px;display:grid;grid-template-columns:150px auto;row-gap:10px;font-size:22px;letter-spacing:.06em}
+.price .y{letter-spacing:.04em}
+.small{margin-top:22px;font-size:15px;line-height:1.95;letter-spacing:.04em;color:var(--sub)}
+.small li{list-style:none;padding-left:1.15em;text-indent:-1.15em}
+.photo{display:block;width:320px}
+.strip{position:absolute;left:112px;width:800px;top:1112px;display:block}
+.closing{position:absolute;left:0;right:0;top:1338px;text-align:center;font-size:17px;line-height:1.95;letter-spacing:.08em;color:var(--ink)}
+</style></head><body>
 
 <h1>ペットタトゥー確認事項</h1>
 
 <!-- 01 -->
-<div class="sec" style="top:160px">
+<div class="sec" style="top:162px">
   <div>
     <div class="head"><span class="n">01</span>施術可能な部位</div>
     <div class="body">
@@ -51,12 +40,12 @@ h1{position:absolute;top:84px;left:0;right:0;text-align:center;font-size:33px;le
       <p class="note">呼吸による動きが大きい部位や、<br>色抜け・デザインの歪みが生じやすい部位は、<br>仕上がりを考慮し対象外としております。</p>
     </div>
   </div>
-  <div class="right"><img src="img/body.png" style="width:168px" alt=""></div>
+  <div class="right"><img src="img/body.png" style="width:172px" alt=""></div>
 </div>
-<div class="rule" style="top:372px"></div>
+<div class="rule" style="top:394px"></div>
 
 <!-- 02 -->
-<div class="sec" style="top:398px">
+<div class="sec" style="top:424px">
   <div>
     <div class="head"><span class="n">02</span>デザイン範囲</div>
     <div class="body">
@@ -64,40 +53,31 @@ h1{position:absolute;top:84px;left:0;right:0;text-align:center;font-size:33px;le
       <p class="note">※ お身体を含むデザインは、構図によっては<br>追加料金にて対応可能です（要相談）</p>
     </div>
   </div>
-  <div class="right"><img src="img/faces.png" style="width:300px" alt=""></div>
+  <div class="right"><img src="img/faces.png" style="width:310px" alt=""></div>
 </div>
-<div class="rule" style="top:562px"></div>
+<div class="rule" style="top:614px"></div>
 
 <!-- 03 -->
-<div class="sec" style="top:588px">
+<div class="sec" style="top:644px">
   <div>
     <div class="head"><span class="n">03</span>サイズ・料金</div>
     <div class="body">
       <div class="price num">
-        <span>基本サイズ</span><span>5cm前後</span><span>／</span><span class="y">¥55,000</span>
-        <span>サイズアップ</span><span>6cm〜</span><span>／</span><span class="y">¥60,000〜</span>
+        <span>5.5cmまで</span><span class="y">¥55,000</span>
+        <span>6.0cm〜</span><span class="y">¥60,000〜</span>
       </div>
-      <p class="small num">※ 以降1cmごとに＋¥10,000（最大10cm／¥100,000まで）</p>
-      <p class="note num" style="margin-top:30px">耳を除いた顔の縦幅（顎の下から頭の上まで）が<br>3cm未満のデザインは、細部の再現性と<br>長期的なクオリティの維持を考慮し、<br>お受けしておりません。</p>
-      <p class="note">同じサイズでも体格や施術部位によって<br>見え方が異なるため、当日、下絵をお身体に<br>合わせながら最終的なサイズを決めていきます。</p>
+      <ul class="small num">
+        <li>※ 6cm以降、0.5cmごとに＋¥5,000<br>（最大10cm／¥100,000まで）</li>
+        <li>※ 顔の縦幅（耳を除く）3cmが最小です</li>
+        <li>※ 最終的なサイズは当日、お身体に合わせて<br>決めていきます</li>
+      </ul>
     </div>
   </div>
-  <div class="right" style="align-items:flex-start;justify-content:flex-start">
-    <div class="photo">
-      <img src="img/photo.jpg" alt="">
-      <div class="cap">サイズ比較<em>SIZE GUIDE</em></div>
-      <!-- top = 転写の中心の高さ、left = 点の位置 -->
-      <div class="mark" style="left:176px;top:195px"><i></i><b style="width:106px"></b><span>6.0<small>cm</small></span></div>
-      <div class="mark" style="left:174px;top:231px"><i></i><b style="width:108px"></b><span>5.5<small>cm</small></span></div>
-      <div class="mark" style="left:174px;top:263px"><i></i><b style="width:108px"></b><span>5.0<small>cm</small></span></div>
-      <div class="mark" style="left:171px;top:301px"><i></i><b style="width:111px"></b><span>4.5<small>cm</small></span></div>
-      <div class="mark" style="left:169px;top:333px"><i></i><b style="width:113px"></b><span>4.0<small>cm</small></span></div>
-    </div>
-  </div>
+  <div class="right" style="align-items:flex-start"><img class="photo" src="img/size-photo.png" alt=""></div>
 </div>
 
 <img class="strip" src="img/strip.png" alt="">
 
 <p class="closing">より一層の技術向上と、長く美しい仕上がりを保つため、<br>上記の受付範囲を設けております。<br>ご不明な点がございましたら、お気軽にご相談ください。</p>
 
-</div></body></html>
+</body></html>
