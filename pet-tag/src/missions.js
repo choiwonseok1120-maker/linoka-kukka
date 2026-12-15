@@ -173,9 +173,12 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       onDone: (marks) => {
         lastQs = qs;
         // 次のセットを先に読みこんでから保存（画面の描き直しで新しいセットが出るように）
+        // 2026-12-15：저장이 늦으면 화면엔 푼 세트의 1번 문제가 남고 실제로는 다음 세트가 열려, 고른 답이 다른 문제에 매겨졌다.
+        // → 다음 세트를 읽으면 서버 저장을 기다리지 않고 바로 '푼 것'으로 바꿔 다시 그린다
+        const change = { quizDay: qDay, quizV: QUIZ_V, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') };
         ready = (r + 1 < ROUNDS ? todaysQuiz(db, qDayNo, r + 1).catch(() => []) : Promise.resolve([]))
-          .then((n) => { if (n.length) questions = n; })
-          .then(() => save({ quizDay: qDay, quizV: QUIZ_V, quizRound: r + 1, quizScore: marks.filter(Boolean).length, quizMarks: marks.map((x) => (x ? 'O' : 'X')).join('') }, quizPoints(marks), { quiz: { n: marks.length, ok: marks.filter(Boolean).length } }))
+          .then((n) => { if (n.length) questions = n; Object.assign(m, change); draw(); })
+          .then(() => save({ ...change }, quizPoints(marks), { quiz: { n: marks.length, ok: marks.filter(Boolean).length } }))
           .catch((e) => { console.error(e); alert(`${t('saveFailed')} (${e?.code || e})`); });
       },
       next: r + 1 < openRounds() ? { label: t('qzMore'), go: () => ready.then(() => play()) } : null,
@@ -187,7 +190,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     const order = shuffledIdx(q.o.length);
     const opts = el('div', { class: 'quiz-opts' }, order.map((j) => {
       const b = el('button', { type: 'button' }, L(q.o[j]));
-      b.addEventListener('click', () => play({ firstOrder: order, firstPick: j }));
+      // 카드의 문제가 지금 풀 세트의 문제와 다르면（이미 푼 세트가 화면에 남은 경우）답을 매기지 않고 새로 그린다
+      b.addEventListener('click', () => (questions[0] === q && roundsDone() < openRounds() ? play({ firstOrder: order, firstPick: j }) : draw()));
       return b;
     }));
     return el('div', { class: 'qz-teaser' },
