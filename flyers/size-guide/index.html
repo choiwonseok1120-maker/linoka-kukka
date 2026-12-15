@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>サイズ比較 SIZE GUIDE</title>
+<!--
+  サイズ比較（1024×1536、2倍で書き出し → 2048×3072）
+  背景（人物込み）は img/background.jpg。文字・サイズはこのファイルで書き換えられます。
+  書き出し:  node render.js   → size-guide.png
+-->
+<style>
+@font-face{font-family:Mincho;src:url(../paw-tattoo/fonts/ShipporiMincho-500.ttf);font-weight:500}
+@font-face{font-family:Mincho;src:url(../paw-tattoo/fonts/ShipporiMincho-700.ttf);font-weight:700}
+@font-face{font-family:Playfair;src:url(../paw-tattoo/fonts/PlayfairDisplay-600.ttf);font-weight:600}
+@font-face{font-family:Cormorant;src:url(../paw-tattoo/fonts/CormorantGaramond-600.ttf);font-weight:600}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1024px;height:1536px}
+body{position:relative;overflow:hidden;font-family:Mincho,serif;color:#3a302b;
+  background:url(img/background.jpg) 0 0/1024px 1536px no-repeat;-webkit-font-smoothing:antialiased}
+.a{position:absolute}
+.title{right:70px;top:110px;width:400px;text-align:center}
+.title h1{font-size:66px;font-weight:500;letter-spacing:.06em;line-height:1}
+.title p{margin-top:30px;display:flex;align-items:center;gap:22px;font-family:Cormorant;font-weight:600;font-size:19px;letter-spacing:.42em;color:#4a403a}
+.title p::before,.title p::after{content:"";flex:1;height:1px;background:#4a403a}
+/* サイズの目盛り：top = 転写の中心の高さ、left = 点の位置 */
+.mark{display:flex;align-items:center;height:0;color:#fff}
+.mark i{width:11px;height:11px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 4px rgba(0,0,0,.25)}
+.mark b{height:1.5px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.2)}
+.mark span{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1;font-family:Playfair;font-weight:600;font-size:48px;letter-spacing:.02em;margin-left:22px;white-space:nowrap;text-shadow:0 1px 8px rgba(40,25,15,.35)}
+.mark small{font-family:Cormorant;font-weight:600;font-size:32px;margin-left:8px}
+</style>
+</head>
+<body>
+<div class="a title"><h1>サイズ比較</h1><p>SIZE GUIDE</p></div>
+
+<div class="a mark" style="left:625px;top:618px"><i></i><b style="width:165px"></b><span>6.0<small>cm</small></span></div>
+<div class="a mark" style="left:620px;top:729px"><i></i><b style="width:170px"></b><span>5.5<small>cm</small></span></div>
+<div class="a mark" style="left:618px;top:826px"><i></i><b style="width:172px"></b><span>5.0<small>cm</small></span></div>
+<div class="a mark" style="left:610px;top:941px"><i></i><b style="width:180px"></b><span>4.5<small>cm</small></span></div>
+<div class="a mark" style="left:603px;top:1038px"><i></i><b style="width:187px"></b><span>4.0<small>cm</small></span></div>
+</body>
+</html>
