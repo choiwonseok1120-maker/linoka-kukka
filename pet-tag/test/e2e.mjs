@@ -566,6 +566,8 @@ await owner.reload();
 await owner.getByText(/^64 P$/).waitFor();
 await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
+await owner.locator('.qz-acts button', { hasText: '📤' }).waitFor();
+await owner.locator('.qz-acts button', { hasText: 'もう一度解く' }).waitFor();
 // 지식 레벨：2세트 모두 정답（12문제＝12점）→ Lv.2（10점마다 1레벨）, 다 맞혀도 최고 단계는 상위 5%
 await owner.locator('.qz-rank', { hasText: '知識Lv.2・上位5%' }).waitFor();
 await shot(owner, '1e-mission');

@@ -129,9 +129,9 @@ export function shuffledIdx(n) {
 }
 
 // 採点表：点数・○×の並び・1問ずつの答えと解説
-export function scoreBoard(questions, marks, { picked = [], practice = false, open = true } = {}) {
+// 결과 공유 버튼：점수 ⭕❌ + 문제 하나（링크를 열면 로그인 없이 풀어 볼 수 있다）
+export function quizShareButton(questions, marks) {
   const score = marks.filter(Boolean).length;
-  const face = msIcon(score === questions.length ? 'trophy' : score >= questions.length - 2 ? 'medal' : score >= 2 ? 'sparkle' : 'bone', 'big');
   const shareBtn = el('button', { type: 'button' }, `📤 ${t('qzShare')}`);
   // 공유 글에 문제 하나를 살짝：틀린 문제（없으면 어려운 문제）. 링크를 열면 로그인 없이 그 문제를 풀어 볼 수 있다
   const pool = questions.filter((q) => q.id && q.a.length === 1);
@@ -141,6 +141,13 @@ export function scoreBoard(questions, marks, { picked = [], practice = false, op
     text: t('qzShareText', { s: score, n: questions.length, marks: marks.map((m) => (m ? '⭕' : '❌')).join('') })
       + (tease ? `\n\n🤔 ${t('qzTryH')}\nQ. ${L(tease.q)}\n${tease.o.map((o, j) => `${'ABCDE'[j]}. ${L(o)}`).join('\n')}\n\n${t('qzTryLink')}` : ''),
   }));
+  return shareBtn;
+}
+
+export function scoreBoard(questions, marks, { picked = [], practice = false, open = true, share = true } = {}) {
+  const score = marks.filter(Boolean).length;
+  const face = msIcon(score === questions.length ? 'trophy' : score >= questions.length - 2 ? 'medal' : score >= 2 ? 'sparkle' : 'bone', 'big');
+  const shareBtn = share ? quizShareButton(questions, marks) : null;
   return el('div', { class: 'qz-board' },
     el('div', { class: 'qz-score' },
       el('div', { class: 'qz-face' }, face),

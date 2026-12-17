@@ -2,7 +2,7 @@
 import { doc, getDoc, getDocs, setDoc, writeBatch, increment, serverTimestamp, collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { db, el, t, photoSrc } from './app.js';
 import { todaysQuiz, dayNo, ROUNDS, L } from './quizdb.js';
-import { playQuiz, scoreBoard, quizPoints, picture, shuffledIdx, msIcon, markRow } from './quizplay.js';
+import { playQuiz, scoreBoard, quizShareButton, quizPoints, picture, shuffledIdx, msIcon, markRow } from './quizplay.js';
 import { shareLink, toast } from './share.js';
 import { lostProfiles } from './lostlist.js';
 import { regionName } from './regions.js';
@@ -13,9 +13,9 @@ import { foodStory } from './foodstory.js';
 const QUIZ_V = 15;
 
 const day = (d = new Date()) => d.toLocaleDateString('sv'); // 2026-12-10
-// 퀴즈는 하루 3번 열린다：오전 8시・낮 12시・저녁 8시（새벽엔 새로 열지 않음）.
+// 퀴즈는 하루 3번 열린다：오전 8시・낮 12시・오후 4시（2026-12-18 사용자 지시. 새벽엔 새로 열지 않음）.
 // 퀴즈의 '하루'는 오전 8시에 바뀐다（새벽 0~8시는 전날 문제 그대로）
-const OPEN = [8, 12, 20];
+const OPEN = [8, 12, 16];
 const qNow = () => new Date(Date.now() - OPEN[0] * 36e5);
 // e2e（127.0.0.1）에서만 시간을 무시하고 3세트 모두 열기
 const openAll = () => location.hostname === '127.0.0.1' && localStorage.getItem('qzOpenAll') === '1';
@@ -225,30 +225,38 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       el('span', { class: 'ql-score' }, el('b', {}, `${marks.filter(Boolean).length}`), ` / ${marks.length}`),
       el('span', { class: 'ql-pts' }, msIcon('coin'), `+${quizPoints(marks)}P`)),
     markRow(marks));
+  const waitText = (r) => {
+    const at = new Date(); at.setHours(OPEN[r], 0, 0, 0);
+    const min = Math.max(1, Math.ceil((at - Date.now()) / 6e4));
+    return min >= 60 ? t('qzNextInH', { n: Math.ceil(min / 60) }) : t('qzNextInM', { n: min });
+  };
   const quiz = () => {
     const r = roundsDone();
     if (!questions.length) return card(msIcon('quiz', 'big'), t('msQuizT'), t('qzNone'), '', false, el('span'));
     const marks = [...(r ? m.quizMarks || '' : '')].map((c) => c === 'O');
-    if (r >= ROUNDS) {
-      const board = marks.length && marks.length === lastQs.length ? scoreBoard(lastQs, marks, { open: false }) : null;
-      const again = el('button', { type: 'button' }, `🔁 ${t('qzAgain')}`);
+    // 한 세트를 풀고 나면（다음 세트를 기다릴 때도, 오늘 3세트를 다 풀었을 때도）：
+    // 방금 결과 ＋ 공유 버튼 ＋ 다시 풀기 ＋ 결과・문제 다시 보기（접어 둠）
+    const after = () => {
+      const has = marks.length && marks.length === lastQs.length;
+      const again = el('button', { type: 'button' }, `🔁 ${t('qzAgainShort')}`);
       again.addEventListener('click', () => playQuiz(db, lastQs, { practice: true }));
-      // 다 풀면 결과와 문제 목록은 접어 둔다（눌러서 펼치기）. 대신 지금 내 위치와 응원
+      const fold = has ? el('details', { class: 'qz-fold' }, el('summary', {}, `📋 ${t('qzFold')}`), scoreBoard(lastQs, marks, { open: false, share: false })) : null;
+      return [marks.length ? lastLine(marks) : null, has ? el('div', { class: 'qz-acts' }, quizShareButton(lastQs, marks), again) : null, fold];
+    };
+    if (r >= ROUNDS) {
       const rk = rank();
-      const fold = board ? el('details', { class: 'qz-fold' }, el('summary', {}, `📋 ${t('qzFold')}`), board) : null;
       return card(msIcon('quiz', 'big'), t('msQuizT'), t('qzAllDone'), '', true,
         el('div', {},
           rk ? el('p', { class: 'qz-now' }, '📚 ', t('qzRankNow', { lv: rk.lv, top: rk.top })) : null,
           m.qn && m.qok / m.qn < 0.5 ? el('p', { class: 'qz-cheer' }, `🌱 ${t('qzCheer')}`) : null,
-          fold, again), rankBadge());
+          ...after()), rankBadge());
     }
-    // 다음 세트가 아직 안 열렸으면：몇 시에 열리는지
+    // 다음 세트가 아직 안 열렸으면：몇 시간（1시간 안이면 몇 분）뒤에 도착하는지
     if (r >= openRounds()) {
-      return card(msIcon('quiz', 'big'), t('msQuizT'), t('qzNextAt', { h: OPEN[r] }), '', true,
-        el('div', {}, marks.length ? lastLine(marks) : null), rankBadge());
+      return card(msIcon('quiz', 'big'), t('msQuizT'), el('span', { class: 'qz-wait' }, waitText(r)), '', true, el('div', {}, ...after()), rankBadge());
     }
-    return card(msIcon('quiz', 'big'), r ? t('qzMore') : t('msQuizT'), r ? '' : t('qzHook'), t('qzPts'), false,
-      el('div', {}, marks.length ? lastLine(marks) : null, teaser()), rankBadge());
+    return card(msIcon('quiz', 'big'), t('msQuizT'), r ? '' : t('qzHook'), t('qzPts'), false,
+      el('div', {}, ...after().slice(0, 2), teaser()), rankBadge());
   };
 
   // 迷子のシェア：探している子を写真つきで1枚ずつ（横にめくれる）。近い地域の子が先。
@@ -302,13 +310,15 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       el('p', { class: 'small' }, t('msNote')));
   };
   await draw();
-  // 앱을 켜 둔 채 시간이 지나면：퀴즈 날이 바뀌면（아침 8시）새로 읽고, 다음 세트가 열리면（낮 12시・저녁 8시）다시 그린다
+  // 앱을 켜 둔 채 시간이 지나면：퀴즈 날이 바뀌면（아침 8시）새로 읽고, 다음 세트가 열리면（낮 12시・오후 4시）다시 그린다
   let seen = openRounds();
   const tick = () => {
     if (!box.isConnected) { clearInterval(timer); document.removeEventListener('visibilitychange', tick); return; }
     if (document.hidden || document.querySelector('.qz-pop')) return; // 퀴즈를 푸는 중에는 건드리지 않는다
     if (day(qNow()) !== qDay || day() !== today) { location.reload(); return; }
-    if (openRounds() !== seen) { seen = openRounds(); draw(); }
+    if (openRounds() !== seen) { seen = openRounds(); draw(); return; }
+    const w = box.querySelector('.qz-wait'); // 「○시간 뒤에 새로운 퀴즈가 도착해요」를 1분마다 새로
+    if (w && roundsDone() < ROUNDS) w.textContent = waitText(roundsDone());
   };
   const timer = setInterval(tick, 60e3);
   document.addEventListener('visibilitychange', tick);
@@ -412,7 +422,8 @@ function card(icon, title, sub, pt, done, action, badge = null) {
   return el('section', { class: `card ms-card${done ? ' done' : ''}` },
     el('div', { class: 'ms-head' }, el('span', { class: 'ms-icon' }, icon),
       // 제목 한 줄, 그 아래 포인트・레벨 딱지（딱지는 줄바꿈 없이 통째로）
-      el('div', { class: 'ms-ttl' }, el('b', {}, title), pt || badge ? el('div', { class: 'ms-meta' }, pt ? el('span', { class: 'ms-pts' }, pt) : null, badge) : null)),
+      // 아이콘・제목・레벨 딱지를 한 줄에, 포인트 딱지는 그 아래
+      el('div', { class: 'ms-ttl' }, el('div', { class: 'ms-ttl-row' }, el('b', {}, title), badge), pt ? el('div', { class: 'ms-meta' }, el('span', { class: 'ms-pts' }, pt)) : null)),
     sub ? el('p', {}, sub) : null, action);
 }
 
