@@ -26,6 +26,7 @@ const openRounds = () => {
 const DAYS = 10; // 출석 코스 길이：10일 연속 출석 → 보호소에 사료 한 끼
 const MEET = 5; // 5일째에 길에서 친구를 만나 같이 걷는다
 const MEAL_PTS = 100; // 포인트 100P → 밥 한 끼 기부
+const LAP_MEALS = 10; // 10일 연속 출석 → 보호소에 사료 열 끼（2026-12-18 사용자 지시）
 const LEVELS = [[0, 'lv0'], [100, 'lv1'], [300, 'lv2'], [1000, 'lv3']];
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
@@ -67,9 +68,10 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       if (h[nb]) qstat.h[nb] = (qstat.h[nb] || 0) + 1;
       if (h[ob]) qstat.h[ob] = (qstat.h[ob] || 0) - 1;
     }
+    // meal：보내는 끼니 수（10일 완주 10, 100P 기부 1）
     if (meal) {
-      writes.push([doc(db, 'stats', 'food'), { meals: increment(1) }, { merge: true }]);
-      writes.push([doc(collection(db, 'donors')), { pet: await petName(), at: serverTimestamp() }]);
+      writes.push([doc(db, 'stats', 'food'), { meals: increment(meal) }, { merge: true }]);
+      writes.push([doc(collection(db, 'donors')), { pet: await petName(), at: serverTimestamp(), ...(meal > 1 ? { n: meal } : {}) }]);
     }
     const next = { ...m, ...change, points: m.points + add, updatedAt: serverTimestamp() };
     if (writes.length) {
@@ -78,7 +80,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       for (const [r, d, o] of writes) (o ? b.set(r, d, o) : b.set(r, d));
       // 모두의 통계（stats）가 규칙에 걸려도 내 기록과 포인트는 저장한다（통계 한 번 빠지는 것보다 저장 실패가 더 나쁘다）
       await b.commit().catch((e) => { if (!quiz || meal || e?.code !== 'permission-denied') throw e; return setDoc(ref, next); });
-      if (meal) food.meals = (food.meals || 0) + 1;
+      if (meal) food.meals = (food.meals || 0) + meal;
     } else await setDoc(ref, next);
     Object.assign(m, change, { points: next.points });
     draw();
@@ -131,7 +133,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       const lap = next % DAYS === 0;
       if (next % DAYS === MEET) toast(t('msFriendJoin', { pet: friend.icon }));
       try {
-        await save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10, { meal: lap });
+        await save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10, { meal: lap ? LAP_MEALS : 0 });
         if (lap) fanfare(food.meals);
       } catch (e) { fail(b)(e); }
     });
@@ -145,18 +147,19 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
 
   // 선물 상자：내가 모은 사료（10칸）＋ 모두가 모은 사료 끼니 수 ＋ 포인트로 기부
   const foodBox = (at) => {
-    const img = el('img', { class: 'fd-img', src: `/img/food/box${at >= 8 ? 3 : at >= 4 ? 2 : at >= 1 ? 1 : 0}.webp`, alt: '', width: 96, height: 96 });
+    const img = el('img', { class: 'fd-img', src: `/img/food/heart${at >= 8 ? 3 : at >= 4 ? 2 : at >= 1 ? 1 : 0}.webp`, alt: '', width: 96, height: 96 });
     const give = el('button', { type: 'button', class: 'fd-give', disabled: m.points < MEAL_PTS ? '' : null }, `🎁 ${t('msGive', { p: MEAL_PTS })}`);
     give.addEventListener('click', async () => {
       if (!confirm(t('msGiveAsk', { p: MEAL_PTS }))) return;
       give.disabled = true;
-      try { await save({ gave: (m.gave || 0) + 1 }, -MEAL_PTS, { meal: true }); toast(t('msGiveDone')); } catch (e) { fail(give)(e); }
+      try { await save({ gave: (m.gave || 0) + 1 }, -MEAL_PTS, { meal: 1 }); toast(t('msGiveDone')); } catch (e) { fail(give)(e); }
     });
     return el('div', { class: 'fd-box' }, img,
       el('div', {},
         el('b', {}, t('msBoxT', { n: at, d: DAYS })),
         el('div', { class: 'fd-dots' }, Array.from({ length: DAYS }, (_, i) => el('i', { class: i < at ? 'on' : '' }))),
         (() => { const a = el('button', { type: 'button', class: 'fd-total' }, t('msMeals', { n: food.meals || 0 }), el('small', {}, ` ${t('dnSee')} ›`)); a.addEventListener('click', () => donorList(food.meals || 0)); return a; })(),
+        (() => { const a = el('button', { type: 'button', class: 'fd-donors' }, `💝 ${t('dnBtn')}`); a.addEventListener('click', () => donorList(food.meals || 0)); return a; })(),
         give,
         m.points < MEAL_PTS ? el('div', { class: 'small' }, t('msGiveNeed', { n: MEAL_PTS - m.points })) : null,
         el('div', { class: 'small fd-note' }, t('msFoodNote')),
@@ -388,7 +391,7 @@ function fanfare(meals) {
   const wrap = el('div', { class: 'fan', role: 'dialog', 'aria-modal': 'true' }, bits,
     el('div', { class: 'fan-card' },
       el('div', { class: 'fan-t' }, t('msFanT')),
-      el('img', { class: 'fan-img', src: '/img/food/box3.webp', alt: '', width: 180, height: 180 }),
+      el('img', { class: 'fan-img', src: '/img/food/heart3.webp', alt: '', width: 180, height: 180 }),
       el('p', { class: 'fan-s' }, t('msFanS')),
       el('div', { class: 'fan-total' }, t('msMeals', { n: meals })),
       ok));
@@ -415,6 +418,7 @@ async function donorList(meals) {
     el('div', { class: 'fan-card fd-story dn-card' },
       el('h2', {}, `🎁 ${t('dnTitle')}`),
       el('p', { class: 'dn-sum' }, t('msMeals', { n: meals })),
+      el('p', { class: 'dn-note' }, `💝 ${t('dnNote')}`),
       list, ok));
   ok.addEventListener('click', () => wrap.remove());
   wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
@@ -423,6 +427,6 @@ async function donorList(meals) {
   const rows = snap?.docs.map((d) => d.data()) || [];
   list.replaceChildren(...(rows.length ? rows.map((d) => el('li', {},
     el('b', {}, `🐾 ${d.pet || t('dnAnon')}`),
-    el('span', { class: 'small' }, ` ${t('dnMeal')}${d.at?.toDate ? ` · ${d.at.toDate().toLocaleDateString()}` : ''}`)))
+    el('span', { class: 'small' }, ` ${d.n > 1 ? t('dnMeals', { n: d.n }) : t('dnMeal')}${d.at?.toDate ? ` · ${d.at.toDate().toLocaleDateString()}` : ''}`)))
     : [el('li', { class: 'dn-empty' }, t('dnEmpty'))]));
 }

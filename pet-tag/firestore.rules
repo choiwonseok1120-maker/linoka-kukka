@@ -136,10 +136,16 @@ service cloud.firestore {
       allow get: if true;
       allow create, update: if signedIn()
         && request.resource.data.keys().hasOnly(['meals'])
-        && request.resource.data.meals == (resource == null ? 0 : resource.data.meals) + 1
         && existsAfter(/databases/$(database)/documents/missions/$(request.auth.uid))
-        && (getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('laps', 0) == mPrev('laps') + 1
-          || getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('gave', 0) == mPrev('gave') + 1);
+        // 2026-12-18：10일 완주는 사료 열 끼（+10）, 100P 기부는 한 끼（+1）
+        && ((lapUp() && request.resource.data.meals == (resource == null ? 0 : resource.data.meals) + 10)
+          || (gaveUp() && request.resource.data.meals == (resource == null ? 0 : resource.data.meals) + 1));
+    }
+    function lapUp() {
+      return getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('laps', 0) == mPrev('laps') + 1;
+    }
+    function gaveUp() {
+      return getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('gave', 0) == mPrev('gave') + 1;
     }
     function qGrow(dn, dk) {
       return dn is int && dk is int && dn >= 0 && dn <= 6 && dk >= 0 && dk <= dn;
@@ -174,12 +180,13 @@ service cloud.firestore {
     match /donors/{id} {
       allow get, list: if true;
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['pet', 'at'])
+        && request.resource.data.keys().hasOnly(['pet', 'at', 'n'])
         && str(request.resource.data.pet, 20)
         && request.resource.data.at == request.time
         && existsAfter(/databases/$(database)/documents/missions/$(request.auth.uid))
-        && (getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('laps', 0) == mPrev('laps') + 1
-          || getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('gave', 0) == mPrev('gave') + 1);
+        && (lapUp() || gaveUp())
+        // n：보낸 끼니 수（10일 완주 10끼）. 없으면 한 끼
+        && (!('n' in request.resource.data) || (request.resource.data.n == 10 && lapUp()));
     }
     function mPrev(k) {
       return exists(/databases/$(database)/documents/missions/$(request.auth.uid))

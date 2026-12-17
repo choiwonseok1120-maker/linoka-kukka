@@ -251,10 +251,15 @@ test('フード寄付：10日完走か100P寄付と同じ batch でだけ +1、�
   await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'missions/carol'), { points: 150, streak: 9, lastCheck: '2026-12-09', updatedAt: new Date() }));
   // 사료만 혼자 늘리기：불가
   await assertFails(setDoc(doc(c, 'stats/food'), { meals: 1 }));
-  // 10일 완주와 함께：가능
+  // 10일 완주와 함께：열 끼（+10）만 가능
   let b = writeBatch(c);
   b.set(doc(c, 'missions/carol'), m({ points: 160, streak: 10, lastCheck: '2026-12-10', laps: 1 }));
   b.set(doc(c, 'stats/food'), { meals: increment(1) }, { merge: true });
+  await assertFails(b.commit());
+  b = writeBatch(c);
+  b.set(doc(c, 'missions/carol'), m({ points: 160, streak: 10, lastCheck: '2026-12-10', laps: 1 }));
+  b.set(doc(c, 'stats/food'), { meals: increment(10) }, { merge: true });
+  b.set(doc(c, 'donors/c1'), { pet: 'ポチ', at: serverTimestamp(), n: 10 });
   await assertSucceeds(b.commit());
   // 완주가 아닌 날 laps 만 올리기：불가
   await assertFails(setDoc(doc(c, 'missions/carol'), m({ points: 160, streak: 10, lastCheck: '2026-12-10', laps: 2 })));
@@ -306,6 +311,12 @@ test('寄付者名簿：フード +1 と同じ batch でだけ、ペットの名
   b.set(doc(c, 'donors/x2'), { pet: 'ポチ', at: serverTimestamp() });
   await assertSucceeds(b.commit());
   await assertFails(setDoc(doc(c, 'donors/x3'), { pet: 'ポチ', at: serverTimestamp(), email: 'a@b.c' }));
+  // 100P 기부로 열 끼라고 적기：불가
+  b = writeBatch(c);
+  b.set(doc(c, 'missions/erin'), { ...m, points: 0, gave: 2 });
+  b.set(doc(c, 'stats/food'), { meals: increment(1) }, { merge: true });
+  b.set(doc(c, 'donors/x4'), { pet: 'ポチ', at: serverTimestamp(), n: 10 });
+  await assertFails(b.commit());
   await assertSucceeds(getDocs(query(collection(db(null), 'donors'), limit(5))));
 });
 

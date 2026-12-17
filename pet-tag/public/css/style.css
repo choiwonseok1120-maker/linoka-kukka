@@ -1077,6 +1077,8 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .fd-box>div{flex:1;min-width:0}
 .fd-give{font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid #e3b98a;background:#fff;color:#a0521b}
 .fd-give:disabled{opacity:.5}
+.fd-donors{display:block;width:100%;margin:0 0 8px;padding:9px 12px;border-radius:999px;border:0;background:#e9665b;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.dn-note{text-align:center;color:#a0521b;font-size:14px;margin:2px 0 8px}
 .fd-note{margin-top:6px;color:#8a7a66}
 .fan{position:fixed;inset:0;z-index:1000;background:rgba(40,30,15,.45);display:grid;place-items:center;overflow:hidden}
 .fan-bit{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fan-fall linear both}
