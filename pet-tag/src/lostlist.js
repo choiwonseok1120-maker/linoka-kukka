@@ -5,6 +5,7 @@ import {
 import { app, LOCAL, el, photoSrc, t, txt, lostSince } from './core.js';
 import { regionSelect, regionName, inRegion } from './regions.js';
 import { photoById, cachedList, cachedDocData } from './cache.js';
+import { buzzLine, shareWithCount } from './buzz.js';
 
 let db;
 function init() {
@@ -60,13 +61,17 @@ export async function showLostList(box, { full = false } = {}) {
     const p = d.data();
     const img = el('img', { alt: '', loading: 'lazy' });
     if (p.photos?.[0]) photoById(db, p.photos[0]).then((u) => { img.src = u; }).catch(() => {});
-    return el('a', { class: 'lost-card', href: `/t/${d.id}`, 'data-region': p.lostRegion || '' },
-      el('div', { class: 'lc-img' }, img),
-      el('div', { class: 'lc-body' },
-        el('b', {}, p.name),
-        p.lostRegion || p.area ? el('span', { class: 'small' }, `📍 ${[regionName(p.lostRegion) || p.area, p.lostPlace].filter(Boolean).join(' · ')}`) : null,
-        lostSince(p) ? el('span', { class: 'small lc-since' }, `📅 ${lostSince(p)}`) : null,
-        txt(p.lostMessage) ? el('p', {}, txt(p.lostMessage)) : null));
+    // 카드 아래：💬 댓글 수 · 📤 공유 수 · ✨NEW✨, 그 밑에 「📤 나도 공유하기」
+    return el('div', { class: 'lost-item', 'data-region': p.lostRegion || '' },
+      el('a', { class: 'lost-card', href: `/t/${d.id}` },
+        el('div', { class: 'lc-img' }, img),
+        el('div', { class: 'lc-body' },
+          el('b', {}, p.name),
+          p.lostRegion || p.area ? el('span', { class: 'small' }, `📍 ${[regionName(p.lostRegion) || p.area, p.lostPlace].filter(Boolean).join(' · ')}`) : null,
+          lostSince(p) ? el('span', { class: 'small lc-since' }, `📅 ${lostSince(p)}`) : null,
+          txt(p.lostMessage) ? el('p', {}, txt(p.lostMessage)) : null,
+          buzzLine(d.id))),
+      shareWithCount(d.id, { url: `${location.origin}/t/${d.id}`, title: t('posterTitle'), text: t('shareText', { name: p.name }) }, { withCount: false }));
   });
   const filter = regionSelect(localStorage.getItem('region') || '', { emptyLabel: t('regionAll'), wide: true });
   const empty = el('p', { class: 'small', hidden: '' }, cards.length ? t('regionEmpty') : t('lostNone'));

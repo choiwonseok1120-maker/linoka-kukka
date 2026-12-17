@@ -111,23 +111,7 @@ export function findDup(p, cands, max = 50) {
   return best;
 }
 
-// ---------- 사진 줄이기（긴 변 1024px、150KB 이하） ----------
-const MAX = 145 * 1024;
-async function shrink(file) {
-  const img = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  for (const side of [1024, 800, 640]) {
-    const s = Math.min(1, side / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.width * s);
-    c.height = Math.round(img.height * s);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    for (const q of [0.75, 0.62, 0.5]) {
-      const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
-      if (b.size <= MAX) return b;
-    }
-  }
-  throw new Error('too large');
-}
+import { shrink } from './shrink.js';
 
 const TAGS = ['big', 'small', 'cat', 'park', 'kind', 'clean', 'night', 'quiet'];
 const starText = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);

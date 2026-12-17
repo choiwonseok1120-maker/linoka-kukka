@@ -162,6 +162,34 @@ await top.waitForURL(/\/t\/TESTTAG2$/);
 await top.getByRole('button', { name: '📢 まわりの人にシェアする' }).waitFor();
 await top.locator('.loc .loc-contact a.call').waitFor();
 step('迷子チラシ画像（A4・1200px）・トップに掲載・公開ページにシェアボタン');
+// 응원 댓글：아직 없음 → 로그인한 사람이 「見かけたかも」 + 사진 → 목록 카드에 💬 1 과 NEW, 공유 수
+await top.getByText('最初にシェアして、見つける人を増やしてください').waitFor();
+await top.locator('#cheers').getByText('まだコメントがありません').waitFor();
+await owner.goto(`${BASE}/t/${TAG}`);
+await owner.locator('#cheers').getByRole('button', { name: /見かけたかも/ }).click();
+await owner.locator('.ch-form textarea').fill('駒沢公園の近くで似た子を見ました');
+await owner.locator('.ch-form input[type=file]').setInputFiles(photo);
+await owner.locator('.ch-form').getByRole('button', { name: 'コメントする' }).click();
+await owner.locator('#cheers .ch-item.ch-seen', { hasText: '駒沢公園の近くで似た子を見ました' }).waitFor();
+await owner.locator('#cheers .ch-pic img[src^="blob:"]').waitFor();
+await owner.locator('#cheers .ch-count', { hasText: '1件' }).waitFor();
+await top.evaluate(() => sessionStorage.clear());
+await top.goto(`${BASE}/lost`);
+const item = top.locator('#lost-list .lost-item', { hasText: 'モカ' });
+await item.locator('.buzz-line', { hasText: '💬 1' }).locator('.nb-new').waitFor();
+top.once('dialog', (d) => d.accept());
+await item.getByRole('button', { name: '📤 わたしもシェアする' }).click();
+await top.waitForFunction(() => Object.keys(sessionStorage).some((k) => k.startsWith('buzz:') && JSON.parse(sessionStorage.getItem(k)).d.s === 1));
+if (SHOTS) await item.screenshot({ path: `${SHOTS}/1c-lost-buzz.png` });
+// 본 뒤에는 NEW 가 사라진다
+await top.goto(`${BASE}/t/${TAG}`);
+await top.locator('#cheers .ch-item.is-new').waitFor();
+await top.getByText('これまで 1 回シェアされました。ありがとうございます！').waitFor();
+await top.evaluate(() => sessionStorage.clear());
+await top.goto(`${BASE}/lost`);
+await item.locator('.buzz-line', { hasText: '💬 1' }).waitFor();
+assert.equal(await item.locator('.nb-new').count(), 0);
+step('迷子の投稿：応援コメント（写真つき）・コメント数・NEW・シェア数');
 
 // 3b-3. 住んでいる地域を選ぶと、同じ地域の迷子がマイページに出る
 await owner.goto(`${BASE}/mypage`);

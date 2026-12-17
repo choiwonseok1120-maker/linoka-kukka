@@ -3,10 +3,10 @@ import { el, t } from './core.js';
 
 export async function shareLink({ url, title, text }) {
   if (navigator.share) {
-    try { await navigator.share({ url, title, text }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    try { await navigator.share({ url, title, text }); return true; } catch (e) { if (e?.name === 'AbortError') return false; }
   }
-  try { await navigator.clipboard.writeText(`${text}\n${url}`); toast(t('shareCopied')); }
-  catch { prompt(t('shareCopy'), url); }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); toast(t('shareCopied')); return true; }
+  catch { prompt(t('shareCopy'), url); return true; }
 }
 
 export function shareButton(opts, cls = '', label = '') {

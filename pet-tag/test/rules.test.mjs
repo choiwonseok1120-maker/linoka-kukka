@@ -488,3 +488,60 @@ test('会員数：本人が「来た日」だけ書ける・数えるのは管�
   await assertSucceeds(getCountFromServer(collection(db('admin1'), 'tags')));
   await assertSucceeds(getCountFromServer(collection(db('admin1'), 'owners')));
 });
+
+test('미아 게시글：공유 수는 누구나 1씩, 댓글 수는 댓글과 같은 번에만 ±1, 지우기는 쓴 사람・보호자', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const a = ctx.firestore();
+    await setDoc(doc(a, 'owners/TAG1'), { uid: 'alice', claimCode: 'CODE1', claimedAt: new Date() });
+    await setDoc(doc(a, 'profiles/TAG1'), { name: 'モカ', lost: true, lostPublic: true });
+    await setDoc(doc(a, 'profiles/TAG2'), { name: 'ハナ', lost: false });
+  });
+  const bz = (u, t, v) => setDoc(doc(db(u), `buzz/${t}`), { ...v, at: serverTimestamp() }, { merge: true });
+  // 공유：로그인 없이도 1씩
+  await assertSucceeds(bz(null, 'TAG1', { s: increment(1) }));
+  await assertSucceeds(bz(null, 'TAG1', { s: increment(1) }));
+  await assertFails(bz(null, 'TAG1', { s: increment(2) }));
+  await assertFails(bz(null, 'TAG1', { c: increment(1) }));
+  await assertFails(bz(null, 'TAG2', { s: increment(1) })); // 미아가 아닌 아이
+  const post = (u, id, t = 'TAG1', extra = {}) => {
+    const d = db(u);
+    const b = writeBatch(d);
+    b.set(doc(d, `cheers/${id}`), { tag: t, uid: u, k: 'seen', text: '駅で見ました', at: serverTimestamp(), ...extra });
+    b.set(doc(d, `buzz/${t}`), { c: increment(1), last: id, at: serverTimestamp() }, { merge: true });
+    return b.commit();
+  };
+  await assertFails(post(null, 'x0'));
+  await assertSucceeds(post('bob', 'c1'));
+  await assertSucceeds(post('carol', 'c2', 'TAG1', { k: 'cheer', photo: 'p1', text: '' }));
+  await assertFails(post('bob', 'c3', 'TAG2'));
+  await assertFails(post('bob', 'c4', 'TAG1', { k: 'other' }));
+  await assertFails(post('bob', 'c5', 'TAG1', { text: '' }));
+  // 댓글 없이 숫자만 올리기는 안 된다
+  await assertFails(bz('bob', 'TAG1', { c: increment(1), last: 'c9' }));
+  // 댓글만 쓰고 숫자를 안 올리면 안 된다
+  await assertFails(setDoc(doc(db('bob'), 'cheers/c6'), { tag: 'TAG1', uid: 'bob', k: 'cheer', text: 'a', at: serverTimestamp() }));
+  let b0;
+  await env.withSecurityRulesDisabled(async (ctx) => { b0 = (await getDoc(doc(ctx.firestore(), 'buzz/TAG1'))).data(); });
+  assert.equal(b0.c, 2);
+  assert.equal(b0.s, 2);
+  const del = (u, id) => {
+    const d = db(u);
+    const b = writeBatch(d);
+    b.delete(doc(d, `cheers/${id}`));
+    b.set(doc(d, 'buzz/TAG1'), { c: increment(-1), del: id, at: serverTimestamp() }, { merge: true });
+    return b.commit();
+  };
+  await assertFails(del('dave', 'c1')); // 남의 댓글
+  await assertFails(deleteDoc(doc(db('bob'), 'cheers/c1'))); // 숫자를 안 줄이면 안 된다
+  await assertSucceeds(del('bob', 'c1')); // 쓴 사람
+  await assertSucceeds(del('alice', 'c2')); // 보호자
+  await assertSucceeds(getDocs(query(collection(db(null), 'cheers'), where('tag', '==', 'TAG1'))));
+  // 사진
+  const ph = (u, extra = {}) => setDoc(doc(db(u), `cheerPhotos/p-${u}`), { uid: u, tag: 'TAG1', jpeg, createdAt: serverTimestamp(), ...extra });
+  await assertFails(ph(null));
+  await assertSucceeds(ph('bob'));
+  await assertFails(ph('carol', { uid: 'bob' }));
+  await assertSucceeds(getDoc(doc(db(null), 'cheerPhotos/p-bob')));
+  await assertFails(deleteDoc(doc(db('dave'), 'cheerPhotos/p-bob')));
+  await assertSucceeds(deleteDoc(doc(db('alice'), 'cheerPhotos/p-bob')));
+});

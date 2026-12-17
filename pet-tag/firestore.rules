@@ -457,6 +457,89 @@ service cloud.firestore {
       allow delete: if isAdmin() || isOwner(resource.data.tagId);
     }
 
+    // ---------- 미아 게시글 응원 댓글・공유 수 ----------
+    // buzz/{tagId}：c＝댓글 수, s＝공유된 횟수, last＝마지막에 단 댓글, del＝마지막에 지운 댓글
+    //   공유：누구나 1씩만（로그인 없이）. 댓글 수：댓글을 달거나 지우는 같은 번에만 ±1
+    function bzN(k) {
+      return resource == null ? 0 : resource.data.get(k, 0);
+    }
+    function bzS(k) {
+      return resource == null ? '' : resource.data.get(k, '');
+    }
+    function lostNow(tagId) {
+      return exists(/databases/$(database)/documents/profiles/$(tagId))
+        && get(/databases/$(database)/documents/profiles/$(tagId)).data.get('lost', false) == true;
+    }
+    match /buzz/{tagId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if request.resource.data.keys().hasOnly(['c', 's', 'last', 'del', 'at'])
+        && request.resource.data.at == request.time
+        && (
+          // 공유 1번
+          (request.resource.data.get('s', 0) == bzN('s') + 1
+            && request.resource.data.get('c', 0) == bzN('c')
+            && request.resource.data.get('last', '') == bzS('last')
+            && request.resource.data.get('del', '') == bzS('del')
+            && lostNow(tagId))
+          // 댓글 1개 달기
+          || (signedIn()
+            && request.resource.data.get('c', 0) == bzN('c') + 1
+            && request.resource.data.get('s', 0) == bzN('s')
+            && request.resource.data.get('del', '') == bzS('del')
+            && request.resource.data.last is string && request.resource.data.last.size() <= 40
+            && !exists(/databases/$(database)/documents/cheers/$(request.resource.data.last))
+            && existsAfter(/databases/$(database)/documents/cheers/$(request.resource.data.last))
+            && getAfter(/databases/$(database)/documents/cheers/$(request.resource.data.last)).data.tag == tagId)
+          // 댓글 1개 지우기
+          || (signedIn()
+            && resource != null
+            && request.resource.data.get('c', 0) == bzN('c') - 1
+            && request.resource.data.get('s', 0) == bzN('s')
+            && request.resource.data.get('last', '') == bzS('last')
+            && request.resource.data.del is string && request.resource.data.del.size() <= 40
+            && exists(/databases/$(database)/documents/cheers/$(request.resource.data.del))
+            && !existsAfter(/databases/$(database)/documents/cheers/$(request.resource.data.del))
+            && get(/databases/$(database)/documents/cheers/$(request.resource.data.del)).data.tag == tagId)
+        );
+      allow delete: if isAdmin();
+    }
+
+    // cheers/{id}：응원 댓글（k：cheer 응원 / seen 본 것 같아요）. 누구나 읽기, 로그인한 사람이 미아 중인 아이에게만 쓰기
+    // 지우기：쓴 사람・그 아이의 보호자・관리자（댓글 수도 같은 번에 1 줄인다）
+    match /cheers/{id} {
+      allow get, list: if true;
+      allow create: if signedIn()
+        && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['tag', 'uid', 'k', 'text', 'photo', 'at'])
+        && request.resource.data.keys().hasAll(['tag', 'uid', 'k', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.tag is string && request.resource.data.tag.size() <= 20
+        && request.resource.data.k in ['cheer', 'seen']
+        && optStr(request.resource.data, 'text', 200)
+        && optStr(request.resource.data, 'photo', 40)
+        && (request.resource.data.get('text', '').size() > 0 || 'photo' in request.resource.data)
+        && request.resource.data.at == request.time
+        && lostNow(request.resource.data.tag)
+        && getAfter(/databases/$(database)/documents/buzz/$(request.resource.data.tag)).data.get('last', '') == id;
+      allow delete: if signedIn()
+        && (resource.data.uid == request.auth.uid || isOwner(resource.data.tag) || isAdmin())
+        && getAfter(/databases/$(database)/documents/buzz/$(resource.data.tag)).data.get('del', '') == id;
+    }
+
+    // cheerPhotos/{id}：댓글 사진（JPEG・1장 150KB까지）. 누구나 1장씩 읽기
+    match /cheerPhotos/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'tag', 'jpeg', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.tag is string && request.resource.data.tag.size() <= 20
+        && request.resource.data.jpeg is bytes && request.resource.data.jpeg.size() <= 150 * 1024
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isOwner(resource.data.tag) || isAdmin());
+    }
+
     match /photos/{photoId} {
       allow get: if true;
       // 一覧は管理者だけ（使用量の数を数えるため）

@@ -4,6 +4,7 @@ import {
 } from 'firebase/firestore';
 import { db, el, $, requireLogin, accountBar, photoSrc, showMessage, t, txt, param } from '../app.js';
 import { lostSince, todayStr, isCat } from '../core.js';
+import { buzzLine, shareWithCount } from '../buzz.js';
 import { shareButton, shareLink } from '../share.js';
 import { openPoster } from '../poster.js';
 import { placePicker, hasGeo } from '../geo.js';
@@ -286,12 +287,13 @@ function lostSwitch(tagId, d) {
         el('strong', {}, `🚨 ${t('lostOnNow')}`),
         lostSince(d) ? el('p', { class: 'small' }, `📅 ${lostSince(d)}`) : null,
         txt(d.lostMessage) ? el('p', {}, txt(d.lostMessage)) : null,
+        d.lostPublic ? el('a', { class: 'my-buzz', href: `/t/${tagId}#cheers` }, buzzLine(tagId), el('span', { class: 'small' }, ` ${t('chSeeAll')} ›`)) : null,
         d.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${d.lostPlace}`) : null,
         fixPlace(),
         isCat(d.species) ? catTips() : null,
         d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
         d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
-        el('div', { class: 'lost-acts' }, shareButton({ url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }), poster, off), msg);
+        el('div', { class: 'lost-acts' }, shareWithCount(tagId, { url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }, { label: `📤 ${t('shareBtn')}`, withCount: false }), poster, off), msg);
     } else {
       const open = el('button', { type: 'button', class: 'danger' }, `🚨 ${t('lostOn')}`);
       open.addEventListener('click', () => {

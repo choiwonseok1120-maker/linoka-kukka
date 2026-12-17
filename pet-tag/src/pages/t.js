@@ -6,7 +6,7 @@ import {
 } from 'firebase/firestore/lite';
 import { app, LOCAL, el, $, photoSrc, t, txt, lostSince, isCat } from '../core.js';
 import { gallery } from '../gallery.js';
-import { shareButton } from '../share.js';
+import { shareWithCount } from '../buzz.js';
 import { photoById } from '../cache.js';
 
 const db = getFirestore(app);
@@ -113,7 +113,16 @@ function reunitedBanner(p) {
   return box;
 }
 
+// 응원 댓글 칸（로그인 기능이 필요해서 따로 불러온다）
+function cheerSlot() {
+  const slot = el('div', { class: 'cheer-slot' });
+  import('../cheers.js').then(({ cheerPanel }) => slot.replaceWith(cheerPanel(tagId, slotPet))).catch(console.error);
+  return slot;
+}
+let slotPet = {};
+
 function render(p) {
+  slotPet = p;
   document.title = t('petTitle', { name: p.name });
   const photos = (p.photos || []).map((id, i) => {
     const img = el('img', { alt: t('photoAlt', { name: p.name, n: i + 1 }) });
@@ -159,7 +168,8 @@ function render(p) {
       nearFig(),
       el('p', { class: 'spread-why' }, t('spreadWhy1')),
       el('p', { class: 'spread-tip' }, `💡 ${t('spreadTip')}`),
-      shareButton({ url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, 'spread-btn', t('spreadBtn'))) : null,
+      shareWithCount(DEMO ? 'DEMO' : tagId, { url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, { label: t('spreadBtn'), withCount: !DEMO })) : null,
+    p.lost && !DEMO ? cheerSlot() : null,
     el('dl', { class: 'info' },
       row(t('f_kind'), [p.species, p.breed].filter(Boolean).join('・')),
       row(t('f_sex'), p.sex),

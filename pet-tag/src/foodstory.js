@@ -19,6 +19,10 @@ const S = [
     { ja: '📦 保護施設に、物のまま直接送ります。', ko: '📦 보호소에 물건으로 바로 보내요.', en: '📦 We ship the goods straight to shelters.' },
     { ja: '📸 何をどこに送ったか、写真といっしょに公開します。', ko: '📸 무엇을 어디에 보냈는지 사진과 함께 공개해요.', en: '📸 We post what we sent and where, with photos.' },
   ]],
+  ['b', { ja: 'だれの名前で届けるの？', ko: '누구 이름으로 전달되나요?', en: 'In whose name?' }],
+  ['p', { ja: 'フードは、ログインしているみなさんの子の名前で届けます。保護施設に送るときの実際の寄付者名に、みなさんの子の名前が載ります。「いま寄付した子たちを見る」でも確かめられます。',
+    ko: '사료는 로그인한 여러분 아이의 이름으로 전달돼요. 보호소에 보낼 때 실제 기부자 이름에 여러분 아이 이름이 올라가게 됩니다. "지금까지 기부한 아이들 보기"에서도 확인할 수 있어요.',
+    en: "Meals are given in the name of your pet on your account. Your pet's name goes on the actual donor list when we ship to shelters. You can see it under \"See everyone who donated\"." }],
   ['b', { ja: '何を送るの？', ko: '무엇을 보내나요?', en: 'What do we send?' }],
   ['ul', [
     { ja: '保護施設が「必要」と教えてくれたフード', ko: '보호소에서 꼭 필요하다고 알려 준 사료', en: 'Food the shelter tells us it needs' },
