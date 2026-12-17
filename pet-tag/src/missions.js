@@ -47,6 +47,10 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   // meal：사료 한 끼를 모두의 상자（stats/food）에 같이 담고, 기부자 명단（donors）에 우리 아이 이름을 남긴다
   // quiz：{ n, ok } 푼 문제・맞힌 문제를 내 누적（qn/qok）과 모두의 분포（stats/quiz）에 같이 더한다
   const save = async (change, add, { meal = false, quiz = null } = {}) => {
+    // 2026-12-18：휴대폰의 기록（m）이 서버보다 오래되면（다른 창・백그라운드에서 이미 저장됨 등）누적 숫자가 어긋나
+    // permission-denied 가 계속 났다 → 저장 직전에 서버의 최신 기록을 다시 읽어 그 위에 더한다
+    const fresh = (await getDoc(ref).catch(() => null))?.data();
+    if (fresh) { delete fresh.updatedAt; for (const k of ['points', 'streak', 'laps', 'gave', 'qn', 'qok']) if (k in fresh) m[k] = fresh[k]; }
     const writes = [];
     if (quiz) {
       const p0 = m.qn || 0;
@@ -72,7 +76,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       const b = writeBatch(db);
       b.set(ref, next);
       for (const [r, d, o] of writes) (o ? b.set(r, d, o) : b.set(r, d));
-      await b.commit();
+      // 모두의 통계（stats）가 규칙에 걸려도 내 기록과 포인트는 저장한다（통계 한 번 빠지는 것보다 저장 실패가 더 나쁘다）
+      await b.commit().catch((e) => { if (!quiz || meal || e?.code !== 'permission-denied') throw e; return setDoc(ref, next); });
       if (meal) food.meals = (food.meals || 0) + 1;
     } else await setDoc(ref, next);
     Object.assign(m, change, { points: next.points });

@@ -19,7 +19,7 @@ export const L = (v) => (v && typeof v === 'object' ? v[lang] || v.ko || v.ja ||
 // 그날의 퀴즈 설정과 문제는 휴대폰에 그날 하루만 저장（같은 날 다시 열면 서버에서 다시 읽지 않는다）. 문제를 고치면 이름（quiz-v10）을 바꿔 그날 저장분도 새로 받게 한다
 // need：오늘 문제까지 다 들어 있으려면 필요한 문제 수. 저장된 수가 모자라면（새벽에 연 뒤 새 문제가 들어옴）서버에서 다시 읽는다
 export const quizConf = async (db, need = 0) => {
-  const day = dayStore('quiz-v16');
+  const day = dayStore('quiz-v17');
   const had = day.get('conf');
   if (had && had.count >= need) return had;
   const c = await getDoc(doc(db, 'config', 'quiz')).catch(() => null).then((s) => s?.data());
@@ -27,7 +27,7 @@ export const quizConf = async (db, need = 0) => {
   return c;
 };
 export async function question(db, id) {
-  const day = dayStore('quiz-v16');
+  const day = dayStore('quiz-v17');
   const hit = day.get(id);
   if (hit !== undefined) return hit;
   const s = await getDoc(doc(db, 'quiz', id)).catch(() => null);
