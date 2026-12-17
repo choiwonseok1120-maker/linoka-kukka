@@ -43,6 +43,8 @@ function comicStrip(c) {
 
 // 만화는 한 편씩. 아래 얇은 화살표로 다른 사례로.
 // 마지막 장（예방 안내）까지 보면 "본 편"으로 이 기기에 기억 → 다음 접속 때 다음 편부터
+// 최근에 만든 편이 맨 앞（comics.js 는 만든 순서대로 뒤에 붙인다）
+const LIST = [...COMICS].reverse();
 const SEEN = 'comicSeen';
 const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN)) || []; } catch { return []; } };
 function markSeen(id) {
@@ -52,8 +54,8 @@ function markSeen(id) {
 function episodes() {
   const box = el('div', { class: 'com-eps' });
   const show = (i, scroll) => {
-    const n = COMICS.length;
-    const c = COMICS[i];
+    const n = LIST.length;
+    const c = LIST[i];
     const prev = el('button', { type: 'button', class: 'ep-btn', disabled: i === 0 }, `‹ ${t('comPrev')}`);
     const next = el('button', { type: 'button', class: 'ep-btn', disabled: i === n - 1 }, `${t('comNext')} ›`);
     prev.addEventListener('click', () => show(i - 1, true));
@@ -67,10 +69,10 @@ function episodes() {
       el('div', { class: 'ep-nav' }, prev, el('span', { class: 'ep-n' }, t('comEp', { n: i + 1, m: n })), next));
     if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  // 아직 안 본 편 중 첫 번째부터. 다 봤으면 가장 최근 편
+  // 아직 안 본 편 중 가장 최근 편부터. 다 봤으면 맨 앞（가장 최근 편）
   const s = seen();
-  const first = COMICS.findIndex((c) => !s.includes(c.id));
-  show(first < 0 ? COMICS.length - 1 : first);
+  const first = LIST.findIndex((c) => !s.includes(c.id));
+  show(first < 0 ? 0 : first);
   return box;
 }
 

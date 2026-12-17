@@ -227,18 +227,18 @@ assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) =
   const com = await newPage();
   await com.goto(`${BASE}/community`);
   await com.locator('.cs-slide').first().waitFor();
-  assert.equal(await com.locator('.cs-slide').count(), 10);
-  await com.locator('.cs-count', { hasText: '1 / 10' }).waitFor();
+  assert.equal(await com.locator('.cs-slide').count(), 14);
+  await com.locator('.cs-count', { hasText: '1 / 14' }).waitFor();
   await com.locator('.cs-nav.next').click();
-  await com.locator('.cs-count', { hasText: '2 / 10' }).waitFor();
+  await com.locator('.cs-count', { hasText: '2 / 14' }).waitFor();
   await com.locator('.ep-n', { hasText: '1 / 16' }).waitFor();
   // 마지막 장까지 보면 기억 → 다음 접속은 다음 편부터
   await com.locator('.cs-strip').evaluate((s) => { s.scrollLeft = s.scrollWidth; });
-  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('catwin'));
+  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('muffin'));
   await com.locator('.ep-btn', { hasText: '次の事例' }).click();
   await com.locator('.ep-n', { hasText: '2 / 16' }).waitFor();
-  await com.locator('.cs-head', { hasText: '強い風で、ドアが開いた' }).waitFor();
-  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://maidonanews.jp/article/16013352');
+  await com.locator('.cs-head', { hasText: '停電の夜に消えた猫ミカン' }).waitFor();
+  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://maidonanews.jp/article/15209498');
   if (SHOTS) await com.screenshot({ path: `${SHOTS}/7-community.png` });
   await com.reload();
   await com.locator('.ep-n', { hasText: '2 / 16' }).waitFor();
