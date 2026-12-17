@@ -411,7 +411,8 @@ function fanfare(meals) {
 function card(icon, title, sub, pt, done, action, badge = null) {
   return el('section', { class: `card ms-card${done ? ' done' : ''}` },
     el('div', { class: 'ms-head' }, el('span', { class: 'ms-icon' }, icon),
-      el('div', {}, el('b', {}, title), pt ? el('span', { class: 'ms-pts' }, pt) : null), badge),
+      // 제목 한 줄, 그 아래 포인트・레벨 딱지（딱지는 줄바꿈 없이 통째로）
+      el('div', { class: 'ms-ttl' }, el('b', {}, title), pt || badge ? el('div', { class: 'ms-meta' }, pt ? el('span', { class: 'ms-pts' }, pt) : null, badge) : null)),
     sub ? el('p', {}, sub) : null, action);
 }
 
