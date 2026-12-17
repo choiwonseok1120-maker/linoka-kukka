@@ -1090,6 +1090,8 @@ const D = {
   locSent: ['場所を保存しました。飼い主のマイページに表示されます。すぐ気づいてもらえるよう、下のボタンで直接も連絡してください。', '위치를 저장했어요. 보호자의 마이페이지에 표시돼요. 바로 알 수 있게 아래 버튼으로 직접도 연락해 주세요.', 'Location saved to the owner\'s My Page. Please also contact them directly below so they notice quickly.'],
   locSentOnly: ['場所を保存しました。飼い主が Mung Cat（マイページ）を開くと、地図で確認できます。', '위치를 저장했어요. 보호자가 Mung Cat 마이페이지를 열면 지도에서 확인할 수 있어요.', 'Location saved. The owner will see it on the map in their My Page.'],
   locBySms: ['SMS で場所を送る', '문자로 위치 보내기', 'Send location by SMS'],
+  locByLine: ['LINE で場所を送る', '라인으로 위치 보내기', 'Send location by LINE'],
+  locLineCopied: ['場所のメッセージをコピーしました。開いた LINE のトークに貼り付けて送ってください。', '위치 메시지를 복사했어요. 열린 라인 대화창에 붙여넣어 보내 주세요.', 'Location message copied. Paste it into the LINE chat that opens and send it.'],
   locByMail: ['メールで場所を送る', '메일로 위치 보내기', 'Send location by email'],
   locMap: ['地図で見る', '지도에서 보기', 'Open map'],
   locDenied: ['位置情報の利用が許可されていません。ブラウザの設定で許可してください。', '위치 정보 사용이 허용되지 않았어요. 브라우저 설정에서 허용해 주세요.', 'Location permission was denied. Please allow it in your browser settings.'],

@@ -7,6 +7,7 @@ import {
 import { app, LOCAL, el, $, photoSrc, t, txt, lostSince, isCat } from '../core.js';
 import { gallery } from '../gallery.js';
 import { shareWithCount } from '../buzz.js';
+import { toast } from '../share.js';
 import { photoById } from '../cache.js';
 
 const db = getFirestore(app);
@@ -20,6 +21,15 @@ const DEMO = tagId === 'DEMO';
 function lineUrl(v) {
   if (/^https?:\/\//.test(v)) return v;
   return `https://line.me/ti/p/~${encodeURIComponent(v.replace(/^@/, ''))}`;
+}
+
+// 라인은 받는 사람을 정해서 글을 미리 넣어 보낼 수 없다 → 위치 메시지를 복사하고 보호자의 라인을 연다（붙여넣기만 하면 된다）
+function lineSend(id, text) {
+  const a = el('a', { class: 'btn line block', href: lineUrl(id), target: '_blank', rel: 'noopener' }, t('locByLine'));
+  a.addEventListener('click', () => {
+    navigator.clipboard?.writeText(text).then(() => toast(t('locLineCopied'))).catch(() => {});
+  });
+  return a;
 }
 
 const mapUrl = (lat, lng) => `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
@@ -79,6 +89,7 @@ function locationBox(p, contacts = []) {
         out.replaceChildren(...[
           el('p', { class: 'msg ok' }, t(direct ? 'locSent' : 'locSentOnly')),
           p.phone ? el('a', { class: 'btn primary block', href: `sms:${p.phone.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(text)}` }, t('locBySms')) : null,
+          p.line ? lineSend(p.line, text) : null,
           p.email ? el('a', { class: 'btn block', href: `mailto:${p.email}?subject=${encodeURIComponent(t('mailSubject', { name: p.name }))}&body=${encodeURIComponent(text)}` }, t('locByMail')) : null,
           el('a', { class: 'small', href: mapUrl(lat, lng), target: '_blank', rel: 'noopener' }, t('locMap'))].filter(Boolean));
       } catch (e) {
@@ -162,6 +173,7 @@ function render(p) {
     p.lost ? null : el('h1', { class: 'pet-name' }, p.name),
     p.medical ? el('div', { class: 'care' }, el('strong', {}, '⚠️ ' + t('f_medical')), el('p', {}, p.medical)) : null,
     p.lost ? locationBox(p, contacts) : null,
+    p.lost && !DEMO ? cheerSlot() : null,
     p.lost ? el('section', { class: 'card spread' },
       el('h2', {}, `📢 ${t('spreadH')}`),
       el('p', { class: 'small' }, t('spreadHelp')),
@@ -169,7 +181,6 @@ function render(p) {
       el('p', { class: 'spread-why' }, t('spreadWhy1')),
       el('p', { class: 'spread-tip' }, `💡 ${t('spreadTip')}`),
       shareWithCount(DEMO ? 'DEMO' : tagId, { url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, { label: t('spreadBtn'), withCount: !DEMO })) : null,
-    p.lost && !DEMO ? cheerSlot() : null,
     el('dl', { class: 'info' },
       row(t('f_kind'), [p.species, p.breed].filter(Boolean).join('・')),
       row(t('f_sex'), p.sex),
