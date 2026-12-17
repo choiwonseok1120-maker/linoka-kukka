@@ -51,14 +51,20 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     // 2026-12-18：휴대폰의 기록（m）이 서버보다 오래되면（다른 창・백그라운드에서 이미 저장됨 등）누적 숫자가 어긋나
     // permission-denied 가 계속 났다 → 저장 직전에 서버의 최신 기록을 다시 읽어 그 위에 더한다
     const fresh = (await getDoc(ref).catch(() => null))?.data();
-    if (fresh) { delete fresh.updatedAt; for (const k of ['points', 'streak', 'laps', 'gave', 'qn', 'qok']) if (k in fresh) m[k] = fresh[k]; }
+    if (fresh) { delete fresh.updatedAt; for (const k of ['points', 'streak', 'laps', 'gave', 'qn', 'qok', 'qx', 'qw']) if (k in fresh) m[k] = fresh[k]; }
     const writes = [];
     if (quiz) {
       const p0 = m.qn || 0;
       const k0 = m.qok || 0;
-      Object.assign(change, { qn: p0 + quiz.n, qok: k0 + quiz.ok });
-      const ob = qBucket(k0);
-      const nb = qBucket(k0 + quiz.ok);
+      // 2026-12-17：레벨 점수（qx）. 맞히면 +1, 하루에 틀린 문제가 5개 모일 때마다 레벨 1（6점）내려간다（0 아래로는 안 내려감）
+      // qw＝오늘 틀린 수（퀴즈 날짜가 바뀌면 0부터）. firestore.rules 의 quizX 와 같게
+      const x0 = xOf(m);
+      const w0 = fresh && fresh.quizDay === change.quizDay ? fresh.qw || 0 : 0;
+      const w1 = w0 + quiz.n - quiz.ok;
+      const x1 = Math.max(0, x0 + quiz.ok - 6 * (Math.floor(w1 / 5) - Math.floor(w0 / 5)));
+      Object.assign(change, { qn: p0 + quiz.n, qok: k0 + quiz.ok, qx: x1, qw: w1 });
+      const ob = qBucket(x0);
+      const nb = qBucket(x1);
       const h = {};
       if (!p0 || ob !== nb) h[nb] = increment(1);
       if (p0 && ob !== nb) h[ob] = increment(-1);
@@ -101,7 +107,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   const qstat = (await getDoc(doc(db, 'stats', 'quiz')).catch(() => null))?.data() || { users: 0, h: {} };
   const rank = () => {
     if (!m.qn) return null;
-    const mine = Number(qBucket(m.qok || 0));
+    const mine = Number(qBucket(xOf(m)));
     const above = Object.entries(qstat.h || {}).reduce((a, [k, v]) => a + (Number(k) > mine ? v : 0), 0);
     const users = Math.max(qstat.users || 0, above + 1); // 나보다 위에 있는 사람 비율（같은 칸은 같이 위로）
     // 단계로만 보여 준다（5·10·20·30·40·50·60%）. 정답률로 정한 칸보다 좋게는 안 나오고, 아무리 틀려도 60% 보다 나쁘게는 안 나온다
@@ -113,7 +119,10 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   };
   const rankBadge = () => {
     const r = rank();
-    return r ? el('span', { class: 'qz-rank' }, '📚 ', t('qzRank', { lv: r.lv, top: r.top })) : null;
+    if (!r) return null;
+    const w = m.quizDay === qDay ? m.qw || 0 : 0;
+    return el('span', { class: 'qz-rankbox' }, el('span', { class: 'qz-rank' }, '📚 ', t('qzRank', { lv: r.lv, top: r.top })),
+      el('small', { class: 'qz-wrong' }, t('qzWrongToday', { n: w % 5 })));
   };
   const food = (await getDoc(doc(db, 'stats', 'food')).catch(() => null))?.data() || { meals: 0 };
 
@@ -408,7 +417,9 @@ function card(icon, title, sub, pt, done, action, badge = null) {
 }
 
 
-// 맞힌 문제 6개마다 한 칸（50칸까지）. firestore.rules 의 qBucket 과 같게
+// 레벨 점수：qx 가 없던 예전 기록은 맞힌 수（qok）그대로
+const xOf = (m) => m.qx ?? m.qok ?? 0;
+// 레벨 점수 6점마다 한 칸（50칸까지）. firestore.rules 의 qBucket 과 같게
 const qBucket = (ok) => String(ok >= 300 ? 50 : Math.floor(ok / 6));
 
 // 기부자 명단：사료를 보낸 아이들의 이름（최근 순）

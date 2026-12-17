@@ -568,6 +568,7 @@ await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor()
 await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
 // 지식 레벨：2세트 모두 정답（12문제）→ Lv.3, 다 맞혀도 최고 단계는 상위 5%
 await owner.locator('.qz-rank', { hasText: '知識Lv.3・上位5%' }).waitFor();
+await owner.locator('.qz-wrong', { hasText: 'きょうのまちがい 0/5' }).waitFor();
 await shot(owner, '1e-mission');
 // ミッションは下のタブではなく、マイページから
 assert.equal(await owner.locator('.tabbar a[href="/mission"]').count(), 0);
