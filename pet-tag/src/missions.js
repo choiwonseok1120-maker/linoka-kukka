@@ -119,10 +119,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   };
   const rankBadge = () => {
     const r = rank();
-    if (!r) return null;
-    const w = m.quizDay === qDay ? m.qw || 0 : 0;
-    return el('span', { class: 'qz-rankbox' }, el('span', { class: 'qz-rank' }, '📚 ', t('qzRank', { lv: r.lv, top: r.top })),
-      el('small', { class: 'qz-wrong' }, t('qzWrongToday', { n: w % 5 })));
+    return r ? el('span', { class: 'qz-rank' }, '📚 ', t('qzRank', { lv: r.lv, top: r.top })) : null;
   };
   const food = (await getDoc(doc(db, 'stats', 'food')).catch(() => null))?.data() || { meals: 0 };
 

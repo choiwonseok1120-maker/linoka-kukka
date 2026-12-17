@@ -978,7 +978,6 @@ const D = {
   qzNextAt: ['次の問題は {h}時に届きます。（クイズは毎日 朝8時・昼12時・夜8時）', '다음 문제는 {h}시에 열려요. (퀴즈는 매일 아침 8시 · 낮 12시 · 저녁 8시)', 'Next questions open at {h}:00. (Quizzes open daily at 8:00, 12:00 and 20:00)'],
   qzRank: ['知識Lv.{lv}・上位{top}%', '지식 Lv.{lv} · 상위 {top}%', 'Knowledge Lv.{lv} · Top {top}%'],
   qzRankNow: ['いまの知識レベルは Lv.{lv}、全体の上位 {top}% に入っています', '지금 지식 레벨은 Lv.{lv}, 전체 상위 {top}% 안에 들어요', "You're Knowledge Lv.{lv}, within the top {top}%"],
-  qzWrongToday: ['きょうのまちがい {n}/5（5つで Lv が1下がります）', '오늘 틀린 문제 {n}/5 (5개가 되면 레벨 1 내려가요)', "Today's misses {n}/5 (5 misses = down 1 level)"],
   qzCheer: ['これからも良いクイズがたくさんあります。もっと成長できますよ！', '앞으로 좋은 퀴즈가 많이 있고 더 성장할 수 있습니다!', "There are lots of good quizzes ahead, and you can keep growing!"],
   qzFold: ['今日の結果と問題をもう一度見る', '오늘 결과와 문제 다시 보기', "See today's results and questions"],
   dnSee: ['寄付した子たち', '기부한 아이들 보기', 'See donors'],

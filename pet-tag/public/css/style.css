@@ -1179,6 +1179,3 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .ch-pic img{display:block;max-width:100%;max-height:320px;border-radius:12px;margin-top:8px;cursor:zoom-in}
 .ch-pic img.ch-later:not([src]){width:120px;height:90px;background:#eee6da}
 .ch-del{margin-top:6px}
-.qz-rankbox{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.qz-rankbox .qz-rank{margin-left:0}
-.qz-wrong{font-size:11px;color:#8a7f72;text-align:right}
