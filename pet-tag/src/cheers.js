@@ -49,7 +49,7 @@ export function cheerPanel(tagId, p) {
     const isNew = !own && seenAt && (c.at?.toMillis?.() || 0) > seenAt;
     let pic = null;
     if (c.photo) {
-      const im = el('img', { alt: t('chPhotoAlt'), loading: 'lazy' });
+      const im = el('img', { alt: '', loading: 'lazy' });
       if (loadNow()) loadPic(im, c.photo);
       else { im.classList.add('ch-later'); im.addEventListener('click', () => { if (!im.src) loadPic(im, c.photo); }, { once: true }); }
       im.addEventListener('click', () => { if (im.src) window.open(im.src, '_blank'); });
@@ -70,9 +70,8 @@ export function cheerPanel(tagId, p) {
         await load();
       } catch (e) { showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
     });
-    return el('article', { class: `ch-item ch-${c.k}${isNew ? ' is-new' : ''}` },
+    return el('article', { class: `ch-item${isNew ? ' is-new' : ''}` },
       el('div', { class: 'ch-top' },
-        el('span', { class: 'ch-kind' }, c.k === 'seen' ? `👀 ${t('chKindSeen')}` : `💪 ${t('chKindCheer')}`),
         isNew ? newBadge() : null,
         el('span', { class: 'small ch-when' }, `${own ? `${t('rvMine')} · ` : ''}${whenOf(c)}`)),
       c.text ? el('p', { class: 'ch-text' }, c.text) : null,
@@ -86,43 +85,40 @@ export function cheerPanel(tagId, p) {
     if (o?.exists() && o.data().uid === me.uid) listBox.querySelectorAll('.ch-del').forEach((b) => { b.hidden = false; });
   }
 
-  async function openForm(kind) {
-    const u = await requireLogin(formBox, { title: t('chLogin') });
-    if (!u) return;
-    me = u;
-    let k = kind;
-    const kinds = el('div', { class: 'ch-kinds', role: 'radiogroup' });
-    const paint = () => [...kinds.children].forEach((b) => b.setAttribute('aria-checked', String(b.dataset.k === k)));
-    for (const [v, label] of [['cheer', `💪 ${t('chKindCheer')}`], ['seen', `👀 ${t('chKindSeen')}`]]) {
-      const b = el('button', { type: 'button', role: 'radio', 'data-k': v }, label);
-      b.addEventListener('click', () => { k = v; paint(); hint.textContent = t(k === 'seen' ? 'chSeenHint' : 'chCheerHint'); text.placeholder = t(k === 'seen' ? 'chSeenPh' : 'chCheerPh'); });
-      kinds.append(b);
-    }
-    const hint = el('p', { class: 'small ch-hint' }, t(k === 'seen' ? 'chSeenHint' : 'chCheerHint'));
-    const text = el('textarea', { maxlength: 200, rows: 3, placeholder: t(k === 'seen' ? 'chSeenPh' : 'chCheerPh') });
-    const file = el('input', { type: 'file', accept: 'image/*' });
-    const prev = el('img', { class: 'ch-prev', alt: '', hidden: '' });
-    file.addEventListener('change', () => { const f = file.files[0]; if (f) { prev.src = URL.createObjectURL(f); prev.hidden = false; } else prev.hidden = true; });
+  // 댓글 쓰기 칸（다른 사이트처럼 하나）：글 + 사진 1장（있으면）. 등록을 누를 때 로그인이 필요하면 그때 로그인
+  function form() {
+    const text = el('textarea', { maxlength: 200, rows: 2, placeholder: t('chPh') });
+    const file = el('input', { type: 'file', accept: 'image/*', hidden: '' });
+    const pick = el('button', { type: 'button', class: 'ch-photo-btn', 'aria-label': t('chPhoto') }, '📷');
+    pick.addEventListener('click', () => file.click());
+    const prev = el('div', { class: 'ch-prev', hidden: '' });
+    file.addEventListener('change', () => {
+      const f = file.files[0];
+      if (!f) { prev.hidden = true; return; }
+      const x = el('button', { type: 'button', class: 'ch-prev-x', 'aria-label': t('close') }, '✕');
+      x.addEventListener('click', () => { file.value = ''; prev.hidden = true; prev.replaceChildren(); });
+      prev.replaceChildren(el('img', { src: URL.createObjectURL(f), alt: '' }), x);
+      prev.hidden = false;
+    });
     const fmsg = el('div');
-    const save = el('button', { type: 'submit', class: 'primary' }, t('chSend'));
-    const cancel = el('button', { type: 'button' }, t('cancel'));
-    cancel.addEventListener('click', () => formBox.replaceChildren(buttons()));
-    const form = el('form', { class: 'ch-form' }, kinds, hint, text,
-      el('label', { class: 'ch-file' }, `📷 ${t('chPhoto')}`, file), prev,
-      el('p', { class: 'small ch-privacy' }, t('chPrivacy')),
-      el('div', { class: 'row' }, save, cancel), fmsg);
-    paint();
-    form.addEventListener('submit', async (ev) => {
+    const login = el('div');
+    const save = el('button', { type: 'submit', class: 'primary ch-send' }, t('chSend'));
+    const f = el('form', { class: 'ch-form' }, el('div', { class: 'ch-row' }, text, pick), file, prev, el('div', { class: 'ch-actions' }, save), fmsg, login);
+    f.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const words = text.value.trim();
-      const f = file.files[0];
-      if (!words && !f) return showMessage(fmsg, t('chEmpty'));
+      const pic = file.files[0];
+      if (!words && !pic) return showMessage(fmsg, t('chEmpty'));
+      const u = await requireLogin(login, { title: t('chLogin') });
+      if (!u) return;
+      login.replaceChildren();
+      me = u;
       save.disabled = true;
       try {
-        const data = { tag: tagId, uid: u.uid, k, at: serverTimestamp() };
+        const data = { tag: tagId, uid: u.uid, at: serverTimestamp() };
         if (words) data.text = words;
-        if (f) {
-          const blob = await shrink(f);
+        if (pic) {
+          const blob = await shrink(pic);
           const pid = randomId(20);
           await setDoc(doc(db, 'cheerPhotos', pid), { uid: u.uid, tag: tagId, jpeg: Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer())), createdAt: serverTimestamp() });
           data.photo = pid;
@@ -132,26 +128,16 @@ export function cheerPanel(tagId, p) {
         bt.set(doc(db, 'cheers', id), data);
         bt.set(doc(db, 'buzz', tagId), { c: increment(1), last: id, at: serverTimestamp() }, { merge: true });
         await bt.commit();
-        formBox.replaceChildren(buttons());
-        showMessage(msg, t(k === 'seen' ? 'chSentSeen' : 'chSent'), 'ok');
+        formBox.replaceChildren(form());
         await load();
         ownerMode();
       } catch (e) { console.error(e); showMessage(fmsg, `${t('saveFailed')} (${e?.code || e?.message || e})`); save.disabled = false; }
     });
-    formBox.replaceChildren(form);
-    text.focus();
+    return f;
   }
 
-  function buttons() {
-    const cheer = el('button', { type: 'button', class: 'primary ch-btn' }, `💪 ${t('chWriteCheer')}`);
-    const seen = el('button', { type: 'button', class: 'ch-btn ch-btn-seen' }, `👀 ${t('chWriteSeen')}`);
-    cheer.addEventListener('click', () => openForm('cheer'));
-    seen.addEventListener('click', () => openForm('seen'));
-    return el('div', { class: 'ch-btns' }, cheer, seen);
-  }
-
-  box.append(head, el('p', { class: 'small' }, t('chHelp')), formBox, msg, listBox);
-  formBox.append(buttons());
+  box.append(head, formBox, msg, listBox);
+  formBox.append(form());
   load().then(() => { ownerMode(); if (location.hash === '#cheers') box.scrollIntoView({ behavior: 'smooth' }); });
   return box;
 }

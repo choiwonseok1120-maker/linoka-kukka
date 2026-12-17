@@ -526,17 +526,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // cheers/{id}：응원 댓글（k：cheer 응원 / seen 본 것 같아요）. 누구나 읽기, 로그인한 사람이 미아 중인 아이에게만 쓰기
+    // cheers/{id}：미아 게시글 댓글（글 200자・사진 1장）. 누구나 읽기, 로그인한 사람이 미아 중인 아이에게만 쓰기
     // 지우기：쓴 사람・그 아이의 보호자・관리자（댓글 수도 같은 번에 1 줄인다）
     match /cheers/{id} {
       allow get, list: if true;
       allow create: if signedIn()
         && id.size() <= 40
         && request.resource.data.keys().hasOnly(['tag', 'uid', 'k', 'text', 'photo', 'at'])
-        && request.resource.data.keys().hasAll(['tag', 'uid', 'k', 'at'])
+        && request.resource.data.keys().hasAll(['tag', 'uid', 'at'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.tag is string && request.resource.data.tag.size() <= 20
-        && request.resource.data.k in ['cheer', 'seen']
+        && (!('k' in request.resource.data) || request.resource.data.k in ['cheer', 'seen'])
         && optStr(request.resource.data, 'text', 200)
         && optStr(request.resource.data, 'photo', 40)
         && (request.resource.data.get('text', '').size() > 0 || 'photo' in request.resource.data)

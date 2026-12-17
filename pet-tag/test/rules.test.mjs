@@ -508,13 +508,13 @@ test('미아 게시글：공유 수는 누구나 1씩, 댓글 수는 댓글과 �
   const post = (u, id, t = 'TAG1', extra = {}) => {
     const d = db(u);
     const b = writeBatch(d);
-    b.set(doc(d, `cheers/${id}`), { tag: t, uid: u, k: 'seen', text: '駅で見ました', at: serverTimestamp(), ...extra });
+    b.set(doc(d, `cheers/${id}`), { tag: t, uid: u, text: '駅で見ました', at: serverTimestamp(), ...extra });
     b.set(doc(d, `buzz/${t}`), { c: increment(1), last: id, at: serverTimestamp() }, { merge: true });
     return b.commit();
   };
   await assertFails(post(null, 'x0'));
   await assertSucceeds(post('bob', 'c1'));
-  await assertSucceeds(post('carol', 'c2', 'TAG1', { k: 'cheer', photo: 'p1', text: '' }));
+  await assertSucceeds(post('carol', 'c2', 'TAG1', { photo: 'p1', text: '' }));
   await assertFails(post('bob', 'c3', 'TAG2'));
   await assertFails(post('bob', 'c4', 'TAG1', { k: 'other' }));
   await assertFails(post('bob', 'c5', 'TAG1', { text: '' }));
