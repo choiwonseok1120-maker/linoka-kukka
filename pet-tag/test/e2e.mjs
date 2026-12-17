@@ -443,13 +443,17 @@ assert.equal(await owner.locator('.tr-road > i').count(), 10);
 await owner.locator('.tr-road .tr-gift').waitFor();
 await owner.locator('.tr-pal.wait').waitFor();
 await owner.getByText('あと 4日 出席すると、道でお友だちに会えます').waitFor();
-await owner.getByText('出席するだけで、困っている動物たちの助けになります。').waitFor();
+await owner.getByText('出席チェックだけで、困っている動物たちの助けになります。').waitFor();
 await owner.getByText('わたしのプレゼント箱 1/10').waitFor();
 await owner.getByText('みんなで集めたフード：0食').waitFor();
 assert.ok(await owner.locator('.fd-give').isDisabled());
 // 사료 끼니 수를 누르면 기부자 명단（아직 없음）
 await owner.locator('.fd-total').click();
 await owner.getByText('まだいません。最初の1食を届けてみませんか？').waitFor();
+await owner.getByText('連続出席で、フード10食がみなさんの子の名前で届けられています。').waitFor();
+await owner.locator('.dn-card').getByRole('button', { name: '閉じる' }).click();
+// 따로 만든 「기부한 아이들 보기」 버튼도 같은 명단을 연다
+await owner.locator('.fd-donors').click();
 await owner.locator('.dn-card').getByRole('button', { name: '閉じる' }).click();
 await owner.locator('.fd-more').click();
 await owner.getByText('お金は渡しません。動物が本当に食べるもの・使うものだけを送ります。').waitFor();

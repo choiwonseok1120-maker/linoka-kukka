@@ -62,7 +62,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       const h = {};
       if (!p0 || ob !== nb) h[nb] = increment(1);
       if (p0 && ob !== nb) h[ob] = increment(-1);
-      writes.push([doc(db, 'stats', 'quiz'), { ...(p0 ? {} : { users: increment(1) }), n: increment(quiz.n), ok: increment(quiz.ok), h }, { merge: true }]);
+      // 2026-12-18：레벨 칸이 그대로일 때 빈 h（{}）를 merge 로 보내면 h 전체가 지워지는 것으로 처리돼 permission-denied 가 났다 → 바뀔 때만 보낸다
+      writes.push([doc(db, 'stats', 'quiz'), { ...(p0 ? {} : { users: increment(1) }), n: increment(quiz.n), ok: increment(quiz.ok), ...(Object.keys(h).length ? { h } : {}) }, { merge: true }]);
       qstat.users = (qstat.users || 0) + (p0 ? 0 : 1);
       qstat.h = { ...qstat.h };
       if (h[nb]) qstat.h[nb] = (qstat.h[nb] || 0) + 1;

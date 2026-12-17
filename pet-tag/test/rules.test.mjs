@@ -286,9 +286,18 @@ test('クイズ分布：missions の qn/qok が増えた分だけ stats/quiz を
   b.set(doc(c, 'missions/dave'), m({ points: 20, qn: 12, qok: 11 }));
   b.set(doc(c, 'stats/quiz'), { n: increment(6), ok: increment(6), h: { 0: increment(-1), 1: increment(1) } }, { merge: true });
   await assertSucceeds(b.commit());
+  // 3回目：箱が変わらない（qok 11 のまま）。空の h を送ると h 全体を消すことになり不可（2026-12-18 実際に起きた）、h なしなら可
+  b = writeBatch(c);
+  b.set(doc(c, 'missions/dave'), m({ points: 20, qn: 18, qok: 11 }));
+  b.set(doc(c, 'stats/quiz'), { n: increment(6), ok: increment(0), h: {} }, { merge: true });
+  await assertFails(b.commit());
+  b = writeBatch(c);
+  b.set(doc(c, 'missions/dave'), m({ points: 20, qn: 18, qok: 11 }));
+  b.set(doc(c, 'stats/quiz'), { n: increment(6), ok: increment(0) }, { merge: true });
+  await assertSucceeds(b.commit());
   // 箱を動かさずに人数だけ増やす：不可
   b = writeBatch(c);
-  b.set(doc(c, 'missions/dave'), m({ points: 20, qn: 18, qok: 12 }));
+  b.set(doc(c, 'missions/dave'), m({ points: 20, qn: 24, qok: 12 }));
   b.set(doc(c, 'stats/quiz'), { users: increment(1), n: increment(6), ok: increment(1) }, { merge: true });
   await assertFails(b.commit());
   // 7問以上いっぺんに：不可
