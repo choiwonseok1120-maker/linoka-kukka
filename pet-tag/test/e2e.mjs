@@ -227,10 +227,10 @@ assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) =
   const com = await newPage();
   await com.goto(`${BASE}/community`);
   await com.locator('.cs-slide').first().waitFor();
-  assert.equal(await com.locator('.cs-slide').count(), 14);
-  await com.locator('.cs-count', { hasText: '1 / 14' }).waitFor();
+  assert.equal(await com.locator('.cs-slide').count(), 15);
+  await com.locator('.cs-count', { hasText: '1 / 15' }).waitFor();
   await com.locator('.cs-nav.next').click();
-  await com.locator('.cs-count', { hasText: '2 / 14' }).waitFor();
+  await com.locator('.cs-count', { hasText: '2 / 15' }).waitFor();
   await com.locator('.ep-n', { hasText: '1 / 16' }).waitFor();
   // 마지막 장까지 보면 기억 → 다음 접속은 다음 편부터
   await com.locator('.cs-strip').evaluate((s) => { s.scrollLeft = s.scrollWidth; });
