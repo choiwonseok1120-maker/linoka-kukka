@@ -103,7 +103,7 @@ service cloud.firestore {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'quizV', 'shareDay', 'careDay', 'care', 'laps', 'gave', 'qn', 'qok', 'qx', 'qw', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'quizV', 'shareDay', 'careDay', 'care', 'laps', 'gave', 'qn', 'qok', 'qx', 'qw', 'qv', 'updatedAt'])
         && request.resource.data.points is int && request.resource.data.points >= 0
         && request.resource.data.points <= (resource == null ? 0 : resource.data.points) + 30
         && request.resource.data.streak is int
@@ -149,8 +149,8 @@ service cloud.firestore {
     function gaveUp() {
       return getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('gave', 0) == mPrev('gave') + 1;
     }
-    // 2026-12-17：레벨 점수（qx）. 맞히면 +1, 하루에 틀린 문제가 5개 모일 때마다 6점（레벨 1）내려간다. 0 아래로는 안 내려간다
-    // qx 가 없던 예전 기록은 맞힌 수（qok）에서 시작. qw＝그 퀴즈 날짜에 틀린 수（날짜가 바뀌면 0부터）
+    // 2026-12-17：레벨 점수（qx）. 맞히면 +1, 10점마다 1레벨. 하루에 틀린 문제가 5개 모일 때마다 10점（레벨 1）내려간다. 0 아래로는 안 내려간다
+    // qx 가 없던 예전 기록은 맞힌 수（qok）에서 시작. qw＝그 퀴즈 날짜에 틀린 수（날짜가 바뀌면 0부터）. qv＝2：새 레벨 표（g）에 들어감
     function xPrev(o) {
       return o.get('qx', o.get('qok', 0));
     }
@@ -159,39 +159,44 @@ service cloud.firestore {
       let dk = d.get('qok', 0) - o.get('qok', 0);
       let w0 = o.get('quizDay', '') == d.get('quizDay', '') ? o.get('qw', 0) : 0;
       let w1 = w0 + dn - dk;
-      let raw = xPrev(o) + dk - 6 * (int(w1 / 5) - int(w0 / 5));
+      let raw = xPrev(o) + dk - 10 * (int(w1 / 5) - int(w0 / 5));
       return dn == 0
-        ? (d.get('qx', -1) == o.get('qx', -1) && d.get('qw', -1) == o.get('qw', -1))
-        : (d.get('qw', -1) == w1 && d.get('qx', -1) == (raw < 0 ? 0 : raw));
+        ? (d.get('qx', -1) == o.get('qx', -1) && d.get('qw', -1) == o.get('qw', -1) && d.get('qv', -1) == o.get('qv', -1))
+        : (d.get('qw', -1) == w1 && d.get('qx', -1) == (raw < 0 ? 0 : raw) && d.get('qv', -1) == 2);
     }
     function qGrow(dn, dk) {
       return dn is int && dk is int && dn >= 0 && dn <= 6 && dk >= 0 && dk <= dn;
     }
     // stats/quiz：퀴즈 지식 레벨（상위 몇 %）를 위한 모두의 분포. users＝푼 사람 수, n/ok＝전체 푼・맞힌 수,
-    // h＝레벨 점수（qx）6점마다 한 칸（50칸까지）에 몇 명. 같은 batch 에서 내 missions 의 qn/qok 가 늘어난 만큼만
+    // g＝레벨 점수（qx）10점마다 한 칸（100칸까지）에 몇 명. 같은 batch 에서 내 missions 의 qn/qok 가 늘어난 만큼만
     match /stats/quiz {
       allow get: if true;
       allow create, update: if signedIn()
         && existsAfter(/databases/$(database)/documents/missions/$(request.auth.uid))
-        && quizStat(request.resource.data, resource == null ? {'users': 0, 'n': 0, 'ok': 0, 'h': {}} : resource.data,
-          getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data, mPrev('qn'), mPrev('qok'), mPrevX());
+        && quizStat(request.resource.data, resource == null ? {'users': 0, 'n': 0, 'ok': 0} : resource.data,
+          getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data, mPrev('qn'), mPrev('qok'), mPrevX(), mPrev('qv') != 2);
     }
     function qBucket(x) {
-      return x >= 300 ? '50' : string(int(x / 6));
+      return x >= 1000 ? '100' : string(int(x / 10));
     }
-    function quizStat(d, o, a, p0, k0, x0) {
+    // h（예전 6점 한 칸 표）는 더 이상 바꾸지 않는다. g＝10점 한 칸 표, u2＝g 에 들어간 사람 수
+    function quizStat(d, o, a, p0, k0, x0, first) {
       let dn = a.get('qn', 0) - p0;
       let dk = a.get('qok', 0) - k0;
+      let og = o.get('g', {});
+      let ng = d.get('g', {});
       let ob = qBucket(x0);
       let nb = qBucket(a.get('qx', 0));
-      let moved = p0 == 0 || ob != nb;
-      return d.keys().hasOnly(['users', 'n', 'ok', 'h']) && d.h is map
+      let moved = first || ob != nb;
+      return d.keys().hasOnly(['users', 'n', 'ok', 'h', 'g', 'u2']) && ng is map
         && dn > 0 && qGrow(dn, dk)
         && d.n == o.n + dn && d.ok == o.ok + dk
-        && d.users == o.users + (p0 == 0 ? 1 : 0)
-        && d.h.diff(o.h).affectedKeys().hasOnly([ob, nb])
-        && d.h.get(nb, 0) == o.h.get(nb, 0) + (moved ? 1 : 0)
-        && (ob == nb || d.h.get(ob, 0) == o.h.get(ob, 0) - (p0 == 0 ? 0 : 1));
+        && d.get('users', 0) == o.get('users', 0) + (p0 == 0 ? 1 : 0)
+        && d.get('u2', 0) == o.get('u2', 0) + (first ? 1 : 0)
+        && d.get('h', {}) == o.get('h', {})
+        && ng.diff(og).affectedKeys().hasOnly([ob, nb])
+        && ng.get(nb, 0) == og.get(nb, 0) + (moved ? 1 : 0)
+        && (ob == nb || ng.get(ob, 0) == og.get(ob, 0) - (first ? 0 : 1));
     }
     // donors：사료를 기부한 아이（반려동물 이름）명단. 누구나 읽고, 사료 +1 과 같은 batch 에서만 쓴다
     match /donors/{id} {
