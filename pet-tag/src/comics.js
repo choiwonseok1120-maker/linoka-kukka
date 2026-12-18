@@ -288,4 +288,20 @@ export const COMICS = [{
   ],
   story: 'kcStory', tipH: 'kcTipH', tips: ['kcTip1', 'kcTip2', 'kcTip3', 'kcTip4'],
   src: { name: 'まいどなニュース（2021年7月）', url: 'https://maidonanews.jp/article/14384278' },
+}, {
+  id: 'mame', dir: '/img/comic/mame', title: 'mgT', tag: 'rule_dog', ratio: '4/5', v: '-v1',
+  panels: [
+    { bubbles: [{ key: 'mg1b', at: 'right:4%;top:11%' }], cap: 'mg1c' },
+    { bubbles: [], cap: 'mg2c' },
+    { bubbles: [{ key: 'mgS3', cls: 'sfx', at: 'left:30%;top:6%' }], cap: 'mg3c' },
+    { bubbles: [{ key: 'mg4b', cls: 'th', at: 'right:4%;top:11%' }], cap: 'mg4c' },
+    { bubbles: [{ key: 'mgS5', cls: 'sfx', at: 'left:8%;top:30%' }], cap: 'mg5c' },
+    { bubbles: [{ key: 'mg6b', at: 'left:4%;top:4%' }], cap: 'mg6c' },
+    { bubbles: [{ key: 'mg7b', at: 'left:4%;top:4%' }], cap: 'mg7c' },
+    { bubbles: [], cap: 'mg8c' },
+    { bubbles: [{ key: 'mg9b', at: 'left:4%;top:4%' }], cap: 'mg9c' },
+    { bubbles: [{ key: 'mg10b', at: 'right:4%;top:11%' }, { key: 'mgS10', cls: 'sfx joy', at: 'right:4%;top:58%' }], cap: 'mg10c' },
+  ],
+  story: 'mgStory', tipH: 'mgTipH', tips: ['mgTip1', 'mgTip2', 'mgTip3', 'mgTip4'],
+  src: { name: 'まいどなニュース（2023年7月）', url: 'https://maidonanews.jp/article/14946265' },
 }];
