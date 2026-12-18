@@ -981,7 +981,7 @@ const D = {
   qzRank: ['知識Lv.{lv}・上位{top}%', '지식 Lv.{lv} · 상위 {top}%', 'Knowledge Lv.{lv} · Top {top}%'],
   qzRankNow: ['いまの知識レベルは Lv.{lv}、全体の上位 {top}% に入っています', '지금 지식 레벨은 Lv.{lv}, 전체 상위 {top}% 안에 들어요', "You're Knowledge Lv.{lv}, within the top {top}%"],
   qzCheer: ['これからも良いクイズがたくさんあります。もっと成長できますよ！', '앞으로 좋은 퀴즈가 많이 있고 더 성장할 수 있습니다!', "There are lots of good quizzes ahead, and you can keep growing!"],
-  qzFold: ['今日の結果と問題をもう一度見る', '오늘 결과와 문제 다시 보기', "See today's results and questions"],
+  qzFold: ['問題をもう一度見る', '문제 다시 보기', 'See the questions again'],
   dnSee: ['寄付した子たち', '기부한 아이들 보기', 'See donors'],
   dnTitle: ['ごはんを届けた子たち', '밥을 보낸 고마운 아이들', 'Pets who sent meals'],
   dnMeal: ['ごはん1食', '사료 한 끼', '1 meal'],

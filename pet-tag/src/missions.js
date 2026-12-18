@@ -240,7 +240,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       const has = marks.length && marks.length === lastQs.length;
       const again = el('button', { type: 'button' }, `🔁 ${t('qzAgainShort')}`);
       again.addEventListener('click', () => playQuiz(db, lastQs, { practice: true }));
-      const fold = has ? el('details', { class: 'qz-fold' }, el('summary', {}, `📋 ${t('qzFold')}`), scoreBoard(lastQs, marks, { open: false, share: false })) : null;
+      const fold = has ? el('details', { class: 'qz-fold' }, el('summary', {}, `📋 ${t('qzFold')}`), scoreBoard(lastQs, marks, { open: false, share: false, head: false })) : null;
       return [marks.length ? lastLine(marks) : null, has ? el('div', { class: 'qz-acts' }, quizShareButton(lastQs, marks), again) : null, fold];
     };
     if (r >= ROUNDS) {

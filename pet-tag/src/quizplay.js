@@ -144,12 +144,12 @@ export function quizShareButton(questions, marks) {
   return shareBtn;
 }
 
-export function scoreBoard(questions, marks, { picked = [], practice = false, open = true, share = true } = {}) {
+export function scoreBoard(questions, marks, { picked = [], practice = false, open = true, share = true, head = true } = {}) {
   const score = marks.filter(Boolean).length;
   const face = msIcon(score === questions.length ? 'trophy' : score >= questions.length - 2 ? 'medal' : score >= 2 ? 'sparkle' : 'bone', 'big');
   const shareBtn = share ? quizShareButton(questions, marks) : null;
   return el('div', { class: 'qz-board' },
-    el('div', { class: 'qz-score' },
+    head && el('div', { class: 'qz-score' },
       el('div', { class: 'qz-face' }, face),
       el('div', {}, el('b', {}, t('qzScore', { s: score, n: questions.length })),
         markRow(marks),
