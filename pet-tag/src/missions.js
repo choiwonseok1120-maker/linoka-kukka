@@ -2,7 +2,7 @@
 import { doc, getDoc, getDocs, setDoc, writeBatch, increment, serverTimestamp, collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { db, el, t, photoSrc } from './app.js';
 import { todaysQuiz, dayNo, ROUNDS, L } from './quizdb.js';
-import { playQuiz, scoreBoard, quizShareButton, quizPoints, picture, shuffledIdx, msIcon, markRow } from './quizplay.js';
+import { playQuiz, scoreBoard, quizShareButton, quizPoints, picture, shuffledIdx, msIcon } from './quizplay.js';
 import { shareLink, toast } from './share.js';
 import { lostProfiles } from './lostlist.js';
 import { regionName } from './regions.js';
@@ -223,8 +223,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     el('div', { class: 'ql-top' },
       el('span', { class: 'ql-label' }, t('qzLast')),
       el('span', { class: 'ql-score' }, el('b', {}, `${marks.filter(Boolean).length}`), ` / ${marks.length}`),
-      el('span', { class: 'ql-pts' }, msIcon('coin'), `+${quizPoints(marks)}P`)),
-    markRow(marks));
+      el('span', { class: 'ql-pts' }, msIcon('coin'), `+${quizPoints(marks)}P`)));
   const waitText = (r) => {
     const at = new Date(); at.setHours(OPEN[r], 0, 0, 0);
     const min = Math.max(1, Math.ceil((at - Date.now()) / 6e4));

@@ -233,6 +233,8 @@ const D = {
   qzAnswer: ['正解', '정답', 'Answer'],
   qzYours: ['あなたの答え', '내 답', 'Your answer'],
   qzShare: ['結果をシェア', '결과 공유하기', 'Share my score'],
+  qzAsk: ['友だちに出題', '친구에게 문제 내기', 'Quiz a friend'],
+  qzAskOne: ['この問題を友だちに出す', '이 문제 친구에게 내기', 'Send this one to a friend'],
   qzTryH: ['この問題、わかる？', '이 문제 맞힐 수 있어?', 'Can you get this one?'],
   qzTryLink: ['答えはこちら 👇', '정답 확인 👇', 'Check the answer 👇'],
   qzTryOk: ['正解！', '정답!', 'Correct!'],

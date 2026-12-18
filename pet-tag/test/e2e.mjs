@@ -536,9 +536,10 @@ await solve(setOf(0), '1e-quiz');
 await shot(owner, '1e-score', false);
 // 결과 공유：글에 문제 하나（보기 A/B/C）＋ 링크를 열면 로그인 없이 그 문제를 풀 수 있다
 await owner.evaluate(() => { navigator.share = async (d) => { window.__shared = d; }; });
-await owner.locator('.qz-pop').getByRole('button', { name: '📤 結果をシェア' }).click();
+await owner.locator('.qz-pop').getByRole('button', { name: '🙋 友だちに出題' }).click();
 const qs = await owner.evaluate(() => window.__shared);
 assert.match(qs.text, /この問題、わかる？\nQ\. .+\nA\. /);
+assert.doesNotMatch(qs.text, /⭕|\d\/6/);
 const tryUrl = new URL(qs.url);
 assert.match(tryUrl.search, /^\?try=q\d{4}$/);
 {
@@ -554,8 +555,8 @@ await owner.locator('.qz-pop').getByRole('button', { name: '▶ クイズをも�
 await solve(setOf(1), '', false);
 await owner.locator('.qz-pop .qz-board ~ button', { hasText: '閉じる' }).click();
 await owner.getByText(/^44 P$/).waitFor();
-await owner.locator('.qz-last .mk.ok').nth(5).waitFor();
-assert.equal(await owner.locator('.qz-last .mk.ng').count(), 0);
+await owner.locator('.qz-last .ql-score', { hasText: '6' }).waitFor();
+assert.equal(await owner.locator('.qz-last .mk').count(), 0);
 if (SHOTS) await owner.locator('.ms-card', { has: owner.locator('.qz-last') }).screenshot({ path: `${SHOTS}/1f-last.png` });
 await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByText('「モカ」を探しています', { exact: false }).waitFor();
@@ -566,7 +567,8 @@ await owner.reload();
 await owner.getByText(/^64 P$/).waitFor();
 await owner.locator('.qz-teaser .qz-q', { hasText: setOf(2)[0].q.ja }).waitFor();
 await owner.getByRole('button', { name: '✓ 今日は完了' }).waitFor();
-await owner.locator('.qz-acts button', { hasText: '📤' }).waitFor();
+await owner.locator('.qz-acts button', { hasText: '友だちに出題' }).waitFor();
+assert.equal(await owner.locator('.qz-last .mk-row').count(), 0);
 await owner.locator('.qz-acts button', { hasText: 'もう一度解く' }).waitFor();
 // 지식 레벨：2세트 모두 정답（12문제＝12점）→ Lv.2（10점마다 1레벨）, 다 맞혀도 최고 단계는 상위 5%
 await owner.locator('.qz-rank', { hasText: '知識Lv.2・上位5%' }).waitFor();
