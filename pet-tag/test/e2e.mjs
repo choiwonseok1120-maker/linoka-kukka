@@ -270,6 +270,10 @@ assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) =
   if (SHOTS) await com.screenshot({ path: `${SHOTS}/7-community.png` });
   await com.reload();
   await com.locator('.ep-n', { hasText: '2 / 19' }).waitFor();
+  // 이 이야기를 친구에게 → 받은 링크（?c=id）를 열면 그 편이 바로 나온다
+  await com.locator('.com-share', { hasText: 'この話を友だちに送る' }).waitFor();
+  await com.goto(`${BASE}/community?c=ito`);
+  await com.locator('.cs-head', { hasText: '5年後に見つかった犬くま' }).waitFor();
   await com.close();
 }
 await shot(owner, '1c-lost');

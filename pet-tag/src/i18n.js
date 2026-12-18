@@ -516,6 +516,7 @@ const D = {
   comPrev: ['前の事例', '이전 사례', 'Previous case'],
   comNext: ['次の事例', '다음 사례', 'Next case'],
   comEp: ['{n} / {m}', '{n} / {m}', '{n} / {m}'],
+  comShare: ['この話を友だちに送る', '친구에게 이 이야기 보내기', 'Send this story to a friend'],
   chT: ['3km先で、1年半', '3km 떨어진 곳에서, 1년 반', 'Just 3 km away, for a year and a half'],
   ch1b: ['窓、あけて〜', '창문 열어 줘~', 'Open the window~'],
   ch1c: ['兵庫県丹波市の老夫婦の家。さび猫のチャコは毎朝5時、おじいさんを起こして散歩に出かけた。', '효고현 단바시의 노부부 집. 고양이 차코는 매일 새벽 5시, 할아버지를 깨워 산책을 나갔다.', 'An elderly couple’s home in Tamba, Hyogo. Every day at 5 a.m., Chako the tortoiseshell woke Grandpa to go out for her walk.'],

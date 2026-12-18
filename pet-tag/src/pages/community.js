@@ -2,6 +2,7 @@
 import '../i18n.js';
 import { $, t, el } from '../core.js';
 import { COMICS } from '../comics.js';
+import { shareButton } from '../share.js';
 
 const main = $('#main');
 
@@ -65,13 +66,17 @@ function episodes() {
     strip.addEventListener('scroll', () => {
       if (strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4) markSeen(c.id);
     }, { passive: true });
+    // 이 이야기를 친구에게：링크를 열면 이 편이 바로 나온다（?c=id）
+    const share = shareButton(() => ({ url: `${location.origin}/community?c=${c.id}`, title: t(c.title), text: `📖 ${t(c.title)}` }), 'com-share', `📤 ${t('comShare')}`);
     box.replaceChildren(card,
-      el('div', { class: 'ep-nav' }, prev, el('span', { class: 'ep-n' }, t('comEp', { n: i + 1, m: n })), next));
+      el('div', { class: 'ep-nav' }, prev, el('span', { class: 'ep-n' }, t('comEp', { n: i + 1, m: n })), next), share);
     if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   // 아직 안 본 편 중 가장 최근 편부터. 다 봤으면 맨 앞（가장 최근 편）
+  // 친구가 보낸 링크（?c=id）면 그 편부터
+  const want = LIST.findIndex((c) => c.id === new URLSearchParams(location.search).get('c'));
   const s = seen();
-  const first = LIST.findIndex((c) => !s.includes(c.id));
+  const first = want >= 0 ? want : LIST.findIndex((c) => !s.includes(c.id));
   show(first < 0 ? 0 : first);
   return box;
 }
