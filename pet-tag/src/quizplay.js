@@ -64,7 +64,7 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
         if (q.a.includes(+b.dataset.j)) b.classList.add('right');
         else if (done.has(+b.dataset.j)) b.classList.add('wrong');
       }
-      why.replaceChildren(el('strong', { class: 'qz-verdict' }, msIcon(ok ? 'ok' : 'ng'), ok ? t('msRight') : t('qzWrong')), el('p', {}, L(q.w)), askOne(q));
+      why.replaceChildren(el('strong', { class: 'qz-verdict' }, msIcon(ok ? 'ok' : 'ng'), ok ? t('msRight') : t('qzWrong')), el('p', {}, L(q.w)));
       why.hidden = false; submit.hidden = true; next.hidden = false;
     };
     const judge = () => {
@@ -129,7 +129,7 @@ export function shuffledIdx(n) {
 }
 
 // 採点表：点数・○×の並び・1問ずつの答えと解説
-// 친구에게 문제 내기（2026-12-18 사용자：결과보다 문제를 공유하고 싶어 한다）
+// 친구에게 퀴즈 보내기（2026-12-18 사용자：결과보다 문제를 공유하고 싶어 한다）
 // 글에 문제와 보기 A/B/C/D, 링크를 열면 로그인 없이 그 문제를 풀어 볼 수 있다（점수는 넣지 않는다）
 export function shareQuestion(q) {
   return shareLink({
@@ -141,18 +141,10 @@ export function shareQuestion(q) {
 export function quizShareButton(questions, marks) {
   const pool = questions.filter((q) => q.id && q.a.length === 1);
   const tease = pool.find((q) => !marks[questions.indexOf(q)]) || pool.find((q) => q.lv >= 3) || pool[0];
-  const b = el('button', { type: 'button' }, `🙋 ${t('qzAsk')}`);
+  const b = el('button', { type: 'button' }, `📤 ${t('qzAsk')}`);
   b.addEventListener('click', () => (tease ? shareQuestion(tease) : shareLink({ url: `${location.origin}/mission`, title: 'Mung Cat', text: t('qzTryH') })));
   return b;
 }
-// 문제 하나 옆의 작은 「이 문제 친구에게 내기」
-const askOne = (q) => {
-  if (!q.id) return null;
-  const b = el('button', { type: 'button', class: 'linkish small qz-ask1' }, `📤 ${t('qzAskOne')}`);
-  b.addEventListener('click', () => shareQuestion(q));
-  return b;
-};
-
 export function scoreBoard(questions, marks, { picked = [], practice = false, open = true, share = true, head = true } = {}) {
   const score = marks.filter(Boolean).length;
   const face = msIcon(score === questions.length ? 'trophy' : score >= questions.length - 2 ? 'medal' : score >= 2 ? 'sparkle' : 'bone', 'big');
@@ -167,7 +159,7 @@ export function scoreBoard(questions, marks, { picked = [], practice = false, op
       el('summary', {}, msIcon(marks[i] ? 'ok' : 'ng', 'sum'), ` ${i + 1}. ${L(q.q)}`),
       el('p', {}, el('b', {}, `${t('qzAnswer')}: `), q.a.map((j) => L(q.o[j])).join(' / ')),
       picked[i] && !marks[i] ? el('p', { class: 'small' }, `${t('qzYours')}: ${picked[i].map((j) => L(q.o[j])).join(' / ')}`) : null,
-      el('p', { class: 'small' }, L(q.w)), askOne(q)))),
+      el('p', { class: 'small' }, L(q.w))))),
     shareBtn);
 }
 
