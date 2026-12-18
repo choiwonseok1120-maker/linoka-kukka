@@ -263,10 +263,14 @@ test('フード寄付：10日完走か100P寄付と同じ batch でだけ +1、�
   await assertSucceeds(b.commit());
   // 완주가 아닌 날 laps 만 올리기：불가
   await assertFails(setDoc(doc(c, 'missions/carol'), m({ points: 160, streak: 10, lastCheck: '2026-12-10', laps: 2 })));
-  // 100P 기부와 함께：가능（포인트가 정확히 100 줄어야）
+  // 100P 기부와 함께：사료 열 끼（+10）만 가능（포인트가 정확히 100 줄어야）
   b = writeBatch(c);
   b.set(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 1 }));
   b.set(doc(c, 'stats/food'), { meals: increment(1) }, { merge: true });
+  await assertFails(b.commit());
+  b = writeBatch(c);
+  b.set(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 1 }));
+  b.set(doc(c, 'stats/food'), { meals: increment(10) }, { merge: true });
   await assertSucceeds(b.commit());
   await assertFails(setDoc(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 2 })));
   await assertFails(setDoc(doc(c, 'stats/food'), { meals: 99 }));
@@ -317,23 +321,19 @@ test('クイズ分布：missions の qn/qok・レベル点数 qx が増えた分
   await assertSucceeds(b.commit());
 });
 
-test('寄付者名簿：フード +1 と同じ batch でだけ、ペットの名前で', async () => {
+test('寄付者名簿：フード +10 と同じ batch でだけ、ペットの名前で', async () => {
   const c = db('erin');
   await env.withSecurityRulesDisabled((x) => setDoc(doc(x.firestore(), 'missions/erin'), { points: 150, streak: 1, lastCheck: '2026-12-09', updatedAt: new Date() }));
   const m = { points: 50, streak: 1, lastCheck: '2026-12-09', gave: 1, updatedAt: serverTimestamp() };
   await assertFails(setDoc(doc(c, 'donors/x1'), { pet: 'ポチ', at: serverTimestamp() }));
   let b = writeBatch(c);
   b.set(doc(c, 'missions/erin'), m);
-  b.set(doc(c, 'stats/food'), { meals: increment(1) }, { merge: true });
-  b.set(doc(c, 'donors/x2'), { pet: 'ポチ', at: serverTimestamp() });
+  b.set(doc(c, 'stats/food'), { meals: increment(10) }, { merge: true });
+  b.set(doc(c, 'donors/x2'), { pet: 'ポチ', at: serverTimestamp(), n: 10 });
   await assertSucceeds(b.commit());
   await assertFails(setDoc(doc(c, 'donors/x3'), { pet: 'ポチ', at: serverTimestamp(), email: 'a@b.c' }));
-  // 100P 기부로 열 끼라고 적기：불가
-  b = writeBatch(c);
-  b.set(doc(c, 'missions/erin'), { ...m, points: 0, gave: 2 });
-  b.set(doc(c, 'stats/food'), { meals: increment(1) }, { merge: true });
-  b.set(doc(c, 'donors/x4'), { pet: 'ポチ', at: serverTimestamp(), n: 10 });
-  await assertFails(b.commit());
+  // 기부 없이 열 끼라고 적기：불가
+  await assertFails(setDoc(doc(c, 'donors/x4'), { pet: 'ポチ', at: serverTimestamp(), n: 10 }));
   await assertSucceeds(getDocs(query(collection(db(null), 'donors'), limit(5))));
 });
 

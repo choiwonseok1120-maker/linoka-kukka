@@ -139,9 +139,9 @@ service cloud.firestore {
       allow create, update: if signedIn()
         && request.resource.data.keys().hasOnly(['meals'])
         && existsAfter(/databases/$(database)/documents/missions/$(request.auth.uid))
-        // 2026-12-18：10일 완주는 사료 열 끼（+10）, 100P 기부는 한 끼（+1）
+        // 2026-12-18：10일 완주도 100P 기부도 사료 열 끼（+10）
         && ((lapUp() && request.resource.data.meals == (resource == null ? 0 : resource.data.meals) + 10)
-          || (gaveUp() && request.resource.data.meals == (resource == null ? 0 : resource.data.meals) + 1));
+          || (gaveUp() && request.resource.data.meals == (resource == null ? 0 : resource.data.meals) + 10));
     }
     function lapUp() {
       return getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('laps', 0) == mPrev('laps') + 1;
@@ -208,7 +208,7 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/missions/$(request.auth.uid))
         && (lapUp() || gaveUp())
         // n：보낸 끼니 수（10일 완주 10끼）. 없으면 한 끼
-        && (!('n' in request.resource.data) || (request.resource.data.n == 10 && lapUp()));
+        && (!('n' in request.resource.data) || (request.resource.data.n == 10 && (lapUp() || gaveUp())));
     }
     function mPrevX() {
       return exists(/databases/$(database)/documents/missions/$(request.auth.uid))

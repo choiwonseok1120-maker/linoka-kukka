@@ -25,7 +25,8 @@ const openRounds = () => {
 };
 const DAYS = 10; // 출석 코스 길이：10일 연속 출석 → 보호소에 사료 한 끼
 const MEET = 5; // 5일째에 길에서 친구를 만나 같이 걷는다
-const MEAL_PTS = 100; // 포인트 100P → 밥 한 끼 기부
+const MEAL_PTS = 100; // 포인트 100P → 사료 열 끼 기부（2026-12-18 사용자 지시）
+const GIVE_MEALS = 10;
 const LAP_MEALS = 10; // 10일 연속 출석 → 보호소에 사료 열 끼（2026-12-18 사용자 지시）
 const LEVELS = [[0, 'lv0'], [100, 'lv1'], [300, 'lv2'], [1000, 'lv3']];
 
@@ -161,7 +162,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     give.addEventListener('click', async () => {
       if (!confirm(t('msGiveAsk', { p: MEAL_PTS }))) return;
       give.disabled = true;
-      try { await save({ gave: (m.gave || 0) + 1 }, -MEAL_PTS, { meal: 1 }); toast(t('msGiveDone')); } catch (e) { fail(give)(e); }
+      try { await save({ gave: (m.gave || 0) + 1 }, -MEAL_PTS, { meal: GIVE_MEALS }); toast(t('msGiveDone')); } catch (e) { fail(give)(e); }
     });
     return el('div', { class: 'fd-box' }, img,
       el('div', {},
