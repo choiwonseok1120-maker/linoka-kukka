@@ -11,8 +11,8 @@ test('거리：우에노에서 아사쿠사는 약 2km, 신주쿠는 약 7km', (
   assert.ok(Math.abs(km(ueno, { lat: 35.6896, lng: 139.7006 }) - 7.5) < 0.5);
 });
 
-test('단계：켠 지 5분 뒤 1.6km → 첫 알림 24시간 뒤 5km → 48시간 뒤 10km', () => {
-  assert.deepEqual(STAGES.map((x) => x.km), [1.6, 5, 10]);
+test('단계：켠 지 5분 뒤 1.6km → 첫 알림 24시간 뒤 3km → 48시간 뒤 5km', () => {
+  assert.deepEqual(STAGES.map((x) => x.km), [1.6, 3, 5]);
   const s = Date.UTC(2026, 11, 20, 0);
   const m = 60e3;
   const h = 3600e3;
@@ -33,19 +33,20 @@ test('고르기：반경 안만, 보호자 본인·이미 받은 사람·중복�
   const tokens = [
     tk('near', 35.7125, 139.7775), // 약 0.2km
     tk('asakusa', 35.7125, 139.7975), // 약 1.8km
-    tk('shinjuku', 35.6875, 139.7025), // 약 7.4km
+    tk('kinshicho', 35.7125, 139.8225), // 약 4.1km
+    tk('shinjuku', 35.6875, 139.7025), // 약 7.4km（5km 밖이라 안 감）
     tk('owner', 35.7125, 139.7775, { uid: 'boss' }),
     tk('near', 35.7125, 139.7775), // 같은 토큰 두 번
   ];
   assert.deepEqual(pickTokens(tokens, { at: ueno, radiusKm: 1.6, ownerUid: 'boss' }).map((x) => x.id), ['near']);
-  assert.deepEqual(pickTokens(tokens, { at: ueno, radiusKm: 5, ownerUid: 'boss', sent: ['near'] }).map((x) => x.id), ['asakusa']);
-  assert.deepEqual(pickTokens(tokens, { at: ueno, radiusKm: 10, ownerUid: 'boss', sent: ['near', 'asakusa'] }).map((x) => x.id), ['shinjuku']);
+  assert.deepEqual(pickTokens(tokens, { at: ueno, radiusKm: 3, ownerUid: 'boss', sent: ['near'] }).map((x) => x.id), ['asakusa']);
+  assert.deepEqual(pickTokens(tokens, { at: ueno, radiusKm: 5, ownerUid: 'boss', sent: ['near', 'asakusa'] }).map((x) => x.id), ['kinshicho']);
 });
 
 test('내 동네가 없는 예전 토큰은 마지막 단계에서만 같은 지역이면', () => {
   const old = [{ id: 'old', uid: 'x', region: 'JP-13' }, { id: 'osaka', uid: 'y', region: 'JP-27' }, { id: 'japan', uid: 'z', region: 'JP' }];
-  assert.deepEqual(pickTokens(old, { at: ueno, radiusKm: 5, region: 'JP-13' }), []);
-  assert.deepEqual(pickTokens(old, { at: ueno, radiusKm: 10, region: 'JP-13', last: true }).map((x) => x.id), ['old', 'japan']);
+  assert.deepEqual(pickTokens(old, { at: ueno, radiusKm: 3, region: 'JP-13' }), []);
+  assert.deepEqual(pickTokens(old, { at: ueno, radiusKm: 5, region: 'JP-13', last: true }).map((x) => x.id), ['old', 'japan']);
 });
 
 test('위도 범위와 언제부터 글', () => {
