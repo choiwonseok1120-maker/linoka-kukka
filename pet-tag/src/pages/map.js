@@ -175,7 +175,7 @@ function listInView() {
     head.addEventListener('click', () => {
       map.jumpTo({ center: [r.lng, r.lat], zoom: Math.max(map.getZoom(), 15) });
       showPeek(r);
-      wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.dispatchEvent(new CustomEvent('mc-open-map'));
     });
     const info = el('div', { class: 'peek-info' });
     if (r.oid) osmDetail().then((dt) => { const x = dt[r.oid]; if (x?.[0]) info.append(el('p', {}, `🕘 ${hoursText(x[0])}`)); });
@@ -205,7 +205,7 @@ function draw() {
   const q = `${WORDS[mode][i]} ${code ? regionName(code) : '東京都'}`;
   more.href = gSearch(q);
   more.textContent = `🔎 ${t('mapMoreGoogle', { k: t(`map_${mode}`) })}`;
-  hint.textContent = mode === 'night' ? t('mapNightHint') : mode === 'hospital' ? t('mapOsmHint') : t('mapPinTap');
+  hint.textContent = `${mode === 'night' ? t('mapNightHint') : mode === 'hospital' ? t('mapOsmHint') : t('mapPinTap')} ${t('mapFullHint')}`;
   peek.hidden = true;
   loadOsm();
 }
@@ -234,6 +234,56 @@ box.replaceChildren(el('label', {}, t('mapRegion'), region), chips, hint, wrap, 
 draw();
 map = await baseMap(node, { center: [35.681, 139.767], zoom: 11 });
 map.on('click', () => { peek.hidden = true; });
+
+// 2026-12-20：페이지 안의 작은 지도는 움직이지 않게 두고（페이지 스크롤이 지도에 걸리지 않게）、
+// 누르면 화면 가득 크게 열어 한 손가락으로 움직인다. 닫기 버튼이나 안드로이드 뒤로 가기로 원래 자리로
+const HANDLERS = ['dragPan', 'scrollZoom', 'touchZoomRotate', 'doubleClickZoom', 'boxZoom', 'keyboard'];
+const still = (on) => {
+  for (const h of HANDLERS) map[h]?.[on ? 'disable' : 'enable']();
+  map.touchZoomRotate?.disableRotation();
+  map.cooperativeGestures?.disable();
+};
+still(true);
+const tap = el('button', { type: 'button', class: 'map-tap', 'aria-label': t('mapFullOpen') }, el('span', {}, `⤢ ${t('mapFullOpen')}`));
+wrap.append(tap);
+const closeBtn = el('button', { type: 'button', class: 'map-full-x' }, `✕ ${t('close')}`);
+const fullBar = el('div', { class: 'map-full-bar' }, closeBtn);
+let full = false, chipsHome = null, wrapHome = null, scrollY = 0;
+const shell = el('div', { class: 'map-full', hidden: '' });
+document.body.append(shell);
+function openFull() {
+  if (full) return;
+  full = true;
+  scrollY = window.scrollY;
+  chipsHome = document.createComment('chips'); chips.before(chipsHome);
+  wrapHome = document.createComment('map'); wrap.before(wrapHome);
+  fullBar.append(chips);
+  shell.replaceChildren(fullBar, wrap);
+  shell.hidden = false;
+  wrap.classList.add('full');
+  document.documentElement.classList.add('map-open');
+  still(false);
+  map.resize();
+  history.pushState({ mcMapFull: 1 }, '');
+}
+function closeFull() {
+  if (!full) return;
+  full = false;
+  chipsHome.replaceWith(chips);
+  wrapHome.replaceWith(wrap);
+  shell.hidden = true;
+  wrap.classList.remove('full');
+  document.documentElement.classList.remove('map-open');
+  still(true);
+  map.resize();
+  window.scrollTo(0, scrollY);
+}
+tap.addEventListener('click', openFull);
+// 닫기 = 뒤로 가기（열 때 넣어 둔 기록을 지운다）→ popstate 에서 닫힌다
+closeBtn.addEventListener('click', () => { if (history.state?.mcMapFull) history.back(); else closeFull(); });
+window.addEventListener('popstate', () => { if (full) closeFull(); });
+// 아래 목록에서 장소를 누르면 큰 지도로 그 곳을 보여 준다
+document.addEventListener('mc-open-map', openFull);
 map.on('moveend', onMove);
 // 내 위치 버튼（지도 오른쪽 위）
 const M = await maplibre();

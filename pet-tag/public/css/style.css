@@ -861,6 +861,24 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .maplibregl-popup-content{border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .maplibregl-popup-close-button{font-size:20px;width:30px;height:30px}
 .near-wrap{position:relative}
+/* 작은 지도：누르면 크게（지도 자체는 움직이지 않음） */
+.map-tap{position:absolute;inset:0;z-index:5;margin:0;padding:0;border:0;border-radius:18px;background:transparent;cursor:pointer;display:flex;align-items:flex-start;justify-content:flex-end}
+.map-tap span{margin:10px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.95);color:#2f5b1e;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.near-wrap:not(.full) .maplibregl-ctrl-top-right{display:none}
+.near-wrap.full .map-tap{display:none}
+/* 큰 지도：화면 가득 */
+.map-full{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;background:#fff}
+.map-full[hidden]{display:none}
+.map-full-bar{flex:none;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.map-full-x{flex:none;padding:8px 12px;border-radius:999px;border:1px solid #d9d2c5;background:#fff;font-weight:700;font-size:15px;white-space:nowrap}
+.map-full-bar .chip-grid{flex:1;min-width:0;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;scrollbar-width:none}
+.map-full-bar .chip-grid::-webkit-scrollbar{display:none}
+.map-full-bar .gchip{flex:none;white-space:nowrap;flex-direction:row;min-height:40px;padding:6px 12px;font-size:13px;border:1px solid #e3dccf}
+.map-full-bar .gchip .ico{width:18px;height:18px}
+.map-full .near-wrap.full{flex:1;min-height:0;display:flex}
+.map-full .near-wrap.full .near-map{flex:1;height:auto;margin:0;border-radius:0}
+.map-full .g-peek{bottom:calc(10px + env(safe-area-inset-bottom))}
+html.map-open,html.map-open body{overflow:hidden}
 .near-map{height:420px}
 .near-peek{position:relative;display:grid;gap:10px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .near-peek-h{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding-right:30px}
