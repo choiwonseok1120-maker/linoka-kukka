@@ -676,13 +676,14 @@ test('테스트 포인트：관리자는 관리자 계정에만, 기록과 함�
   // 기록 없이는 안 됨
   await assertFails(setDoc(doc(a, 'missions/admin2'), { points: increment(100), updatedAt: serverTimestamp(), tpLog: 'nolog' }, { merge: true }));
   // 관리자가 아니면 안 됨
-  const b = writeBatch(db('bob'));
-  const log = doc(collection(db('bob'), 'testPoints'));
-  b.set(doc(db('bob'), 'missions/admin2'), { points: increment(100), updatedAt: serverTimestamp(), tpLog: log.id }, { merge: true });
+  const bob = db('bob');
+  const b = writeBatch(bob);
+  const log = doc(collection(bob, 'testPoints'));
+  b.set(doc(bob, 'missions/admin2'), { points: increment(100), updatedAt: serverTimestamp(), tpLog: log.id }, { merge: true });
   b.set(log, { by: 'bob', to: 'admin2', at: serverTimestamp(), n: 100 });
   await assertFails(b.commit());
   // 관리자는 관리자 계정 포인트만 읽을 수 있다
   await assertSucceeds(getDoc(doc(a, 'missions/admin2')));
   await assertFails(getDoc(doc(a, 'missions/alice')));
-  await assertFails(getDocs(collection(db('bob'), 'testPoints')));
+  await assertFails(getDocs(collection(bob, 'testPoints')));
 });
