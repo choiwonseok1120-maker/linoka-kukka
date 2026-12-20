@@ -9,7 +9,7 @@ const CELL = 'pushCell';
 const NIGHT = 'pushNight';
 
 // 「내 동네」：정확한 집이 아니라 약 500m 칸의 가운데 좌표만 저장한다（0.005도 칸. 남북 약 550m, 도쿄에서 동서 약 450m）
-// 서버는 이 칸과 잃어버린 곳 사이 거리로 1.7km → 5km → 10km 알림을 보낸다
+// 서버는 이 칸과 잃어버린 곳 사이 거리로 1.6km → 5km → 10km 알림을 보낸다
 const STEP = 0.005;
 export const cellOf = (p) => ({
   lat: Math.round((Math.floor(p.lat / STEP) * STEP + STEP / 2) * 1e4) / 1e4,
