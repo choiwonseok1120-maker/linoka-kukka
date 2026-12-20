@@ -353,4 +353,20 @@ export const COMICS = [{
   ],
   story: 'suStory', tipH: 'suTipH', tips: ['suTip1', 'suTip2', 'suTip3', 'suTip4'],
   src: { name: 'まいどなニュース（2026年12月）', url: 'https://maidonanews.jp/article/17132947' },
+}, {
+  id: 'bon', dir: '/img/comic/bon', title: 'boT', tag: 'rule_cat', ratio: '4/5', v: '-v1',
+  panels: [
+    { bubbles: [], cap: 'bo1c' },
+    { bubbles: [{ key: 'bo2b', cls: 'th', at: 'left:4%;top:4%' }], cap: 'bo2c' },
+    { bubbles: [], cap: 'bo3c' },
+    { bubbles: [{ key: 'bo4b', cls: 'th', at: 'right:4%;top:55%' }], cap: 'bo4c' },
+    { bubbles: [{ key: 'bo5b', at: 'right:4%;top:55%' }], cap: 'bo5c' },
+    { bubbles: [{ key: 'bo6b', cls: 'th', at: 'left:4%;top:4%' }], cap: 'bo6c' },
+    { bubbles: [], cap: 'bo7c' },
+    { bubbles: [{ key: 'bo8b', at: 'left:4%;top:4%' }], cap: 'bo8c' },
+    { bubbles: [], cap: 'bo9c' },
+    { bubbles: [{ key: 'boS10', cls: 'sfx joy', at: 'right:6%;top:11%' }], cap: 'bo10c' },
+  ],
+  story: 'boStory', tipH: 'boTipH', tips: ['boTip1', 'boTip2', 'boTip3', 'boTip4'],
+  src: { name: 'まいどなニュース（2026年12月）', url: 'https://maidonanews.jp/article/17123390' },
 }];
