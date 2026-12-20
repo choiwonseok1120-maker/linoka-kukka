@@ -1322,3 +1322,28 @@ input[type=radio],input[type=checkbox]{display:inline-block;width:auto;flex:none
 .tr-ask.r{left:auto;right:16px}.tr-ask.r::after{left:auto;right:14px}
 @keyframes ask-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.ck-btn,.tr-ask{animation:none}}
+
+/* 출석 카드（2026-12-21 섞은 안 1）：윗줄 정리 + 파스텔 카드 버튼 */
+.ms-ttl-row .ck-pts{margin-left:auto;flex:none;font-size:13px;padding:4px 10px}
+.ms-card:has(.ck-mix) .ms-head{align-items:center}
+.ms-card:has(.ck-mix) .ms-ttl-row>b{font-size:18px}
+.ck-mix{display:block;width:100%;margin:6px 0 0;padding:14px 16px;border:2px solid #f5c7b8;border-radius:22px;background:linear-gradient(135deg,#fff3ea,#ffe6ea);text-align:left;color:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(232,120,110,.18);font:inherit;-webkit-tap-highlight-color:transparent}
+.ck-mix .ck-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:#a8683e;font-weight:600}
+.ck-mix .ck-top b{color:#c75a14;font-size:15px}
+.ck-paws{display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;margin:10px 0 12px}
+.ck-paws i{font-style:normal;line-height:0;color:#e6dccd}
+.ck-paws i.on{color:#ee7a5f}
+.ck-paws i.now{color:#f7b07a;animation:pwb 1.2s ease-in-out infinite}
+@keyframes pwb{50%{transform:scale(1.25)}}
+.ck-mix .ck-row{display:flex;align-items:center;gap:10px}
+.ck-mix .ck-heart{flex:none;font-size:22px;line-height:1;animation:ckhb 1.1s ease-in-out infinite}
+@keyframes ckhb{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-4px) scale(1.12)}}
+.ck-mix .ck-row b{flex:1;font-size:18px;color:#c2453f}
+.ck-mix .ck-go{flex:none;padding:6px 12px;border-radius:999px;background:#ee7a5f;color:#fff;font-weight:800;font-size:15px}
+.ck-mix:active{transform:scale(.98)}
+.ck-mix:disabled{cursor:default;opacity:1}
+.ck-mix.done{border-color:#cfe3bf;background:linear-gradient(135deg,#f4fbef,#eef7ea);box-shadow:none}
+.ck-mix.done .ck-heart{animation:none;color:#4a6b24;font-weight:800}
+.ck-mix.done .ck-row b{color:#4a6b24}
+.ck-mix.done .ck-paws i.on{color:#7aa85a}
+@media (prefers-reduced-motion:reduce){.ck-paws i.now,.ck-mix .ck-heart{animation:none}}

@@ -137,12 +137,18 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     const laps = m.laps || 0;
     const pet = PETS[(laps + start) % PETS.length];
     const friend = PETS[(laps + start + 1) % PETS.length];
-    const run = track(n, pet, friend, !done);
+    const run = track(n, pet, friend);
     const at = n ? ((n - 1) % DAYS) + 1 : 0;
-    // 2026-12-20：누르고 싶게. 따뜻한 색 + 발바닥 + 오른쪽 +10P, 은은하게 숨 쉬듯. 출석한 뒤엔 차분한「✓ 오늘 완료」
-    const b = done
-      ? el('button', { type: 'button', class: 'primary', disabled: '' }, `✓ ${t('msDone')}`)
-      : el('button', { type: 'button', class: 'ck-btn' }, pawIcon(), el('span', { class: 'ck-t' }, t('msCheckBtn')), el('span', { class: 'ck-p' }, '+10P'));
+    // 2026-12-21：원님이 고른「섞은 안 1」. 파스텔 카드 안에 발자국 10개（오늘 찍을 자리는 콩콩）＋ 하트 ＋「N번째 발자국 찍기」.
+    // 출석한 뒤엔 같은 카드가 차분해지고「✓ 오늘 완료」. 위쪽「연속 N일」은 이 카드의「N일째 함께 걷는 중」으로 옮겼다
+    const filled = done ? at : at % DAYS; // 10칸을 다 채운 다음 날은 새 길
+    const steps = el('div', { class: 'ck-paws' }, Array.from({ length: DAYS }, (_, i) => el('i', { class: i < filled ? 'on' : !done && i === filled ? 'now' : '' }, pawSvg())));
+    const b = el('button', { type: 'button', class: `ck-mix${done ? ' done' : ''}`, disabled: done ? '' : null },
+      el('span', { class: 'ck-top' }, el('b', {}, n ? t('ckWalk', { n }) : t('ckStart')), el('span', {}, t('ckNear'))),
+      steps,
+      el('span', { class: 'ck-row' }, el('span', { class: 'ck-heart', 'aria-hidden': 'true' }, done ? '✓' : '💗'),
+        el('b', {}, done ? t('msDone') : t('ckStep', { k: filled + 1 })),
+        done ? null : el('span', { class: 'ck-go' }, '+10P ›')));
     b.addEventListener('click', async () => {
       b.disabled = true;
       await run.hop(next);
@@ -153,16 +159,12 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
         if (lap) fanfare(food.meals);
       } catch (e) { fail(b)(e); }
     });
-    const left = DAYS - at;
-    const hint = el('p', { class: 'small tr-next' }, at < MEET ? t('msHintFriend', { k: MEET - at }) : at < DAYS ? t('msHintMeal', { k: left }) : t('msHintDone'));
-    return card(msIcon('checkin', 'big'), t('msCheckT'), t('msCheckS', { n }), '+10P', done,
-      el('div', {}, run.node, hint, b,
+    return card(msIcon('checkin', 'big'), t('msCheckT'), '', null, done,
+      el('div', {}, run.node, b,
         el('p', { class: 'fd-line' }, t('msFoodLine1'), el('br'), t('msFoodLine2'), el('br'), el('br'), t('msFoodLine3')),
-        foodBox(at)));
+        foodBox(at)), el('span', { class: 'ms-pts ck-pts' }, '+10P'));
   };
 
-  // 흰 발바닥（이모지는 휴대폰마다 색이 달라서 그림으로）
-  const pawIcon = () => { const n = el('span', { class: 'ck-paw', 'aria-hidden': 'true' }); n.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><g fill="#fff"><ellipse cx="12" cy="16.5" rx="5" ry="4.2"/><circle cx="6" cy="10.5" r="2.3"/><circle cx="18" cy="10.5" r="2.3"/><circle cx="9.3" cy="6.3" r="2.2"/><circle cx="14.7" cy="6.3" r="2.2"/></g></svg>'; return n; };
 
   // 선물 상자：내가 모은 사료（10칸）＋ 모두가 모은 사료 끼니 수 ＋ 포인트로 기부
   const foodBox = (at) => {
