@@ -348,7 +348,7 @@ select.region{display:block;width:100%;margin:6px 0 10px;font:inherit;font-size:
 .qa-pg[aria-current=page]{background:#4a6b24;color:#fff;font-weight:700;opacity:1}
 .qa-pg-step{color:#6b7a5a;font-weight:600}
 .qa-pg-info{flex-basis:100%;text-align:center;font-size:12px;color:#a39a8a}
-.adm-tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:0 0 14px;padding:6px;border-radius:16px;background:#efe8da}
+.adm-tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:0 0 14px;padding:6px;border-radius:16px;background:#efe8da}
 .adm-tabs button{margin:0;min-height:52px;padding:4px 1px;border:0;border-radius:12px;background:none;color:#5a564d;font-size:12px;font-weight:700;line-height:1.25;white-space:pre-line}
 .svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .svc{padding:14px;border-radius:14px;background:#f7f3ea;border:1px solid #ece4d4}
@@ -1207,3 +1207,18 @@ label small.hint{display:block;font-weight:normal;color:#666;margin-top:2px}
 .spread-head{background:#fff4e5;border-radius:12px;padding:10px 14px}
 .spread-head b{display:block;font-size:16px}
 .spread-head p{margin:4px 0 0;font-size:14px}
+
+/* 관리자 「방문 통계」 탭 */
+.ga-bar-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ga-bar-row .btn{margin:0;min-height:44px}
+.ga-range[aria-pressed=true]{background:#4a6b24;color:#fff;border-color:#4a6b24}
+.ga-list ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ga-list li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;background:#f7f3ea;overflow:hidden}
+.ga-list .ga-k{position:relative;z-index:1;font-size:14px;overflow-wrap:anywhere;white-space:pre}
+.ga-list .ga-n{position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.ga-list .ga-bar{position:absolute;left:0;top:0;bottom:0;background:#e3ecd4}
+.ga-days{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:18px}
+.ga-day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.ga-day i{display:block;width:100%;max-width:26px;background:#4a6b24;border-radius:4px 4px 0 0}
+.ga-dn{font-size:10px;color:#6b665c;margin-bottom:2px}
+.ga-dd{font-size:10px;color:#8a8477;margin-top:3px}

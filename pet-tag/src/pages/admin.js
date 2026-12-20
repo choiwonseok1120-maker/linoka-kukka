@@ -8,6 +8,7 @@ import { zip } from '../zip.js';
 import { quizAdmin } from '../quizadmin.js';
 import { placeAdmin } from '../placeadmin.js';
 import { serviceCards, faq, todo, pushHelp, roadmap } from '../adminguide.js';
+import { gaStats } from '../gastats.js';
 import {
   db, el, $, requireLogin, accountBar, showMessage, randomId, formatCode, normalizeCode, t,
 } from '../app.js';
@@ -354,6 +355,7 @@ async function start() {
 const TABS = [
   ['dash', '📊', 'admTabDash', () => [dashboard()]],
   ['usage', '🔋', 'admTabUsage', () => usage()],
+  ['visits', '📈', 'admTabVisits', () => gaStats()],
   ['tags', '🏷', 'admTabTags', () => [generator(), history(), lookup()]],
   ['places', '📍', 'admTabPlaces', () => placeAdmin()],
   ['quiz', '🧠', 'admTabQuiz', () => [quizAdmin(db)]],
