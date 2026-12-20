@@ -1244,3 +1244,7 @@ p,li,figcaption{text-wrap:pretty}
 @media (prefers-reduced-motion:reduce){.cd-box.urgent{animation:none}}
 .push-night{display:flex;gap:8px;align-items:flex-start;margin:6px 0 10px}
 .poster-pop .poster-print{color:#ddd;margin:0;text-align:center;max-width:520px}
+/* 친구 레벨：발자국 동그라미 안에 레벨 숫자 */
+.ms-lv{position:relative}
+.ms-lv-n{position:absolute;right:-4px;bottom:-4px;min-width:30px;height:30px;padding:0 6px;border-radius:99px;background:#4a6b24;color:#fff;font-size:15px;font-weight:800;line-height:30px;text-align:center;box-shadow:0 0 0 3px #fff}
+.ms-name{display:block;line-height:1.35}

@@ -9,6 +9,7 @@ import { regionName } from './regions.js';
 import { carousel } from './carousel.js';
 import { dogToy, spritePlayer, PETS } from './trdog.js';
 import { photoById } from './cache.js';
+import { touchDay, levelOf, levelName, levelIcon, daysFor, MAX_LEVEL } from './friendlevel.js';
 import { foodStory } from './foodstory.js';
 const QUIZ_V = 15;
 
@@ -28,7 +29,7 @@ const MEET = 5; // 5일째에 길에서 친구를 만나 같이 걷는다
 const MEAL_PTS = 100; // 포인트 100P → 사료 열 끼 기부（2026-12-18 사용자 지시）
 const GIVE_MEALS = 10;
 const LAP_MEALS = 10; // 10일 연속 출석 → 보호소에 사료 열 끼（2026-12-18 사용자 지시）
-const LEVELS = [[0, 'lv0'], [100, 'lv1'], [300, 'lv2'], [1000, 'lv3']];
+// 레벨은 포인트가 아니라 들어온 날로 정한다（friendlevel.js, 2026-12-20 사용자 결정：100단계 「친구」）
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
 export async function missionBox(user, { member, afterScore, share: withShare = true, catFirst } = {}) {
@@ -39,6 +40,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   const qDay = day(qNow());
   const qDayNo = dayNo(qNow());
   const ref = doc(db, 'missions', user.uid);
+  // 오늘 처음 들어왔으면 들어온 날 +1（레벨용）. 그다음 기록을 읽는다
+  await touchDay(db, user.uid);
   const m = { points: 0, streak: 0, ...((await getDoc(ref).catch(() => null))?.data() || {}) };
   delete m.updatedAt;
   // 고양이만 키우는 집은 출석 친구가 고양이부터（푸들 → 고양이 → 시바 순서를 한 칸 밀기）
@@ -52,7 +55,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     // 2026-12-18：휴대폰의 기록（m）이 서버보다 오래되면（다른 창・백그라운드에서 이미 저장됨 등）누적 숫자가 어긋나
     // permission-denied 가 계속 났다 → 저장 직전에 서버의 최신 기록을 다시 읽어 그 위에 더한다
     const fresh = (await getDoc(ref).catch(() => null))?.data();
-    if (fresh) { delete fresh.updatedAt; for (const k of ['points', 'streak', 'laps', 'gave', 'qn', 'qok', 'qx', 'qw', 'qv']) if (k in fresh) m[k] = fresh[k]; }
+    if (fresh) { delete fresh.updatedAt; for (const k of ['points', 'streak', 'laps', 'gave', 'qn', 'qok', 'qx', 'qw', 'qv', 'days', 'seenAt']) if (k in fresh) m[k] = fresh[k]; }
     const writes = [];
     if (quiz) {
       const p0 = m.qn || 0;
@@ -294,17 +297,18 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   const fail = (b) => (e) => { console.error(e); b.disabled = false; alert(`${t('saveFailed')} (${e?.code || e})`); };
 
   const draw = async () => {
-    const earned = m.points + (m.gave || 0) * MEAL_PTS; // 기부한 포인트도 레벨에는 그대로 센다
-    const lv = LEVELS.filter(([p]) => earned >= p).length - 1;
-    const nextAt = LEVELS[lv + 1]?.[0];
+    // 친구 레벨：발자국 동그라미 안에 레벨 숫자（「레벨 N」글줄은 따로 두지 않음, 2026-12-20 사용자）
+    const days = Math.max(1, m.days || 1);
+    const lv = levelOf(days);
+    const next = lv < MAX_LEVEL ? daysFor(lv + 1) : 0;
     box.replaceChildren(
       el('div', { class: 'ms-score' },
-        el('div', { class: 'ms-lv' }, msIcon(LEVELS[lv][1], 'big')),
+        el('div', { class: 'ms-lv', title: `Lv.${lv}` }, msIcon(levelIcon(lv), 'big'), el('span', { class: 'ms-lv-n' }, String(lv))),
         el('div', {},
-          el('b', {}, t(`msLv${lv}`)),
+          el('b', { class: 'ms-name' }, levelName(lv)),
           el('div', { class: 'ms-pt' }, `${m.points} P`),
-          nextAt ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (earned - LEVELS[lv][0]) / (nextAt - LEVELS[lv][0]) * 100)}%` })) : null,
-          nextAt ? el('span', { class: 'small' }, t('msNext', { n: nextAt - earned })) : null)),
+          next ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (days - daysFor(lv)) / (next - daysFor(lv)) * 100)}%` })) : null,
+          el('span', { class: 'small' }, next ? t('msNextFriend', { n: next - days }) : t('msFriendMax')))),
       afterScore || null, // 마이페이지：레벨 바로 아래에 내 아이들
       quiz(), check(), withShare ? await share() : null,
       el('p', { class: 'small' }, t('msNote')));

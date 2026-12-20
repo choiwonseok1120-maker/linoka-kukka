@@ -105,7 +105,9 @@ service cloud.firestore {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'quizV', 'shareDay', 'careDay', 'care', 'laps', 'gave', 'qn', 'qok', 'qx', 'qw', 'qv', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'quizV', 'shareDay', 'careDay', 'care', 'laps', 'gave', 'qn', 'qok', 'qx', 'qw', 'qv', 'days', 'seenAt', 'updatedAt'])
+        // 친구 레벨용 들어온 날（days・seenAt）：하루（도쿄）에 한 번 +1. 처음엔 지금까지의 출석（완주 × 10 + 연속）까지
+        && daysOk(request.resource.data, resource == null ? {} : resource.data)
         && request.resource.data.points is int && request.resource.data.points >= 0
         && request.resource.data.points <= (resource == null ? 0 : resource.data.points) + 30
         && request.resource.data.streak is int
@@ -165,6 +167,17 @@ service cloud.firestore {
       return dn == 0
         ? (d.get('qx', -1) == o.get('qx', -1) && d.get('qw', -1) == o.get('qw', -1) && d.get('qv', -1) == o.get('qv', -1))
         : (d.get('qw', -1) == w1 && d.get('qx', -1) == (raw < 0 ? 0 : raw) && d.get('qv', -1) == 2);
+    }
+    function tokyoDay(ts) {
+      return (ts + duration.value(9, 'h')).date();
+    }
+    function daysOk(n, o) {
+      return (n.get('days', -1) == o.get('days', -1) && n.get('seenAt', null) == o.get('seenAt', null))
+        || (n.get('days', -1) is int && n.get('seenAt', null) == request.time
+          && (!('seenAt' in o) || tokyoDay(o.seenAt) != tokyoDay(request.time))
+          && (('days' in o)
+            ? n.days == o.days + 1
+            : (n.days >= 1 && n.days <= o.get('laps', 0) * 10 + o.get('streak', 0) + 1)));
     }
     function qGrow(dn, dk) {
       return dn is int && dk is int && dn >= 0 && dn <= 6 && dk >= 0 && dk <= dn;

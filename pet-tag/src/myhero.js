@@ -2,10 +2,12 @@
 import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
 import { db, el, t, photoSrc, currentUser } from './app.js';
 import { photoById } from './cache.js';
+import { touchDay } from './friendlevel.js';
 
 export async function showMyPets(btns) {
   const user = await currentUser();
   if (!user) return;
+  touchDay(db, user.uid); // 홈에 들어온 날도 「친구」레벨에 센다
   const owned = await getDocs(query(collection(db, 'owners'), where('uid', '==', user.uid)));
   if (owned.empty) return;
   const pets = await Promise.all(owned.docs.map(async (o) => {

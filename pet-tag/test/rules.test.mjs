@@ -633,3 +633,20 @@ test('미아 모드를 켠 시각 lostAt（시각만）·「밤에도 받기」n
   await assertSucceeds(setDoc(doc(db('alice'), 'pushTokens/T1'), tok({ night: true })));
   await assertFails(setDoc(doc(db('alice'), 'pushTokens/T2'), tok({ night: 'yes' })));
 });
+
+test('친구 레벨의 들어온 날：하루에 한 번 +1, 처음엔 지금까지 출석만큼까지, 날짜를 마음대로 못 바꿈', async () => {
+  const ref = doc(db('alice'), 'missions/alice');
+  const base = { points: 0, streak: 0, updatedAt: serverTimestamp() };
+  await assertSucceeds(setDoc(ref, { ...base, days: 1, seenAt: serverTimestamp() }));
+  // 같은 날 또 +1 은 안 됨
+  await assertFails(setDoc(ref, { ...base, days: 2, seenAt: serverTimestamp() }));
+  // 다른 사람 것은 못 씀
+  await assertFails(setDoc(doc(db('bob'), 'missions/alice'), { ...base, days: 1, seenAt: serverTimestamp() }));
+  // 예전 회원：완주 2번(20일) + 연속 3일 → 처음엔 23일까지 옮겨 올 수 있음, 그 이상은 안 됨
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'missions/carol'), { points: 50, streak: 3, laps: 2 });
+    await setDoc(doc(ctx.firestore(), 'missions/dave'), { points: 50, streak: 3, laps: 2 });
+  });
+  await assertFails(setDoc(doc(db('carol'), 'missions/carol'), { points: 50, streak: 3, laps: 2, days: 99, seenAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(db('dave'), 'missions/dave'), { points: 50, streak: 3, laps: 2, days: 23, seenAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+});
