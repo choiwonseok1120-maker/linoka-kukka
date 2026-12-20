@@ -69,6 +69,7 @@ async function start() {
     })),
     knowSlot, rulesBox(), nearSlot);
   if (saved) scrollTo(0, 0);
+  if (reportId) reportAlert(user, reportId);
   // 관리자에게만：밀어서 관리자 모드로 들어가는 버튼
   getDoc(doc(db, 'admins', user.uid)).then((a) => { if (a.exists()) adminSlot.replaceWith(adminSlide()); else adminSlot.remove(); })
     .catch(() => adminSlot.remove());
@@ -109,9 +110,26 @@ async function start() {
   } catch (e) { gotKinds([]); fail(listSlot)(e); }
 }
 
+async function reportAlert(user, tagId) {
+  history.replaceState(null, '', '/mypage');
+  const box = el('p', { class: 'msg' });
+  main.prepend(box);
+  if (!confirm(t('reportAlertAsk'))) { box.remove(); return; }
+  try {
+    await setDoc(doc(db, 'alertReports', `${tagId}__${user.uid}`), { tagId, uid: user.uid, at: serverTimestamp() });
+    showMessage(box, t('reportAlertDone'), 'ok');
+  } catch (e) {
+    console.error(e);
+    showMessage(box, e?.code === 'permission-denied' ? t('reportAlertDup') : `${t('saveFailed')} (${e?.code || e})`);
+  }
+  scrollTo(0, 0);
+}
+
 let myRegion = '';
 // 주소 줄을 정리하기（replaceState）전에 읽어 둔다
 const openId = param('open');
+// 받은 미아 알림 신고（/t/번호?from=alert 의 「이상한 알림 신고」→ /mypage?report=번호）
+const reportId = (param('report') || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 20);
 let myRegion2 = '';
 const myRegions = () => [...new Set([myRegion, myRegion2].filter(Boolean))];
 
@@ -297,6 +315,7 @@ function lostSwitch(tagId, d) {
         fixPlace(),
         isCat(d.species) ? catTips() : null,
         d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
+        d.lostPublic && hasGeo(d) && (d.photos || []).length ? el('p', { class: 'small' }, `🔔 ${t('lostAlertInfo')}`) : null,
         d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
         el('div', { class: 'lost-acts' }, shareWithCount(tagId, { url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }, { label: `📤 ${t('shareBtn')}`, withCount: false }), poster, off), msg);
     } else {
@@ -314,11 +333,15 @@ function lostSwitch(tagId, d) {
         pub.checked = true;
         const go = el('button', { type: 'button', class: 'danger' }, t('lostOnGo'));
         go.addEventListener('click', async () => {
-          go.disabled = true;
           const v = text.value.trim();
           const pl = place.value.trim();
           const g = pick.value();
           const ld = /^\d{4}-\d{2}-\d{2}$/.test(date.value) ? date.value : todayStr();
+          // 안전장치：주변 알림은 공개 동의 + 사진 + 지도 핀이 있을 때만, 켜기 전에 한 번 더 확인
+          if (pub.checked && !(d.photos || []).length && !confirm(t('lostAlertNoPhoto'))) return;
+          if (pub.checked && (d.photos || []).length && !g && !confirm(t('lostAlertNoPin'))) return;
+          if (pub.checked && (d.photos || []).length && g && !confirm(t('lostAlertConfirm'))) return;
+          go.disabled = true;
           try {
             clearLists(); await updateDoc(ref, {
               lostDate: ld, lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(), lostPlace: pl || deleteField(),

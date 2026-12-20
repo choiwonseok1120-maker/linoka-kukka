@@ -10,7 +10,7 @@ function el(tag, cls, ...kids) {
 }
 
 // 맨 위 제목：잃어버린 아이는 대부분 SNS 공유로 찾는다 → 멍캣은 주변 자동 알림으로 확산을 시작
-export const spreadHead = () => el('div', 'spread-head', el('b', '', `📣 ${t('spreadH')}`), el('p', '', t('spreadText')));
+export const spreadHead = () => el('div', 'spread-head', el('b', '', `📣 ${t('spreadLeadH')}`), el('p', '', t('spreadText')));
 
 export function alertSteps() {
   return el('div', 'alert-steps', el('p', '', `🔔 ${t('alertRange')}`), el('p', 'small', `⚠ ${t('alertFoundNote')}`));

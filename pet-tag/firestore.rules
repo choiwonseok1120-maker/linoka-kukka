@@ -398,6 +398,22 @@ service cloud.firestore {
 
     // pushTokens/{token}：近所の迷子のお知らせ（プッシュ通知）を受け取る端末。本人だけ書ける。送るのはサーバー
     // alerts/{tagId}（送った端末の記録・次の段階の時刻）はサーバーだけが使う：ルールに書かない＝だれも読み書きできない
+    // alertReports/{tagId}__{uid}：받은 미아 알림이 이상할 때 신고（로그인한 사람만, 한 사람 한 번, 보호자 본인은 불가）
+    // 3번 쌓이면 서버가 그 알림을 멈춘다（functions）. alertStarts・pushRecv 도 서버만 쓴다（규칙 없음）
+    match /alertReports/{id} {
+      allow get: if signedIn() && resource.data.uid == request.auth.uid;
+      allow list, delete: if isAdmin();
+      allow create: if signedIn()
+        && id == request.resource.data.tagId + '__' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['tagId', 'uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.tagId is string && request.resource.data.tagId.size() <= 20
+        && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/profiles/$(request.resource.data.tagId))
+        && get(/databases/$(database)/documents/profiles/$(request.resource.data.tagId)).data.get('lost', false) == true
+        && !isOwner(request.resource.data.tagId);
+    }
+
     match /pushTokens/{token} {
       allow get, delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow list: if false;

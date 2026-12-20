@@ -15,6 +15,7 @@
   - 여기에 푸시하면 `.github/workflows/pet-tag.yml` 이 자동으로 규칙 테스트 → 빌드 → Firebase 배포.
   - Firebase 요금제: 2026-12-20 사용자가 동네 미아 알림 때문에 **Blaze(종량제)** 로 바꾸기로 함(사용자가 콘솔에서 직접 전환, 월 약 500엔 예산 알림). 전환 전까지는 무료 Spark. Firestore 는 asia-northeast1(도쿄).
   - 동네 미아 알림(1.7km → 5km → 10km): `pet-tag/docs/lost-pet-alerts.md`. 서버(functions)는 저장소 변수 `FIREBASE_PUSH=on` 일 때만 배포.
+  - **운영 원칙(사용자 지시 2026-12-20)**: 운영자 승인·개입 없이도 사이트가 스스로 돌아가게 만든다. 사람이 승인해야 돌아가는 기능을 만들지 않고, 자동 안전장치로 막는다.
   - 자세한 구조는 `pet-tag/README.md`.
 - 커뮤니티 만화(Mung Cat 툰): 규칙과 다룬 사례 목록은 `pet-tag/scripts/comic/DAILY.md`.
   매일 2편씩 50편까지 자동으로 만드는 예약 작업이 있다.

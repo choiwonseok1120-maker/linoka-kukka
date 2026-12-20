@@ -181,6 +181,9 @@ function render(p) {
       el('p', { class: 'spread-why' }, t('spreadWhy1')),
       el('p', { class: 'spread-tip' }, `💡 ${t('spreadTip')}`),
       shareWithCount(DEMO ? 'DEMO' : tagId, { url: location.href.split('?')[0], title: t('posterTitle'), text: t('shareText', { name: p.name }) }, { label: t('spreadBtn'), withCount: !DEMO })) : null,
+    // 동네 미아 알림으로 들어온 사람：이상한 알림이면 신고（3번 쌓이면 그 알림은 자동으로 멈춤）
+    p.lost && !DEMO && new URLSearchParams(location.search).get('from') === 'alert'
+      ? el('p', { class: 'small report-alert' }, el('a', { href: `/mypage?report=${tagId}` }, `🚩 ${t('reportAlertBtn')}`)) : null,
     el('dl', { class: 'info' },
       row(t('f_kind'), [p.species, p.breed].filter(Boolean).join('・')),
       row(t('f_sex'), p.sex),

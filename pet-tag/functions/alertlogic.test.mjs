@@ -1,7 +1,7 @@
 // node --test functions/alertlogic.test.mjs（설치 없이 실행）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { km, pickTokens, dueStage, nextAt, latBand, sinceText, STAGES } from './alertlogic.js';
+import { km, pickTokens, dueStage, nextAt, latBand, sinceText, STAGES, eligible, isQuiet, canStart, canReceive, lastWeek } from './alertlogic.js';
 
 const ueno = { lat: 35.7141, lng: 139.7774 };
 const tk = (id, lat, lng, extra = {}) => ({ id, uid: `u-${id}`, cellLat: lat, cellLng: lng, region: 'JP-13', ...extra });
@@ -11,15 +11,18 @@ test('거리：우에노에서 아사쿠사는 약 2km, 신주쿠는 약 7km', (
   assert.ok(Math.abs(km(ueno, { lat: 35.6896, lng: 139.7006 }) - 7.5) < 0.5);
 });
 
-test('단계：1.7km → 24시간 뒤 5km → 48시간 뒤 10km', () => {
-  assert.deepEqual(STAGES.map((s) => s.km), [1.7, 5, 10]);
+test('단계：10분 뒤 1.7km → 24시간 뒤 5km → 48시간 뒤 10km', () => {
+  assert.deepEqual(STAGES.map((x) => x.km), [1.7, 5, 10]);
   const s = Date.UTC(2026, 11, 20, 0);
-  assert.equal(dueStage({ startMs: s, stage: 0 }, s + 23 * 3600e3), -1);
-  assert.equal(dueStage({ startMs: s, stage: 0 }, s + 24 * 3600e3), 1);
-  assert.equal(dueStage({ startMs: s, stage: 1 }, s + 47 * 3600e3), -1);
-  assert.equal(dueStage({ startMs: s, stage: 1 }, s + 49 * 3600e3), 2);
-  assert.equal(dueStage({ startMs: s, stage: 2 }, s + 99 * 3600e3), -1);
-  assert.equal(nextAt(s, 0), s + 24 * 3600e3);
+  const m = 60e3;
+  assert.equal(dueStage({ startMs: s, stage: -1 }, s + 9 * m), -1);
+  assert.equal(dueStage({ startMs: s, stage: -1 }, s + 10 * m), 0);
+  assert.equal(dueStage({ startMs: s, stage: 0 }, s + 23 * 60 * m), -1);
+  assert.equal(dueStage({ startMs: s, stage: 0 }, s + 24 * 60 * m), 1);
+  assert.equal(dueStage({ startMs: s, stage: 1 }, s + 49 * 60 * m), 2);
+  assert.equal(dueStage({ startMs: s, stage: 2 }, s + 99 * 60 * m), -1);
+  assert.equal(nextAt(s, -1), s + 10 * m);
+  assert.equal(nextAt(s, 0), s + 24 * 60 * m);
   assert.equal(nextAt(s, 2), null);
 });
 
@@ -48,4 +51,31 @@ test('위도 범위와 언제부터 글', () => {
   assert.equal(sinceText('2026-12-15', '2026-12-20', 1), ' (12/15부터)');
   assert.equal(sinceText('2026-12-20', '2026-12-20', 1), '');
   assert.equal(sinceText('', '2026-12-20', 0), '');
+});
+
+test('안전장치：사진·핀·날짜·공개가 다 있어야 시작', () => {
+  const ok = { lost: true, lostPublic: true, photos: ['a'], lostLat: 35.7, lostLng: 139.7, lostDate: '2026-12-20' };
+  assert.equal(eligible(ok), true);
+  for (const k of ['photos', 'lostLat', 'lostDate']) assert.equal(eligible({ ...ok, [k]: undefined }), false, k);
+  assert.equal(eligible({ ...ok, photos: [] }), false);
+  assert.equal(eligible({ ...ok, lostPublic: false }), false);
+});
+
+test('안전장치：밤 10시~아침 7시（도쿄）는 보내지 않음', () => {
+  const at = (h) => Date.UTC(2026, 11, 20, h - 9); // 도쿄 h시
+  assert.equal(isQuiet(at(21)), false);
+  assert.equal(isQuiet(at(22)), true);
+  assert.equal(isQuiet(at(3 + 24)), true);
+  assert.equal(isQuiet(at(7 + 24)), false);
+});
+
+test('안전장치：보호자는 7일에 2번 시작, 받는 사람은 7일에 3번까지', () => {
+  const now = Date.UTC(2026, 11, 20);
+  const d = 864e5;
+  assert.equal(canStart([now - d], now), true);
+  assert.equal(canStart([now - d, now - 2 * d], now), false);
+  assert.equal(canStart([now - 8 * d, now - 9 * d], now), true);
+  assert.equal(canReceive([now - d, now - 2 * d], now), true);
+  assert.equal(canReceive([now - d, now - 2 * d, now - 3 * d], now), false);
+  assert.deepEqual(lastWeek([now - 8 * d, now - d, 'x'], now), [now - d]);
 });

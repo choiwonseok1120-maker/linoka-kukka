@@ -1651,7 +1651,7 @@ const D = {
   lostOpenHint: ['下で、いなくなった日と場所を入れて迷子モードをオンにしてください。', '아래에서 잃어버린 날과 장소를 넣고 미아 모드를 켜 주세요.', 'Below, enter the date and place and turn on lost mode.'],
   // 홈：잃어버린 아이 등록하기（이름표 있음 / 없음 고르기）. 2026-12-20 사용자: 「우리 아이 등록하기」는 무엇을 등록하는지 헷갈림. 짧게, 확산을 앞에
   homeAddPet: ['🚨 迷子の子を登録する', '🚨 잃어버린 아이 등록하기', '🚨 Report a lost pet'],
-  spreadH: ['迷子の多くは、SNSのシェアで見つかります', '잃어버린 아이는 대부분 SNS 공유로 찾아요', 'Most lost pets are found through social media shares'],
+  spreadLeadH: ['迷子の多くは、SNSのシェアで見つかります', '잃어버린 아이는 대부분 SNS 공유로 찾아요', 'Most lost pets are found through social media shares'],
   spreadText: ['Mung Cat は、いなくなった場所の近くにまず自動でお知らせ。そこからシェアが一気に広がります。', '멍캣은 잃어버린 곳 주변에 먼저 자동 알림을 보내, 공유가 바로 퍼지게 해요.', 'Mung Cat alerts people near where your pet went missing first, so sharing starts right away.'],
   choiceTagT: ['QR迷子札をお持ちの方', 'QR 이름표가 있어요', 'I have a QR tag'],
   choiceTagText: ['こちらを押して登録してください。', '여기를 눌러 등록해 주세요.', 'Tap here to register it.'],
@@ -1669,6 +1669,15 @@ const D = {
   dongSaved: ['近所を保存しました（約500mの区画）。', '내 동네를 저장했어요 (약 500m 칸).', 'Neighborhood saved (~500 m block).'],
   dongSet: ['近所が決まっています（約500mの区画）', '내 동네가 정해져 있어요 (약 500m 칸)', 'Neighborhood is set (~500 m block)'],
   dongNeed: ['先に地図で「近所」を選んでください。', '먼저 지도에서 내 동네를 골라 주세요.', 'Please pick your neighborhood on the map first.'],
+  // 동네 미아 알림 안전장치（운영자 승인 없이 자동）
+  lostAlertConfirm: ['本当にいなくなりましたか？\nオンにすると10分後から、近くの会員のスマホにお知らせが届きます（1日目 1.7km → 2日目 5km → 3日目 10km）。10分以内にオフにすればお知らせは送られません。', '정말 잃어버렸나요?\n켜면 10분 뒤부터 주변 회원 휴대폰으로 알림이 가요 (첫째 날 1.7km → 둘째 날 5km → 셋째 날 10km). 10분 안에 끄면 알림은 가지 않아요.', 'Is your pet really missing?\nTen minutes after you turn this on, nearby members get a phone alert (day 1 1.7 km → day 2 5 km → day 3 10 km). Turn it off within 10 minutes and no alert is sent.'],
+  lostAlertNoPhoto: ['写真がないため、近くへのお知らせは送られません（迷子のページには載ります）。このままオンにしますか？', '사진이 없어서 주변 알림은 가지 않아요 (미아 페이지에는 올라가요). 이대로 켤까요?', 'Without a photo, no nearby alert is sent (the post still appears on the lost-pet page). Turn on anyway?'],
+  lostAlertNoPin: ['地図のピンがないため、近くへのお知らせは送られません（迷子のページには載ります）。このままオンにしますか？', '지도 핀이 없어서 주변 알림은 가지 않아요 (미아 페이지에는 올라가요). 이대로 켤까요?', 'Without a map pin, no nearby alert is sent (the post still appears on the lost-pet page). Turn on anyway?'],
+  lostAlertInfo: ['オンにして10分後から近くへお知らせ（夜10時〜朝7時は朝に）。見つかったら必ずオフにしてください。', '켠 지 10분 뒤부터 주변에 알림이 가요 (밤 10시~아침 7시는 아침에). 찾으면 꼭 꺼 주세요.', 'Nearby alerts start 10 minutes after you turn this on (10 pm–7 am waits until morning). Turn it off once found.'],
+  reportAlertBtn: ['おかしなお知らせを報告', '이상한 알림 신고하기', 'Report a suspicious alert'],
+  reportAlertAsk: ['このお知らせを「おかしい」と報告しますか？3人が報告すると、このお知らせは自動で止まります。', '이 알림을 「이상하다」고 신고할까요? 3명이 신고하면 이 알림은 자동으로 멈춰요.', 'Report this alert as suspicious? After 3 reports it stops automatically.'],
+  reportAlertDone: ['報告しました。ありがとうございます。', '신고했어요. 고마워요.', 'Reported. Thank you.'],
+  reportAlertDup: ['すでに報告済みか、報告できないお知らせです。', '이미 신고했거나 신고할 수 없는 알림이에요.', 'You have already reported this, or it cannot be reported.'],
 };
 
 export function t(key, vars = {}) {

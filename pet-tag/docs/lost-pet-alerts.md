@@ -1,5 +1,7 @@
 # 동네 미아 알림 설계 (2026-12-20)
 
+> **운영 원칙 (사용자 말, 2026-12-20)**: 운영자(원님)가 알림을 하나하나 승인하지 않는다. 운영자가 바쁘거나 아프거나 없어도 사이트가 스스로 돌아가야 한다("사람들이 많이 모였는데 갑자기 사라지는 어플은 되고 싶지 않다"). 그래서 장난·실수 알림은 사람 대신 자동 안전장치(8장)로 막는다.
+
 새 대화의 Claude가 이 파일만 읽고 이어서 작업할 수 있게 정리한 문서입니다.
 작업 브랜치는 `claude/brave-volta-4gfdus` 한 곳 (CLAUDE.md 참고). 푸시 = 실제 사이트 배포.
 
@@ -16,7 +18,7 @@
 
 ## 2. 만들 것: 3단계 반경 알림 (2026-12-20 사용자 확정: 1.7km → 5km → 10km)
 
-1. **1차 (첫째 날, 바로)**: 잃어버린 곳(`lostLat`/`lostLng`)에서 **1.7km** 안에 '내 동네'가 있는 사람에게.
+1. **1차 (첫째 날, 켠 지 10분 뒤)**: 잃어버린 곳(`lostLat`/`lostLng`)에서 **1.7km** 안에 '내 동네'가 있는 사람에게.
 2. **2차 (둘째 날, 24시간 뒤)**: 아직 `lost == true` 이면 **5km** 안 사람 중 앞에서 받지 않은 사람에게.
 3. **3차 (셋째 날, 48시간 뒤)**: 아직 `lost == true` 이면 **10km** 안 사람 중 앞에서 받지 않은 사람에게.
 4. 보호자 본인은 빼고, 같은 기기에 두 번 보내지 않는다.
@@ -94,3 +96,20 @@
   3. GitHub 저장소 변수 `FIREBASE_PUSH=on` → Actions 다시 실행.
   4. 첫 functions 배포가 권한 오류로 실패하면: 서비스 계정에 필요한 역할(예: Cloud Functions 관리자, 서비스 계정 사용자, Cloud Scheduler 관리자, Artifact Registry 관리자, 서비스 사용량 관리자) 추가 후 다시 실행. 첫 배포는 Google 쪽 준비 때문에 한 번 실패하고 다시 하면 되는 경우도 있다.
 - 비용 메모(2026-12-20 확인): Functions 는 Blaze 에서도 월 200만 호출 등 무료 몫이 있음, Artifact Registry 0.5GB 무료. 사진은 Cloud Storage 가 아니라 Firestore 에 있으므로 '도쿄 Cloud Storage 는 무료 몫 없음' 문제와 상관없음.
+
+## 8. 장난·실수 알림 막기 (2026-12-20, 전부 자동 — 운영자 승인 없음)
+숫자는 `functions/alertlogic.js` 의 `STAGES`, `LIMITS` 한 곳에서 바꾼다.
+
+| 안전장치 | 값 | 어디서 |
+|---|---|---|
+| 시작 조건 | 로그인 + 공개 동의 + 사진 1장 이상 + 지도 핀 + 잃어버린 날 (`eligible`) | 서버. 화면(마이페이지)도 켜기 전에 안내 |
+| 켜기 전 확인 | 「정말 잃어버렸나요?」 확인창 | `src/pages/mypage.js` |
+| 취소 시간 | 켠 뒤 **10분** 기다렸다가 1단계. 그 안에 끄면 아무에게도 안 감 | `STAGES[0].afterMin` |
+| 보호자 한도 | 한 사람이 **7일에 2번**만 알림 시작 (`alertStarts/{uid}`) | `LIMITS.ownerStartsPerWeek` |
+| 받는 사람 한도 | 한 휴대폰은 **7일에 3번**까지만 받음 (`pushRecv/{token}`) | `LIMITS.recvPerWeek` |
+| 밤 시간 | 도쿄 **밤 10시~아침 7시**는 보내지 않고 아침에 (예약은 5분마다) | `LIMITS.quietFrom/To` |
+| 신고 | 알림으로 연 화면(`/t/번호?from=alert`)에 「이상한 알림 신고하기」 → `/mypage?report=번호` → `alertReports/{번호}__{uid}`. **3명** 신고하면 `alerts.stopped=true` 로 멈추고, 다시 켜도 그 아이 알림은 안 감(관리자가 alerts 문서를 지우면 풀림) | `LIMITS.reportsToStop`, functions `alertReport` |
+| 지역 전체 알림 | 없음. 핀이 없으면 알림을 보내지 않는다(도쿄 전체처럼 넓게 퍼지는 것 방지). 내 동네가 없는 토큰에도 보내지 않음 | functions |
+
+- 규칙: `alertReports` 는 로그인한 사람이 미아 중인 아이에 한 번만, 보호자 본인 불가. `alerts`, `alertStarts`, `pushRecv` 는 규칙 없음 = 서버만.
+- 번역 키 중복 검사 `scripts/check-i18n.mjs` (CI). 2026-12-20 `spreadH` 키가 겹쳐 미아 화면 제목이 바뀌었던 것을 고침(새 키는 `spreadLeadH`).

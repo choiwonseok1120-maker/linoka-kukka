@@ -609,3 +609,18 @@ test('プッシュ通知の「近所」：約500m区画の数字だけ保存で�
   await assertFails(setDoc(doc(db('alice'), 'alerts/TAG1'), { stage: 0 }));
   await assertFails(getDoc(doc(db('alice'), 'alerts/TAG1')));
 });
+
+test('미아 알림 신고：로그인한 사람이 미아 중인 아이에 한 번만, 보호자 본인은 불가, 다른 사람 것은 못 봄', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, lostPublic: true }));
+  const rep = (uid, tagId = 'TAG1', id = `${tagId}__${uid}`) => setDoc(doc(db(uid), `alertReports/${id}`), { tagId, uid, at: serverTimestamp() });
+  await assertSucceeds(rep('bob'));
+  await assertFails(rep('bob')); // 두 번째（덮어쓰기）는 불가
+  await assertFails(rep('alice')); // 보호자 본인
+  await assertFails(rep('carol', 'TAG1', 'TAG1__someone'));
+  await assertFails(setDoc(doc(db(null), 'alertReports/TAG1__x'), { tagId: 'TAG1', uid: 'x', at: serverTimestamp() }));
+  await assertFails(rep('carol', 'TAG2')); // 등록 안 된 아이
+  await assertFails(getDoc(doc(db('carol'), 'alertReports/TAG1__bob')));
+  await assertFails(setDoc(doc(db('bob'), 'alertStarts/bob'), { times: [] }));
+  await assertFails(setDoc(doc(db('bob'), 'pushRecv/T1'), { times: [] }));
+});
