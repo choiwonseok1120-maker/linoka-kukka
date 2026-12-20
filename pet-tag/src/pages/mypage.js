@@ -13,6 +13,7 @@ import { pushBox, updatePushRegion, vapidKey } from '../push.js';
 import { missionBox } from '../missions.js';
 import { carousel } from '../carousel.js';
 import { rulesBox } from '../rules.js';
+import { isNoTag } from '../lostreport.js';
 import { photoById, cachedList, clearLists } from '../cache.js';
 
 const main = $('#main');
@@ -94,8 +95,9 @@ async function start() {
         el('div', { class: 'ti-main' },
           el('strong', {}, d?.name || t('noName')),
           d?.lost ? el('span', { class: 'badge' }, t('lostMode')) : null,
+          isNoTag(o.id) ? el('span', { class: 'badge no-tag' }, t('noTagBadge')) : null,
           seen ? el('a', { class: 'badge seen', href: `/edit?t=${o.id}` }, `📍 ${t('sightBadge', { n: seen })}`) : null,
-          el('div', { class: 'small', title: t('tagNo') }, o.id)),
+          el('div', { class: 'small', title: isNoTag(o.id) ? t('reportNo') : t('tagNo') }, o.id)),
         el('div', { class: 'ti-btns' },
           el('a', { class: 'btn', href: `/edit?t=${o.id}` }, t('edit')),
           el('a', { class: 'btn', href: `/t/${o.id}`, target: '_blank', 'aria-label': t('publicPage') }, t('publicShort'))),
@@ -108,6 +110,8 @@ async function start() {
 }
 
 let myRegion = '';
+// 주소 줄을 정리하기（replaceState）전에 읽어 둔다
+const openId = param('open');
 let myRegion2 = '';
 const myRegions = () => [...new Set([myRegion, myRegion2].filter(Boolean))];
 
@@ -227,6 +231,7 @@ function lostSwitch(tagId, d) {
   if (!d) { box.append(el('p', { class: 'small' }, t('lostNeedProfile'))); return box; }
   const msg = el('div');
   const ref = doc(db, 'profiles', tagId);
+  let autoOpened = false;
   const draw = () => {
     if (d.lost) {
       const off = el('button', { type: 'button', class: 'found-btn' },
@@ -266,7 +271,7 @@ function lostSwitch(tagId, d) {
               draw();
             } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); save.disabled = false; }
           });
-          w.replaceChildren(el('label', {}, t('lostDateL'), dt), el('label', {}, t('lostWhat'), mt), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), pick.box), el('label', {}, t('lostPlace'), pl), save);
+          w.replaceChildren(el('label', {}, t('lostDateL'), dt, el('small', { class: 'hint' }, t('lostDatePast'))), el('label', {}, t('lostWhat'), mt), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), pick.box), el('label', {}, t('lostPlace'), pl), save);
         });
         return w;
       };
@@ -324,12 +329,19 @@ function lostSwitch(tagId, d) {
             draw();
           } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); go.disabled = false; }
         });
-        box.replaceChildren(el('label', {}, t('lostDateL'), date), el('label', {}, t('lostWhere'), region), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), el('p', { class: 'small' }, t('geoWhy')), pick.box),
+        box.replaceChildren(openId === tagId ? el('p', { class: 'msg ok' }, t('lostOpenHint')) : null,
+          el('label', {}, t('lostDateL'), date, el('small', { class: 'hint' }, t('lostDatePast'))), el('label', {}, t('lostWhere'), region), el('div', { class: 'geo-field' }, el('b', {}, `📍 ${t('geoH')}`), el('p', { class: 'small' }, t('geoWhy')), pick.box),
           el('label', {}, t('lostPlace'), place), el('label', {}, t('lostWhat'), text),
           el('label', { class: 'check' }, pub, t('lostPublicCheck')), go, msg);
       });
       box.className = 'lost-switch idle'; // 버튼만 있을 땐 사진 옆 아래
       box.replaceChildren(open, msg);
+      // 이름표 없이 방금 등록한 아이（/mypage?open=번호）：미아 모드 입력 칸을 바로 열어 보여 준다
+      if (openId === tagId && !autoOpened) {
+        autoOpened = true;
+        open.click();
+        setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+      }
     }
   };
   draw();

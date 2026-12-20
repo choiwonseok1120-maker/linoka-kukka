@@ -7,6 +7,7 @@ import {
 } from '../app.js';
 import { cropImage } from '../crop.js';
 import { photoById } from '../cache.js';
+import { isNoTag } from '../lostreport.js';
 
 const MAX_PHOTOS = 5;
 const main = $('#main');
@@ -149,10 +150,10 @@ async function start() {
   const save = el('button', { type: 'submit', class: 'primary' }, t('save'));
   const form = el('form', { class: 'card' },
     el('h1', {}, t('editH1')),
-    param('new') ? el('p', { class: 'msg ok' }, t('editNew')) : null,
-    el('p', { class: 'small' }, `${t('tagNo')}: ${tagId} · `, el('a', { href: `/t/${tagId}`, target: '_blank' }, t('viewPublic'))),
+    param('new') ? el('p', { class: 'msg ok' }, param('new') === 'lost' ? t('noTagNew') : t('editNew')) : null,
+    el('p', { class: 'small' }, `${isNoTag(tagId) ? t('reportNo') : t('tagNo')}: ${tagId} · `, el('a', { href: `/t/${tagId}`, target: '_blank' }, t('viewPublic'))),
     el('p', { class: 'notice' }, t('editNotice')),
-    el('p', { class: 'small' }, t('lostMovedHint')),
+    isNoTag(tagId) ? null : el('p', { class: 'small' }, t('lostMovedHint')),
     el('h2', {}, t('photosH', { max: MAX_PHOTOS })),
     grid, addBtn, fileInput, photoMsg,
     el('h2', {}, t('profileH')),
@@ -188,7 +189,9 @@ async function start() {
       await setDoc(doc(db, 'profiles', tagId), data);
       for (const id of removed.splice(0)) await deleteDoc(doc(db, 'photos', id)).catch(() => {});
       showMessage(msg, t('saved'), 'ok');
-      location.href = `/mypage?saved=${encodeURIComponent(data.name || tagId)}`;
+      // 이름표 없이 등록한 아이가 아직 미아 모드가 아니면, 마이페이지에서 미아 모드 입력 칸을 바로 연다
+      const open = isNoTag(tagId) && !data.lost ? `&open=${tagId}` : '';
+      location.href = `/mypage?saved=${encodeURIComponent(data.name || tagId)}${open}`;
       return;
     } catch (e) {
       console.error(e);
