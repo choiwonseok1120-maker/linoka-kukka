@@ -167,10 +167,13 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       give.disabled = true;
       try { await save({ gave: (m.gave || 0) + 1 }, -MEAL_PTS, { meal: GIVE_MEALS }); toast(t('msGiveDone')); } catch (e) { fail(give)(e); }
     });
-    return el('div', { class: 'fd-box' }, img,
-      el('div', {},
-        el('b', {}, t('msBoxT', { n: at, d: DAYS })),
-        el('div', { class: 'fd-dots' }, Array.from({ length: DAYS }, (_, i) => el('i', { class: i < at ? 'on' : '' }))),
+    // 윗줄엔 그림 + 제목 + 점만, 나머지는 카드 폭 전체로（좁은 오른쪽 칸에 몰려 그림 밑이 비던 문제）
+    return el('div', { class: 'fd-box' },
+      el('div', { class: 'fd-top' }, img,
+        el('div', {},
+          el('b', {}, t('msBoxT', { n: at, d: DAYS })),
+          el('div', { class: 'fd-dots' }, Array.from({ length: DAYS }, (_, i) => el('i', { class: i < at ? 'on' : '' }))))),
+      el('div', { class: 'fd-body' },
         (() => { const a = el('button', { type: 'button', class: 'fd-total' }, t('msMeals', { n: food.meals || 0 }), el('small', {}, ` ${t('dnSee')} ›`)); a.addEventListener('click', () => donorList(food.meals || 0)); return a; })(),
         (() => { const a = el('button', { type: 'button', class: 'fd-donors' }, `💝 ${t('dnBtn')}`); a.addEventListener('click', () => donorList(food.meals || 0)); return a; })(),
         give,

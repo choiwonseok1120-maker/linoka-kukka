@@ -46,13 +46,15 @@ export function carousel(n, make, { auto = 4000 } = {}) {
   };
   const start = () => { if (strip.isConnected && strip.clientWidth) { go(C); paint(); nudge(); } else requestAnimationFrame(start); };
   requestAnimationFrame(start);
-  let hold = 0;
-  for (const ev of ['pointerdown', 'touchstart', 'wheel']) strip.addEventListener(ev, () => { hold = Date.now(); }, { passive: true });
+  // 손가락이 닿아 있는 동안은 멈추고, 뗀 뒤 몇 초 지나면 다시 넘긴다
+  let hold = 0, touching = false;
+  for (const ev of ['pointerdown', 'touchstart', 'wheel']) strip.addEventListener(ev, () => { hold = Date.now(); if (ev !== 'wheel') touching = true; }, { passive: true });
+  for (const ev of ['pointerup', 'touchend', 'touchcancel']) strip.addEventListener(ev, () => { hold = Date.now(); touching = false; }, { passive: true });
   if (auto && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const timer = setInterval(() => {
       if (!document.contains(strip) && strip.dataset.started) return clearInterval(timer);
       if (strip.isConnected) strip.dataset.started = '1';
-      if (!strip.isConnected || document.hidden || Date.now() - hold < 6000) return;
+      if (!strip.isConnected || document.hidden || touching || Date.now() - hold < 4000) return;
       go(idx() + 1, true);
     }, auto);
   }

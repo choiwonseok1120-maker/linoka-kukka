@@ -58,5 +58,5 @@ export function rulesBox() {
   return el('section', { class: 'card rules' },
     el('h2', {}, `📘 ${t('rulesH')}`),
     el('p', { class: 'small' }, t('rulesSub')),
-    carousel(list.length, (i) => slide(list[i]), { auto: 0 }));
+    carousel(list.length, (i) => slide(list[i]), { auto: 2000 }));
 }
