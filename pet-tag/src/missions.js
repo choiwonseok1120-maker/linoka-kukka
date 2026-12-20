@@ -137,9 +137,12 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     const laps = m.laps || 0;
     const pet = PETS[(laps + start) % PETS.length];
     const friend = PETS[(laps + start + 1) % PETS.length];
-    const run = track(n, pet, friend);
+    const run = track(n, pet, friend, !done);
     const at = n ? ((n - 1) % DAYS) + 1 : 0;
-    const b = el('button', { type: 'button', class: 'primary', disabled: done ? '' : null }, done ? `✓ ${t('msDone')}` : t('msCheckBtn'));
+    // 2026-12-20：누르고 싶게. 따뜻한 색 + 발바닥 + 오른쪽 +10P, 은은하게 숨 쉬듯. 출석한 뒤엔 차분한「✓ 오늘 완료」
+    const b = done
+      ? el('button', { type: 'button', class: 'primary', disabled: '' }, `✓ ${t('msDone')}`)
+      : el('button', { type: 'button', class: 'ck-btn' }, el('span', { class: 'ck-paw', 'aria-hidden': 'true' }, '🐾'), el('span', { class: 'ck-t' }, t('msCheckBtn')), el('span', { class: 'ck-p' }, '+10P'));
     b.addEventListener('click', async () => {
       b.disabled = true;
       await run.hop(next);
@@ -337,7 +340,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
 
 // 出席のコース（10マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
 // 道にはフードの粒。5マス目で友だちが待っていて、そこからいっしょに歩く。10マス目はプレゼント箱
-function track(n, pet = PETS[0], friend = PETS[1]) {
+function track(n, pet = PETS[0], friend = PETS[1], ask = false) {
   const pos = (k) => (k <= 0 ? 0 : ((k - 1) % DAYS) + 1);
   const at = pos(n);
   const stops = Array.from({ length: DAYS }, (_, i) => {
@@ -373,8 +376,12 @@ function track(n, pet = PETS[0], friend = PETS[1]) {
   dog.style.left = left(n);
   pal.node.style.left = palAt(n);
   pal.node.classList.toggle('wait', at < MEET);
-  const node = el('div', { class: 'tr tr10' }, el('div', { class: 'tr-road' }, stops), pal.node, dog);
+  const node = el('div', { class: `tr tr10${ask ? ' ask' : ''}` }, el('div', { class: 'tr-road' }, stops), pal.node, dog);
+  // 아직 출석 전이면 내 아이가 말풍선으로 기다린다
+  const bubble = ask ? el('span', { class: `tr-ask${at > DAYS / 2 ? ' r' : ''}` }, t('msAsk')) : null;
+  if (bubble) dog.append(bubble);
   const hop = (k) => new Promise((ok) => {
+    bubble?.remove();
     const p = pos(k);
     const fin = () => {
       stops[p - 1]?.classList.add('on', 'pop');
