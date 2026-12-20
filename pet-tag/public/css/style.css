@@ -1269,3 +1269,7 @@ p,li,figcaption{text-wrap:pretty}
 .dev-bar i{display:block;height:100%;background:#4a6b24;border-radius:99px}
 .dev-qr{font-weight:700}
 .devs .btn{display:block;text-align:center;margin-top:6px}
+.dev-tag.gps{background:#e1ebf3;color:#2f5878}
+.dev-num-s{font-size:22px}
+.dev-sub{font-weight:700;margin-top:4px}
+.dev-sum{background:#eef4e2;border-radius:12px;padding:12px 14px;font-weight:700;color:#36501a}
