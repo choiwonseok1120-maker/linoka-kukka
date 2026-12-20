@@ -12,6 +12,7 @@ import { gaStats } from '../gastats.js';
 import {
   db, el, $, requireLogin, accountBar, showMessage, randomId, formatCode, normalizeCode, t,
 } from '../app.js';
+import { sendEmailVerification } from 'firebase/auth';
 
 const main = $('#main');
 
@@ -330,6 +331,7 @@ async function start() {
   accountBar(user);
   meUid = user.uid;
   const me = await getDoc(doc(db, 'admins', user.uid));
+  if (!me.exists() && await acceptInvite(user).catch(() => false)) return;
   if (!me.exists()) {
     const boot = await getDoc(doc(db, 'config', 'bootstrap'));
     if (boot.exists()) {
@@ -570,41 +572,106 @@ function pushSetting() {
 
 
 function addAdmin() {
-  const uid = el('input', { name: 'uid' });
+  const who = el('input', { name: 'who', autocomplete: 'off', placeholder: 'name@example.com' });
+  const btn = el('button', { type: 'submit' }, t('add'));
   const msg = el('div');
-  // 현재 관리자 목록（2026-12-20）：이름・이메일. 이메일이 아직 없는 관리자는 그렇게 적는다
+  // 현재 관리자 목록（2026-12-20）：이메일・이름・로그인 방법・등록한 아이・어떻게 추가됐는지. 초대 중인 이메일도
   const list = el('ol', { class: 'adm-list' }, el('li', { class: 'small' }, t('loading')));
-  getDocs(collection(db, 'admins')).then((snap) => {
-    const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.id === meUid ? -1 : b.id === meUid ? 1 : 0));
-    const how = (p) => (p || []).map((x) => (x === 'google.com' ? 'Google' : x === 'password' ? t('admViaMail') : x)).join(' + ');
-    list.replaceChildren(...rows.map((a) => {
-      const pets = el('div', { class: 'small' });
-      // 이 관리자가 등록한 아이 이름（누구 계정인지 알아보기 쉽게）
-      getDocs(query(collection(db, 'owners'), where('uid', '==', a.id), limit(5)))
-        .then((os) => Promise.all(os.docs.map((o) => getDoc(doc(db, 'profiles', o.id)).then((p) => p.data()?.name).catch(() => null))))
-        .then((names) => { const ns = names.filter(Boolean); if (ns.length) pets.textContent = `🐾 ${ns.join(', ')}`; })
-        .catch(() => {});
-      return el('li', {},
-        el('b', {}, a.email || t('tpNoMail', { id: a.id.slice(0, 6) })),
-        a.id === meUid ? el('span', { class: 'small' }, ` (${t('tpMe')})`) : null,
-        el('div', { class: 'small' }, [a.name, how(a.providers)].filter(Boolean).join(' · ')),
-        pets,
-        el('div', { class: 'small adm-uid' }, `ID ${a.id}`));
-    }));
-  }).catch(() => list.replaceChildren(el('li', { class: 'small' }, t('loadFailed'))));
+  const when = (ts) => (ts?.toDate ? ts.toDate().toLocaleDateString() : '');
+  const draw = async () => {
+    try {
+      const [snap, inv, boot] = await Promise.all([
+        getDocs(collection(db, 'admins')),
+        getDocs(collection(db, 'adminInvites')).catch(() => null),
+        getDoc(doc(db, 'config', 'bootstrap')).catch(() => null),
+      ]);
+      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.id === meUid ? -1 : b.id === meUid ? 1 : 0));
+      const mail = Object.fromEntries(rows.map((a) => [a.id, a.email || `ID ${a.id.slice(0, 6)}…`]));
+      const how = (p) => (p || []).map((x) => (x === 'google.com' ? 'Google' : x === 'password' ? t('admViaMail') : x)).join(' + ');
+      const added = (a) => {
+        if (boot?.data()?.by === a.id) return t('admAddedBoot', { d: when(boot.data().at) });
+        if (a.addedVia === 'email') return t('admAddedMail', { w: a.addedWith, by: mail[a.addedBy] || '?', d: when(a.createdAt) });
+        if (a.addedVia === 'uid') return t('admAddedUid', { w: a.addedWith, by: mail[a.addedBy] || '?', d: when(a.createdAt) });
+        return t('admAddedNone', { d: when(a.createdAt) || '?' });
+      };
+      const items = rows.map((a) => {
+        const pets = el('div', { class: 'small' });
+        // 이 관리자가 등록한 아이 이름（누구 계정인지 알아보기 쉽게）
+        getDocs(query(collection(db, 'owners'), where('uid', '==', a.id), limit(5)))
+          .then((os) => Promise.all(os.docs.map((o) => getDoc(doc(db, 'profiles', o.id)).then((p) => p.data()?.name).catch(() => null))))
+          .then((names) => { const ns = names.filter(Boolean); pets.textContent = ns.length ? `🐾 ${ns.join(', ')}` : t('admNoPets'); })
+          .catch(() => {});
+        return el('li', {},
+          el('b', {}, a.email || t('tpNoMail', { id: a.id.slice(0, 6) })),
+          a.id === meUid ? el('span', { class: 'small' }, ` (${t('tpMe')})`) : null,
+          el('div', { class: 'small' }, [a.name, how(a.providers)].filter(Boolean).join(' · ')),
+          pets,
+          el('div', { class: 'small' }, `➕ ${added(a)}`),
+          el('div', { class: 'small adm-uid' }, `ID ${a.id}`));
+      });
+      for (const d of inv?.docs || []) {
+        items.push(el('li', { class: 'adm-inv' }, el('b', {}, d.id),
+          el('div', { class: 'small' }, t('admInvited', { by: mail[d.data().by] || '?', d: when(d.data().at) }))));
+      }
+      list.replaceChildren(...items);
+    } catch { list.replaceChildren(el('li', { class: 'small' }, t('loadFailed'))); }
+  };
+  draw();
   const form = el('form', { class: 'card' },
     el('h2', {}, t('admListH')),
     list,
     el('h2', {}, t('addAdminH')),
     el('p', { class: 'small' }, t('addAdminHelp')),
-    el('label', {}, t('uid'), uid), el('button', { type: 'submit' }, t('add')), msg);
+    el('label', {}, t('admWho'), who), btn, msg);
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const b = writeBatch(db);
-    b.set(doc(db, 'admins', uid.value.trim()), { createdAt: serverTimestamp() });
-    try { await b.commit(); showMessage(msg, t('added'), 'ok'); } catch { showMessage(msg, t('addFailed')); }
+    const v = who.value.trim();
+    // 2026-12-20：빈 칸이면 저장 경로가 잘못돼 try 밖에서 멈춰서, 버튼을 눌러도 아무것도 안 나왔다
+    if (!v) { showMessage(msg, t('admWhoEmpty')); return; }
+    btn.disabled = true;
+    try {
+      if (v.includes('@')) {
+        const email = v.toLowerCase();
+        if (!/^[^@ ]+@[^@ ]+\.[^@ ]+$/.test(email)) throw new Error('bad-email');
+        await setDoc(doc(db, 'adminInvites', email), { by: meUid, at: serverTimestamp() });
+        showMessage(msg, t('admInvitedOk', { w: email }), 'ok');
+      } else {
+        if (v.includes('/')) throw new Error('bad-id');
+        await setDoc(doc(db, 'admins', v), { createdAt: serverTimestamp(), addedBy: meUid, addedVia: 'uid', addedWith: v });
+        showMessage(msg, t('added'), 'ok');
+      }
+      who.value = '';
+      await draw();
+    } catch (e) { showMessage(msg, `${t('addFailed')} (${e?.code || e?.message || e})`); }
+    btn.disabled = false;
   });
   return form;
+}
+
+// 이메일로 초대받은 사람：인증된 이메일로 로그인해서 관리 화면을 열면 관리자가 된다
+async function acceptInvite(user) {
+  if (!user.email) return false;
+  const email = user.email.toLowerCase();
+  const inv = await getDoc(doc(db, 'adminInvites', email)).catch(() => null);
+  if (!inv?.exists()) return false;
+  if (!user.emailVerified) {
+    const send = el('button', { type: 'button', class: 'primary' }, t('admVerifyBtn'));
+    const m = el('div');
+    send.addEventListener('click', async () => {
+      try { await sendEmailVerification(user); showMessage(m, t('admVerifySent'), 'ok'); } catch (e) { showMessage(m, `${t('saveFailed')} (${e?.code || e})`); }
+    });
+    main.replaceChildren(el('div', { class: 'card' }, el('h1', {}, t('admVerifyH')), el('p', {}, t('admVerifyText')), send, m));
+    return true;
+  }
+  const b = writeBatch(db);
+  b.set(doc(db, 'admins', user.uid), {
+    email: user.email, ...(user.displayName ? { name: user.displayName.slice(0, 60) } : {}),
+    createdAt: serverTimestamp(), addedBy: inv.data().by, addedVia: 'email', addedWith: email,
+  });
+  b.delete(doc(db, 'adminInvites', email));
+  await b.commit();
+  location.reload();
+  return true;
 }
 
 let meUid = '';

@@ -457,6 +457,16 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
     }
 
+    // adminInvites/{이메일 소문자}：관리자가 이메일로 초대. 초대받은 사람이 로그인하면 admins 로 바뀌고 초대는 지운다
+    match /adminInvites/{email} {
+      allow get: if isAdmin() || (signedIn() && request.auth.token.get('email', '') != '' && email == request.auth.token.email.lower());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$') && email == email.lower()
+        && request.resource.data.keys().hasOnly(['by', 'at'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time;
+      allow delete: if isAdmin() || (signedIn() && request.auth.token.get('email', '') != '' && email == request.auth.token.email.lower());
+    }
+
     match /admins/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
@@ -464,7 +474,18 @@ service cloud.firestore {
       allow create: if (signedIn() && request.auth.uid == uid
                         && !exists(/databases/$(database)/documents/config/bootstrap)
                         && existsAfter(/databases/$(database)/documents/config/bootstrap))
-                    || isAdmin();
+                    || isAdmin()
+                    // 이메일로 초대받은 사람（2026-12-20）：그 이메일로 로그인（인증된 이메일）해서 관리 화면을 열면 스스로 관리자가 된다
+                    || (signedIn() && request.auth.uid == uid
+                        && request.auth.token.get('email_verified', false) == true
+                        && request.auth.token.get('email', '') != ''
+                        && exists(/databases/$(database)/documents/adminInvites/$(request.auth.token.email.lower()))
+                        && request.resource.data.keys().hasOnly(['email', 'name', 'createdAt', 'addedBy', 'addedVia', 'addedWith'])
+                        && request.resource.data.email == request.auth.token.email
+                        && request.resource.data.addedVia == 'email'
+                        && request.resource.data.addedWith == request.auth.token.email.lower()
+                        && request.resource.data.addedBy == get(/databases/$(database)/documents/adminInvites/$(request.auth.token.email.lower())).data.by
+                        && request.resource.data.createdAt == request.time);
       // 관리자 본인이 관리 화면에 들어오면 자기 이메일・이름을 적어 둔다（테스트 포인트 목록에 ID 대신 보이게, 2026-12-20）
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'name'])

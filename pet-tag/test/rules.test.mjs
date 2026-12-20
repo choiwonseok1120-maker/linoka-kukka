@@ -716,3 +716,23 @@ test('관리자 이메일：본인만, 로그인한 이메일 그대로만 적�
   const bob = env.authenticatedContext('bob', { email: 'bob@example.com' }).firestore();
   await assertFails(setDoc(doc(bob, 'admins/admin1'), { email: 'bob@example.com' }, { merge: true }));
 });
+
+test('관리자 이메일 초대：관리자만 초대, 인증된 그 이메일로 로그인한 사람만 스스로 관리자가 된다', async () => {
+  const a = db('admin1');
+  await assertSucceeds(setDoc(doc(a, 'adminInvites/new@example.com'), { by: 'admin1', at: serverTimestamp() }));
+  await assertFails(setDoc(doc(db('bob'), 'adminInvites/bob@example.com'), { by: 'bob', at: serverTimestamp() }));
+  await assertFails(setDoc(doc(a, 'adminInvites/Upper@Example.com'), { by: 'admin1', at: serverTimestamp() }));
+  const join = (ctx, uid, email) => {
+    const b = writeBatch(ctx);
+    b.set(doc(ctx, `admins/${uid}`), { email, createdAt: serverTimestamp(), addedBy: 'admin1', addedVia: 'email', addedWith: email.toLowerCase() });
+    b.delete(doc(ctx, `adminInvites/${email.toLowerCase()}`));
+    return b.commit();
+  };
+  // 다른 이메일・인증 안 된 이메일：불가
+  await assertFails(join(env.authenticatedContext('eve', { email: 'eve@example.com', email_verified: true }).firestore(), 'eve', 'eve@example.com'));
+  await assertFails(join(env.authenticatedContext('nv', { email: 'new@example.com', email_verified: false }).firestore(), 'nv', 'new@example.com'));
+  // 인증된 그 이메일：가능
+  await assertSucceeds(join(env.authenticatedContext('newbie', { email: 'new@example.com', email_verified: true }).firestore(), 'newbie', 'new@example.com'));
+  // 사용자 ID 로 추가（관리자）：기록과 함께 가능
+  await assertSucceeds(setDoc(doc(a, 'admins/u9'), { createdAt: serverTimestamp(), addedBy: 'admin1', addedVia: 'uid', addedWith: 'u9' }));
+});
