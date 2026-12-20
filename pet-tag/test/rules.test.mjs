@@ -553,3 +553,49 @@ test('미아 게시글：공유 수는 누구나 1씩, 댓글 수는 댓글과 �
   await assertFails(deleteDoc(doc(db('dave'), 'cheerPhotos/p-bob')));
   await assertSucceeds(deleteDoc(doc(db('alice'), 'cheerPhotos/p-bob')));
 });
+
+// 迷子札なしの「探している子」の登録（すでにいなくなった子を探すため）
+const lostReport = (uid, id, n = 1) => {
+  const d = db(uid); // batch と doc は同じインスタンスで
+  const b = writeBatch(d);
+  b.set(doc(d, `owners/${id}`), { uid, kind: 'lost', claimedAt: serverTimestamp() });
+  b.set(doc(d, `lostQuota/${uid}`), { n, at: serverTimestamp() });
+  return b.commit();
+};
+
+test('迷子札なし：ログインした人は L 番号で登録でき、そのあとプロフィール・迷子モードを書ける', async () => {
+  await assertSucceeds(lostReport('alice', 'LABCDEFGH2'));
+  await assertSucceeds(setDoc(doc(db('alice'), 'profiles/LABCDEFGH2'), profile({ lost: true, lostPublic: true, lostDate: '2026-12-10', lostLat: 35.71, lostLng: 139.79 })));
+  await assertFails(setDoc(doc(db('bob'), 'profiles/LABCDEFGH2'), profile()));
+  const snap = await getDocs(query(collection(db(null), 'profiles'), where('lost', '==', true), where('lostPublic', '==', true)));
+  assert.equal(snap.size, 1);
+});
+
+test('迷子札なし：回数の記録なし・番号の形が違う・他人の名義・ログインなしでは登録できない', async () => {
+  await assertFails(setDoc(doc(db('alice'), 'owners/LABCDEFGH2'), { uid: 'alice', kind: 'lost', claimedAt: serverTimestamp() }));
+  await assertFails(lostReport('alice', 'TAG3'));
+  await assertFails(lostReport('alice', 'LABCDEFGH0')); // 0 は使わない文字
+  await assertFails(lostReport('alice', 'LABCDEFGH23'));
+  const da = db('alice');
+  const b = writeBatch(da);
+  b.set(doc(da, 'owners/LABCDEFGH2'), { uid: 'bob', kind: 'lost', claimedAt: serverTimestamp() });
+  b.set(doc(da, 'lostQuota/alice'), { n: 1, at: serverTimestamp() });
+  await assertFails(b.commit());
+  await assertFails(setDoc(doc(db(null), 'owners/LABCDEFGH2'), { uid: 'x', kind: 'lost', claimedAt: serverTimestamp() }));
+});
+
+test('迷子札なし：発行済みのタグ番号・登録済みの番号は取れない', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'tags/LTAGTAGTA2'), { batch: 'b1' }); });
+  await assertFails(lostReport('alice', 'LTAGTAGTA2'));
+  await assertSucceeds(lostReport('alice', 'LABCDEFGH2'));
+  await assertFails(lostReport('bob', 'LABCDEFGH2'));
+});
+
+test('迷子札なし：1日3件まで', async () => {
+  await assertSucceeds(lostReport('alice', 'LAAAAAAAA2', 1));
+  await assertSucceeds(lostReport('alice', 'LAAAAAAAA3', 2));
+  await assertSucceeds(lostReport('alice', 'LAAAAAAAA4', 3));
+  await assertFails(lostReport('alice', 'LAAAAAAAA5', 4));
+  await assertFails(lostReport('alice', 'LAAAAAAAA6', 1)); // 数え直しはできない
+  await assertFails(getDoc(doc(db('bob'), 'lostQuota/alice')));
+});

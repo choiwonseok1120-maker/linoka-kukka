@@ -1638,6 +1638,16 @@ const D = {
   add: ['追加する', '추가하기', 'Add'],
   added: ['追加しました。', '추가했습니다.', 'Added.'],
   addFailed: ['追加できませんでした。', '추가하지 못했습니다.', 'Could not add.'],
+  // QR 태그 없이 '이미 잃어버린 아이' 찾기 등록
+  noTagH: ['迷子札がなくても、探している子を登録できます', 'QR 이름표가 없어도, 찾고 있는 아이를 등록할 수 있어요', 'No tag? You can still post a pet you are looking for'],
+  noTagText: ['何日も前にいなくなった子でも大丈夫です。写真・特徴・いなくなった日と場所を入れると、迷子のページと地図に載り、ポスターも作れます。', '며칠 전에 잃어버린 아이도 괜찮아요. 사진·특징·잃어버린 날과 장소를 넣으면 미아 페이지와 지도에 올라가고, 포스터도 만들 수 있어요.', 'Even if your pet went missing days ago. Add photos, features, and the date and place, and they appear on the lost-pet page and map, and you can make a poster.'],
+  noTagBtn: ['🚨 いなくなった子を登録する（迷子札なし）', '🚨 잃어버린 아이 등록하기 (이름표 없이)', '🚨 Post a missing pet (no tag)'],
+  noTagLimit: ['今日はこれ以上登録できません（1日3件まで）。明日またお試しください。', '오늘은 더 등록할 수 없어요 (하루 3건까지). 내일 다시 해 주세요.', 'You cannot add more today (up to 3 a day). Please try again tomorrow.'],
+  noTagNew: ['探している子のページができました。写真と名前・特徴・連絡先を入れて保存してください。保存すると、いなくなった日（何日前でも大丈夫）と場所を入れる画面に進みます。', '찾고 있는 아이의 페이지가 만들어졌어요. 사진과 이름·특징·연락처를 넣고 저장해 주세요. 저장하면 잃어버린 날 (며칠 전이어도 괜찮아요)과 장소를 넣는 화면으로 넘어가요.', 'Your pet’s page is ready. Add photos, name, features and contact details, then save. Next you will enter the date (days ago is fine) and place they went missing.'],
+  reportNo: ['登録番号', '등록 번호', 'Post number'],
+  noTagBadge: ['迷子札なし', '이름표 없음', 'No tag'],
+  lostDatePast: ['何日も前にいなくなった場合も、その日を選んでください。', '며칠 전에 잃어버렸다면 그날 날짜를 골라 주세요.', 'If it was days ago, pick that date.'],
+  lostOpenHint: ['下で、いなくなった日と場所を入れて迷子モードをオンにしてください。', '아래에서 잃어버린 날과 장소를 넣고 미아 모드를 켜 주세요.', 'Below, enter the date and place and turn on lost mode.'],
 };
 
 export function t(key, vars = {}) {

@@ -3,6 +3,7 @@ import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import {
   db, el, $, param, requireLogin, accountBar, showMessage, normalizeCode, t,
 } from '../app.js';
+import { noTagBox } from '../lostreport.js';
 
 const main = $('#main');
 
@@ -49,7 +50,10 @@ async function start() {
       submit.disabled = false;
     }
   });
-  main.replaceChildren(form);
+  // 이름표가 없는 보호자：잃어버린 아이를 찾기 위해 등록（/register?lost=1 이면 위에）
+  const noTag = noTagBox(user);
+  if (param('lost')) main.replaceChildren(noTag, form);
+  else main.replaceChildren(form, noTag);
   // 登録カードの QR から来たとき（番号とコードが両方ある）は、そのまま登録する
   if (param('t') && param('c')) form.requestSubmit();
 }

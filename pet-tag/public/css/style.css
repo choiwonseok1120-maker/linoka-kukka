@@ -1188,3 +1188,8 @@ button.g-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;backg
 .qz-acts button{width:100%;font-size:14px;padding:8px 12px;white-space:nowrap}
 
 .com-share{margin:-6px 0 16px}
+/* 迷子札なしの「探している子」の登録 */
+.badge.no-tag{background:#7a8590}
+label small.hint{display:block;font-weight:normal;color:#666;margin-top:2px}
+.card.no-tag{border:2px solid #f2c4bd}
+.card.no-tag h2{margin-top:0}

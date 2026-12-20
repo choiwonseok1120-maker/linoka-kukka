@@ -444,17 +444,41 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // 迷子札なしの「探している子」の登録（すでにいなくなった子を探すため）
+    // 番号は 'L' + 9文字（タグ番号は8文字なので重ならない）。同じ batch で lostQuota（1日3件まで）も書く
+    function lostReportCreate(tagId) {
+      return signedIn()
+        && tagId.matches('^L[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{9}$')
+        && !exists(/databases/$(database)/documents/tags/$(tagId))
+        && request.resource.data.keys().hasOnly(['uid', 'kind', 'claimedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind == 'lost'
+        && request.resource.data.claimedAt == request.time
+        && getAfter(/databases/$(database)/documents/lostQuota/$(request.auth.uid)).data.at == request.time;
+    }
+
+    // lostQuota/{uid}：迷子札なしの登録回数（1日3件まで）。最後の登録と同じ日（UTC）なら n+1、違えば 1
+    match /lostQuota/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'at'])
+        && request.resource.data.n == ((resource != null && resource.data.at.date() == request.time.date()) ? resource.data.n + 1 : 1)
+        && request.resource.data.n <= 3
+        && request.resource.data.at == request.time;
+    }
+
     match /owners/{tagId} {
       allow get: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       // 登録：正しい登録コードを持っていて、まだ誰も登録していないときだけ
-      allow create: if signedIn()
+      allow create: if (signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'claimCode', 'claimedAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.claimedAt == request.time
         && request.resource.data.claimCode is string
         && exists(/databases/$(database)/documents/claims/$(request.resource.data.claimCode))
-        && get(/databases/$(database)/documents/claims/$(request.resource.data.claimCode)).data.tagId == tagId;
+        && get(/databases/$(database)/documents/claims/$(request.resource.data.claimCode)).data.tagId == tagId)
+        || lostReportCreate(tagId);
       // 飼い主の変更・登録解除は管理者だけ
       allow update, delete: if isAdmin();
     }
