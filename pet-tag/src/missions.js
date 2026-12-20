@@ -154,7 +154,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     const hint = el('p', { class: 'small tr-next' }, at < MEET ? t('msHintFriend', { k: MEET - at }) : at < DAYS ? t('msHintMeal', { k: left }) : t('msHintDone'));
     return card(msIcon('checkin', 'big'), t('msCheckT'), t('msCheckS', { n }), '+10P', done,
       el('div', {}, run.node, hint, b,
-        el('p', { class: 'fd-line' }, t('msFoodLine1'), el('br'), t('msFoodLine2')),
+        el('p', { class: 'fd-line' }, t('msFoodLine1'), el('br'), t('msFoodLine2'), el('br'), el('br'), t('msFoodLine3')),
         foodBox(at)));
   };
 
