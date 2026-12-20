@@ -1344,6 +1344,6 @@ input[type=radio],input[type=checkbox]{display:inline-block;width:auto;flex:none
 .ck-mix:disabled{cursor:default;opacity:1}
 .ck-mix.done{border-color:#cfe3bf;background:linear-gradient(135deg,#f4fbef,#eef7ea);box-shadow:none}
 .ck-mix.done .ck-heart{animation:none;color:#4a6b24;font-weight:800}
-.ck-mix.done .ck-row b{color:#4a6b24}
+.ck-mix.done .ck-row b,.ck-mix.done .ck-top b{color:#4a6b24}
 .ck-mix.done .ck-paws i.on{color:#7aa85a}
 @media (prefers-reduced-motion:reduce){.ck-paws i.now,.ck-mix .ck-heart{animation:none}}
