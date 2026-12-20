@@ -53,3 +53,6 @@ if (standalone) {
   addEventListener('appinstalled', () => show(h('p', { class: 'msg ok' }, t('instThanks'))));
   setTimeout(() => { if (!ev) manual.hidden = false; }, 2500);
 }
+
+// 방문 통계（이 화면은 core.js 를 쓰지 않으므로 따로 켠다）
+import('../analytics.js').then((m) => m.startAnalytics());

@@ -1568,6 +1568,7 @@ const D = {
   adminSlideA: ['管理者モード：右へスライドして入る', '관리자 모드: 오른쪽으로 밀어서 들어가기', 'Admin mode: slide right to enter'],
   admTabDash: ['状況', '현황', 'Overview'],
   admTabUsage: ['使用量', '사용량', 'Usage'],
+  admTabVisits: ['訪問', '방문 통계', 'Visits'],
   admTabTags: ['タグ', '태그', 'Tags'],
   admTabQuiz: ['クイズ', '퀴즈', 'Quiz'],
   admTabSet: ['設定', '설정', 'Settings'],

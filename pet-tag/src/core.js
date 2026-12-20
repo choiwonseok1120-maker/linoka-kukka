@@ -21,6 +21,9 @@ async function loadConfig() {
 const config = await loadConfig();
 export const app = initializeApp(config);
 
+// 방문 통계는 화면을 늦추지 않도록 따로 불러온다
+import('./analytics.js').then((m) => m.startAnalytics(app));
+
 // 写真はデータベースの photos/{写真ID} に JPEG のまま入っている（無料プランで使えるように）
 // 読み込んだ写真データを <img> で表示できる URL にする
 export function photoSrc(snap) {
