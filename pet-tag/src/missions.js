@@ -308,7 +308,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
           el('b', { class: 'ms-name' }, levelName(lv)),
           el('div', { class: 'ms-pt' }, `${m.points} P`),
           next ? el('div', { class: 'ms-bar' }, el('i', { style: `width:${Math.min(100, (days - daysFor(lv)) / (next - daysFor(lv)) * 100)}%` })) : null,
-          el('span', { class: 'small' }, next ? t('msNextFriend', { n: next - days }) : t('msFriendMax')))),
+          // 레벨은 「만나다」로 말한다（접속・로그인이라고 하지 않음, 2026-12-20 사용자：유대감）
+          el('span', { class: 'small ms-meet' }, next ? (next - days === 1 ? t('msNextFriend1') : t('msNextFriend', { n: next - days })) : t('msFriendMax')))),
       afterScore || null, // 마이페이지：레벨 바로 아래에 내 아이들
       quiz(), check(), withShare ? await share() : null,
       el('p', { class: 'small' }, t('msNote')));
