@@ -79,7 +79,7 @@ html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .home main{padding-top:8px}
 .hero{text-align:center;background:linear-gradient(180deg,#fff 0%,#fff6ec 100%);border-radius:28px;padding:26px 18px 20px;margin:8px 0 8px;box-shadow:0 8px 28px rgba(60,40,20,.07)}
 .kicker{display:inline-block;margin:0;font-size:12px;font-weight:800;letter-spacing:.12em;color:#e8894a;background:#fff1e4;border-radius:999px;padding:3px 12px}
-.hero h1{font-size:27px;line-height:1.35;margin:12px 0 8px;letter-spacing:-.01em}
+.hero h1{font-size:clamp(21px,6.6vw,27px);line-height:1.35;margin:12px 0 8px;letter-spacing:-.02em;white-space:pre-line}
 .hero .lead{color:#5d5951;margin:0 0 6px}
 .hero-img{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
 .hero-btns{display:grid;gap:8px;margin-top:6px}
@@ -1222,3 +1222,9 @@ label small.hint{display:block;font-weight:normal;color:#666;margin-top:2px}
 .ga-day i{display:block;width:100%;max-width:26px;background:#4a6b24;border-radius:4px 4px 0 0}
 .ga-dn{font-size:10px;color:#6b665c;margin-bottom:2px}
 .ga-dd{font-size:10px;color:#8a8477;margin-top:3px}
+
+/* 줄바꿈: 단어 중간에서 끊지 않기(한국어 keep-all, 일본어 문절 단위), 제목은 줄 길이 고르게, 본문은 마지막 줄 한 글자 방지 */
+:lang(ko) body,body:lang(ko){word-break:keep-all;overflow-wrap:break-word}
+:lang(ja) body,body:lang(ja){word-break:auto-phrase}
+h1,h2,h3,h4{text-wrap:balance}
+p,li,figcaption{text-wrap:pretty}

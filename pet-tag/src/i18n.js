@@ -93,7 +93,7 @@ const D = {
   homeEdit: ['マイページ（編集）', '마이페이지 (수정)', 'My page (edit)'],
 
   homeKicker: ['QR 迷子札', 'QR 이름표', 'QR PET TAG'],
-  heroTitle: ['もしもの時、QR がうちの子をおうちへ', '혹시 모를 순간, QR이 우리 아이를 집으로', 'If they ever get lost, the QR brings them home'],
+  heroTitle: ['もしもの時、\nQR がうちの子をおうちへ', '혹시 모를 순간,\nQR이 우리 아이를 집으로', 'If they ever get lost,\nthe QR brings them home'],
   heroSub: ['首輪の QR を読み取った人が、ボタンひとつで「いまの場所」を飼い主に送れます。電話・LINE ですぐにつながります。', '목걸이 QR을 스캔한 사람이 버튼 하나로 「지금 위치」를 보호자에게 보낼 수 있어요. 전화·LINE으로 바로 연결돼요.', 'Whoever scans the QR can send you their current location with one tap — and call or LINE you right away.'],
   aboutH: ['Mung Cat をつくっている人たち', 'Mung Cat을 만드는 사람들', 'The people behind Mung Cat'],
   about1: ['こんにちは。わたしたちは東京で、ペット専門のタトゥースタジオを営むふたりのタトゥーアーティストです。毎日、うちの子の顔や肉球を肌に刻みながら、その子をどれほど愛しているかを話してくれる飼い主さんたちに出会います。いなくなった子をとうとう見つけられなかった方も、虹の橋を渡った子を忘れたくないという方もいました。', '안녕하세요. 저희는 도쿄에서 반려동물 전문 타투 스튜디오를 운영하는 두 명의 타투 아티스트예요. 매일 아이들의 얼굴과 발자국을 새기며, 그 아이를 얼마나 사랑하는지 들려주시는 보호자분들을 만나요. 잃어버린 아이를 끝내 찾지 못한 분도, 무지개다리를 건넌 아이를 잊고 싶지 않다는 분도 계셨어요.', 'Hello! We are two tattoo artists running a pet-specialist tattoo studio in Tokyo. Every day we tattoo the faces and paw prints of beloved pets and hear how deeply their families love them. Some never found a pet that went missing; others never want to forget one who crossed the rainbow bridge.'],
@@ -1649,8 +1649,8 @@ const D = {
   noTagBadge: ['迷子札なし', '이름표 없음', 'No tag'],
   lostDatePast: ['何日も前にいなくなった場合も、その日を選んでください。', '며칠 전에 잃어버렸다면 그날 날짜를 골라 주세요.', 'If it was days ago, pick that date.'],
   lostOpenHint: ['下で、いなくなった日と場所を入れて迷子モードをオンにしてください。', '아래에서 잃어버린 날과 장소를 넣고 미아 모드를 켜 주세요.', 'Below, enter the date and place and turn on lost mode.'],
-  // 홈：우리 아이 등록하기（이름표 있음 / 없음 고르기）. 짧게, 확산을 앞에
-  homeAddPet: ['🐾 うちの子を登録する', '🐾 우리 아이 등록하기', '🐾 Register your pet'],
+  // 홈：잃어버린 아이 등록하기（이름표 있음 / 없음 고르기）. 2026-12-20 사용자: 「우리 아이 등록하기」는 무엇을 등록하는지 헷갈림. 짧게, 확산을 앞에
+  homeAddPet: ['🚨 迷子の子を登録する', '🚨 잃어버린 아이 등록하기', '🚨 Report a lost pet'],
   spreadH: ['迷子の多くは、SNSのシェアで見つかります', '잃어버린 아이는 대부분 SNS 공유로 찾아요', 'Most lost pets are found through social media shares'],
   spreadText: ['Mung Cat は、いなくなった場所の近くにまず自動でお知らせ。そこからシェアが一気に広がります。', '멍캣은 잃어버린 곳 주변에 먼저 자동 알림을 보내, 공유가 바로 퍼지게 해요.', 'Mung Cat alerts people near where your pet went missing first, so sharing starts right away.'],
   choiceTagT: ['QR迷子札をお持ちの方', 'QR 이름표가 있어요', 'I have a QR tag'],
