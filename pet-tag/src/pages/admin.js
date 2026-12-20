@@ -572,7 +572,17 @@ function pushSetting() {
 function addAdmin() {
   const uid = el('input', { name: 'uid' });
   const msg = el('div');
+  // 현재 관리자 목록（2026-12-20）：이름・이메일. 이메일이 아직 없는 관리자는 그렇게 적는다
+  const list = el('ol', { class: 'adm-list' }, el('li', { class: 'small' }, t('loading')));
+  getDocs(collection(db, 'admins')).then((snap) => {
+    const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.id === meUid ? -1 : b.id === meUid ? 1 : 0));
+    list.replaceChildren(...rows.map((a) => el('li', {},
+      el('b', {}, [a.name, a.email].filter(Boolean).join(' · ') || t('tpNoMail', { id: a.id.slice(0, 6) })),
+      a.id === meUid ? el('span', { class: 'small' }, ` (${t('tpMe')})`) : null)));
+  }).catch(() => list.replaceChildren(el('li', { class: 'small' }, t('loadFailed'))));
   const form = el('form', { class: 'card' },
+    el('h2', {}, t('admListH')),
+    list,
     el('h2', {}, t('addAdminH')),
     el('p', { class: 'small' }, t('addAdminHelp')),
     el('label', {}, t('uid'), uid), el('button', { type: 'submit' }, t('add')), msg);
