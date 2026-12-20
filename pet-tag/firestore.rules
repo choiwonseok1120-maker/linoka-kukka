@@ -101,11 +101,41 @@ service cloud.firestore {
     }
 
     // missions/{uid}：毎日のミッション（出席・クイズ・シェア）とポイント（本人だけ）
+    // 관리자 테스트 포인트（2026-12-20 원 요청）：관리자는 관리자 계정（admins 에 있는 사람）에게만 한 번에 100P.
+    // 같은 batch 에서 testPoints 기록（누가・누구에게・언제）을 꼭 남긴다. 다른 칸은 건드릴 수 없다
+    function adminGrant(uid) {
+      return isAdmin() && exists(/databases/$(database)/documents/admins/$(uid))
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.points is int
+        && request.resource.data.points == (resource == null ? 0 : resource.data.get('points', 0)) + 100
+        && (resource == null
+          ? request.resource.data.keys().hasOnly(['points', 'updatedAt', 'tpLog'])
+          : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points', 'updatedAt', 'tpLog']))
+        && request.resource.data.tpLog is string
+        && request.resource.data.tpLog != (resource == null ? '' : resource.data.get('tpLog', ''))
+        && existsAfter(/databases/$(database)/documents/testPoints/$(request.resource.data.tpLog))
+        && getAfter(/databases/$(database)/documents/testPoints/$(request.resource.data.tpLog)).data.to == uid
+        && getAfter(/databases/$(database)/documents/testPoints/$(request.resource.data.tpLog)).data.by == request.auth.uid;
+    }
+    match /testPoints/{id} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['by', 'to', 'at', 'n'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.to is string
+        && exists(/databases/$(database)/documents/admins/$(request.resource.data.to))
+        && request.resource.data.n == 100
+        && request.resource.data.at == request.time
+        && existsAfter(/databases/$(database)/documents/missions/$(request.resource.data.to))
+        && getAfter(/databases/$(database)/documents/missions/$(request.resource.data.to)).data.get('tpLog', '') == id;
+    }
+
     match /missions/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
+      allow get: if signedIn() && (request.auth.uid == uid || (isAdmin() && exists(/databases/$(database)/documents/admins/$(uid))));
+      allow create, update: if adminGrant(uid);
       allow list: if false;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'quizV', 'shareDay', 'careDay', 'care', 'laps', 'gave', 'qn', 'qok', 'qx', 'qw', 'qv', 'days', 'seenAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['points', 'streak', 'lastCheck', 'quizDay', 'quizRound', 'quizScore', 'quizMarks', 'quizV', 'shareDay', 'careDay', 'care', 'laps', 'gave', 'qn', 'qok', 'qx', 'qw', 'qv', 'days', 'seenAt', 'tpLog', 'updatedAt'])
         // 친구 레벨용 들어온 날（days・seenAt）：하루（도쿄）에 한 번 +1. 처음엔 지금까지의 출석（완주 × 10 + 연속）까지
         && daysOk(request.resource.data, resource == null ? {} : resource.data)
         && request.resource.data.points is int && request.resource.data.points >= 0

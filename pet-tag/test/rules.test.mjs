@@ -650,3 +650,39 @@ test('친구 레벨의 들어온 날：하루에 한 번 +1, 처음엔 지금까
   await assertFails(setDoc(doc(db('carol'), 'missions/carol'), { points: 50, streak: 3, laps: 2, days: 99, seenAt: serverTimestamp(), updatedAt: serverTimestamp() }));
   await assertSucceeds(setDoc(doc(db('dave'), 'missions/dave'), { points: 50, streak: 3, laps: 2, days: 23, seenAt: serverTimestamp(), updatedAt: serverTimestamp() }));
 });
+
+test('테스트 포인트：관리자는 관리자 계정에만, 기록과 함께, 한 번에 100P 만 넣을 수 있다', async () => {
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'admins/admin2'), {});
+    await setDoc(doc(c.firestore(), 'missions/admin2'), { points: 40, streak: 3, updatedAt: new Date() });
+  });
+  const a = db('admin1');
+  const grant = (to, pts, extra = {}) => {
+    const b = writeBatch(a);
+    const log = doc(collection(a, 'testPoints'));
+    b.set(doc(a, `missions/${to}`), { points: pts, updatedAt: serverTimestamp(), tpLog: log.id, ...extra }, { merge: true });
+    b.set(log, { by: 'admin1', to, at: serverTimestamp(), n: 100 });
+    return b.commit();
+  };
+  // 다른 관리자에게（문서 있음）・나에게（문서 없음）
+  await assertSucceeds(grant('admin2', increment(100)));
+  assert.equal((await getDoc(doc(a, 'missions/admin2'))).data().points, 140);
+  await assertSucceeds(grant('admin1', increment(100)));
+  // 일반 회원에게는 안 됨
+  await assertFails(grant('alice', increment(100)));
+  // 100 이 아닌 양・다른 칸 건드리기는 안 됨
+  await assertFails(grant('admin2', increment(200)));
+  await assertFails(grant('admin2', increment(100), { streak: 50 }));
+  // 기록 없이는 안 됨
+  await assertFails(setDoc(doc(a, 'missions/admin2'), { points: increment(100), updatedAt: serverTimestamp(), tpLog: 'nolog' }, { merge: true }));
+  // 관리자가 아니면 안 됨
+  const b = writeBatch(db('bob'));
+  const log = doc(collection(db('bob'), 'testPoints'));
+  b.set(doc(db('bob'), 'missions/admin2'), { points: increment(100), updatedAt: serverTimestamp(), tpLog: log.id }, { merge: true });
+  b.set(log, { by: 'bob', to: 'admin2', at: serverTimestamp(), n: 100 });
+  await assertFails(b.commit());
+  // 관리자는 관리자 계정 포인트만 읽을 수 있다
+  await assertSucceeds(getDoc(doc(a, 'missions/admin2')));
+  await assertFails(getDoc(doc(a, 'missions/alice')));
+  await assertFails(getDocs(collection(db('bob'), 'testPoints')));
+});

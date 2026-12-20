@@ -1,7 +1,7 @@
 // 管理画面：タグ番号と登録コードの発行、QR の書き出し、飼い主の確認
 import {
   doc, getDoc, setDoc, writeBatch, serverTimestamp, collection, query, where, getDocs, deleteDoc,
-  getCount, orderBy, limit, documentId,
+  getCount, orderBy, limit, documentId, increment,
 } from 'firebase/firestore';
 import qrcode from 'qrcode-generator';
 import { zip } from '../zip.js';
@@ -328,6 +328,7 @@ function lookup() {
 async function start() {
   const user = await requireLogin(main, { title: t('adminLogin') });
   accountBar(user);
+  meUid = user.uid;
   const me = await getDoc(doc(db, 'admins', user.uid));
   if (!me.exists()) {
     const boot = await getDoc(doc(db, 'config', 'bootstrap'));
@@ -359,7 +360,7 @@ const TABS = [
   ['tags', '🏷', 'admTabTags', () => [generator(), history(), lookup()]],
   ['places', '📍', 'admTabPlaces', () => placeAdmin()],
   ['quiz', '🧠', 'admTabQuiz', () => [quizAdmin(db)]],
-  ['settings', '⚙️', 'admTabSet', () => [pushSetting(), addAdmin()]],
+  ['settings', '⚙️', 'admTabSet', () => [pushSetting(), addAdmin(), testPoints()]],
 ];
 function adminTabs() {
   const bar = el('nav', { class: 'adm-tabs', role: 'tablist' });
@@ -574,6 +575,62 @@ function addAdmin() {
     const b = writeBatch(db);
     b.set(doc(db, 'admins', uid.value.trim()), { createdAt: serverTimestamp() });
     try { await b.commit(); showMessage(msg, t('added'), 'ok'); } catch { showMessage(msg, t('addFailed')); }
+  });
+  return form;
+}
+
+let meUid = '';
+
+// 테스트 포인트（2026-12-20 원 요청）：관리자 누구나, 관리자 계정 하나를 골라 100P 를 넣는다.
+// 규칙（firestore.rules adminGrant）이 관리자 계정에만・100P 씩만・기록（testPoints）과 함께만 허락한다
+function testPoints() {
+  const pick = el('select', { name: 'to' });
+  const now = el('span', { class: 'small' });
+  const btn = el('button', { type: 'submit', class: 'primary' }, t('tpBtn'));
+  const msg = el('div');
+  const log = el('ol', { class: 'tp-log small' });
+  const names = {};
+  const label = (uid) => (uid === meUid ? `${t('tpMe')} · ${names[uid] || uid.slice(0, 8)}` : names[uid] || `${uid.slice(0, 8)}…`);
+  const pointsOf = async (uid) => (await getDoc(doc(db, 'missions', uid)).catch(() => null))?.data()?.points || 0;
+  const showNow = async () => { now.textContent = pick.value ? t('tpNow', { n: await pointsOf(pick.value) }) : ''; };
+  const showLog = async () => {
+    const snap = await getDocs(query(collection(db, 'testPoints'), orderBy('at', 'desc'), limit(20))).catch(() => null);
+    const rows = snap?.docs.map((d) => d.data()) || [];
+    log.replaceChildren(...(rows.length ? rows.map((r) => el('li', {},
+      `${t('tpLogRow', { by: label(r.by), to: label(r.to) })}${r.at?.toDate ? ` · ${r.at.toDate().toLocaleString()}` : ''}`))
+      : [el('li', {}, t('tpNone'))]));
+  };
+  (async () => {
+    const snap = await getDocs(collection(db, 'admins')).catch(() => null);
+    const ids = (snap?.docs || []).map((d) => { if (d.data().email) names[d.id] = d.data().email; return d.id; });
+    ids.sort((a, b) => (a === meUid ? -1 : b === meUid ? 1 : 0));
+    pick.replaceChildren(...ids.map((id) => el('option', { value: id }, label(id))));
+    await showNow();
+    await showLog();
+  })();
+  pick.addEventListener('change', showNow);
+  const form = el('form', { class: 'card' },
+    el('h2', {}, `🧪 ${t('tpH')}`),
+    el('p', { class: 'small' }, t('tpHelp')),
+    el('label', {}, t('tpTo'), pick), now, btn, msg,
+    el('h3', {}, t('tpLogH')), log);
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const to = pick.value;
+    if (!to || !confirm(t('tpAsk', { who: label(to) }))) return;
+    btn.disabled = true;
+    try {
+      const logRef = doc(collection(db, 'testPoints'));
+      const b = writeBatch(db);
+      b.set(doc(db, 'missions', to), { points: increment(100), updatedAt: serverTimestamp(), tpLog: logRef.id }, { merge: true });
+      b.set(logRef, { by: meUid, to, at: serverTimestamp(), n: 100 });
+      await b.commit();
+      const n = await pointsOf(to);
+      now.textContent = t('tpNow', { n });
+      showMessage(msg, t('tpDone', { n }), 'ok');
+      await showLog();
+    } catch (e) { showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }
+    btn.disabled = false;
   });
   return form;
 }
