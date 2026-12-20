@@ -268,9 +268,16 @@ test('フード寄付：10日完走か100P寄付と同じ batch でだけ +1、�
   b.set(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 1 }));
   b.set(doc(c, 'stats/food'), { meals: increment(1) }, { merge: true });
   await assertFails(b.commit());
+  // 기부자 명단은 언제나 열 끼（n: 10）. n 없이（예전처럼 「한 끼」）는 안 됨
   b = writeBatch(c);
   b.set(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 1 }));
   b.set(doc(c, 'stats/food'), { meals: increment(10) }, { merge: true });
+  b.set(doc(c, 'donors/c2'), { pet: 'ポチ', at: serverTimestamp() });
+  await assertFails(b.commit());
+  b = writeBatch(c);
+  b.set(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 1 }));
+  b.set(doc(c, 'stats/food'), { meals: increment(10) }, { merge: true });
+  b.set(doc(c, 'donors/c2'), { pet: 'ポチ', at: serverTimestamp(), n: 10 });
   await assertSucceeds(b.commit());
   await assertFails(setDoc(doc(c, 'missions/carol'), m({ points: 60, streak: 10, lastCheck: '2026-12-10', laps: 1, gave: 2 })));
   await assertFails(setDoc(doc(c, 'stats/food'), { meals: 99 }));

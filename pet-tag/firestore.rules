@@ -252,8 +252,8 @@ service cloud.firestore {
         && request.resource.data.at == request.time
         && existsAfter(/databases/$(database)/documents/missions/$(request.auth.uid))
         && (lapUp() || gaveUp())
-        // n：보낸 끼니 수（10일 완주 10끼）. 없으면 한 끼
-        && (!('n' in request.resource.data) || (request.resource.data.n == 10 && (lapUp() || gaveUp())));
+        // n：보낸 끼니 수. 2026-12-20부터 기록 하나 = 언제나 사료 열 끼（n 없이 쓰면 「한 끼」로 보이던 문제를 막음）
+        && request.resource.data.n == 10;
     }
     function mPrevX() {
       return exists(/databases/$(database)/documents/missions/$(request.auth.uid))

@@ -24,7 +24,7 @@ const openRounds = () => {
   const h = new Date().getHours();
   return openAll() || h < OPEN[0] ? ROUNDS : OPEN.filter((x) => h >= x).length;
 };
-const DAYS = 10; // 출석 코스 길이：10일 연속 출석 → 보호소에 사료 한 끼
+const DAYS = 10; // 출석 코스 길이：하루 출석 = 선물 상자 한 칸, 10칸（10일 연속）→ 보호소에 사료 열 끼
 const MEET = 5; // 5일째에 길에서 친구를 만나 같이 걷는다
 const MEAL_PTS = 100; // 포인트 100P → 사료 열 끼 기부（2026-12-18 사용자 지시）
 const GIVE_MEALS = 10;
@@ -49,7 +49,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   // 마이페이지가 이미 읽은 회원 정보가 있으면 다시 읽지 않는다
   const region = (await (member || getDoc(doc(db, 'members', user.uid)).catch(() => null).then((s) => s?.data())))?.region || localStorage.getItem('region') || '';
 
-  // meal：사료 한 끼를 모두의 상자（stats/food）에 같이 담고, 기부자 명단（donors）에 우리 아이 이름을 남긴다
+  // meal：사료（열 끼）를 모두의 상자（stats/food）에 같이 담고, 기부자 명단（donors）에 우리 아이 이름과 끼니 수를 남긴다
   // quiz：{ n, ok } 푼 문제・맞힌 문제를 내 누적（qn/qok）과 모두의 분포（stats/quiz）에 같이 더한다
   const save = async (change, add, { meal = false, quiz = null } = {}) => {
     // 2026-12-18：휴대폰의 기록（m）이 서버보다 오래되면（다른 창・백그라운드에서 이미 저장됨 등）누적 숫자가 어긋나
@@ -81,10 +81,10 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
       if (g[nb]) qstat.g[nb] = (qstat.g[nb] || 0) + 1;
       if (g[ob]) qstat.g[ob] = (qstat.g[ob] || 0) - 1;
     }
-    // meal：보내는 끼니 수（10일 완주 10, 100P 기부 1）
+    // meal：보내는 끼니 수（10일 완주도 100P 기부도 언제나 10）
     if (meal) {
       writes.push([doc(db, 'stats', 'food'), { meals: increment(meal) }, { merge: true }]);
-      writes.push([doc(collection(db, 'donors')), { pet: await petName(), at: serverTimestamp(), ...(meal > 1 ? { n: meal } : {}) }]);
+      writes.push([doc(collection(db, 'donors')), { pet: await petName(), at: serverTimestamp(), n: meal }]);
     }
     const next = { ...m, ...change, points: m.points + add, updatedAt: serverTimestamp() };
     if (writes.length) {
@@ -129,7 +129,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   };
   const food = (await getDoc(doc(db, 'stats', 'food')).catch(() => null))?.data() || { meals: 0 };
 
-  // 出席：10日のコース。道に落ちたフードを拾い、5日目に友だちと合流、10日目で保護施設にフード1食
+  // 出席：10日のコース。1日1マス、5日目に友だちと合流、10日目で保護施設にフード10食
   const check = () => {
     const done = m.lastCheck === today;
     const n = m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0;
@@ -456,6 +456,6 @@ async function donorList(meals) {
   const rows = snap?.docs.map((d) => d.data()) || [];
   list.replaceChildren(...(rows.length ? rows.map((d) => el('li', {},
     el('b', {}, `🐾 ${d.pet || t('dnAnon')}`),
-    el('span', { class: 'small' }, ` ${d.n > 1 ? t('dnMeals', { n: d.n }) : t('dnMeal')}${d.at?.toDate ? ` · ${d.at.toDate().toLocaleDateString()}` : ''}`)))
+    el('span', { class: 'small' }, ` ${t('dnMeals', { n: d.n || 10 })}${d.at?.toDate ? ` · ${d.at.toDate().toLocaleDateString()}` : ''}`)))
     : [el('li', { class: 'dn-empty' }, t('dnEmpty'))]));
 }
