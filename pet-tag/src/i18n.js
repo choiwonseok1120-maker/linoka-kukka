@@ -1696,10 +1696,11 @@ const D = {
   posterMail: ['メールで送る', '이메일로 보내기', 'Send by email'],
   posterMailAttach: ['※保存したチラシ（画像・PDF）を添付してください。', '※ 저장한 전단지(이미지·PDF)를 첨부해 주세요.', '* Please attach the saved flyer (image or PDF).'],
   posterPrintHint: ['コンビニのマルチコピー機で、保存したPDFや画像をA4で印刷できます。', '저장한 PDF나 이미지를 편의점 복사기에서 A4로 바로 인쇄할 수 있어요.', 'Print the saved PDF or image on A4 at a convenience-store copier.'],
-  // 친구 레벨（들어온 날 기준）
+  // 친구 레벨（만난 날 기준）
   msNextFriend: ['あと{n}回会えば、次のレベルです', '{n}번 더 만나면 다음 레벨이에요', 'Meet {n} more times for the next level'],
   msNextFriend1: ['あと1回会えば、次のレベルです', '한 번 더 만나면 다음 레벨이에요', 'Meet once more for the next level'],
   msFriendMax: ['最後のなかままで来ました。ありがとう！', '마지막 친구까지 왔어요. 고마워요!', 'You reached the last friend. Thank you!'],
+  qzAskOne: ['この問題を友だちに出す', '이 문제 친구에게 내기', 'Ask a friend this question'],
 };
 
 export function t(key, vars = {}) {

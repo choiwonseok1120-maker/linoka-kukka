@@ -100,7 +100,7 @@ export function playQuiz(db, questions, { onDone, practice = false, next: nextRo
       picture(db, q),
       el('h2', { class: 'qz-q' }, L(q.q)),
       multi ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
-      opts, submit, why, next, back].filter(Boolean));
+      opts, submit, why, askOneButton(q), next, back].filter(Boolean));
     pop.scrollTop = 0;
   };
 
@@ -136,6 +136,13 @@ export function shareQuestion(q) {
     url: `${location.origin}/mission?try=${q.id}`, title: 'Mung Cat',
     text: `🤔 ${t('qzTryH')}\nQ. ${L(q.q)}\n${q.o.map((o, j) => `${'ABCDE'[j]}. ${L(o)}`).join('\n')}\n\n${t('qzTryLink')}`,
   });
+}
+// 문제마다 붙는 「이 문제 친구에게 내기」（2026-12-20 사용자：받은 사람이 메시지 창에서 문제를 보고 궁금해지게）
+export function askOneButton(q) {
+  if (!q?.id) return null;
+  const b = el('button', { type: 'button', class: 'qz-share-one' }, `📤 ${t('qzAskOne')}`);
+  b.addEventListener('click', (e) => { e.stopPropagation(); shareQuestion(q); });
+  return b;
 }
 // 한 세트 중 한 문제를 골라 내기：틀린 문제（없으면 어려운 문제）
 export function quizShareButton(questions, marks) {

@@ -2,7 +2,7 @@
 import { doc, getDoc, getDocs, setDoc, writeBatch, increment, serverTimestamp, collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { db, el, t, photoSrc } from './app.js';
 import { todaysQuiz, dayNo, ROUNDS, L } from './quizdb.js';
-import { playQuiz, scoreBoard, quizShareButton, quizPoints, picture, shuffledIdx, msIcon } from './quizplay.js';
+import { playQuiz, scoreBoard, quizShareButton, quizPoints, picture, shuffledIdx, msIcon, askOneButton } from './quizplay.js';
 import { shareLink, toast } from './share.js';
 import { lostProfiles } from './lostlist.js';
 import { regionName } from './regions.js';
@@ -220,7 +220,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
         el('div', {}, el('span', { class: 'small' }, `1 / ${questions.length}`),
           el('h3', { class: 'qz-q' }, L(q.q)))),
       q.a.length > 1 ? el('p', { class: 'qz-multi' }, t('qzPick', { n: q.a.length })) : null,
-      opts);
+      opts, askOneButton(q));
   };
   // 방금 결과：맞음・틀림 동그라미（간격을 두고）＋ 점수 ＋ 받은 포인트
   const lastLine = (marks) => el('div', { class: 'qz-last' },

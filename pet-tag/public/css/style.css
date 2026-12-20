@@ -1248,3 +1248,5 @@ p,li,figcaption{text-wrap:pretty}
 .ms-lv{position:relative}
 .ms-lv-n{position:absolute;right:-4px;bottom:-4px;min-width:30px;height:30px;padding:0 6px;border-radius:99px;background:#4a6b24;color:#fff;font-size:15px;font-weight:800;line-height:30px;text-align:center;box-shadow:0 0 0 3px #fff}
 .ms-name{display:block;line-height:1.35}
+/* 문제마다 「이 문제 친구에게 내기」 */
+.qz-share-one{display:block;width:100%;margin:10px 0 0;min-height:44px;border-radius:12px;border:1.5px dashed #c9b99f;background:#fffaf3;color:#5d4a2c;font-weight:700}
