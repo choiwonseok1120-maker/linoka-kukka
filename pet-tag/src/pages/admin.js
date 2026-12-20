@@ -576,9 +576,21 @@ function addAdmin() {
   const list = el('ol', { class: 'adm-list' }, el('li', { class: 'small' }, t('loading')));
   getDocs(collection(db, 'admins')).then((snap) => {
     const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.id === meUid ? -1 : b.id === meUid ? 1 : 0));
-    list.replaceChildren(...rows.map((a) => el('li', {},
-      el('b', {}, [a.name, a.email].filter(Boolean).join(' · ') || t('tpNoMail', { id: a.id.slice(0, 6) })),
-      a.id === meUid ? el('span', { class: 'small' }, ` (${t('tpMe')})`) : null)));
+    const how = (p) => (p || []).map((x) => (x === 'google.com' ? 'Google' : x === 'password' ? t('admViaMail') : x)).join(' + ');
+    list.replaceChildren(...rows.map((a) => {
+      const pets = el('div', { class: 'small' });
+      // 이 관리자가 등록한 아이 이름（누구 계정인지 알아보기 쉽게）
+      getDocs(query(collection(db, 'owners'), where('uid', '==', a.id), limit(5)))
+        .then((os) => Promise.all(os.docs.map((o) => getDoc(doc(db, 'profiles', o.id)).then((p) => p.data()?.name).catch(() => null))))
+        .then((names) => { const ns = names.filter(Boolean); if (ns.length) pets.textContent = `🐾 ${ns.join(', ')}`; })
+        .catch(() => {});
+      return el('li', {},
+        el('b', {}, a.email || t('tpNoMail', { id: a.id.slice(0, 6) })),
+        a.id === meUid ? el('span', { class: 'small' }, ` (${t('tpMe')})`) : null,
+        el('div', { class: 'small' }, [a.name, how(a.providers)].filter(Boolean).join(' · ')),
+        pets,
+        el('div', { class: 'small adm-uid' }, `ID ${a.id}`));
+    }));
   }).catch(() => list.replaceChildren(el('li', { class: 'small' }, t('loadFailed'))));
   const form = el('form', { class: 'card' },
     el('h2', {}, t('admListH')),

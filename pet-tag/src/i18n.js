@@ -1685,6 +1685,7 @@ const D = {
   tpLogH: ['これまでの記録', '지금까지 기록', 'History'],
   tpLogRow: ['{by} → {to} ・ 100P', '{by} → {to} · 100P', '{by} → {to} · 100P'],
   tpNone: ['まだ記録がありません', '아직 기록이 없어요', 'No grants yet'],
+  admViaMail: ['メールとパスワード', '이메일·비밀번호', 'Email & password'],
   admListH: ['いまの管理者', '현재 관리자', 'Current admins'],
   addAdminH: ['管理者を追加する', '관리자 추가하기', 'Add an admin'],
   addAdminHelp: ['追加したい人にこの管理画面へログインしてもらい、表示された「ユーザーID」を入力してください。', '추가할 사람이 이 관리 화면에 로그인하면 나오는 「사용자 ID」를 입력해 주세요.', 'Ask the person to log in to this admin page and enter the "user ID" they see.'],
