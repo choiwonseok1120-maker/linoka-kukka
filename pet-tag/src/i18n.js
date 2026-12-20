@@ -1200,7 +1200,7 @@ const D = {
   care_e: ['歯みがき・ブラッシング', '양치·빗질', 'Teeth / brushing'],
   care_f: ['夜ごはん', '저녁밥', 'Dinner'],
   msFoodLine1: ["出席チェックだけで、困っている動物たちの助けになります。", "출석 체크만 해도 불쌍한 동물들에게 도움을 줄 수 있어요.", "Just checking in helps animals in need."],
-  msFoodLine2: ["出席1日でプレゼント箱が1マスたまり、10マス（10日連続）でフード10食が保護施設へ無料で届きます。100Pでもフード10食を寄付できます。動物を愛するみなさんの関心と温かい気持ちが、ログインしているみなさんの子の名前で本当に届きます。", "하루 출석하면 선물 상자가 한 칸 채워지고, 10칸(10일 연속)이 다 차면 사료 열 끼가 보호소로 무료로 배송돼요. 100P로도 사료 열 끼를 기부할 수 있어요. 동물을 사랑하는 여러분의 관심과 따뜻한 마음이 로그인한 여러분 아이의 이름으로 실제로 전달됩니다.", "Each check-in fills one square of the gift box; fill all 10 (10 days in a row) and 10 meals go to a shelter for free. You can also donate 10 meals for 100P. Your love for animals reaches them in your pet's name."],
+  msFoodLine2: ["10日連続で出席すると、フード10食が保護施設へ無料で届きます。100Pでもフード10食を寄付できます。動物を愛するみなさんの関心と温かい気持ちが、ログインしているみなさんの子の名前で本当に届きます。", "10일 연속 출석하면 사료 열 끼가 보호소로 무료로 배송돼요. 100P로도 사료 열 끼를 기부할 수 있어요. 동물을 사랑하는 여러분의 관심과 따뜻한 마음이 로그인한 여러분 아이의 이름으로 실제로 전달됩니다.", "Check in 10 days in a row and 10 meals go to a shelter for free. You can also donate 10 meals for 100P. Your love for animals reaches them in your pet's name."],
   msHintFriend: ['あと {k}日 出席すると、道でお友だちに会えます', '{k}일만 더 출석하면 길에서 친구를 만나요', '{k} more days to meet a friend on the road'],
   msHintMeal: ["あと {k}日 連続で出席すると、保護施設にフード10食が届きます", "{k}일만 더 연속 출석하면 보호소에 사료 열 끼가 가요", "{k} more days in a row and 10 meals go to a shelter"],
   msHintDone: ["10日完走！フード10食が保護施設へ", "10일 완주! 사료 열 끼가 보호소로", "10 days done! 10 meals go to a shelter"],
