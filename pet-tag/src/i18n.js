@@ -1676,6 +1676,8 @@ const D = {
   tpHelp: ['寄付などを試すために、管理者アカウントに100Pを入れます。一般の会員には入れられません。入れた記録は下に残ります。', '기부 같은 기능을 시험하려고 관리자 계정에 100P를 넣어요. 일반 회원에게는 넣을 수 없어요. 넣은 기록은 아래에 남아요.', 'Adds 100P to an admin account so you can test features like donating. Regular members can\'t receive it. Every grant is logged below.'],
   tpTo: ['受け取る管理者アカウント', '받을 관리자 계정', 'Admin account to receive'],
   tpMe: ['自分', '나', 'Me'],
+  tpNoMail: ['メール未登録の管理者（ID {id}…・一度管理画面に入ると表示）', '이메일이 아직 없는 관리자 (ID {id}… · 관리 화면에 한 번 들어오면 보여요)', 'Admin without email yet (ID {id}… · shows after they open this page once)'],
+  tpCount: ['管理者 {n}人', '관리자 {n}명', '{n} admins'],
   tpNow: ['いま {n}P', '지금 {n}P', 'Now {n}P'],
   tpBtn: ['100P を受け取る', '100P 받기', 'Get 100P'],
   tpAsk: ['{who} に 100P を入れますか？', '{who}에게 100P를 넣을까요?', 'Add 100P to {who}?'],

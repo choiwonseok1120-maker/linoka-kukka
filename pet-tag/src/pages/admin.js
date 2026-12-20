@@ -349,6 +349,12 @@ async function start() {
       el('p', {}, t('bootstrapText')), btn));
     return;
   }
+  // 테스트 포인트 목록에 ID 대신 이메일・이름이 보이도록, 들어올 때 내 이메일・이름을 적어 둔다
+  const mine = me.data() || {};
+  const name = (user.displayName || '').slice(0, 60);
+  if ((user.email && mine.email !== user.email) || (name && mine.name !== name)) {
+    setDoc(doc(db, 'admins', user.uid), { ...(user.email ? { email: user.email } : {}), ...(name ? { name } : {}) }, { merge: true }).catch(() => {});
+  }
   main.replaceChildren(el('h1', {}, t('adminH1')), adminTabs());
 }
 
@@ -584,15 +590,21 @@ let meUid = '';
 // 테스트 포인트（2026-12-20 원 요청）：관리자 누구나, 관리자 계정 하나를 골라 100P 를 넣는다.
 // 규칙（firestore.rules adminGrant）이 관리자 계정에만・100P 씩만・기록（testPoints）과 함께만 허락한다
 function testPoints() {
-  const pick = el('select', { name: 'to' });
-  const now = el('span', { class: 'small' });
+  const pick = el('div', { class: 'tp-pick', role: 'radiogroup' });
+  const now = el('p', { class: 'small' });
   const btn = el('button', { type: 'submit', class: 'primary' }, t('tpBtn'));
   const msg = el('div');
   const log = el('ol', { class: 'tp-log small' });
-  const names = {};
-  const label = (uid) => (uid === meUid ? `${t('tpMe')} · ${names[uid] || uid.slice(0, 8)}` : names[uid] || `${uid.slice(0, 8)}…`);
+  const info = {};
+  let to = '';
+  // 이름・이메일로 보여 준다. 아직 이메일이 없는 관리자（ID 로 추가된 뒤 관리 화면에 안 들어온 사람）는 그렇게 적는다
+  const label = (uid) => {
+    const a = info[uid] || {};
+    const who = [a.name, a.email].filter(Boolean).join(' · ') || t('tpNoMail', { id: uid.slice(0, 6) });
+    return uid === meUid ? `${t('tpMe')} · ${who}` : who;
+  };
   const pointsOf = async (uid) => (await getDoc(doc(db, 'missions', uid)).catch(() => null))?.data()?.points || 0;
-  const showNow = async () => { now.textContent = pick.value ? t('tpNow', { n: await pointsOf(pick.value) }) : ''; };
+  const showNow = async () => { now.textContent = to ? `${label(to)} — ${t('tpNow', { n: await pointsOf(to) })}` : ''; };
   const showLog = async () => {
     const snap = await getDocs(query(collection(db, 'testPoints'), orderBy('at', 'desc'), limit(20))).catch(() => null);
     const rows = snap?.docs.map((d) => d.data()) || [];
@@ -602,21 +614,25 @@ function testPoints() {
   };
   (async () => {
     const snap = await getDocs(collection(db, 'admins')).catch(() => null);
-    const ids = (snap?.docs || []).map((d) => { if (d.data().email) names[d.id] = d.data().email; return d.id; });
+    const ids = (snap?.docs || []).map((d) => { info[d.id] = d.data(); return d.id; });
     ids.sort((a, b) => (a === meUid ? -1 : b === meUid ? 1 : 0));
-    pick.replaceChildren(...ids.map((id) => el('option', { value: id }, label(id))));
+    to = ids[0] || '';
+    pick.replaceChildren(el('p', { class: 'small' }, t('tpCount', { n: ids.length })), ...ids.map((id) => {
+      const r = el('input', { type: 'radio', name: 'tpTo', value: id });
+      r.checked = id === to;
+      r.addEventListener('change', () => { to = id; showNow(); });
+      return el('label', { class: 'tp-opt' }, r, ` ${label(id)}`);
+    }));
     await showNow();
     await showLog();
   })();
-  pick.addEventListener('change', showNow);
   const form = el('form', { class: 'card' },
     el('h2', {}, `🧪 ${t('tpH')}`),
     el('p', { class: 'small' }, t('tpHelp')),
-    el('label', {}, t('tpTo'), pick), now, btn, msg,
+    el('b', {}, t('tpTo')), pick, now, btn, msg,
     el('h3', {}, t('tpLogH')), log);
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const to = pick.value;
     if (!to || !confirm(t('tpAsk', { who: label(to) }))) return;
     btn.disabled = true;
     try {
@@ -626,7 +642,7 @@ function testPoints() {
       b.set(logRef, { by: meUid, to, at: serverTimestamp(), n: 100 });
       await b.commit();
       const n = await pointsOf(to);
-      now.textContent = t('tpNow', { n });
+      await showNow();
       showMessage(msg, t('tpDone', { n }), 'ok');
       await showLog();
     } catch (e) { showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); }

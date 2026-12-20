@@ -694,3 +694,12 @@ test('테스트 포인트：관리자는 관리자 계정에만, 기록과 함�
   await assertFails(getDoc(doc(a, 'missions/alice')));
   await assertFails(getDocs(collection(bob, 'testPoints')));
 });
+
+test('관리자 이메일：본인만, 로그인한 이메일 그대로만 적을 수 있다', async () => {
+  const me = env.authenticatedContext('admin1', { email: 'a1@example.com' }).firestore();
+  await assertSucceeds(setDoc(doc(me, 'admins/admin1'), { email: 'a1@example.com', name: 'Won' }, { merge: true }));
+  await assertFails(setDoc(doc(me, 'admins/admin1'), { email: 'other@example.com' }, { merge: true }));
+  await assertFails(setDoc(doc(me, 'admins/admin1'), { boss: true }, { merge: true }));
+  const bob = env.authenticatedContext('bob', { email: 'bob@example.com' }).firestore();
+  await assertFails(setDoc(doc(bob, 'admins/admin1'), { email: 'bob@example.com' }, { merge: true }));
+});

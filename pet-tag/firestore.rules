@@ -438,6 +438,11 @@ service cloud.firestore {
                         && !exists(/databases/$(database)/documents/config/bootstrap)
                         && existsAfter(/databases/$(database)/documents/config/bootstrap))
                     || isAdmin();
+      // 관리자 본인이 관리 화면에 들어오면 자기 이메일・이름을 적어 둔다（테스트 포인트 목록에 ID 대신 보이게, 2026-12-20）
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'name'])
+        && request.resource.data.get('email', '') == request.auth.token.get('email', '')
+        && (!('name' in request.resource.data) || str(request.resource.data.name, 60));
       allow delete: if isAdmin() && request.auth.uid != uid;
     }
 
