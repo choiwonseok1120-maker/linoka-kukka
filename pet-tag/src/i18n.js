@@ -1219,6 +1219,7 @@ const D = {
   dnTitle: ['ごはんを届けた子たち', '밥을 보낸 고마운 아이들', 'Pets who sent meals'],
   dnAnon: ['名前のない友だち', '이름 없는 친구', 'A kind friend'],
   dnEmpty: ['まだいません。最初のごはんを届けてみませんか？', '아직 없어요. 첫 사료를 보내 볼까요?', 'No one yet. Be the first to send a meal!'],
+  dnDev: ['開発者', '개발자', 'Developer'],
   dnBtn: ["いま寄付した子たちを見る", "지금까지 기부한 아이들 보기", "See everyone who donated"],
   dnNote: ["連続出席で、フード10食がみなさんの子の名前で届けられています。", "연속 출석 시 사료 열 끼가 여러분 아이들의 이름으로 지급되고 있습니다.", "With a 10-day streak, 10 meals are given in your pets' names."],
   dnMeals: ["ごはん{n}食", "사료 {n}끼", "{n} meals"],

@@ -57,6 +57,7 @@ jobs:
           node scripts/places-seed.mjs "${{ vars.FIREBASE_PROJECT_ID }}"
           node scripts/food-fix.mjs "${{ vars.FIREBASE_PROJECT_ID }}"
           node scripts/admin-info.mjs "${{ vars.FIREBASE_PROJECT_ID }}"
+          node scripts/dev-donor.mjs "${{ vars.FIREBASE_PROJECT_ID }}"
           rm -f "$RUNNER_TEMP/sa.json"
       # 동네 미아 알림 서버（functions）는 따로 올린다：실패해도 화면（hosting）은 이미 올라가 있다
       - name: 近所の迷子のお知らせ（functions）を公開

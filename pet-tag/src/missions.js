@@ -468,7 +468,7 @@ async function donorList(meals) {
   const snap = await getDocs(query(collection(db, 'donors'), orderBy('at', 'desc'), limit(100))).catch((e) => { console.error(e); return null; });
   const rows = snap?.docs.map((d) => d.data()) || [];
   list.replaceChildren(...(rows.length ? rows.map((d) => el('li', {},
-    el('b', {}, `🐾 ${d.pet || t('dnAnon')}`),
+    el('b', {}, `${d.dev ? '🛠' : '🐾'} ${d.dev ? t('dnDev') : d.pet || t('dnAnon')}`),
     el('span', { class: 'small' }, ` ${t('dnMeals', { n: d.n || 10 })}${d.at?.toDate ? ` · ${d.at.toDate().toLocaleDateString()}` : ''}`)))
     : [el('li', { class: 'dn-empty' }, t('dnEmpty'))]));
 }
