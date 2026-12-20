@@ -337,4 +337,20 @@ export const COMICS = [{
   ],
   story: 'nbStory', tipH: 'nbTipH', tips: ['nbTip1', 'nbTip2', 'nbTip3', 'nbTip4'],
   src: { name: 'まいどなニュース（2026年11月）', url: 'https://maidonanews.jp/article/17051776' },
+}, {
+  id: 'suama', dir: '/img/comic/suama', title: 'suT', tag: 'rule_dog', ratio: '4/5', v: '-v1',
+  panels: [
+    { bubbles: [], cap: 'su1c' },
+    { bubbles: [], cap: 'su2c' },
+    { bubbles: [], cap: 'su3c' },
+    { bubbles: [], cap: 'su4c' },
+    { bubbles: [{ key: 'su5b', cls: 'th', at: 'right:4%;top:11%' }], cap: 'su5c' },
+    { bubbles: [{ key: 'suS6', cls: 'sfx', at: 'left:6%;top:6%' }], cap: 'su6c' },
+    { bubbles: [{ key: 'su7b', at: 'left:4%;top:4%' }], cap: 'su7c' },
+    { bubbles: [], cap: 'su8c' },
+    { bubbles: [{ key: 'su9b', at: 'left:4%;top:4%' }], cap: 'su9c' },
+    { bubbles: [{ key: 'su10b', at: 'left:4%;top:4%' }], cap: 'su10c' },
+  ],
+  story: 'suStory', tipH: 'suTipH', tips: ['suTip1', 'suTip2', 'suTip3', 'suTip4'],
+  src: { name: 'まいどなニュース（2026年12月）', url: 'https://maidonanews.jp/article/17132947' },
 }];
