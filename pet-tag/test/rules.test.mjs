@@ -232,10 +232,19 @@ test('プッシュ通知の端末：本人だけ登録・削除でき、他人�
   await assertSucceeds(getDoc(doc(db(null), 'config/maps')));
 });
 
-test('ミッション：本人だけ読み書きでき、ポイントは1回に30まで・マイナス不可', async () => {
+test('ミッション：本人だけ読み書きでき、ポイントは実際にしたことの分だけ（同じ保存の繰り返しでは増えない）', async () => {
   const m = (points, extra = {}) => ({ points, streak: 1, lastCheck: '2026-12-10', updatedAt: serverTimestamp(), ...extra });
   await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), m(10)));
-  await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), m(30, { quizDay: '2026-12-10' })));
+  await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), m(30, { shareDay: '2026-12-10' })));
+  // 같은 날 그대로 +30 다시：불가（예전 구멍）
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(60, { shareDay: '2026-12-10' })));
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(40, { shareDay: '2026-12-10' })));
+  // 다음 날 출석：+10 만. 미래 날짜・되돌린 날짜：불가
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(40, { shareDay: '2026-12-10', lastCheck: '2099-01-01', streak: 2 })));
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(40, { shareDay: '2026-12-10', lastCheck: '2026-12-01', streak: 2 })));
+  await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), m(40, { shareDay: '2026-12-10', lastCheck: '2026-12-11', streak: 2 })));
+  // 출석 없이 연속 일수만 올리기：불가
+  await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(40, { shareDay: '2026-12-10', lastCheck: '2026-12-11', streak: 9 })));
   await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(100)));
   await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(-5)));
   await assertFails(setDoc(doc(db('alice'), 'missions/alice'), m(40, { coupon: 'x' })));
@@ -287,27 +296,31 @@ test('フード寄付：10日完走か100P寄付と同じ batch でだけ +1、�
 test('クイズ分布：missions の qn/qok・レベル点数 qx が増えた分だけ stats/quiz の g（10点で1Lv）を動かせる。1日5問まちがえると10点下がる', async () => {
   const c = db('dave');
   const m = (extra = {}) => ({ points: 0, streak: 1, lastCheck: '2026-12-10', quizDay: '2026-12-18', qv: 2, updatedAt: serverTimestamp(), ...extra });
+  await env.withSecurityRulesDisabled((x) => setDoc(doc(x.firestore(), 'missions/dave'), { points: 0, streak: 1, lastCheck: '2026-12-10' }));
   const go = (mm, st) => { const b = writeBatch(c); b.set(doc(c, 'missions/dave'), mm); if (st) b.set(doc(c, 'stats/quiz'), st, { merge: true }); return b.commit(); };
   // 1回目（新しく参加）：users・u2 +1、5問正解・1問まちがい → 5点、0番の箱
   await assertFails(go(m({ points: 10, qn: 6, qok: 5, qx: 5, qw: 1 }), { users: increment(1), n: increment(6), ok: increment(5), g: { 0: increment(1) } }));
-  await assertSucceeds(go(m({ points: 10, qn: 6, qok: 5, qx: 5, qw: 1 }), { users: increment(1), u2: increment(1), n: increment(6), ok: increment(5), g: { 0: increment(1) } }));
+  await assertSucceeds(go(m({ points: 10, quizRound: 1, qn: 6, qok: 5, qx: 5, qw: 1 }), { users: increment(1), u2: increment(1), n: increment(6), ok: increment(5), g: { 0: increment(1) } }));
   // 2回目：全問正解 → 11点 → 1番の箱へ
-  await assertSucceeds(go(m({ points: 20, qn: 12, qok: 11, qx: 11, qw: 1 }), { n: increment(6), ok: increment(6), g: { 0: increment(-1), 1: increment(1) } }));
+  await assertSucceeds(go(m({ points: 27, quizRound: 2, qn: 12, qok: 11, qx: 11, qw: 1 }), { n: increment(6), ok: increment(6), g: { 0: increment(-1), 1: increment(1) } }));
   // 3回目：全問まちがい → きょうのまちがい 7（5を超えた）→ 10点下がる。下げずに保存・6点だけ下げるのは不可
   await assertFails(go(m({ points: 20, qn: 18, qok: 11, qx: 11, qw: 7 }), { n: increment(6), ok: increment(0) }));
   await assertFails(go(m({ points: 20, qn: 18, qok: 11, qx: 5, qw: 7 }), { n: increment(6), ok: increment(0), g: { 1: increment(-1), 0: increment(1) } }));
   // 箱が変わるのに g を送らない：不可
   await assertFails(go(m({ points: 20, qn: 18, qok: 11, qx: 1, qw: 7 }), { n: increment(6), ok: increment(0) }));
-  await assertSucceeds(go(m({ points: 20, qn: 18, qok: 11, qx: 1, qw: 7 }), { n: increment(6), ok: increment(0), g: { 1: increment(-1), 0: increment(1) } }));
+  await assertSucceeds(go(m({ points: 27, quizRound: 3, qn: 18, qok: 11, qx: 1, qw: 7 }), { n: increment(6), ok: increment(0), g: { 1: increment(-1), 0: increment(1) } }));
   // 次の日：まちがいは0から。5問まちがい → 0点（0より下には行かない）。箱が同じなら空の g は不可・g なしなら可
   await assertFails(go(m({ points: 20, quizDay: '2026-12-19', qn: 24, qok: 12, qx: 0, qw: 5 }), { n: increment(6), ok: increment(1), g: {} }));
   await assertFails(go(m({ points: 20, quizDay: '2026-12-19', qn: 24, qok: 12, qx: 0, qw: 12 }), { n: increment(6), ok: increment(1) }));
-  await assertSucceeds(go(m({ points: 20, quizDay: '2026-12-19', qn: 24, qok: 12, qx: 0, qw: 5 }), { n: increment(6), ok: increment(1) }));
+  await assertSucceeds(go(m({ points: 29, quizRound: 1, quizDay: '2026-12-19', qn: 24, qok: 12, qx: 0, qw: 5 }), { n: increment(6), ok: increment(1) }));
   // 古い表 h は動かせない
   await assertFails(go(m({ points: 20, quizDay: '2026-12-19', qn: 30, qok: 18, qx: 6, qw: 5 }), { n: increment(6), ok: increment(6), h: { 3: increment(1) } }));
   // クイズ以外の保存（出席など）では点数は変えられない
   await assertFails(setDoc(doc(c, 'missions/dave'), m({ points: 20, quizDay: '2026-12-19', qn: 24, qok: 12, qx: 40, qw: 5 })));
-  await assertSucceeds(setDoc(doc(c, 'missions/dave'), m({ points: 30, quizDay: '2026-12-19', qn: 24, qok: 12, qx: 0, qw: 5 })));
+  await assertFails(setDoc(doc(c, 'missions/dave'), m({ points: 30, quizRound: 1, quizDay: '2026-12-19', qn: 24, qok: 12, qx: 0, qw: 5 })));
+  await assertSucceeds(setDoc(doc(c, 'missions/dave'), m({ points: 29, quizRound: 1, quizDay: '2026-12-19', qn: 24, qok: 12, qx: 0, qw: 5 })));
+  // 4번째 세트（하루 3세트 넘게）：불가
+  await assertFails(go(m({ points: 29, quizRound: 4, quizDay: '2026-12-19', qn: 30, qok: 12, qx: 0, qw: 11 }), { n: increment(6), ok: increment(0) }));
   // 箱を動かさずに人数だけ増やす：不可
   await assertFails(go(m({ points: 30, quizDay: '2026-12-19', qn: 30, qok: 18, qx: 6, qw: 5 }), { u2: increment(1), n: increment(6), ok: increment(6) }));
   // 7問以上いっぺんに・正解数が解いた数より多く増える：不可
@@ -323,7 +336,7 @@ test('クイズ分布：missions の qn/qok・レベル点数 qx が増えた分
     await setDoc(doc(ctx.firestore(), 'stats/quiz'), { h: { 5: 1 } }, { merge: true });
   });
   const b = writeBatch(e);
-  b.set(doc(e, 'missions/erin'), { points: 17, streak: 1, quizDay: '2026-12-18', qn: 46, qok: 36, qx: 36, qw: 0, qv: 2, updatedAt: serverTimestamp() });
+  b.set(doc(e, 'missions/erin'), { points: 17, streak: 1, quizDay: '2026-12-18', quizRound: 1, qn: 46, qok: 36, qx: 36, qw: 0, qv: 2, updatedAt: serverTimestamp() });
   b.set(doc(e, 'stats/quiz'), { u2: increment(1), n: increment(6), ok: increment(6), g: { 3: increment(1) } }, { merge: true });
   await assertSucceeds(b.commit());
 });
@@ -372,7 +385,7 @@ test('クイズ：だれでも1問読めるが、作成・編集・一覧は管�
 });
 
 test('ミッション：クイズの点数と○×を保存できる', async () => {
-  const m = { points: 17, streak: 1, quizDay: '2026-12-10', quizScore: 6, quizMarks: 'OOOOOO', updatedAt: serverTimestamp() };
+  const m = { points: 0, streak: 0, quizDay: '2026-12-10', quizScore: 6, quizMarks: 'OOOOOO', updatedAt: serverTimestamp() };
   await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), m));
   await assertFails(setDoc(doc(db('alice'), 'missions/alice'), { ...m, quizMarks: 'O'.repeat(11) }));
   await assertSucceeds(setDoc(doc(db('alice'), 'missions/alice'), { ...m, quizRound: 2 }));

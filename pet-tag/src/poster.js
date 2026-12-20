@@ -1,6 +1,6 @@
 // 迷子チラシ（A4 の縦長・1200×1697）をスマホの中だけで作る。印刷にも SNS にも使える
 import qrcode from 'qrcode-generator';
-import { el, t } from './core.js';
+import { el, t, fixPhone } from './core.js';
 import { toast } from './share.js';
 import { jpegToPdf } from './pdf.js';
 
@@ -138,7 +138,7 @@ export async function drawPoster(data) {
     const by = H - 110;
     ctx.fillStyle = '#4a6b24'; ctx.beginPath(); ctx.roundRect(M, by, W - 2 * M, 84, 42); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = `800 46px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(`☎ ${data.phone}`, W / 2, by + 44, W - 2 * M - 40);
+    ctx.fillText(`☎ ${fixPhone(data.phone)}`, W / 2, by + 44, W - 2 * M - 40);
   }
   return c;
 }

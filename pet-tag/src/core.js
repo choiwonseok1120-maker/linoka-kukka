@@ -106,3 +106,23 @@ export function formatCode(code) {
   return code.length === 10 ? `${code.slice(0, 5)}-${code.slice(5)}` : code;
 }
 
+
+// 전화번호 바로잡기（2026-12-20）：국가번호 뒤에 남은 0 을 뺀다（+82 010… → +82 10…, +81 090… → +81 90…）.
+// 이탈리아（+39）처럼 0 을 그대로 쓰는 나라는 건드리지 않는다. 저장할 때와 화면・전화 걸기 링크에서 같이 쓴다
+const DROP0 = ['1', '7', '20', '27', '30', '31', '32', '33', '34', '36', '40', '41', '43', '44', '45', '46', '47', '48', '49', '51', '52', '54', '55', '56', '57', '60', '61', '62', '63', '64', '65', '66', '81', '82', '84', '86', '90', '91', '351', '353', '358', '852', '853', '886', '971'];
+export function fixPhone(v) {
+  const s = String(v || '').trim();
+  const m = s.match(/^\+\s*(\d{1,3})[\s\-.()]*0(?=\d)/);
+  if (!m) return s;
+  for (let n = 3; n >= 1; n--) {
+    const cc = m[1].slice(0, n);
+    if (m[1].length === n && DROP0.includes(cc)) return s.replace(/^\+\s*(\d{1,3})[\s\-.()]*0/, `+${cc} `).replace(/\s{2,}/g, ' ');
+  }
+  // 「+820…」처럼 붙여 쓴 경우：앞에서부터 아는 국가번호를 찾는다
+  const d = s.replace(/^\+\s*/, '');
+  for (const cc of DROP0.slice().sort((a, b) => b.length - a.length)) {
+    if (d.startsWith(`${cc}0`)) return `+${cc} ${d.slice(cc.length + 1)}`;
+  }
+  return s;
+}
+export const telHref = (v) => fixPhone(v).replace(/[^0-9+]/g, '');

@@ -139,7 +139,9 @@ service cloud.firestore {
         // 친구 레벨용 들어온 날（days・seenAt）：하루（도쿄）에 한 번 +1. 처음엔 지금까지의 출석（완주 × 10 + 연속）까지
         && daysOk(request.resource.data, resource == null ? {} : resource.data)
         && request.resource.data.points is int && request.resource.data.points >= 0
-        && request.resource.data.points <= (resource == null ? 0 : resource.data.points) + 30
+        // 2026-12-20：포인트는 실제로 한 일만큼만（출석 +10・공유 +20 하루 한 번, 퀴즈는 세트마다 맞힌 수×2 + 만점 5, 기부 -100）.
+        // 예전엔 「한 번에 30 까지」만 봐서 같은 저장을 되풀이하면 끝없이 올릴 수 있었다
+        && pointsOk(request.resource.data, resource == null ? {} : resource.data)
         && request.resource.data.streak is int
         && (!('laps' in request.resource.data) || (request.resource.data.laps is int && request.resource.data.laps >= 0 && request.resource.data.laps <= (resource == null ? 0 : resource.data.get('laps', 0)) + 1))
         // 기부：gave 가 1 늘 때는 포인트가 정확히 100 줄어야 한다
@@ -176,6 +178,31 @@ service cloud.firestore {
         // 2026-12-18：10일 완주도 100P 기부도 사료 열 끼（+10）
         && ((lapUp() && request.resource.data.meals == (resource == null ? 0 : resource.data.meals) + 10)
           || (gaveUp() && request.resource.data.meals == (resource == null ? 0 : resource.data.meals) + 10));
+    }
+    // 'YYYY-MM-DD'（서버 시각 기준. 세계 어디서든 오늘보다 앞선 날짜는 못 쓰게 +14시간까지）
+    function dstr(ts) {
+      return string(ts.year()) + '-' + (ts.month() < 10 ? '0' : '') + string(ts.month()) + '-' + (ts.day() < 10 ? '0' : '') + string(ts.day());
+    }
+    // 날짜 칸（출석・공유・퀴즈）은 그대로이거나, 앞으로만（오늘까지）간다 → 하루에 한 번만 바뀐다
+    function dayStep(n, o, k) {
+      return n.get(k, '') == o.get(k, '')
+        || (n.get(k, '') is string && n.get(k, '') > o.get(k, '') && n.get(k, '') <= dstr(request.time + duration.value(14, 'h')));
+    }
+    function pointsOk(n, o) {
+      let dn = n.get('qn', 0) - o.get('qn', 0);
+      let dk = n.get('qok', 0) - o.get('qok', 0);
+      let checkin = n.get('lastCheck', '') != o.get('lastCheck', '');
+      let shared = n.get('shareDay', '') != o.get('shareDay', '');
+      let newQuizDay = n.get('quizDay', '') != o.get('quizDay', '');
+      let quizSet = newQuizDay ? n.get('quizRound', 0) == 1 : n.get('quizRound', 0) == o.get('quizRound', 0) + 1;
+      return dayStep(n, o, 'lastCheck') && dayStep(n, o, 'shareDay') && dayStep(n, o, 'quizDay')
+        // 연속 출석：출석한 날만 +1（또는 1부터 다시）
+        && (checkin ? (n.streak == o.get('streak', 0) + 1 || n.streak == 1) : n.streak == o.get('streak', 0))
+        // 퀴즈 점수는 새 세트（하루 3세트까지）를 풀 때만
+        && (dn == 0 || (quizSet && n.get('quizRound', 0) <= 3))
+        && n.points == o.get('points', 0) + (checkin ? 10 : 0) + (shared ? 20 : 0)
+          + dk * 2 + ((dn > 0 && dk == dn) ? 5 : 0)
+          - (n.get('gave', 0) - o.get('gave', 0)) * 100;
     }
     function lapUp() {
       return getAfter(/databases/$(database)/documents/missions/$(request.auth.uid)).data.get('laps', 0) == mPrev('laps') + 1;

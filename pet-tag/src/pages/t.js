@@ -4,7 +4,7 @@ import { hasGeo, showPin, gmapUrl } from '../geo.js';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, addDoc, collection, serverTimestamp,
 } from 'firebase/firestore/lite';
-import { app, LOCAL, el, $, photoSrc, t, txt, lostSince, isCat } from '../core.js';
+import { app, LOCAL, el, $, photoSrc, t, txt, lostSince, isCat, fixPhone, telHref } from '../core.js';
 import { gallery } from '../gallery.js';
 import { shareWithCount } from '../buzz.js';
 import { toast } from '../share.js';
@@ -88,7 +88,7 @@ function locationBox(p, contacts = []) {
         const direct = !!(p.phone || p.email || p.line);
         out.replaceChildren(...[
           el('p', { class: 'msg ok' }, t(direct ? 'locSent' : 'locSentOnly')),
-          p.phone ? el('a', { class: 'btn primary block', href: `sms:${p.phone.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(text)}` }, t('locBySms')) : null,
+          p.phone ? el('a', { class: 'btn primary block', href: `sms:${telHref(p.phone)}?&body=${encodeURIComponent(text)}` }, t('locBySms')) : null,
           p.line ? lineSend(p.line, text) : null,
           p.email ? el('a', { class: 'btn block', href: `mailto:${p.email}?subject=${encodeURIComponent(t('mailSubject', { name: p.name }))}&body=${encodeURIComponent(text)}` }, t('locByMail')) : null,
           el('a', { class: 'small', href: mapUrl(lat, lng), target: '_blank', rel: 'noopener' }, t('locMap'))].filter(Boolean));
@@ -143,7 +143,7 @@ function render(p) {
   });
 
   const contacts = [
-    p.phone && el('a', { class: 'btn call', href: `tel:${p.phone.replace(/[^0-9+]/g, '')}` }, t('call', { phone: p.phone })),
+    p.phone && el('a', { class: 'btn call', href: `tel:${telHref(p.phone)}` }, t('call', { phone: fixPhone(p.phone) })),
     p.line && el('a', { class: 'btn line', href: lineUrl(p.line), target: '_blank', rel: 'noopener' }, t('lineBtn')),
     p.email && el('a', { class: 'btn mail', href: `mailto:${p.email}?subject=${encodeURIComponent(t('mailSubject', { name: p.name }))}` }, t('mailBtn')),
   ].filter(Boolean);

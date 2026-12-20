@@ -3,7 +3,7 @@ import {
   doc, getDoc, setDoc, deleteDoc, serverTimestamp, Bytes, collection, query, where, getDocs,
 } from 'firebase/firestore';
 import {
-  db, el, $, param, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode, t, has,
+  db, el, $, param, fixPhone, requireLogin, accountBar, showMessage, photoSrc, randomId, normalizeCode, t, has,
 } from '../app.js';
 import { cropImage } from '../crop.js';
 import { photoById } from '../cache.js';
@@ -183,7 +183,7 @@ async function start() {
       const data = { photos: ids, lost: !!cur.lost, updatedAt: serverTimestamp() };
       for (const k of ['lostMessage', 'lostPublic', 'lostRegion', 'lostPlace', 'lostLat', 'lostLng', 'lostDate', 'lostAt', 'reunited', 'foundAt']) if (k in cur) data[k] = cur[k];
       for (const k of Object.keys(inputs)) {
-        const v = inputs[k].value.trim();
+        const v = k === 'phone' ? fixPhone(inputs[k].value) : inputs[k].value.trim();
         if (v) data[k] = v;
       }
       await setDoc(doc(db, 'profiles', tagId), data);
