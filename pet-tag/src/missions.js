@@ -142,7 +142,7 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     // 2026-12-20：누르고 싶게. 따뜻한 색 + 발바닥 + 오른쪽 +10P, 은은하게 숨 쉬듯. 출석한 뒤엔 차분한「✓ 오늘 완료」
     const b = done
       ? el('button', { type: 'button', class: 'primary', disabled: '' }, `✓ ${t('msDone')}`)
-      : el('button', { type: 'button', class: 'ck-btn' }, el('span', { class: 'ck-paw', 'aria-hidden': 'true' }, '🐾'), el('span', { class: 'ck-t' }, t('msCheckBtn')), el('span', { class: 'ck-p' }, '+10P'));
+      : el('button', { type: 'button', class: 'ck-btn' }, pawIcon(), el('span', { class: 'ck-t' }, t('msCheckBtn')), el('span', { class: 'ck-p' }, '+10P'));
     b.addEventListener('click', async () => {
       b.disabled = true;
       await run.hop(next);
@@ -160,6 +160,9 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
         el('p', { class: 'fd-line' }, t('msFoodLine1'), el('br'), t('msFoodLine2'), el('br'), el('br'), t('msFoodLine3')),
         foodBox(at)));
   };
+
+  // 흰 발바닥（이모지는 휴대폰마다 색이 달라서 그림으로）
+  const pawIcon = () => { const n = el('span', { class: 'ck-paw', 'aria-hidden': 'true' }); n.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><g fill="#fff"><ellipse cx="12" cy="16.5" rx="5" ry="4.2"/><circle cx="6" cy="10.5" r="2.3"/><circle cx="18" cy="10.5" r="2.3"/><circle cx="9.3" cy="6.3" r="2.2"/><circle cx="14.7" cy="6.3" r="2.2"/></g></svg>'; return n; };
 
   // 선물 상자：내가 모은 사료（10칸）＋ 모두가 모은 사료 끼니 수 ＋ 포인트로 기부
   const foodBox = (at) => {

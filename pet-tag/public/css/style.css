@@ -1310,7 +1310,7 @@ input[type=radio],input[type=checkbox]{display:inline-block;width:auto;flex:none
 
 /* 출석 버튼（2026-12-20）：누르고 싶게 */
 .ck-btn{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 0;padding:13px 14px 13px 18px;border:0;border-radius:999px;background:linear-gradient(90deg,#f7a54a,#ee7a5f 60%,#e8606a);color:#fff;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(236,111,96,.38);animation:ck-breathe 2.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
-.ck-btn .ck-paw{font-size:24px;line-height:1}
+.ck-btn .ck-paw{flex:none;line-height:0}
 .ck-btn .ck-t{flex:1;text-align:left;white-space:nowrap}
 .ck-btn .ck-p{flex:none;padding:5px 11px;border-radius:999px;background:#fff;color:#e8606a;font-size:15px;font-weight:800}
 .ck-btn:active{transform:scale(.97)}
