@@ -46,7 +46,7 @@
 - 알림 글에 '12월 15일부터 찾고 있어요'처럼 잃어버린 날을 넣는다.
 - 사용자 예상: 등록 2,000마리 기준 하루 1~2건 → 알림 양·비용은 매우 적음.
 
-## 3. 서버 방식 (아직 결정 안 됨 — 사용자 선택 대기)
+## 3. 서버 방식 (2026-12-20 사용자 결정: **Blaze**)
 
 | | A. Firebase Blaze | B. 카드 없는 무료 서버 (Cloudflare Workers 등) |
 |---|---|---|
@@ -79,3 +79,18 @@
   확산 제목(SNS 공유로 찾는다 / 주변 자동 알림으로 시작) → 「QR 이름표가 있어요」(/register) → 「이름표 없이 바로 등록」(/register?lost=1) → 알림 범위 한 줄 + 찾으면 꼭 끄기.
 - 같은 안내가 `/register` 의 이름표 없는 등록 카드에도 있음. 파일: `src/alertsteps.js`, `src/pages/index.js`, `public/index.html`, `src/i18n.js`(homeAddPet, spreadH, spreadText, choice*, alertRange, alertFoundNote).
 - **주의**: 화면은 알림이 간다고 안내하지만, 알림 서버(3장)가 정해지기 전까지 실제 알림은 발송되지 않는다.
+
+## 7. 실제 알림 서버 (2026-12-20 만듦)
+- 받는 쪽 `src/push.js`: 알림 켜기 전에 「내 동네」를 지도에서 고름 → `cellOf()` 로 0.005도 칸 가운데로 뭉개서 `localStorage.pushCell` 과 `pushTokens/{token}.cellLat/cellLng` 에 저장. 원래 좌표는 저장하지 않음. 내 동네 없이는 알림을 켤 수 없음.
+- 규칙 `firestore.rules`: pushTokens 에 cellLat/cellLng(숫자, 둘 다 함께) 허용. `alerts/{번호}` 는 규칙에 없음 = 클라이언트 접근 불가(서버만).
+- 서버 `functions/index.js`:
+  - `neighborAlert`(profiles 쓰기): 미아 모드가 막 켜지고 공개 동의 + 지도 핀 있으면 `alerts/{번호}` 를 create(중복 방지) → 1단계(1.7km) 바로 발송. 핀이 없으면 예전처럼 같은 지역에 1번. 찾았어요·공개 해제·삭제 → alerts 삭제.
+  - `neighborAlertNext`(1시간마다, 도쿄 시간): `nextAt` 이 지난 alerts → 아직 미아·공개면 다음 단계(24시간 뒤 5km, 48시간 뒤 10km), 받은 토큰(`sent`)은 제외. 마지막 단계에선 내 동네가 없는 예전 토큰도 같은 지역이면 보냄.
+  - 계산은 `functions/alertlogic.js`, 테스트 `functions/alertlogic.test.mjs`(설치 없이 `node --test`, Actions 에서도 실행).
+- 배포 `.github/workflows/pet-tag.yml`: functions 는 따로 된 단계(실패해도 화면은 이미 올라감), `FIREBASE_PUSH=on` 일 때만.
+- 켜는 순서(사용자 단계 포함):
+  1. 사용자: Firebase 콘솔에서 Blaze 로 업그레이드(카드 등록) + 예산 알림 약 500엔/월. 예산 알림은 메일만 오고 자동으로 멈추지 않는다.
+  2. 사용자: 콘솔 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서 → 키 쌍 생성 → 공개 키를 멍캣 관리 화면 「푸시 알림 설정」에 붙여넣기.
+  3. GitHub 저장소 변수 `FIREBASE_PUSH=on` → Actions 다시 실행.
+  4. 첫 functions 배포가 권한 오류로 실패하면: 서비스 계정에 필요한 역할(예: Cloud Functions 관리자, 서비스 계정 사용자, Cloud Scheduler 관리자, Artifact Registry 관리자, 서비스 사용량 관리자) 추가 후 다시 실행. 첫 배포는 Google 쪽 준비 때문에 한 번 실패하고 다시 하면 되는 경우도 있다.
+- 비용 메모(2026-12-20 확인): Functions 는 Blaze 에서도 월 200만 호출 등 무료 몫이 있음, Artifact Registry 0.5GB 무료. 사진은 Cloud Storage 가 아니라 Firestore 에 있으므로 '도쿄 Cloud Storage 는 무료 몫 없음' 문제와 상관없음.

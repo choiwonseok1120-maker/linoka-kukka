@@ -1228,3 +1228,6 @@ label small.hint{display:block;font-weight:normal;color:#666;margin-top:2px}
 :lang(ja) body,body:lang(ja){word-break:auto-phrase}
 h1,h2,h3,h4{text-wrap:balance}
 p,li,figcaption{text-wrap:pretty}
+/* 휴대폰 알림：내 동네 */
+.push-dong{margin:8px 0 10px}
+.push-dong .geo-pick{margin-top:8px}

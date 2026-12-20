@@ -1343,7 +1343,7 @@ const D = {
   pushOn: ['近所の迷子のお知らせを受け取る', '우리 동네 미아 알림 받기', 'Get alerts for lost pets nearby'],
   pushOnNow: ['近所の迷子のお知らせ：オン', '우리 동네 미아 알림: 켜짐', 'Nearby lost-pet alerts: ON'],
   pushOff: ['お知らせをオフにする', '알림 끄기', 'Turn off alerts'],
-  pushHelp: ['選んだ地域で迷子が出たとき・再会できたとき、このスマホにすぐお知らせが届きます。', '고른 지역에서 아이를 잃어버리거나 다시 만나면, 이 휴대폰으로 바로 알림이 와요.', 'Get a notification on this phone the moment a pet goes missing — or is found — in your regions.'],
+  pushHelp: ['「近所」の近くで迷子が出たら、このスマホにすぐお知らせが届きます（1日目 1.7km → 2日目 5km → 3日目 10km）。', '내 동네 근처에서 아이를 잃어버리면 이 휴대폰으로 바로 알려 드려요 (첫째 날 1.7km → 둘째 날 5km → 셋째 날 10km).', 'Get a phone alert when a pet goes missing near your neighborhood (day 1 1.7 km → day 2 5 km → day 3 10 km).'],
   pushNeedRegion: ['先に「住んでいる地域」を選んでください。', '먼저 「사는 지역」을 골라 주세요.', 'Please choose where you live first.'],
   pushDenied: ['通知が許可されませんでした。ブラウザの設定で通知を許可してください。', '알림이 허용되지 않았어요. 브라우저 설정에서 알림을 허용해 주세요.', 'Notifications were blocked. Please allow them in your browser settings.'],
   pushIos: ['iPhone では、このサイトを「ホーム画面に追加」して、そこから開くとお知らせを受け取れます。', '아이폰은 이 사이트를 「홈 화면에 추가」한 뒤 거기서 열면 알림을 받을 수 있어요.', 'On iPhone, add this site to your Home Screen and open it from there to get alerts.'],
@@ -1659,6 +1659,16 @@ const D = {
   choiceNoTagText: ['写真と特徴を入れるだけ。近くの会員のスマホにお知らせが届き、チラシ・SNSシェアもワンタップ。', '사진과 특징만 넣으면 주변 회원 휴대폰에 알림이 가고, 전단지·SNS 공유도 한 번에.', 'Just add photos and features. Nearby members get a phone alert, and flyers and social shares take one tap.'],
   alertRange: ['お知らせの範囲：1日目 1.7km → 2日目 5km → 3日目 10km', '알림 범위: 첫째 날 1.7km → 둘째 날 5km → 셋째 날 10km', 'Alert range: day 1 1.7 km → day 2 5 km → day 3 10 km'],
   alertFoundNote: ['見つかったら必ず「見つかったのでオフにする」を。押さないとお知らせが続きます。', '찾으면 꼭 「찾았어요 · 끄기」를 눌러 주세요. 안 누르면 알림이 계속 가요.', 'Once found, tap “Found — turn off”, or alerts keep going.'],
+  // 휴대폰 알림의「내 동네」（약 500m 칸으로만 저장）
+  dongH: ['近所（だいたいの場所）', '내 동네 (대략적인 위치)', 'Your neighborhood (rough spot)'],
+  dongWhy: ['お知らせを受け取るには、地図で「近所」をだいたい選んでください。家の正確な場所ではなく、約500mの区画だけを保存します。', '알림을 받으려면 지도에서 내 동네를 대충 골라 주세요. 집의 정확한 위치가 아니라 약 500m 칸만 저장해요.', 'To get alerts, roughly pick your neighborhood on the map. Only a ~500 m area is saved, not your exact home.'],
+  dongHelp: ['地図をタップして近所をだいたい選んでください。約500mの区画に丸めて保存します。', '지도를 눌러 동네를 대충 골라 주세요. 약 500m 칸으로 뭉개서 저장해요.', 'Tap the map near your area. It is saved rounded to a ~500 m block.'],
+  dongPick: ['近所を選ぶ', '내 동네 고르기', 'Pick my neighborhood'],
+  dongChange: ['近所を変える', '내 동네 바꾸기', 'Change neighborhood'],
+  dongSave: ['この近所で保存', '이 동네로 저장', 'Save this area'],
+  dongSaved: ['近所を保存しました（約500mの区画）。', '내 동네를 저장했어요 (약 500m 칸).', 'Neighborhood saved (~500 m block).'],
+  dongSet: ['近所が決まっています（約500mの区画）', '내 동네가 정해져 있어요 (약 500m 칸)', 'Neighborhood is set (~500 m block)'],
+  dongNeed: ['先に地図で「近所」を選んでください。', '먼저 지도에서 내 동네를 골라 주세요.', 'Please pick your neighborhood on the map first.'],
 };
 
 export function t(key, vars = {}) {

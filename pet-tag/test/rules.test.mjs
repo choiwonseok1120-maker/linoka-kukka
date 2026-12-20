@@ -599,3 +599,13 @@ test('迷子札なし：1日3件まで', async () => {
   await assertFails(lostReport('alice', 'LAAAAAAAA6', 1)); // 数え直しはできない
   await assertFails(getDoc(doc(db('bob'), 'lostQuota/alice')));
 });
+
+test('プッシュ通知の「近所」：約500m区画の数字だけ保存でき、片方だけ・文字は不可。送った記録 alerts はだれも読み書きできない', async () => {
+  const tok = (extra = {}) => ({ uid: 'alice', region: 'JP-13', lang: 'ja', updatedAt: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(db('alice'), 'pushTokens/T1'), tok({ cellLat: 35.7125, cellLng: 139.7975 })));
+  await assertFails(setDoc(doc(db('alice'), 'pushTokens/T2'), tok({ cellLat: 35.7125 })));
+  await assertFails(setDoc(doc(db('alice'), 'pushTokens/T3'), tok({ cellLat: '35.7', cellLng: '139.7' })));
+  await assertFails(setDoc(doc(db('alice'), 'pushTokens/T4'), tok({ cellLat: 135, cellLng: 139.7 })));
+  await assertFails(setDoc(doc(db('alice'), 'alerts/TAG1'), { stage: 0 }));
+  await assertFails(getDoc(doc(db('alice'), 'alerts/TAG1')));
+});

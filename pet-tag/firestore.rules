@@ -397,12 +397,17 @@ service cloud.firestore {
     }
 
     // pushTokens/{token}：近所の迷子のお知らせ（プッシュ通知）を受け取る端末。本人だけ書ける。送るのはサーバー
+    // alerts/{tagId}（送った端末の記録・次の段階の時刻）はサーバーだけが使う：ルールに書かない＝だれも読み書きできない
     match /pushTokens/{token} {
       allow get, delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow list: if false;
       allow create, update: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'region', 'region2', 'lang', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'region', 'region2', 'cellLat', 'cellLng', 'lang', 'updatedAt'])
         && optStr(request.resource.data, 'region2', 10)
+        // 「近所」：約500m の区画の中心だけ（家の正確な場所ではない）。2つそろって数字
+        && (('cellLat' in request.resource.data) == ('cellLng' in request.resource.data))
+        && (!('cellLat' in request.resource.data) || (request.resource.data.cellLat is number && request.resource.data.cellLat >= -90 && request.resource.data.cellLat <= 90
+          && request.resource.data.cellLng is number && request.resource.data.cellLng >= -180 && request.resource.data.cellLng <= 180))
         && request.resource.data.uid == request.auth.uid
         && (resource == null || resource.data.uid == request.auth.uid)
         && str(request.resource.data.region, 10)
