@@ -2,6 +2,7 @@
 import qrcode from 'qrcode-generator';
 import { el, t } from './core.js';
 import { toast } from './share.js';
+import { jpegToPdf } from './pdf.js';
 
 const W = 1200;
 const H = 1697;
@@ -74,7 +75,7 @@ export function photoLayout(imgs, x0, y0, w, h, gap) {
   return best;
 }
 
-// data: { name, info, region, message, features, phone, photos: [url...], url }
+// data: { name, info, region, since, message, features, phone, photos: [url...], url }
 export async function drawPoster(data) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -115,7 +116,8 @@ export async function drawPoster(data) {
   y += 54;
   ctx.fillStyle = '#6b6257'; ctx.font = `500 32px ${FONT}`;
   for (const line of wrap(ctx, data.info, tw, 2)) { ctx.fillText(line, M, y); y += 42; }
-  if (data.region) { ctx.fillStyle = '#b3261e'; ctx.font = `700 30px ${FONT}`; ctx.fillText(`📍 ${data.region}`, M, y); y += 42; }
+  if (data.since) { ctx.fillStyle = '#b3261e'; ctx.font = `700 30px ${FONT}`; ctx.fillText(`📅 ${data.since}`, M, y, tw); y += 42; }
+  if (data.region) { ctx.fillStyle = '#b3261e'; ctx.font = `700 30px ${FONT}`; ctx.fillText(`📍 ${data.region}`, M, y, tw); y += 42; }
 
   const section = (label, color, text, lines) => {
     if (!text) return;
@@ -142,23 +144,38 @@ export async function drawPoster(data) {
 }
 
 // 作った画像を全画面で見せて、保存・共有できるようにする
+// 이미지 저장（JPG）・PDF 저장（A4, 편의점 복사기 인쇄용）・이메일로 보내기・공유
+const safeName = (s) => String(s || 'poster').replace(/[\\/:*?"<>|]/g, '').slice(0, 40) || 'poster';
 export async function openPoster(data) {
   const canvas = await drawPoster(data);
   const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.92));
   const url = URL.createObjectURL(blob);
-  const file = new File([blob], `${data.name || 'poster'}.jpg`, { type: 'image/jpeg' });
+  const base = safeName(data.name);
+  const file = new File([blob], `${base}.jpg`, { type: 'image/jpeg' });
+  const pdfBlob = new Blob([jpegToPdf(new Uint8Array(await blob.arrayBuffer()), canvas.width, canvas.height)], { type: 'application/pdf' });
+  const pdfUrl = URL.createObjectURL(pdfBlob);
+  const pdfFile = new File([pdfBlob], `${base}.pdf`, { type: 'application/pdf' });
   const close = el('button', { type: 'button', class: 'v-close', 'aria-label': 'close' }, '×');
   const save = el('a', { class: 'btn primary', href: url, download: file.name }, `⬇ ${t('posterSave')}`);
-  const btns = [save];
+  const pdf = el('a', { class: 'btn', href: pdfUrl, download: pdfFile.name }, `🖨 ${t('posterPdf')}`);
+  // 이메일：파일을 붙일 수 있는 휴대폰은 공유창（메일 앱 고르기）, 안 되면 메일 앱에 글과 링크만
+  const mail = el('button', { type: 'button', class: 'btn' }, `✉ ${t('posterMail')}`);
+  mail.addEventListener('click', () => {
+    const subject = t('posterTitle'); const body = `${t('shareText', { name: data.name || '' })}\n${data.url}`;
+    if (navigator.canShare?.({ files: [pdfFile] })) navigator.share({ files: [pdfFile], title: subject, text: body }).catch(() => {});
+    else { location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${body}\n\n${t('posterMailAttach')}`)}`; }
+  });
+  const btns = [save, pdf, mail];
   if (navigator.canShare?.({ files: [file] })) {
     const sh = el('button', { type: 'button', class: 'btn' }, `📤 ${t('shareBtn')}`);
     sh.addEventListener('click', () => navigator.share({ files: [file], title: t('posterTitle') }).catch(() => {}));
     btns.push(sh);
   }
-  const pop = el('div', { class: 'poster-pop' }, el('img', { src: url, alt: t('posterTitle') }), el('div', { class: 'row' }, ...btns), close);
-  const done = () => { pop.remove(); document.body.classList.remove('no-scroll'); URL.revokeObjectURL(url); };
+  const pop = el('div', { class: 'poster-pop' }, el('img', { src: url, alt: t('posterTitle') }), el('div', { class: 'row' }, ...btns), el('p', { class: 'small poster-print' }, `🏪 ${t('posterPrintHint')}`), close);
+  const done = () => { pop.remove(); document.body.classList.remove('no-scroll'); URL.revokeObjectURL(url); URL.revokeObjectURL(pdfUrl); };
   close.addEventListener('click', done);
   save.addEventListener('click', () => setTimeout(() => toast(t('posterSaved')), 300));
+  pdf.addEventListener('click', () => setTimeout(() => toast(t('posterPdfSaved')), 300));
   document.body.classList.add('no-scroll');
   document.body.append(pop);
 }

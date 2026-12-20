@@ -39,7 +39,7 @@ jobs:
       - name: セキュリティルールのテスト
         run: npm test
       - name: 近所のお知らせの計算テスト（距離・段階）
-        run: node --test functions/alertlogic.test.mjs && node scripts/check-i18n.mjs
+        run: node --test functions/alertlogic.test.mjs test/pdf.test.mjs && node scripts/check-i18n.mjs
       - name: ビルド
         run: npm run build
       - name: プッシュ通知のサーバー（functions）の準備

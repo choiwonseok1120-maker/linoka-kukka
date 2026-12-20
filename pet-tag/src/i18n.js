@@ -1472,7 +1472,7 @@ const D = {
   shareText: ['「{name}」を探しています。見かけた方はご連絡ください。', '「{name}」 아이를 찾고 있어요. 보신 분은 연락 부탁드려요.', 'We are looking for {name}. Please contact us if you see them.'],
   shareCopied: ['リンクをコピーしました。カカオトーク・LINE・インスタに貼り付けてください。', '링크를 복사했어요. 카카오톡·LINE·인스타에 붙여넣어 주세요.', 'Link copied. Paste it into KakaoTalk, LINE or Instagram.'],
   shareCopy: ['このリンクをコピーしてください', '이 링크를 복사해 주세요', 'Copy this link'],
-  posterBtn: ['迷子チラシ画像を作る', '실종 전단지 이미지 만들기', 'Make a lost-pet poster'],
+  posterBtn: ['迷子チラシを作る（画像・PDF・メール）', '실종 전단지 만들기 (이미지·PDF·이메일)', 'Make a lost-pet flyer (image, PDF, email)'],
   posterTitle: ['迷子の子を探しています', '우리 아이를 찾고 있어요', 'LOST PET — PLEASE HELP'],
   posterScan: ['QR で写真と連絡先', 'QR로 사진·연락처 보기', 'Scan for photos & contact'],
   posterSave: ['画像を保存', '이미지 저장', 'Save image'],
@@ -1689,6 +1689,13 @@ const D = {
   pushNight: ['🌙 夜（10時〜朝7時）も迷子のお知らせを受け取る', '🌙 밤(10시~아침 7시)에도 미아 알림 받기', '🌙 Also get lost-pet alerts at night (10 pm–7 am)'],
   pushNightHelp: ['オンにすると、夜にいなくなった子もすぐ一緒に探せます。', '켜면 밤에 잃어버린 아이도 바로 함께 찾을 수 있어요.', 'Turn on to help right away when a pet goes missing at night.'],
   cdSentNight: ['「夜も受け取る」会員にお知らせを送りました。ほかの会員には朝7時に届きます。', '「밤에도 받기」 회원에게 알림을 보냈어요. 나머지 회원에게는 아침 7시에 가요.', 'Sent to members who chose “Also at night”. Everyone else gets it at 7 am.'],
+  // 전단지 내보내기
+  posterSince: ['{date}から探しています', '{date}부터 찾고 있어요', 'Missing since {date}'],
+  posterPdf: ['PDFで保存（A4・印刷用）', 'PDF로 저장 (A4 · 인쇄용)', 'Save as PDF (A4, for printing)'],
+  posterPdfSaved: ['PDFを保存しました。コンビニのコピー機でA4で印刷できます。', 'PDF를 저장했어요. 편의점 복사기에서 A4로 인쇄할 수 있어요.', 'PDF saved. You can print it on A4 at a convenience store.'],
+  posterMail: ['メールで送る', '이메일로 보내기', 'Send by email'],
+  posterMailAttach: ['※保存したチラシ（画像・PDF）を添付してください。', '※ 저장한 전단지(이미지·PDF)를 첨부해 주세요.', '* Please attach the saved flyer (image or PDF).'],
+  posterPrintHint: ['コンビニのマルチコピー機で、保存したPDFや画像をA4で印刷できます。', '저장한 PDF나 이미지를 편의점 복사기에서 A4로 바로 인쇄할 수 있어요.', 'Print the saved PDF or image on A4 at a convenience-store copier.'],
 };
 
 export function t(key, vars = {}) {

@@ -7,6 +7,7 @@ import { lostSince, todayStr, isCat } from '../core.js';
 import { buzzLine, shareWithCount } from '../buzz.js';
 import { shareButton, shareLink } from '../share.js';
 import { openPoster } from '../poster.js';
+import { lang } from '../i18n.js';
 import { placePicker, hasGeo } from '../geo.js';
 import { regionSelect, regionName, regionMulti, inRegion } from '../regions.js';
 import { pushBox, updatePushRegion, vapidKey } from '../push.js';
@@ -305,6 +306,8 @@ function lostSwitch(tagId, d) {
           message: txt(d.lostMessage),
           features: [d.personality, d.medical && `⚠ ${d.medical}`].filter(Boolean).join('\n'),
           phone: d.phone, photos: photos.filter(Boolean), url,
+          // 인쇄물에는「며칠째」대신 날짜만（종이는 날이 지나도 그대로라서）
+          since: /^\d{4}-\d{2}-\d{2}$/.test(d.lostDate || '') ? t('posterSince', { date: new Intl.DateTimeFormat(lang === 'ja' ? 'ja-JP' : lang === 'ko' ? 'ko-KR' : 'en-US', { month: 'long', day: 'numeric' }).format(new Date(`${d.lostDate}T00:00`)) }) : '',
         }).finally(() => { poster.disabled = false; });
       });
       box.replaceChildren(

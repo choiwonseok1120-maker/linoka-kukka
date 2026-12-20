@@ -218,7 +218,7 @@ body.no-scroll{overflow:hidden}
 .share-btn.on-red{background:#fff;color:#c0392b;border-color:#fff;font-weight:800}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2620;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:200;max-width:90vw;text-align:center}
 .poster-pop{position:fixed;inset:0;z-index:100;background:#141210;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 14px 20px}
-.poster-pop img{max-width:100%;max-height:calc(100dvh - 160px);border-radius:10px;object-fit:contain}
+.poster-pop img{max-width:100%;max-height:calc(100dvh - 230px);border-radius:10px;object-fit:contain}
 .poster-pop .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .lost-switch .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .lost-switch .row>*{flex:1 1 140px;margin:0;width:auto}
@@ -1243,3 +1243,4 @@ p,li,figcaption{text-wrap:pretty}
 @keyframes cd-pulse{50%{box-shadow:0 0 0 6px #c6282855}}
 @media (prefers-reduced-motion:reduce){.cd-box.urgent{animation:none}}
 .push-night{display:flex;gap:8px;align-items:flex-start;margin:6px 0 10px}
+.poster-pop .poster-print{color:#ddd;margin:0;text-align:center;max-width:520px}
