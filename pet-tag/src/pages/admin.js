@@ -710,7 +710,11 @@ function testPoints() {
       const r = el('input', { type: 'radio', name: 'tpTo', value: id });
       r.checked = id === to;
       r.addEventListener('change', () => { to = id; showNow(); });
-      return el('label', { class: 'tp-opt' }, r, ` ${label(id)}`);
+      const a = info[id] || {};
+      const top = id === meUid ? `${t('tpMe')}${a.name ? ` · ${a.name}` : ''}` : a.name || '';
+      return el('label', { class: 'tp-opt' }, r, el('span', {},
+        top ? el('b', {}, top) : null,
+        a.email ? (top ? el('small', {}, a.email) : el('b', {}, a.email)) : el('small', {}, t('tpNoMail', { id: id.slice(0, 6) }))));
     }));
     await showNow();
     await showLog();
