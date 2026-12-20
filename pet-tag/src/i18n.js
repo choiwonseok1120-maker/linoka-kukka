@@ -1707,7 +1707,7 @@ const D = {
   fc3P: ['半分は、足でさがして見つかりました。', '절반은 발로 찾았어요.', 'Half were found on foot.'],
   fc4P: ['迷子札ひとつで、2倍。', '이름표 하나로 두 배.', 'One tag, twice the chance.'],
   fc5P: ['チップはあるのに、連絡がつかない。', '칩은 있는데, 연락이 안 돼요.', 'The chip is there, but no one answers.'],
-  fc5: ['マイクロチップがあっても、迷子の犬の72%は登録情報がまちがっているか古いままでした。（イギリス、2023）', '마이크로칩이 있어도, 길 잃은 개의 72%는 칩에 적힌 연락처가 틀리거나 옛날 그대로였어요. (영국, 2023)', 'Even with a microchip, 72% of stray dogs had wrong or out-of-date details. (UK, 2023)'],
+  fc5: ['マイクロチップがあっても、迷子の犬の72%は登録情報がまちがっているか古いままでした。', '마이크로칩이 있어도, 길 잃은 개의 72%는 칩에 적힌 연락처가 틀리거나 옛날 그대로였어요.', 'Even with a microchip, 72% of stray dogs had wrong or out-of-date details.'],
   fc5d: ['→ QRメダルの情報は、スマホからすぐ直せます。', '→ QR 메달 정보는 휴대폰에서 바로 고칠 수 있어요.', '→ You can update the QR medal’s details from your phone anytime.'],
   fc6P: ['いざという時、切れています。', '필요할 때 꺼져 있어요.', 'Off when you need it.'],
   fc6: ['GPSスマートタグは、いざという時にこわれていたり、電池が切れていたりすることがあります。', 'GPS 스마트 태그는 막상 필요할 때 이미 고장 났거나 방전된 경우가 있어요.', 'GPS smart tags can already be broken or out of battery when you need them most.'],
