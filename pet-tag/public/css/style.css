@@ -1251,3 +1251,21 @@ p,li,figcaption{text-wrap:pretty}
 /* 문제마다 「이 문제 친구에게 내기」 */
 .qz-share-one{display:block;width:100%;margin:10px 0 0;min-height:44px;border-radius:12px;border:1.5px dashed #c9b99f;background:#fffaf3;color:#5d4a2c;font-weight:700}
 .fact .fact-punch{font-size:17px;font-weight:800;color:#2b2620;margin-bottom:2px}
+
+/* 개발자 이야기（홈 맨 아래） */
+.devs{margin-top:22px}
+.devs>p{line-height:1.75;margin:0 0 12px}
+.dev-data{display:grid;gap:10px;margin:16px 0}
+.dev-row{background:#f6f3ee;border-radius:14px;padding:12px 14px}
+.dev-row p{margin:6px 0 0;font-size:14px;line-height:1.6;color:#4a463f}
+.dev-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dev-c{font-size:13px;color:#6b6257;font-weight:700}
+.dev-tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}
+.dev-tag.no{background:#fdecd2;color:#9a5a0a}
+.dev-tag.wrong{background:#fbe1dc;color:#a8361f}
+.dev-tag.both{background:#e9e4da;color:#5b544a}
+.dev-num{font-size:28px;font-weight:800;color:#2b2a28;margin-top:2px;line-height:1.2}
+.dev-bar{height:8px;border-radius:99px;background:#e6dfd0;overflow:hidden;margin-top:6px}
+.dev-bar i{display:block;height:100%;background:#4a6b24;border-radius:99px}
+.dev-qr{font-weight:700}
+.devs .btn{display:block;text-align:center;margin-top:6px}
