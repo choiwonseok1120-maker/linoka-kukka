@@ -14,7 +14,7 @@ body{background:#f4efe6;margin:0}
 @keyframes hb{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-5px) scale(1.12)}}
 /* 5-B：버튼 안에 발자국 */
 .b5b{display:block;width:100%;padding:12px 16px 10px;border:0;border-radius:24px;background:linear-gradient(90deg,#f7a54a,#ee7a5f 60%,#e8606a);color:#fff;box-shadow:0 6px 18px rgba(236,111,96,.38)}
-.b5b .top{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800}.b5b .top span:nth-child(2){flex:1;text-align:left}
+.b5b .tp{background:none;display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800}.b5b .tp span:nth-child(2){flex:1;text-align:left}
 .b5b .pp{padding:4px 10px;border-radius:999px;background:#fff;color:#e8606a;font-size:14px}
 .b5b .pr{margin-top:8px;padding:6px 4px;border-radius:14px;background:rgba(255,255,255,.22)}
 .b5b .pr i{color:rgba(255,255,255,.4)}.b5b .pr i.on{color:#fff}.b5b .pr i.now{color:#ffe3c8}
@@ -35,7 +35,7 @@ body{background:#f4efe6;margin:0}
 /* 6-C：아이가 빼꼼 + 하트 방울 */
 .b6c{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:14px 14px 14px 78px;border:2px solid #f5c7b8;border-radius:22px;background:linear-gradient(135deg,#fff3ea,#ffe6ea);text-align:left;box-shadow:0 4px 14px rgba(232,120,110,.18);overflow:visible}
 .b6c .pk{position:absolute;left:6px;bottom:4px;width:66px;height:68px;background:url(https://mung-cat.web.app/img/pet-poodle.webp) 0 0/3200% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(80,50,20,.18))}
-.b6c .h1,.b6c .h2{position:absolute;font-size:14px;animation:hb 1.4s ease-in-out infinite}.b6c .h1{left:58px;top:-10px}.b6c .h2{left:70px;top:6px;font-size:11px;animation-delay:.4s}
+.b6c .h1,.b6c .h2{position:absolute;font-size:14px;animation:hb 1.4s ease-in-out infinite}.b6c .h1{left:50px;top:-12px}.b6c .h2{left:62px;top:2px;font-size:11px;animation-delay:.4s}
 .b6c .tx{flex:1}.b6c .tx b{display:block;font-size:18px;color:#c2453f}.b6c .tx small{font-size:14px;color:#a8683e;font-weight:600}
 .b6c .go{flex:none;width:34px;height:34px;border-radius:50%;background:#ee7a5f;color:#fff;display:grid;place-items:center;font-size:18px;font-weight:800}
 /* 혼합 A：파스텔 카드 안에 발자국 */
@@ -64,7 +64,7 @@ const track=(at,ask)=>`<div class="tr tr10${ask?' ask':''}">${road(at)}${dog('ca
 const card=(inner)=>`<section class="card ms-card"><div class="ms-head"><span class="ms-icon"><img class="ms-ic big" src="https://mung-cat.web.app/img/ms/checkin.webp" width="24" height="24"></span><div class="ms-ttl"><div class="ms-ttl-row"><b>출석 체크</b></div><div class="ms-meta"><span class="ms-pts">+10P</span></div></div></div><p>연속 3일</p>${inner}</section>`;
 const hint=`<p class="small tr-next">2일만 더 출석하면 길에서 친구를 만나요</p>`;
 const panels=[
- ['a','5-1 · 버튼 안에 발자국이 채워져요', card(track(3,true)+hint+`<button class="b5b"><div class="top"><span class="paw">${PAW(26,'#fff')}</span><span>4번째 발자국 찍기</span><span class="pp">+10P</span></div><div class="pr">${paws(3,20)}</div><small>3일째 함께 걷는 중 · 선물까지 7걸음</small></button>`)],
+ ['a','5-1 · 버튼 안에 발자국이 채워져요', card(track(3,true)+hint+`<button class="b5b"><div class="tp"><span class="paw">${PAW(26,'#fff')}</span><span>4번째 발자국 찍기</span><span class="pp">+10P</span></div><div class="pr">${paws(3,20)}</div><small>3일째 함께 걷는 중 · 선물까지 7걸음</small></button>`)],
  ['b','5-2 · 선물까지 이어지는 발자국 길', card(track(3,false)+`<div class="p5c"><div class="h"><b>3일째 함께 걷는 중</b><span>선물까지 7걸음</span></div><div class="way">${paws(3,24)}<span class="g">🎁</span></div></div><button class="ck-btn"><span class="ck-paw">${PAW(26,'#fff')}</span><span class="ck-t">4번째 발자국 찍기</span><span class="ck-p">+10P</span></button>`)],
  ['c','6-1 · 초록 파스텔 + 콩콩 발바닥', card(track(3,true)+hint+`<button class="b6b"><span class="hb"><span>${PAW(26)}</span></span><span class="tx"><b>오늘도 만나러 가기</b><small>+10P · 사료 한 칸 가까이</small></span><span class="go">›</span></button>`)],
  ['d','6-2 · 우리 아이가 빼꼼 + 하트', card(track(3,false)+hint+`<button class="b6c"><span class="pk"></span><span class="h1">💗</span><span class="h2">💗</span><span class="tx"><b>오늘도 만나러 가기</b><small>+10P · 사료 한 칸 가까이</small></span><span class="go">›</span></button>`)],
