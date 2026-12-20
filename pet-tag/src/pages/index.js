@@ -1,5 +1,6 @@
 // トップページ・404：言語の切り替えと、見本の写真ギャラリー（データベースは使わない）
-import '../i18n.js';
+import { t } from '../i18n.js';
+import { alertSteps, spreadHead } from '../alertsteps.js';
 import { gallery } from '../gallery.js';
 
 const strip = document.querySelector('.mini-photos');
@@ -45,3 +46,20 @@ const heroBtns = document.querySelector('.hero-btns');
 if (heroBtns) {
   import('../myhero.js').then((m) => m.showMyPets(heroBtns)).catch((e) => console.error(e));
 }
+
+// 우리 아이 등록하기：이름표가 있는 분 / 없는 분 고르기（누르면 아래에 펼쳐진다）
+const addBtn = document.querySelector('.add-pet-btn');
+const addBox = document.querySelector('.add-pet-choice');
+if (addBtn && addBox) {
+  const opt = (href, title, text, cls) => el('a', { class: `choice ${cls}`, href }, el('b', {}, title), el('span', {}, text));
+  addBox.append(
+    spreadHead(),
+    opt('/register', t('choiceTagT'), t('choiceTagText'), 'tag'),
+    opt('/register?lost=1', `🚨 ${t('choiceNoTagT')}`, t('choiceNoTagText'), 'no-tag'),
+    alertSteps());
+  addBtn.addEventListener('click', () => {
+    addBox.hidden = !addBox.hidden;
+    addBtn.setAttribute('aria-expanded', String(!addBox.hidden));
+  });
+}
+

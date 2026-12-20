@@ -1648,6 +1648,16 @@ const D = {
   noTagBadge: ['迷子札なし', '이름표 없음', 'No tag'],
   lostDatePast: ['何日も前にいなくなった場合も、その日を選んでください。', '며칠 전에 잃어버렸다면 그날 날짜를 골라 주세요.', 'If it was days ago, pick that date.'],
   lostOpenHint: ['下で、いなくなった日と場所を入れて迷子モードをオンにしてください。', '아래에서 잃어버린 날과 장소를 넣고 미아 모드를 켜 주세요.', 'Below, enter the date and place and turn on lost mode.'],
+  // 홈：우리 아이 등록하기（이름표 있음 / 없음 고르기）. 짧게, 확산을 앞에
+  homeAddPet: ['🐾 うちの子を登録する', '🐾 우리 아이 등록하기', '🐾 Register your pet'],
+  spreadH: ['迷子の多くは、SNSのシェアで見つかります', '잃어버린 아이는 대부분 SNS 공유로 찾아요', 'Most lost pets are found through social media shares'],
+  spreadText: ['Mung Cat は、いなくなった場所の近くにまず自動でお知らせ。そこからシェアが一気に広がります。', '멍캣은 잃어버린 곳 주변에 먼저 자동 알림을 보내, 공유가 바로 퍼지게 해요.', 'Mung Cat alerts people near where your pet went missing first, so sharing starts right away.'],
+  choiceTagT: ['QR迷子札をお持ちの方', 'QR 이름표가 있어요', 'I have a QR tag'],
+  choiceTagText: ['こちらを押して登録してください。', '여기를 눌러 등록해 주세요.', 'Tap here to register it.'],
+  choiceNoTagT: ['迷子札なしで今すぐ登録', '이름표 없이 바로 등록', 'Register now, no tag needed'],
+  choiceNoTagText: ['写真と特徴を入れるだけ。近くの会員のスマホにお知らせが届き、チラシ・SNSシェアもワンタップ。', '사진과 특징만 넣으면 주변 회원 휴대폰에 알림이 가고, 전단지·SNS 공유도 한 번에.', 'Just add photos and features. Nearby members get a phone alert, and flyers and social shares take one tap.'],
+  alertRange: ['お知らせの範囲：1日目 1.7km → 2日目 5km → 3日目 10km', '알림 범위: 첫째 날 1.7km → 둘째 날 5km → 셋째 날 10km', 'Alert range: day 1 1.7 km → day 2 5 km → day 3 10 km'],
+  alertFoundNote: ['見つかったら必ず「見つかったのでオフにする」を。押さないとお知らせが続きます。', '찾으면 꼭 「찾았어요 · 끄기」를 눌러 주세요. 안 누르면 알림이 계속 가요.', 'Once found, tap “Found — turn off”, or alerts keep going.'],
 };
 
 export function t(key, vars = {}) {

@@ -5,6 +5,7 @@
 // - 하루 3건까지（lostQuota/{uid}）. 같은 batch 로 함께 쓴다（규칙에서 확인）
 import { doc, getDoc, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { db, el, t, randomId, showMessage } from './app.js';
+import { alertSteps, spreadHead } from './alertsteps.js';
 
 export const isNoTag = (id) => /^L[0-9A-Z]{9}$/.test(id || '');
 
@@ -37,5 +38,5 @@ export function noTagBox(user) {
       btn.disabled = false;
     }
   });
-  return el('div', { class: 'card no-tag' }, el('h2', {}, t('noTagH')), el('p', {}, t('noTagText')), btn, msg);
+  return el('div', { class: 'card no-tag' }, el('h2', {}, t('noTagH')), spreadHead(), el('p', {}, t('choiceNoTagText')), alertSteps(), btn, msg);
 }
