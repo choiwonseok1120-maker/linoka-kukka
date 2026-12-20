@@ -16,9 +16,9 @@ body{background:#f4efe6;margin:0;padding:0}
 .pw{margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:#fff6ec}
 .pw-h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#8a5a2b;margin-bottom:6px}.pw-h b{font-size:15px;color:#c75a14}
 .pw-row{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;justify-items:center}
-.pw-row i{font-style:normal;font-size:20px;opacity:.18;filter:grayscale(1)}
-.pw-row i.on{opacity:1;filter:none}
-.pw-row i.now{opacity:.55;filter:none;animation:pwb 1.2s ease-in-out infinite}
+.pw-row i{font-style:normal;color:#e6dccd;line-height:0}
+.pw-row i.on{color:#ee7a5f}
+.pw-row i.now{color:#f7b07a;animation:pwb 1.2s ease-in-out infinite}
 @keyframes pwb{50%{transform:scale(1.25)}}
 /* 6안：파스텔 카드 */
 .v6{display:flex;align-items:center;gap:12px;width:100%;padding:14px 14px 14px 16px;border:2px solid #f5c7b8;border-radius:20px;background:linear-gradient(135deg,#fff3ea,#ffe6ea);color:#7a3e2a;text-align:left;box-shadow:0 4px 14px rgba(232,120,110,.18)}
@@ -38,7 +38,7 @@ const hint=(k)=>`<p class="small tr-next">${k}일만 더 출석하면 길에서 
 const panels=[
  ['p1','지금 사이트 (1안)', card(track(3,true)+hint(2)+`<button class="ck-btn"><span class="ck-paw">🐾</span><span class="ck-t">오늘도 만나러 가기</span><span class="ck-p">+10P</span></button>`)],
  ['p4','4안 · 우리 아이 이름과 얼굴', card(track(3,true)+hint(2)+`<button class="v4"><span class="av"></span><span class="tx">리노 만나러 가기<small>리노가 오늘도 기다리고 있어요</small></span><span class="pp">+10P</span></button>`)],
- ['p5','5안 · 발자국이 하나씩 채워져요', card(track(3,false)+`<div class="pw"><div class="pw-h"><b>🐾 3일째 함께 걷는 중</b><span>오늘 누르면 4일째</span></div><div class="pw-row">${Array.from({length:10},(_,i)=>`<i class="${i<3?'on':i===3?'now':''}">🐾</i>`).join('')}</div></div><button class="ck-btn"><span class="ck-paw">🐾</span><span class="ck-t">4번째 발자국 찍기</span><span class="ck-p">+10P</span></button>`)],
+ ['p5','5안 · 발자국이 하나씩 채워져요', card(track(3,false)+`<div class="pw"><div class="pw-h"><b>3일째 함께 걷는 중</b><span>오늘 누르면 4일째</span></div><div class="pw-row">${Array.from({length:10},(_,i)=>`<i class="${i<3?'on':i===3?'now':''}"><svg viewBox="0 0 24 24" width="22" height="22"><g fill="currentColor"><ellipse cx="12" cy="16.5" rx="5" ry="4.2"/><circle cx="6" cy="10.5" r="2.3"/><circle cx="18" cy="10.5" r="2.3"/><circle cx="9.3" cy="6.3" r="2.2"/><circle cx="14.7" cy="6.3" r="2.2"/></g></svg></i>`).join('')}</div></div><button class="ck-btn"><span class="ck-paw">🐾</span><span class="ck-t">4번째 발자국 찍기</span><span class="ck-p">+10P</span></button>`)],
  ['p6','6안 · 부드러운 파스텔 카드', card(track(3,true)+hint(2)+`<button class="v6"><span class="hb"><span>💗</span></span><span class="tx"><b>오늘도 만나러 가기</b><small>+10P · 사료 한 칸 가까이</small></span><span class="go">›</span></button>`)],
 ];
 for(const [id,l,h] of panels){const f=H(`<div class="frame" id="${id}"><p class="lbl">${l}</p>${h}</div>`);document.body.append(f)}
