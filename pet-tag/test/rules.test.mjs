@@ -556,9 +556,10 @@ test('미아 게시글：공유 수는 누구나 1씩, 댓글 수는 댓글과 �
 
 // 迷子札なしの「探している子」の登録（すでにいなくなった子を探すため）
 const lostReport = (uid, id, n = 1) => {
-  const b = writeBatch(db(uid));
-  b.set(doc(db(uid), `owners/${id}`), { uid, kind: 'lost', claimedAt: serverTimestamp() });
-  b.set(doc(db(uid), `lostQuota/${uid}`), { n, at: serverTimestamp() });
+  const d = db(uid); // batch と doc は同じインスタンスで
+  const b = writeBatch(d);
+  b.set(doc(d, `owners/${id}`), { uid, kind: 'lost', claimedAt: serverTimestamp() });
+  b.set(doc(d, `lostQuota/${uid}`), { n, at: serverTimestamp() });
   return b.commit();
 };
 
@@ -575,9 +576,10 @@ test('迷子札なし：回数の記録なし・番号の形が違う・他人�
   await assertFails(lostReport('alice', 'TAG3'));
   await assertFails(lostReport('alice', 'LABCDEFGH0')); // 0 は使わない文字
   await assertFails(lostReport('alice', 'LABCDEFGH23'));
-  const b = writeBatch(db('alice'));
-  b.set(doc(db('alice'), 'owners/LABCDEFGH2'), { uid: 'bob', kind: 'lost', claimedAt: serverTimestamp() });
-  b.set(doc(db('alice'), 'lostQuota/alice'), { n: 1, at: serverTimestamp() });
+  const da = db('alice');
+  const b = writeBatch(da);
+  b.set(doc(da, 'owners/LABCDEFGH2'), { uid: 'bob', kind: 'lost', claimedAt: serverTimestamp() });
+  b.set(doc(da, 'lostQuota/alice'), { n: 1, at: serverTimestamp() });
   await assertFails(b.commit());
   await assertFails(setDoc(doc(db(null), 'owners/LABCDEFGH2'), { uid: 'x', kind: 'lost', claimedAt: serverTimestamp() }));
 });
