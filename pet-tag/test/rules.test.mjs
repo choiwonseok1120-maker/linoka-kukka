@@ -624,3 +624,12 @@ test('미아 알림 신고：로그인한 사람이 미아 중인 아이에 한 
   await assertFails(setDoc(doc(db('bob'), 'alertStarts/bob'), { times: [] }));
   await assertFails(setDoc(doc(db('bob'), 'pushRecv/T1'), { times: [] }));
 });
+
+test('미아 모드를 켠 시각 lostAt（시각만）·「밤에도 받기」night（참/거짓만）', async () => {
+  await claim('alice', 'TAG1', 'CODE1');
+  await assertSucceeds(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, lostAt: serverTimestamp() })));
+  await assertFails(setDoc(doc(db('alice'), 'profiles/TAG1'), profile({ lost: true, lostAt: 'now' })));
+  const tok = (extra = {}) => ({ uid: 'alice', region: 'JP-13', lang: 'ja', updatedAt: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(db('alice'), 'pushTokens/T1'), tok({ night: true })));
+  await assertFails(setDoc(doc(db('alice'), 'pushTokens/T2'), tok({ night: 'yes' })));
+});

@@ -1,11 +1,12 @@
 // 近所の迷子のお知らせ（プッシュ通知）を送るサーバー側の処理（Blaze プランで動く）
-// 동네 미아 알림：켠 지 10분 뒤 1.7km → 둘째 날 5km → 셋째 날 10km（앞에서 받은 사람에게는 다시 보내지 않음）
+// 동네 미아 알림：켠 지 5분 뒤 1.7km → 둘째 날 5km → 셋째 날 10km（앞에서 받은 사람에게는 다시 보내지 않음）
 // 운영자 승인 없이 자동으로 돈다（사용자 원칙：운영자가 없어도 사이트가 돌아가야 한다）. 그래서 안전장치를 서버에서 지킨다：
 // - 공개 동의 + 사진 1장 이상 + 지도 핀 + 잃어버린 날이 있어야 시작（핀 없는 '지역 전체' 알림은 보내지 않음）
-// - 켠 뒤 10분 기다림：그 안에 끄면 아무에게도 안 간다
+// - 켠 뒤 5분 기다림（화면에 카운트다운・취소 버튼）：그 안에 끄면 아무에게도 안 간다
 // - 보호자 한 명당 7일에 2번만 시작（alertStarts/{uid}）
 // - 한 휴대폰은 7일에 3번까지만 받음（pushRecv/{token}）
-// - 밤 10시~아침 7시（도쿄）는 보내지 않고 아침에
+// - 밤 10시~아침 7시（도쿄）는 「밤에도 받기」를 켠 사람에게만, 나머지는 아침 7시에
+// - 둘째・셋째 단계는 첫 알림을 실제로 보낸 시각부터 하루씩
 // - 받은 사람 신고 3번이면 그 알림은 멈춤（alertReports → alerts.stopped）
 // 계산（거리・단계・고르기・한도）은 alertlogic.js（node --test 로 확인）
 import { initializeApp } from 'firebase-admin/app';
@@ -59,13 +60,13 @@ async function send(tokens, p, tagId, title) {
 }
 
 // 반경 단계 하나 보내기：위도로 먼저 거르고（cellLat 범위）, 거리로 고른다. 내 동네가 없는 토큰에는 보내지 않는다
-async function sendStage(tagId, p, alert, i) {
+async function sendStage(tagId, p, alert, i, { nightOnly = false } = {}) {
   const at = { lat: p.lostLat, lng: p.lostLng };
   const { km } = STAGES[i];
   const [lo, hi] = latBand(at.lat, km);
   const rows = (await db.collection('pushTokens').where('cellLat', '>=', lo).where('cellLat', '<=', hi).get()).docs.map(tokenRow);
   const now = Date.now();
-  let picked = pickTokens(rows, { at, radiusKm: km, sent: alert.sent || [], ownerUid: alert.owner });
+  let picked = pickTokens(rows, { at, radiusKm: km, sent: alert.sent || [], ownerUid: alert.owner, nightOnly });
   // 한 휴대폰은 7일에 LIMITS.recvPerWeek 번까지
   const recv = new Map();
   for (let k = 0; k < picked.length; k += 300) {
@@ -79,14 +80,23 @@ async function sendStage(tagId, p, alert, i) {
     for (const id of sent.slice(k, k + 400)) b.set(db.doc(`pushRecv/${id}`), { times: [...(recv.get(id) || []), now] });
     await b.commit();
   }
-  const next = nextAt(alert.startMs, i);
-  await db.doc(`alerts/${tagId}`).set({
-    stage: i,
-    ...(sent.length ? { sent: FieldValue.arrayUnion(...sent) } : {}),
-    ...(next ? { nextAt: Timestamp.fromMillis(next) } : { nextAt: FieldValue.delete(), done: true }),
-    updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
-  console.log('stage', tagId, i, `${km}km`, 'candidates', rows.length, 'sent', sent.length);
+  const ref = db.doc(`alerts/${tagId}`);
+  const add = sent.length ? { sent: FieldValue.arrayUnion(...sent) } : {};
+  if (nightOnly) {
+    // 밤：이 단계는 아직 끝나지 않음（아침 7시에 나머지에게）. 밤새 1분마다 다시 읽지 않게 표시만
+    await ref.set({ ...add, nightStage: i, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  } else {
+    const firstMs = i === 0 ? now : alert.firstMs;
+    const next = nextAt({ startMs: alert.startMs, firstMs }, i);
+    await ref.set({
+      stage: i,
+      ...(i === 0 ? { firstMs } : {}),
+      ...add,
+      ...(next ? { nextAt: Timestamp.fromMillis(next) } : { nextAt: FieldValue.delete(), done: true }),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+  }
+  console.log('stage', tagId, i, `${km}km`, nightOnly ? 'night' : 'day', 'candidates', rows.length, 'sent', sent.length);
 }
 
 export const neighborAlert = onDocumentWritten({ document: 'profiles/{tagId}', region: REGION }, async (event) => {
@@ -112,7 +122,7 @@ export const neighborAlert = onDocumentWritten({ document: 'profiles/{tagId}', r
     if (!canStart(starts, now)) return 'owner-limit';
     const aRef = db.doc(`alerts/${tagId}`);
     if ((await tx.get(aRef)).exists) return 'exists'; // 같은 켜짐에 두 번 불림・신고로 멈춘 알림
-    tx.create(aRef, { owner, startMs: now, stage: -1, sent: [], start: Timestamp.fromMillis(now), nextAt: Timestamp.fromMillis(nextAt(now, -1)), updatedAt: FieldValue.serverTimestamp() });
+    tx.create(aRef, { owner, startMs: now, stage: -1, sent: [], start: Timestamp.fromMillis(now), nextAt: Timestamp.fromMillis(nextAt({ startMs: now }, -1)), updatedAt: FieldValue.serverTimestamp() });
     tx.set(startsRef, { times: [...starts, now] });
     return 'ok';
   });
@@ -130,18 +140,19 @@ export const alertReport = onDocumentCreated({ document: 'alertReports/{id}', re
   }
 });
 
-// 5분마다 다음 단계 보내기（밤에는 쉬고 아침에）
-export const neighborAlertNext = onSchedule({ schedule: 'every 5 minutes', region: REGION, timeZone: 'Asia/Tokyo' }, async () => {
+// 1분마다 다음 단계 보내기（밤에는 쉬고 아침 7시에）
+export const neighborAlertNext = onSchedule({ schedule: 'every 1 minutes', region: REGION, timeZone: 'Asia/Tokyo' }, async () => {
   const now = Date.now();
-  if (isQuiet(now)) return;
+  const night = isQuiet(now);
   const due = await db.collection('alerts').where('nextAt', '<=', Timestamp.fromMillis(now)).limit(50).get();
   for (const d of due.docs) {
     const alert = d.data();
     if (alert.stopped) continue;
-    const p = (await db.doc(`profiles/${d.id}`).get()).data();
-    if (!eligible(p)) { await d.ref.delete(); continue; }
     const i = dueStage(alert, now);
     if (i < 0) continue;
-    await sendStage(d.id, p, alert, i);
+    if (night && alert.nightStage === i) continue; // 이 단계의 밤 알림은 이미 보냄 → 아침 7시까지 기다림
+    const p = (await db.doc(`profiles/${d.id}`).get()).data();
+    if (!eligible(p)) { await d.ref.delete(); continue; }
+    await sendStage(d.id, p, alert, i, { nightOnly: night });
   }
 });

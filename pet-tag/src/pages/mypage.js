@@ -14,6 +14,7 @@ import { missionBox } from '../missions.js';
 import { carousel } from '../carousel.js';
 import { rulesBox } from '../rules.js';
 import { isNoTag } from '../lostreport.js';
+import { alertCountdown, beforeSend, markLostStart, clearLostStart } from '../alertcountdown.js';
 import { photoById, cachedList, clearLists } from '../cache.js';
 
 const main = $('#main');
@@ -315,7 +316,12 @@ function lostSwitch(tagId, d) {
         fixPlace(),
         isCat(d.species) ? catTips() : null,
         d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
-        d.lostPublic && hasGeo(d) && (d.photos || []).length ? el('p', { class: 'small' }, `🔔 ${t('lostAlertInfo')}`) : null,
+        // 켠 직후：5분 카운트다운 + 취소（찾았으면 바로 끄기 → 알림 안 감）
+        d.lostPublic && hasGeo(d) && (d.photos || []).length && beforeSend(tagId, d) ? alertCountdown(tagId, d, async () => {
+          clearLists(); await updateDoc(ref, { lost: false, reunited: false, foundAt: deleteField(), updatedAt: serverTimestamp() });
+          clearLostStart(tagId); d.lost = false; d.reunited = false; draw();
+          showMessage(msg, t('cdCanceled'), 'ok');
+        }) : d.lostPublic && hasGeo(d) && (d.photos || []).length ? el('p', { class: 'small' }, `🔔 ${t('lostAlertInfo')}`) : null,
         d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
         el('div', { class: 'lost-acts' }, shareWithCount(tagId, { url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }, { label: `📤 ${t('shareBtn')}`, withCount: false }), poster, off), msg);
     } else {
@@ -346,10 +352,12 @@ function lostSwitch(tagId, d) {
             clearLists(); await updateDoc(ref, {
               lostDate: ld, lost: true, lostPublic: pub.checked, lostRegion: region.value || deleteField(), lostMessage: v || deleteField(), lostPlace: pl || deleteField(),
               lostLat: g ? g.lat : deleteField(), lostLng: g ? g.lng : deleteField(),
-              reunited: false, foundAt: deleteField(), updatedAt: serverTimestamp(),
+              reunited: false, foundAt: deleteField(), lostAt: serverTimestamp(), updatedAt: serverTimestamp(),
             });
             Object.assign(d, { lostDate: ld, lost: true, lostPublic: pub.checked, lostRegion: region.value, lostMessage: v, lostPlace: pl, lostLat: g?.lat, lostLng: g?.lng });
+            if (pub.checked && g && (d.photos || []).length) markLostStart(tagId);
             draw();
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
           } catch (e) { console.error(e); showMessage(msg, `${t('saveFailed')} (${e?.code || e})`); go.disabled = false; }
         });
         box.replaceChildren(openId === tagId ? el('p', { class: 'msg ok' }, t('lostOpenHint')) : null,

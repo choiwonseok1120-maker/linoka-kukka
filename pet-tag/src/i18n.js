@@ -1670,14 +1670,25 @@ const D = {
   dongSet: ['近所が決まっています（約500mの区画）', '내 동네가 정해져 있어요 (약 500m 칸)', 'Neighborhood is set (~500 m block)'],
   dongNeed: ['先に地図で「近所」を選んでください。', '먼저 지도에서 내 동네를 골라 주세요.', 'Please pick your neighborhood on the map first.'],
   // 동네 미아 알림 안전장치（운영자 승인 없이 자동）
-  lostAlertConfirm: ['本当にいなくなりましたか？\nオンにすると10分後から、近くの会員のスマホにお知らせが届きます（1日目 1.7km → 2日目 5km → 3日目 10km）。10分以内にオフにすればお知らせは送られません。', '정말 잃어버렸나요?\n켜면 10분 뒤부터 주변 회원 휴대폰으로 알림이 가요 (첫째 날 1.7km → 둘째 날 5km → 셋째 날 10km). 10분 안에 끄면 알림은 가지 않아요.', 'Is your pet really missing?\nTen minutes after you turn this on, nearby members get a phone alert (day 1 1.7 km → day 2 5 km → day 3 10 km). Turn it off within 10 minutes and no alert is sent.'],
+  lostAlertConfirm: ['本当にいなくなりましたか？\nオンにすると5分後に、この周辺1.7km以内の会員にお知らせが届きます。その前に見つかったら取り消せます。\n（夜10時〜朝7時は送らず、朝7時に送ります）', '정말 잃어버렸나요?\n켜면 5분 뒤 이 주변 1.7km 안의 회원들에게 알림이 갑니다. 그 전에 찾으면 취소할 수 있어요.\n(밤 10시~아침 7시에는 보내지 않고 아침 7시에 보내요)', 'Is your pet really missing?\nIn 5 minutes, members within 1.7 km get an alert. If you find your pet before then, you can cancel.\n(No alerts 10 pm–7 am; they go out at 7 am.)'],
   lostAlertNoPhoto: ['写真がないため、近くへのお知らせは送られません（迷子のページには載ります）。このままオンにしますか？', '사진이 없어서 주변 알림은 가지 않아요 (미아 페이지에는 올라가요). 이대로 켤까요?', 'Without a photo, no nearby alert is sent (the post still appears on the lost-pet page). Turn on anyway?'],
   lostAlertNoPin: ['地図のピンがないため、近くへのお知らせは送られません（迷子のページには載ります）。このままオンにしますか？', '지도 핀이 없어서 주변 알림은 가지 않아요 (미아 페이지에는 올라가요). 이대로 켤까요?', 'Without a map pin, no nearby alert is sent (the post still appears on the lost-pet page). Turn on anyway?'],
-  lostAlertInfo: ['オンにして10分後から近くへお知らせ（夜10時〜朝7時は朝に）。見つかったら必ずオフにしてください。', '켠 지 10분 뒤부터 주변에 알림이 가요 (밤 10시~아침 7시는 아침에). 찾으면 꼭 꺼 주세요.', 'Nearby alerts start 10 minutes after you turn this on (10 pm–7 am waits until morning). Turn it off once found.'],
+  lostAlertInfo: ['近くへのお知らせ：1日目 1.7km → 2日目 5km → 3日目 10km（夜10時〜朝7時は朝7時に）。見つかったら必ずオフにしてください。', '주변 알림: 첫째 날 1.7km → 둘째 날 5km → 셋째 날 10km (밤 10시~아침 7시는 아침 7시에). 찾으면 꼭 꺼 주세요.', 'Nearby alerts: day 1 1.7 km → day 2 5 km → day 3 10 km (10 pm–7 am waits until 7 am). Turn it off once found.'],
   reportAlertBtn: ['おかしなお知らせを報告', '이상한 알림 신고하기', 'Report a suspicious alert'],
   reportAlertAsk: ['このお知らせを「おかしい」と報告しますか？3人が報告すると、このお知らせは自動で止まります。', '이 알림을 「이상하다」고 신고할까요? 3명이 신고하면 이 알림은 자동으로 멈춰요.', 'Report this alert as suspicious? After 3 reports it stops automatically.'],
   reportAlertDone: ['報告しました。ありがとうございます。', '신고했어요. 고마워요.', 'Reported. Thank you.'],
   reportAlertDup: ['すでに報告済みか、報告できないお知らせです。', '이미 신고했거나 신고할 수 없는 알림이에요.', 'You have already reported this, or it cannot be reported.'],
+  // 미아 알림 카운트다운（5분, 마지막 1분 빨간 화면）
+  cdLine: ['後に、この周辺1.7km以内の会員にお知らせが届きます', '뒤 이 주변 1.7km 안의 회원들에게 알림이 갑니다', 'until members within 1.7 km get an alert'],
+  cdLastMin: ['あと{s}秒で、この周辺の人たちにお知らせが届きます！見つかったらすぐ取り消してください', '{s}초 뒤 이 주변 사람들에게 알림이 갑니다! 찾았다면 바로 취소해 주세요', 'In {s} seconds people nearby get an alert! Cancel now if you found your pet'],
+  cdCancel: ['見つかった・取り消す（お知らせを送らない）', '찾았어요 · 취소 (알림 보내지 않기)', 'Found — cancel (send no alert)'],
+  cdCanceled: ['取り消しました。お知らせは送られません。', '취소했어요. 알림은 가지 않아요.', 'Canceled. No alert will be sent.'],
+  cdSent: ['この周辺1.7km以内の会員にお知らせを送っています（少しして届きます）', '이 주변 1.7km 안의 회원들에게 알림을 보내고 있어요 (잠시 뒤 도착)', 'Sending the alert to members within 1.7 km (arrives shortly)'],
+  cdNightLine: ['夜10時〜朝7時は「夜も受け取る」をオンにした会員にだけ5分後に届き、ほかの会員には朝7時に届きます。その前に見つかったら取り消してください。', '밤 10시~아침 7시에는 「밤에도 받기」를 켠 회원에게만 5분 뒤에 가고, 나머지 회원에게는 아침 7시에 가요. 그 전에 찾으면 취소해 주세요.', 'From 10 pm to 7 am, only members who chose “Also at night” get it after 5 minutes; everyone else gets it at 7 am. Cancel before then if you find your pet.'],
+  cdNightNote: ['夜10時〜朝7時は「夜も受け取る」をオンにした会員にだけ送り、ほかの会員には朝7時に送ります。', '밤 10시~아침 7시에는 「밤에도 받기」를 켠 회원에게만 보내고, 나머지는 아침 7시에 보내요.', 'From 10 pm to 7 am, only members who chose “Also at night” are alerted; the rest at 7 am.'],
+  pushNight: ['🌙 夜（10時〜朝7時）も迷子のお知らせを受け取る', '🌙 밤(10시~아침 7시)에도 미아 알림 받기', '🌙 Also get lost-pet alerts at night (10 pm–7 am)'],
+  pushNightHelp: ['オンにすると、夜にいなくなった子もすぐ一緒に探せます。', '켜면 밤에 잃어버린 아이도 바로 함께 찾을 수 있어요.', 'Turn on to help right away when a pet goes missing at night.'],
+  cdSentNight: ['「夜も受け取る」会員にお知らせを送りました。ほかの会員には朝7時に届きます。', '「밤에도 받기」 회원에게 알림을 보냈어요. 나머지 회원에게는 아침 7시에 가요.', 'Sent to members who chose “Also at night”. Everyone else gets it at 7 am.'],
 };
 
 export function t(key, vars = {}) {

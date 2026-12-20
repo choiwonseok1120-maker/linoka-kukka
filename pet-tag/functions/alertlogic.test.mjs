@@ -11,19 +11,22 @@ test('거리：우에노에서 아사쿠사는 약 2km, 신주쿠는 약 7km', (
   assert.ok(Math.abs(km(ueno, { lat: 35.6896, lng: 139.7006 }) - 7.5) < 0.5);
 });
 
-test('단계：10분 뒤 1.7km → 24시간 뒤 5km → 48시간 뒤 10km', () => {
+test('단계：켠 지 5분 뒤 1.7km → 첫 알림 24시간 뒤 5km → 48시간 뒤 10km', () => {
   assert.deepEqual(STAGES.map((x) => x.km), [1.7, 5, 10]);
   const s = Date.UTC(2026, 11, 20, 0);
   const m = 60e3;
-  assert.equal(dueStage({ startMs: s, stage: -1 }, s + 9 * m), -1);
-  assert.equal(dueStage({ startMs: s, stage: -1 }, s + 10 * m), 0);
-  assert.equal(dueStage({ startMs: s, stage: 0 }, s + 23 * 60 * m), -1);
-  assert.equal(dueStage({ startMs: s, stage: 0 }, s + 24 * 60 * m), 1);
-  assert.equal(dueStage({ startMs: s, stage: 1 }, s + 49 * 60 * m), 2);
-  assert.equal(dueStage({ startMs: s, stage: 2 }, s + 99 * 60 * m), -1);
-  assert.equal(nextAt(s, -1), s + 10 * m);
-  assert.equal(nextAt(s, 0), s + 24 * 60 * m);
-  assert.equal(nextAt(s, 2), null);
+  const h = 3600e3;
+  assert.equal(dueStage({ startMs: s, stage: -1 }, s + 4 * m), -1);
+  assert.equal(dueStage({ startMs: s, stage: -1 }, s + 5 * m), 0);
+  assert.equal(nextAt({ startMs: s }, -1), s + 5 * m);
+  // 밤에 켜서 첫 알림이 8시간 뒤（아침 7시）에 갔다면, 둘째 단계는 그때부터 24시간
+  const first = s + 8 * h;
+  assert.equal(nextAt({ startMs: s, firstMs: first }, 0), first + 24 * h);
+  assert.equal(dueStage({ startMs: s, firstMs: first, stage: 0 }, s + 25 * h), -1);
+  assert.equal(dueStage({ startMs: s, firstMs: first, stage: 0 }, first + 24 * h), 1);
+  assert.equal(dueStage({ startMs: s, firstMs: first, stage: 1 }, first + 48 * h), 2);
+  assert.equal(dueStage({ startMs: s, firstMs: first, stage: 2 }, first + 99 * h), -1);
+  assert.equal(nextAt({ startMs: s, firstMs: first }, 2), null);
 });
 
 test('고르기：반경 안만, 보호자 본인·이미 받은 사람·중복은 빼고', () => {
@@ -78,4 +81,10 @@ test('안전장치：보호자는 7일에 2번 시작, 받는 사람은 7일에 
   assert.equal(canReceive([now - d, now - 2 * d], now), true);
   assert.equal(canReceive([now - d, now - 2 * d, now - 3 * d], now), false);
   assert.deepEqual(lastWeek([now - 8 * d, now - d, 'x'], now), [now - d]);
+});
+
+test('밤에는 「밤에도 받기」를 켠 사람만', () => {
+  const tokens = [tk('day', 35.7125, 139.7775), tk('owl', 35.7125, 139.7776, { night: true })];
+  assert.deepEqual(pickTokens(tokens, { at: ueno, radiusKm: 1.7, nightOnly: true }).map((x) => x.id), ['owl']);
+  assert.deepEqual(pickTokens(tokens, { at: ueno, radiusKm: 1.7, sent: ['owl'] }).map((x) => x.id), ['day']);
 });

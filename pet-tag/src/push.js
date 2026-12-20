@@ -6,6 +6,7 @@ import { cachedDocData } from './cache.js';
 
 const KEY = 'pushToken';
 const CELL = 'pushCell';
+const NIGHT = 'pushNight';
 
 // 「내 동네」：정확한 집이 아니라 약 500m 칸의 가운데 좌표만 저장한다（0.005도 칸. 남북 약 550m, 도쿄에서 동서 약 450m）
 // 서버는 이 칸과 잃어버린 곳 사이 거리로 1.7km → 5km → 10km 알림을 보낸다
@@ -26,7 +27,8 @@ export function vapidKey() {
 // 地域を変えたら、登録してある端末の地域も変える
 const tokenDoc = (user, [region, region2]) => {
   const c = savedCell();
-  return { uid: user.uid, region, ...(region2 ? { region2 } : {}), ...(c ? { cellLat: c.lat, cellLng: c.lng } : {}), lang, updatedAt: serverTimestamp() };
+  const night = localStorage.getItem(NIGHT) === '1';
+  return { uid: user.uid, region, ...(region2 ? { region2 } : {}), ...(c ? { cellLat: c.lat, cellLng: c.lng } : {}), ...(night ? { night: true } : {}), lang, updatedAt: serverTimestamp() };
 };
 
 // 地域（最大2つ）を変えたら、登録してある端末の地域も変える
@@ -87,7 +89,16 @@ export async function pushBox(user, getRegions) {
         localStorage.removeItem(KEY);
         draw();
       });
-      box.replaceChildren(head, el('p', { class: 'push-on' }, `✓ ${t('pushOnNow')}`), dong, off, msg);
+      // 「밤에도 받기」（고른 사람만 밤 10시~아침 7시에도 받음）
+      const nightCb = el('input', { type: 'checkbox' });
+      nightCb.checked = localStorage.getItem(NIGHT) === '1';
+      nightCb.addEventListener('change', async () => {
+        if (nightCb.checked) localStorage.setItem(NIGHT, '1'); else localStorage.removeItem(NIGHT);
+        const token = localStorage.getItem(KEY);
+        if (token) await setDoc(doc(db, 'pushTokens', token), tokenDoc(user, getRegions())).catch((e) => console.error(e));
+      });
+      const nightRow = el('label', { class: 'check push-night' }, nightCb, el('span', {}, t('pushNight'), el('small', { class: 'hint' }, t('pushNightHelp'))));
+      box.replaceChildren(head, el('p', { class: 'push-on' }, `✓ ${t('pushOnNow')}`), dong, nightRow, off, msg);
     } else {
       const btn = el('button', { type: 'button', class: 'primary' }, `🔔 ${t('pushOn')}`);
       btn.addEventListener('click', async () => {

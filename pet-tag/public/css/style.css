@@ -1231,3 +1231,15 @@ p,li,figcaption{text-wrap:pretty}
 /* 휴대폰 알림：내 동네 */
 .push-dong{margin:8px 0 10px}
 .push-dong .geo-pick{margin-top:8px}
+/* 미아 알림 카운트다운（마지막 1분 빨간 화면） */
+.cd-box{margin:10px 0;padding:14px;border-radius:14px;background:#fff;border:2px solid #f1b0a8;text-align:center}
+.cd-time{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums;color:#b3261e}
+.cd-line{margin:6px 0 10px;font-weight:700}
+.cd-cancel{display:block;width:100%;min-height:52px;font-size:17px;font-weight:800;border-radius:12px;border:0;background:#2e7d32;color:#fff}
+.cd-box.urgent{background:#c62828;border-color:#8e1b1b;color:#fff;animation:cd-pulse 1s ease-in-out infinite}
+.cd-box.urgent .cd-time{color:#fff;font-size:48px}
+.cd-box.urgent .cd-cancel{background:#fff;color:#c62828}
+.cd-box.sent{background:#f1f8e9;border-color:#aed581}
+@keyframes cd-pulse{50%{box-shadow:0 0 0 6px #c6282855}}
+@media (prefers-reduced-motion:reduce){.cd-box.urgent{animation:none}}
+.push-night{display:flex;gap:8px;align-items:flex-start;margin:6px 0 10px}

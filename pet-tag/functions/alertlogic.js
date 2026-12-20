@@ -1,10 +1,11 @@
 // 동네 미아 알림의 계산（데이터베이스·푸시를 쓰지 않는 순수한 부분. node --test 로 바로 확인）
-// 첫째 날 1.7km（켠 지 10분 뒤）→ 둘째 날(24시간 뒤) 5km → 셋째 날(48시간 뒤) 10km. 앞에서 받은 사람에게는 다시 보내지 않는다
+// 첫째 날 1.7km（켠 지 5분 뒤）→ 첫 알림 24시간 뒤 5km → 첫 알림 48시간 뒤 10km. 앞에서 받은 사람에게는 다시 보내지 않는다
+// 밤에 켜서 첫 알림이 아침 7시에 갔다면, 둘째・셋째 단계도 그 아침 7시부터 하루씩 센다
 // 운영자 승인 없이 자동으로 돈다（운영자가 없어도 돌아가야 함）. 대신 아래 안전장치
 export const STAGES = [
-  { km: 1.7, afterMin: 10 }, // 10분 안에 끄면（실수）아무에게도 안 간다
-  { km: 5, afterMin: 24 * 60 },
-  { km: 10, afterMin: 48 * 60 },
+  { km: 1.7, afterMin: 5 }, // 켠 시각부터. 5분 안에 끄면（실수・금방 찾음）아무에게도 안 간다（화면에 카운트다운）
+  { km: 5, afterMin: 24 * 60 }, // 첫 알림을 보낸 시각부터
+  { km: 10, afterMin: 48 * 60 }, // 첫 알림을 보낸 시각부터
 ];
 const MIN = 60e3;
 const DAY = 864e5;
@@ -33,12 +34,13 @@ export const latBand = (lat, radiusKm) => [lat - radiusKm / 111, lat + radiusKm 
 // - 보호자 본인・이미 받은 토큰은 뺀다
 // - 내 동네（cellLat/cellLng）가 있으면 거리로
 // - 내 동네가 없는 예전 토큰은 마지막 단계에서만 같은 지역（도도부현 또는 전국）이면 보낸다
-export function pickTokens(tokens, { at, radiusKm, sent = [], ownerUid, region, last = false }) {
+export function pickTokens(tokens, { at, radiusKm, sent = [], ownerUid, region, last = false, nightOnly = false }) {
   const done = new Set(sent);
   const seen = new Set();
   const codes = region ? [region, region.slice(0, 2)] : [];
   return tokens.filter((tk) => {
     if (!tk?.id || done.has(tk.id) || seen.has(tk.id) || (ownerUid && tk.uid === ownerUid)) return false;
+    if (nightOnly && tk.night !== true) return false; // 밤：「밤에도 받기」를 켠 사람만
     let ok = false;
     if (typeof tk.cellLat === 'number' && typeof tk.cellLng === 'number') ok = km(at, { lat: tk.cellLat, lng: tk.cellLng }) <= radiusKm;
     else ok = last && codes.length > 0 && (codes.includes(tk.region) || codes.includes(tk.region2));
@@ -48,13 +50,17 @@ export function pickTokens(tokens, { at, radiusKm, sent = [], ownerUid, region, 
 }
 
 // 다음 단계를 보낼 시각（ms）. 마지막까지 보냈으면 null
-export const nextAt = (startMs, sentStage) => (STAGES[sentStage + 1] ? startMs + STAGES[sentStage + 1].afterMin * MIN : null);
+// alert：{ startMs（켠 시각）, firstMs（첫 알림을 실제로 보낸 시각）}. sentStage = 마지막으로 보낸 단계（-1 = 아직）
+export function nextAt({ startMs, firstMs }, sentStage) {
+  const n = STAGES[sentStage + 1];
+  if (!n) return null;
+  return sentStage < 0 ? startMs + n.afterMin * MIN : (firstMs || startMs) + n.afterMin * MIN;
+}
 
-// 지금 보내야 할 단계（없으면 -1）. stage = 마지막으로 보낸 단계
-export function dueStage({ startMs, stage }, nowMs) {
-  const i = stage + 1;
-  if (!STAGES[i]) return -1;
-  return nowMs >= startMs + STAGES[i].afterMin * MIN ? i : -1;
+// 지금 보내야 할 단계（없으면 -1）. alert.stage = 마지막으로 보낸 단계
+export function dueStage(alert, nowMs) {
+  const at = nextAt(alert, alert.stage);
+  return at !== null && nowMs >= at ? alert.stage + 1 : -1;
 }
 
 // 알림 글에 넣을 '언제부터'（lostDate: 'YYYY-MM-DD'）. 오늘이면 빈 글
