@@ -184,7 +184,7 @@ async function nearbyBox(user, msReady) {
   const msg = el('div');
   async function draw() {
     const rs = myRegions();
-    if (!rs.length) { list.replaceChildren(el('p', { class: 'small' }, t('nearbyNoRegion'))); return; }
+    if (!rs.length) { list.replaceChildren(); return; } // 지역을 고르기 전：위 안내 한 줄로 충분
     const name = rs.map(regionName).join(' · ');
     // 国ぜんたい（日本全国など）を選んだときは、迷子を広めに読んでから地域で絞る
     const wide = rs.some((r) => r.length === 2);

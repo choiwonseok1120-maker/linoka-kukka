@@ -236,7 +236,8 @@ await owner.locator('.nearby .sh-slide', { hasText: '「モカ」を探してい
 assert.equal(await owner.locator('.ms-box .sh-slide').count(), 0);
 if (SHOTS) await owner.locator('.nearby').screenshot({ path: `${SHOTS}/6d-nearby-share.png` });
 // プッシュ通知：できることを説明（鍵の設定前は「まもなく」）
-await owner.locator('.push-box', { hasText: 'スマホにお知らせ（プッシュ通知）' }).waitFor();
+await owner.locator('.nearby', { hasText: 'スマホにすぐお知らせが届きます' }).waitFor();
+await owner.locator('.push-box .push-soon').waitFor();
 step('地域：迷子の場所を東京都に → 東京都に住む人のマイページに表示');
 
 // 3b-4. 下のタブ：迷子・発見／地図／ミッション

@@ -42,14 +42,14 @@ export async function updatePushRegion(user, regions) {
 export async function pushBox(user, getRegions) {
   const key = await vapidKey();
   const box = el('div', { class: 'push-box' });
-  const head = el('p', { class: 'push-head' }, el('b', {}, `🔔 ${t('pushH')}`), el('span', {}, t('pushHelp')));
+  // 알림 설명은 마이페이지 「우리 동네」 안내 한 줄로 합쳤다（2026-12-21 원님：같은 말 두 번 하지 않기）. 여기는 켜기・상태만
   // まだ準備中（管理画面で鍵が設定されていない）：できることだけ伝える
-  if (!key) { box.append(head, el('p', { class: 'small push-soon' }, t('pushSoon'))); return box; }
+  if (!key) { box.append(el('p', { class: 'small push-soon' }, t('pushSoon'))); return box; }
   const msg = el('div');
   const ok = await isSupported().catch(() => false);
   const ios = /iPhone|iPad/.test(navigator.userAgent);
   if (!ok || !('Notification' in window)) {
-    box.append(head, el('p', { class: 'small' }, ios ? t('pushIos') : t('pushUnsupported')));
+    box.append(el('p', { class: 'small' }, ios ? t('pushIos') : t('pushUnsupported')));
     return box;
   }
   // 「내 동네」정하기（지도에서 대충 찍기 → 약 500m 칸으로 뭉개서 저장）
@@ -98,7 +98,7 @@ export async function pushBox(user, getRegions) {
         if (token) await setDoc(doc(db, 'pushTokens', token), tokenDoc(user, getRegions())).catch((e) => console.error(e));
       });
       const nightRow = el('label', { class: 'check push-night' }, nightCb, el('span', {}, t('pushNight'), el('small', { class: 'hint' }, t('pushNightHelp'))));
-      box.replaceChildren(head, el('p', { class: 'push-on' }, `✓ ${t('pushOnNow')}`), dong, nightRow, off, msg);
+      box.replaceChildren(el('p', { class: 'push-on' }, `✓ ${t('pushOnNow')}`), dong, nightRow, off, msg);
     } else {
       const btn = el('button', { type: 'button', class: 'primary' }, `🔔 ${t('pushOn')}`);
       btn.addEventListener('click', async () => {
@@ -119,7 +119,7 @@ export async function pushBox(user, getRegions) {
           btn.disabled = false;
         }
       });
-      box.replaceChildren(head, dong, btn, msg);
+      box.replaceChildren(dong, btn, msg);
     }
   };
   draw();
