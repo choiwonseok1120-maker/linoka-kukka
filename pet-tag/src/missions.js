@@ -345,6 +345,13 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
 
 // 出席のコース（10マス）。n＝いまいるマス（0＝スタート）。hop(k) で跳ねて k マス目へ
 // 道にはフードの粒。5マス目で友だちが待っていて、そこからいっしょに歩く。10マス目はプレゼント箱
+// 출석 카드의 발자국 하나（색은 글자색을 따라감: 찍은 칸·오늘 칸·빈칸）. 2026-12-21 빠져 있어 마이페이지가 멈췄다
+function pawSvg(size = 22) {
+  const n = el('span', { class: 'ck-pw', 'aria-hidden': 'true' });
+  n.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}"><g fill="currentColor"><ellipse cx="12" cy="16.5" rx="5" ry="4.2"/><circle cx="6" cy="10.5" r="2.3"/><circle cx="18" cy="10.5" r="2.3"/><circle cx="9.3" cy="6.3" r="2.2"/><circle cx="14.7" cy="6.3" r="2.2"/></g></svg>`;
+  return n;
+}
+
 function track(n, pet = PETS[0], friend = PETS[1], ask = false) {
   const pos = (k) => (k <= 0 ? 0 : ((k - 1) % DAYS) + 1);
   const at = pos(n);

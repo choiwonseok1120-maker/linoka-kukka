@@ -118,6 +118,8 @@ await owner.locator('.lost-switch .geo-map[data-ready]').waitFor();
 await owner.locator('.lost-switch .geo-map').click();
 await owner.locator('.lost-switch .geo-map .geo-pin').waitFor();
 await owner.getByText('ピンの場所を保存します').waitFor();
+// 「本当に迷子ですか？」の確認（近所へのお知らせの前）→ はい
+owner.once('dialog', (d) => d.accept());
 await owner.getByRole('button', { name: 'オンにする（公開ページに大きく表示）' }).click();
 await owner.getByText('迷子モード オン：公開ページの一番上に表示中').waitFor();
 await owner.getByText('地図にピンの場所が出ています').waitFor();
