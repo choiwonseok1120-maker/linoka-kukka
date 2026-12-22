@@ -712,7 +712,7 @@ service cloud.firestore {
     }
 
     // ---------- 커뮤니티 게시판（2026-12-22, src/board.js） ----------
-    // posts/{id}              글（자랑・새 가족 찾기・산책 친구・고민 상담・무지개다리・봉사 후기・업체 분양 홍보, 그리고 /lost 의 떠도는 아이 목격 stray）
+    // posts/{id}              글（자랑・새 가족・임시보호・산책・고민 상담・훈련 방법・무지개다리・봉사 후기・업체 분양 홍보, 그리고 /lost 의 떠도는 아이 목격 stray）
     // postPhotos/{글}_{0~2}   사진（JPEG・1장 200KB까지）. 글과 같은 번에만 만들 수 있다（따로 사진만 쌓을 수 없게）
     // postComments/{id}       댓글（300자）. 글의 댓글 수 cc 를 같은 번에 ±1
     // postReports/{열쇠}__{uid}・postFlags/{열쇠}  신고. 3명이면 화면에서 자동으로 숨김（운영자 승인 없음）. 열쇠：글 'p-{id}'・댓글 'c-{id}'
@@ -743,12 +743,13 @@ service cloud.firestore {
         && d.keys().hasAll(['board', 'uid', 'text', 'at'])
         && d.uid == request.auth.uid
         && d.at == request.time
-        && d.board in ['brag', 'family', 'stray', 'walk', 'ask', 'rainbow', 'volunteer', 'breeder']
+        && d.board in ['brag', 'family', 'foster', 'stray', 'walk', 'ask', 'training', 'rainbow', 'volunteer', 'breeder']
         // 떠도는 아이 목격은 지도 핀（위도・경도）이 꼭 있어야 하고, 다른 게시판에는 없다
         && (d.board == 'stray'
           ? (d.get('lat', '') is number && d.get('lng', '') is number && d.lat >= -90 && d.lat <= 90 && d.lng >= -180 && d.lng <= 180)
           : !d.keys().hasAny(['lat', 'lng']))
-        && (d.board == 'brag' ? d.get('part', '') in ['pet', 'tattoo', 'baby'] : !('part' in d))
+        // 자랑의 파트（우리 아이・타투・아기）는 2026-12-22 화면에서 뺐다. 예전 값만 허락
+        && (!('part' in d) || (d.board == 'brag' && d.part in ['pet', 'tattoo', 'baby']))
         && need(d, 'text', 1000)
         && optStr(d, 'nick', 20) && optStr(d, 'area', 40) && optStr(d, 'age', 20) && optStr(d, 'breed', 40)
         && (!('species' in d) || d.species in ['dog', 'cat', 'other'])

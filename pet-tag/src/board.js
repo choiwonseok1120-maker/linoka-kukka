@@ -16,10 +16,13 @@ import { shareLink, toast } from './share.js';
 import { placePicker, baseMap, clusterPins, fit, gmapUrl } from './geo.js';
 
 export const BOARDS = [
-  { id: 'brag', ic: '🌟', parts: ['pet', 'tattoo', 'baby'] },
+  // 2026-12-22 원님：자랑 아래 줄（우리 아이・타투・아기）은 뺐다. 예전 글의 part 는 카드 태그로만 보인다
+  { id: 'brag', ic: '🌟' },
   { id: 'family', ic: '🏡', fields: ['species', 'area', 'age'], photo: true },
+  { id: 'foster', ic: '🤲', fields: ['species', 'area'] },
   { id: 'walk', ic: '🐾', fields: ['area'] },
   { id: 'ask', ic: '💭' },
+  { id: 'training', ic: '🎓' },
   { id: 'rainbow', ic: '🌈' },
   { id: 'volunteer', ic: '🤝', fields: ['area'] },
   { id: 'breeder', ic: '🏪', fields: ['species', 'breed', 'birth', 'area'], photo: true },
@@ -439,8 +442,7 @@ function writeForm(board, part, done) {
 export function boardSection() {
   const params = new URLSearchParams(location.search);
   let board = BOARDS.some((b) => b.id === params.get('b')) ? params.get('b') : 'brag';
-  let part = ['pet', 'tattoo', 'baby'].includes(params.get('p')) ? params.get('p') : '';
-  if (part) board = 'brag';
+  let part = '';
   const focusId = params.get('post');
 
   const sec = el('section', { class: 'bd', id: 'board' });
@@ -472,7 +474,9 @@ export function boardSection() {
         return c;
       }));
     }
-    desc.textContent = t(`bdDesc_${board}`);
+    // 설명 줄은 업체 분양만（법에 따른 안내）. 나머지는 위 제목 한 줄로 충분（원님 요청）
+    desc.hidden = board !== 'breeder';
+    desc.textContent = board === 'breeder' ? t('bdDesc_breeder') : '';
     writeBtn.textContent = `✍️ ${t(board === 'breeder' ? 'bdWriteBiz' : 'bdWrite')}`;
   }
 
