@@ -711,6 +711,149 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isOwner(resource.data.tag) || isAdmin());
     }
 
+    // ---------- 커뮤니티 게시판（2026-12-22, src/board.js） ----------
+    // posts/{id}              글（자랑・새 가족 찾기・주인 찾기・산책 친구・고민 상담・무지개다리・봉사 후기・업체 분양 홍보）
+    // postPhotos/{글}_{0~2}   사진（JPEG・1장 200KB까지）. 글과 같은 번에만 만들 수 있다（따로 사진만 쌓을 수 없게）
+    // postComments/{id}       댓글（300자）. 글의 댓글 수 cc 를 같은 번에 ±1
+    // postReports/{열쇠}__{uid}・postFlags/{열쇠}  신고. 3명이면 화면에서 자동으로 숨김（운영자 승인 없음）. 열쇠：글 'p-{id}'・댓글 'c-{id}'
+    // postQuota/{uid}  하루 글 5개 ・ commentQuota/{uid}  하루 댓글 30개
+    function ymd(v) {
+      return v is string && v.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+    function dayOf(v) {
+      return timestamp.date(int(v[0:4]), int(v[5:7]), int(v[8:10]));
+    }
+    function need(d, k, max) {
+      return k in d && str(d[k], max) && d[k].size() > 0;
+    }
+    // 업체 분양 홍보：법에 따라 광고에 표시할 업체 정보（이름・사업장 이름・주소・등록번호・등록일・유효기간・책임자）와 연락처가 꼭 있어야 한다.
+    // 등록 유효기간이 지난 업체는 못 올린다. 개・고양이는 생후 56일이 지나야（태어난 날 + 57일부터）
+    function breederOk(d) {
+      return need(d, 'biz', 60) && need(d, 'office', 60) && need(d, 'bizAddr', 100) && need(d, 'regNo', 40)
+        && ymd(d.get('regDate', '')) && ymd(d.get('regEnd', '')) && dayOf(d.regEnd) > request.time
+        && need(d, 'manager', 40) && need(d, 'contact', 120)
+        && d.get('species', '') in ['dog', 'cat', 'other']
+        && (d.species == 'other'
+          ? (!('birth' in d) || ymd(d.birth))
+          : (ymd(d.get('birth', '')) && request.time >= dayOf(d.birth) + duration.value(57, 'd')));
+    }
+    function postOk(d) {
+      return d.keys().hasOnly(['board', 'part', 'uid', 'nick', 'text', 'photos', 'species', 'area', 'age', 'date', 'breed', 'birth',
+          'biz', 'office', 'bizAddr', 'regNo', 'regDate', 'regEnd', 'manager', 'contact', 'at'])
+        && d.keys().hasAll(['board', 'uid', 'text', 'at'])
+        && d.uid == request.auth.uid
+        && d.at == request.time
+        && d.board in ['brag', 'family', 'owner', 'walk', 'ask', 'rainbow', 'volunteer', 'breeder']
+        && (d.board == 'brag' ? d.get('part', '') in ['pet', 'tattoo', 'baby'] : !('part' in d))
+        && need(d, 'text', 1000)
+        && optStr(d, 'nick', 20) && optStr(d, 'area', 40) && optStr(d, 'age', 20) && optStr(d, 'breed', 40)
+        && (!('species' in d) || d.species in ['dog', 'cat', 'other'])
+        && (!('date' in d) || ymd(d.date))
+        && (!('photos' in d) || (d.photos is list && d.photos.size() <= 3))
+        && (d.board == 'breeder'
+          ? breederOk(d)
+          : !d.keys().hasAny(['birth', 'biz', 'office', 'bizAddr', 'regNo', 'regDate', 'regEnd', 'manager', 'contact']));
+    }
+    match /posts/{id} {
+      allow get, list: if true;
+      allow create: if signedIn()
+        && id.matches('^[A-Za-z0-9]{20}$')
+        && postOk(request.resource.data)
+        && getAfter(/databases/$(database)/documents/postQuota/$(request.auth.uid)).data.at == request.time;
+      // 댓글 수만 바꿀 수 있다：댓글을 쓸 때 +1（last = 새 댓글）, 지울 때 -1（del = 지운 댓글）
+      allow update: if signedIn() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cc', 'last'])
+          && request.resource.data.cc == resource.data.get('cc', 0) + 1
+          && request.resource.data.last is string
+          && !exists(/databases/$(database)/documents/postComments/$(request.resource.data.last))
+          && getAfter(/databases/$(database)/documents/postComments/$(request.resource.data.last)).data.post == id)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cc', 'del'])
+          && request.resource.data.cc == resource.data.get('cc', 0) - 1
+          && request.resource.data.del is string
+          && exists(/databases/$(database)/documents/postComments/$(request.resource.data.del))
+          && !existsAfter(/databases/$(database)/documents/postComments/$(request.resource.data.del))
+          && get(/databases/$(database)/documents/postComments/$(request.resource.data.del)).data.post == id));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    match /postPhotos/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && id.matches('^[A-Za-z0-9]{20}_[0-2]$')
+        && request.resource.data.keys().hasOnly(['uid', 'jpeg', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.jpeg is bytes && request.resource.data.jpeg.size() <= 200 * 1024
+        && request.resource.data.createdAt == request.time
+        && !exists(/databases/$(database)/documents/posts/$(id.split('_')[0]))
+        && getAfter(/databases/$(database)/documents/posts/$(id.split('_')[0])).data.get('photos', []).hasAny([id]);
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    match /postComments/{id} {
+      allow get, list: if true;
+      allow create: if signedIn()
+        && id.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['post', 'uid', 'nick', 'text', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.post is string && request.resource.data.post.matches('^[A-Za-z0-9]{20}$')
+        && need(request.resource.data, 'text', 300)
+        && optStr(request.resource.data, 'nick', 20)
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.get('last', '') == id
+        && getAfter(/databases/$(database)/documents/commentQuota/$(request.auth.uid)).data.at == request.time;
+      // 지우기：쓴 사람・글쓴이・관리자（글의 댓글 수도 같은 번에 1 줄인다）
+      allow delete: if signedIn()
+        && (resource.data.uid == request.auth.uid || isAdmin()
+          || get(/databases/$(database)/documents/posts/$(resource.data.post)).data.uid == request.auth.uid)
+        && getAfter(/databases/$(database)/documents/posts/$(resource.data.post)).data.get('del', '') == id;
+    }
+
+    // 하루 횟수：마지막 기록과 같은 날（UTC）이면 n+1, 아니면 1
+    match /postQuota/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'at'])
+        && request.resource.data.n == ((resource != null && resource.data.at.date() == request.time.date()) ? resource.data.n + 1 : 1)
+        && request.resource.data.n <= 5
+        && request.resource.data.at == request.time;
+    }
+    match /commentQuota/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'at'])
+        && request.resource.data.n == ((resource != null && resource.data.at.date() == request.time.date()) ? resource.data.n + 1 : 1)
+        && request.resource.data.n <= 30
+        && request.resource.data.at == request.time;
+    }
+
+    function postFlagKeyOk(k) {
+      return k is string && k.matches('^[pc]-[A-Za-z0-9]{20}$');
+    }
+    match /postReports/{id} {
+      allow get: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow list, delete: if isAdmin();
+      allow create: if signedIn()
+        && id == request.resource.data.key + '__' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['key', 'uid', 'reason', 'at'])
+        && postFlagKeyOk(request.resource.data.key)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.reason in ['spam', 'rude', 'fake', 'sale', 'danger', 'other']
+        && request.resource.data.at == request.time;
+    }
+    match /postFlags/{key} {
+      allow get, list: if true;
+      allow create, update: if (isAdmin() && request.resource.data.keys().hasOnly(['n', 'at']) && request.resource.data.n is int)
+        || (signedIn()
+          && postFlagKeyOk(key)
+          && request.resource.data.keys().hasOnly(['n', 'at'])
+          && request.resource.data.n == (resource == null ? 1 : resource.data.n + 1)
+          && request.resource.data.at == request.time
+          && !exists(/databases/$(database)/documents/postReports/$(key + '__' + request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/postReports/$(key + '__' + request.auth.uid)));
+      allow delete: if isAdmin();
+    }
+
     match /photos/{photoId} {
       allow get: if true;
       // 一覧は管理者だけ（使用量の数を数えるため）

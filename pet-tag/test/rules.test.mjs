@@ -736,3 +736,124 @@ test('관리자 이메일 초대：관리자만 초대, 인증된 그 이메일�
   // 사용자 ID 로 추가（관리자）：기록과 함께 가능
   await assertSucceeds(setDoc(doc(a, 'admins/u9'), { createdAt: serverTimestamp(), addedBy: 'admin1', addedVia: 'uid', addedWith: 'u9' }));
 });
+
+// ---------- 커뮤니티 게시판 ----------
+const PID = 'P'.repeat(19) + '1';
+const PID2 = 'P'.repeat(19) + '2';
+const CID = 'C'.repeat(19) + '1';
+const dayStr = (offset) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+const bizInfo = (extra = {}) => ({
+  biz: '株式会社テスト', office: 'テストペット', bizAddr: '東京都世田谷区1-1', regNo: '第1234号',
+  regDate: dayStr(-400), regEnd: dayStr(400), manager: '山田 花子', contact: '03-1234-5678', ...extra,
+});
+async function writePost(uid, id, data, { photos = [], quota = true } = {}) {
+  const d = db(uid);
+  const b = writeBatch(d);
+  photos.forEach(([pid, bytes]) => b.set(doc(d, `postPhotos/${pid}`), { uid, jpeg: bytes || jpeg, createdAt: serverTimestamp() }));
+  b.set(doc(d, `posts/${id}`), { uid, at: serverTimestamp(), ...data });
+  if (quota) b.set(doc(d, `postQuota/${uid}`), { n: 1, at: serverTimestamp() });
+  return b.commit();
+}
+
+test('게시판：글은 하루 횟수와 같은 번에만. 게시판・파트・글자 수・항목을 확인한다', async () => {
+  await assertSucceeds(writePost('alice', PID, { board: 'brag', part: 'tattoo', text: 'うちの子タトゥー', nick: 'won' }));
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'postQuota/bob'), { n: 1, at: new Date(Date.now() - 3 * 864e5) }));
+  await assertFails(writePost('bob', PID2, { board: 'brag', part: 'pet', text: 'x' }, { quota: false })); // 횟수 기록 없이
+  await assertFails(writePost('bob', PID2, { board: 'brag', text: 'x' })); // 자랑은 파트 필요
+  await assertFails(writePost('bob', PID2, { board: 'ask', part: 'pet', text: 'x' })); // 다른 게시판은 파트 없음
+  await assertFails(writePost('bob', PID2, { board: 'shop', text: 'x' }));
+  await assertFails(writePost('bob', PID2, { board: 'ask', text: '' }));
+  await assertFails(writePost('bob', PID2, { board: 'ask', text: 'a'.repeat(1001) }));
+  await assertFails(writePost('bob', PID2, { board: 'family', text: 'x', regNo: '1' })); // 업체 항목은 업체 분양에서만
+  await assertFails(writePost('bob', PID2, { board: 'ask', text: 'x', uid: 'alice' }));
+  await assertSucceeds(writePost('bob', PID2, { board: 'family', text: '里親さがし', species: 'cat', area: '世田谷', age: '2歳' }));
+  await assertSucceeds(getDocs(query(collection(db(null), 'posts'), where('board', '==', 'family'))));
+});
+
+test('게시판：하루 5개까지', async () => {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'postQuota/alice'), { n: 5, at: new Date() }));
+  const d = db('alice');
+  const b = writeBatch(d);
+  b.set(doc(d, `posts/${PID}`), { uid: 'alice', board: 'ask', text: 'x', at: serverTimestamp() });
+  b.set(doc(d, 'postQuota/alice'), { n: 6, at: serverTimestamp() });
+  await assertFails(b.commit());
+});
+
+test('게시판 사진：글과 같은 번에만, 1장 200KB, 글의 사진 목록에 있는 번호만', async () => {
+  const big = Bytes.fromUint8Array(new Uint8Array(200 * 1024 + 1));
+  await assertFails(writePost('alice', PID, { board: 'brag', part: 'pet', text: 'x', photos: [`${PID}_0`] }, { photos: [[`${PID}_0`, big]] }));
+  await assertFails(writePost('alice', PID, { board: 'brag', part: 'pet', text: 'x', photos: [`${PID}_0`] }, { photos: [[`${PID}_1`]] }));
+  await assertSucceeds(writePost('alice', PID, { board: 'brag', part: 'pet', text: 'x', photos: [`${PID}_0`, `${PID}_1`] }, { photos: [[`${PID}_0`], [`${PID}_1`]] }));
+  await assertSucceeds(getDoc(doc(db(null), `postPhotos/${PID}_0`)));
+  // 이미 있는 글에 사진만 따로 더하기는 안 된다
+  await assertFails(setDoc(doc(db('alice'), `postPhotos/${PID}_2`), { uid: 'alice', jpeg, createdAt: serverTimestamp() }));
+  await assertFails(deleteDoc(doc(db('bob'), `postPhotos/${PID}_0`)));
+  // 쓴 사람은 사진과 글을 지울 수 있다
+  const d = db('alice');
+  const b = writeBatch(d);
+  b.delete(doc(d, `postPhotos/${PID}_0`)); b.delete(doc(d, `postPhotos/${PID}_1`)); b.delete(doc(d, `posts/${PID}`));
+  await assertSucceeds(b.commit());
+});
+
+test('업체 분양：업체 정보 필수・유효기간・생후 56일이 지난 개・고양이만', async () => {
+  const base = { board: 'breeder', text: '元気な子です', species: 'dog', breed: 'トイプードル', area: '世田谷' };
+  await assertSucceeds(writePost('alice', PID, { ...base, birth: dayStr(-60), ...bizInfo() }));
+  await assertFails(writePost('bob', PID2, { ...base, birth: dayStr(-30), ...bizInfo() })); // 생후 30일
+  await assertFails(writePost('bob', PID2, { ...base, birth: dayStr(-56), ...bizInfo() })); // 생후 56일（아직）
+  await assertFails(writePost('bob', PID2, { ...base, ...bizInfo() })); // 태어난 날 없음
+  await assertFails(writePost('bob', PID2, { ...base, birth: dayStr(-60), ...bizInfo({ regNo: '' }) }));
+  const noMgr = bizInfo(); delete noMgr.manager;
+  await assertFails(writePost('bob', PID2, { ...base, birth: dayStr(-60), ...noMgr }));
+  await assertFails(writePost('bob', PID2, { ...base, birth: dayStr(-60), ...bizInfo({ regEnd: dayStr(-1) }) })); // 유효기간 지남
+  await assertSucceeds(writePost('bob', PID2, { ...base, species: 'other', breed: 'ウサギ', ...bizInfo() })); // 그 밖의 동물은 태어난 날 없어도
+});
+
+test('게시판 댓글：글의 댓글 수와 같은 번에만. 지우기는 쓴 사람・글쓴이（수도 같이 -1）', async () => {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), `posts/${PID}`), { uid: 'alice', board: 'ask', text: 'x', at: new Date() }));
+  const comment = (uid, id, { counter = true, quota = true, text = 'がんばって' } = {}) => {
+    const d = db(uid);
+    const b = writeBatch(d);
+    b.set(doc(d, `postComments/${id}`), { post: PID, uid, text, at: serverTimestamp() });
+    if (counter) b.update(doc(d, `posts/${PID}`), { cc: increment(1), last: id });
+    if (quota) b.set(doc(d, `commentQuota/${uid}`), { n: 1, at: serverTimestamp() });
+    return b.commit();
+  };
+  await assertFails(comment('bob', CID, { counter: false }));
+  await assertFails(comment('bob', CID, { quota: false }));
+  await assertFails(comment('bob', CID, { text: 'a'.repeat(301) }));
+  await assertSucceeds(comment('bob', CID));
+  // 글의 다른 칸은 남이 못 바꾼다・숫자만 올리기도 안 된다
+  await assertFails(updateDoc(doc(db('bob'), `posts/${PID}`), { text: 'hacked' }));
+  await assertFails(updateDoc(doc(db('bob'), `posts/${PID}`), { cc: increment(1), last: CID }));
+  const remove = (uid) => {
+    const d = db(uid);
+    const b = writeBatch(d);
+    b.delete(doc(d, `postComments/${CID}`));
+    b.update(doc(d, `posts/${PID}`), { cc: increment(-1), del: CID });
+    return b.commit();
+  };
+  await assertFails(remove('carol'));
+  await assertFails(deleteDoc(doc(db('bob'), `postComments/${CID}`))); // 숫자를 안 줄이면 안 된다
+  await assertSucceeds(remove('alice')); // 글쓴이
+  await assertSucceeds(getDocs(query(collection(db(null), 'postComments'), where('post', '==', PID))));
+});
+
+test('게시판 신고：한 사람이 한 번, 신고 수는 같은 번에 1씩. 목록은 관리자만', async () => {
+  const key = `p-${PID}`;
+  const report = (uid, n) => {
+    const d = db(uid);
+    const b = writeBatch(d);
+    b.set(doc(d, `postReports/${key}__${uid}`), { key, uid, reason: 'spam', at: serverTimestamp() });
+    b.set(doc(d, `postFlags/${key}`), { n, at: serverTimestamp() });
+    return b.commit();
+  };
+  await assertFails(setDoc(doc(db('bob'), `postFlags/${key}`), { n: 1, at: serverTimestamp() })); // 신고 없이 숫자만
+  await assertSucceeds(report('bob', 1));
+  await assertFails(report('bob', 2)); // 같은 사람 두 번
+  await assertFails(report('carol', 3)); // 2 대신 3
+  await assertSucceeds(report('carol', 2));
+  await assertSucceeds(report('dave', 3));
+  await assertSucceeds(getDocs(query(collection(db(null), 'postFlags'), where('n', '>=', 3))));
+  await assertFails(getDocs(collection(db('bob'), 'postReports')));
+  await assertSucceeds(getDocs(collection(db('admin1'), 'postReports')));
+});

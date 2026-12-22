@@ -1,4 +1,4 @@
-// /community：커뮤니티. 지금은 만화（옆으로 넘기는 컷 뉴스）＋ 동네 이야기 준비 중
+// /community：커뮤니티. 만화（옆으로 넘기는 컷 뉴스）＋ 동네 이야기 게시판（board.js, 나중에 불러온다）
 import '../i18n.js';
 import { $, t, el } from '../core.js';
 import { COMICS } from '../comics.js';
@@ -112,10 +112,16 @@ function start() {
     el('h1', { class: 'com-h' }, t('comComic')),
     el('p', { class: 'com-sub' }, t('comComicSub')),
     episodes(),
-    el('section', { class: 'card com-soon' },
-      el('b', {}, `💬 ${t('comSoonH')}`),
-      el('p', { class: 'small' }, t('comSoon'))),
+    boardHolder(),
     about());
+}
+
+// 게시판은 로그인・데이터베이스 코드가 필요해서 만화가 먼저 뜬 뒤에 불러온다
+function boardHolder() {
+  const box = el('div', { class: 'bd-holder' }, el('p', { class: 'loading' }, t('loading')));
+  import('../board.js').then((m) => box.replaceWith(m.boardSection()))
+    .catch((e) => { console.error(e); box.replaceChildren(el('p', { class: 'small' }, t('bdLoadFail'))); });
+  return box;
 }
 
 start();
