@@ -485,7 +485,7 @@ assert.ok(await owner.locator('.fd-give').isDisabled());
 // 「기부한 아이들 보기」버튼 → 기부자 명단（아직 없음）
 await owner.locator('.fd-donors').click();
 await owner.getByText('まだいません。最初の1食を届けてみませんか？').waitFor();
-await owner.getByText('連続出席で、フード10食がみなさんの子の名前で届けられています。').waitFor();
+await owner.getByText('出席10日ごとに、フード10食がみなさんの子の名前で届けられています。').waitFor();
 await owner.locator('.dn-card').getByRole('button', { name: '閉じる' }).click();
 await owner.locator('.fd-more').click();
 await owner.getByText('お金は渡しません。動物が本当に食べるもの・使うものだけを送ります。').waitFor();

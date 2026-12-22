@@ -24,10 +24,10 @@ const openRounds = () => {
   const h = new Date().getHours();
   return openAll() || h < OPEN[0] ? ROUNDS : OPEN.filter((x) => h >= x).length;
 };
-const DAYS = 10; // 출석 코스 길이：하루 출석 = 선물 상자 한 칸, 10칸（10일 연속）→ 보호소에 사료 열 끼
+const DAYS = 10; // 출석 코스 길이：하루 출석 = 한 칸, 10칸（빠진 날이 있어도 이어서, 2026-12-22）→ 사료 열 끼
 const MEAL_PTS = 100; // 포인트 100P → 사료 열 끼 기부（2026-12-18 사용자 지시）
 const GIVE_MEALS = 10;
-const LAP_MEALS = 10; // 10일 연속 출석 → 보호소에 사료 열 끼（2026-12-18 사용자 지시）
+const LAP_MEALS = 10; // 10일 출석 → 사료 열 끼（2026-12-18 사용자 지시, 2026-12-22 연속 아니어도 됨）
 // 레벨은 포인트가 아니라 들어온 날로 정한다（friendlevel.js, 2026-12-20 사용자 결정：100단계 「친구」）
 
 // 마이페이지（와 /mission）에 넣는 미션 묶음：점수·퀴즈·출석（강아지）·미아 공유. 스스로 다시 그린다
@@ -35,7 +35,6 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   const box = el('div', { class: 'ms-box' });
   // 날짜는 마이페이지를 열 때마다 새로 계산한다（2026-12-14：앱을 켜 둔 채 다음 날이 되어도 어제 문제가 그대로 나왔다）
   const today = day();
-  const yesterday = day(new Date(Date.now() - 864e5));
   const qDay = day(qNow());
   const qDayNo = dayNo(qNow());
   const ref = doc(db, 'missions', user.uid);
@@ -131,8 +130,9 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
   // 出席：10日のコース。1日1マス、5日目に友だちと合流、10日目で保護施設にフード10食
   const check = () => {
     const done = m.lastCheck === today;
-    const n = m.lastCheck === today || m.lastCheck === yesterday ? m.streak : 0;
-    const next = m.lastCheck === yesterday ? m.streak + 1 : 1;
+    // 2026-12-22 원님：하루 빠져도 처음부터가 아니라 이어서 센다（출석한 날만 한 칸씩）
+    const n = m.streak || 0;
+    const next = n + 1;
     const laps = m.laps || 0;
     const pet = PETS[(laps + start) % PETS.length];
     // 2026-12-22 원님：길 위 친구（고양이）는 크기가 안 맞아 뺐다. 내 아이 하나만 걷는다
