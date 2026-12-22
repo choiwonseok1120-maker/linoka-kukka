@@ -759,7 +759,7 @@ test('게시판：글은 하루 횟수와 같은 번에만. 게시판・파트�
   await assertSucceeds(writePost('alice', PID, { board: 'brag', part: 'tattoo', text: 'うちの子タトゥー', nick: 'won' }));
   await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'postQuota/bob'), { n: 1, at: new Date(Date.now() - 3 * 864e5) }));
   await assertFails(writePost('bob', PID2, { board: 'brag', part: 'pet', text: 'x' }, { quota: false })); // 횟수 기록 없이
-  await assertFails(writePost('bob', PID2, { board: 'brag', text: 'x' })); // 자랑은 파트 필요
+  await assertFails(writePost('bob', PID2, { board: 'brag', part: 'cat', text: 'x' })); // 없는 파트
   await assertFails(writePost('bob', PID2, { board: 'ask', part: 'pet', text: 'x' })); // 다른 게시판은 파트 없음
   await assertFails(writePost('bob', PID2, { board: 'shop', text: 'x' }));
   await assertFails(writePost('bob', PID2, { board: 'ask', text: '' }));
@@ -767,6 +767,9 @@ test('게시판：글은 하루 횟수와 같은 번에만. 게시판・파트�
   await assertFails(writePost('bob', PID2, { board: 'family', text: 'x', regNo: '1' })); // 업체 항목은 업체 분양에서만
   await assertFails(writePost('bob', PID2, { board: 'ask', text: 'x', uid: 'alice' }));
   await assertSucceeds(writePost('bob', PID2, { board: 'family', text: '里親さがし', species: 'cat', area: '世田谷', age: '2歳' }));
+  await assertSucceeds(writePost('carol', 'Q'.repeat(20), { board: 'brag', text: 'うちの子' })); // 파트 없이
+  await assertSucceeds(writePost('dave', 'R'.repeat(20), { board: 'foster', text: '一時預かりできます', species: 'dog', area: '目黒' }));
+  await assertSucceeds(writePost('erin', 'S'.repeat(20), { board: 'training', text: 'トイレのしつけ' }));
   await assertSucceeds(getDocs(query(collection(db(null), 'posts'), where('board', '==', 'family'))));
 });
 

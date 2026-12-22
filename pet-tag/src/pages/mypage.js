@@ -318,14 +318,15 @@ function lostSwitch(tagId, d) {
         d.lostPlace ? el('p', { class: 'small' }, `📍 ${t('lostPlace')}: ${d.lostPlace}`) : null,
         fixPlace(),
         isCat(d.species) ? catTips() : null,
-        d.lostPublic ? el('p', { class: 'small' }, `✓ ${t('lostPublicNow')}`) : null,
+        d.lostPublic ? el('p', { class: 'small' }, `✓ ${d.lostRegion ? t('lostShownBoth', { region: regionName(d.lostRegion) }) : t('lostPublicNow')}`) : null,
         // 켠 직후：5분 카운트다운 + 취소（찾았으면 바로 끄기 → 알림 안 감）
         d.lostPublic && hasGeo(d) && (d.photos || []).length && beforeSend(tagId, d) ? alertCountdown(tagId, d, async () => {
           clearLists(); await updateDoc(ref, { lost: false, reunited: false, foundAt: deleteField(), updatedAt: serverTimestamp() });
           clearLostStart(tagId); d.lost = false; d.reunited = false; draw();
           showMessage(msg, t('cdCanceled'), 'ok');
-        }) : d.lostPublic && hasGeo(d) && (d.photos || []).length ? el('p', { class: 'small' }, `🔔 ${t('lostAlertInfo')}`) : null,
-        d.lostPublic && d.lostRegion ? el('p', { class: 'small' }, `✓ ${t('lostRegionNow', { region: regionName(d.lostRegion) })}`) : null,
+        }) : d.lostPublic && hasGeo(d) && (d.photos || []).length ? el('div', { class: 'am' }, el('p', { class: 'am-h' }, `🔔 ${t('amT')}`),
+          el('div', { class: 'am-steps' }, ...[['amD1', '1.6km'], ['amD2', '3km'], ['amD3', '5km']].map(([k, km]) => el('span', {}, el('b', {}, km), t(k)))),
+          el('p', { class: 'am-night' }, t('amNight'))) : null,
         el('div', { class: 'lost-acts' }, shareWithCount(tagId, { url, title: t('posterTitle'), text: t('shareText', { name: d.name }) }, { label: `📤 ${t('shareBtn')}`, withCount: false }), poster, off), msg);
     } else {
       const open = el('button', { type: 'button', class: 'danger' }, `🚨 ${t('lostOn')}`);

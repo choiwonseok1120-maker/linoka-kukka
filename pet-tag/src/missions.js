@@ -178,11 +178,14 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     // 초록 칸의 작은「기부한 아이들 보기」도 바로 아래 버튼과 같아서 뺐다（초록 칸은 숫자만）
     return el('div', { class: 'fd-box' },
       el('div', { class: 'fd-body' },
-        el('div', { class: 'fd-total' }, t('msMeals', { n: food.meals || 0 })),
+        // 2026-12-22 원님：초록 칸 하나로 기부 안내（모두가 따뜻한 마음으로 모은 사료 그림 + 숫자 + 어디로 가는지）
+        el('div', { class: 'fd-total' },
+          el('img', { class: 'fd-gather', src: '/img/food/gather.webp', alt: '', width: 600, height: 600, loading: 'lazy' }),
+          el('b', {}, t('fdSum', { n: food.meals || 0 })),
+          el('span', {}, t('fdUse'))),
         (() => { const a = el('button', { type: 'button', class: 'fd-donors' }, `💝 ${t('dnBtn')}`); a.addEventListener('click', () => donorList(food.meals || 0)); return a; })(),
         give,
         m.points < MEAL_PTS ? el('div', { class: 'small' }, t('msGiveNeed', { n: MEAL_PTS - m.points })) : null,
-        el('div', { class: 'small fd-note' }, t('msFoodNote')),
         (() => { const a = el('button', { type: 'button', class: 'fd-more' }, `💌 ${t('msStory')}`); a.addEventListener('click', foodStory); return a; })()));
   };
 

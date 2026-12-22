@@ -43,7 +43,7 @@ function seenMap(p) {
     el('a', { class: 'btn block', href: gmapUrl(p.lostLat, p.lostLng), target: '_blank', rel: 'noopener' }, `🧭 ${t('geoOpen')}`));
 }
 
-// 「75% は家から 1.6km 以内で見つかる」を図で
+// 「迷子の子の多くは家の近くで見つかる」を図で
 function nearFig() {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
@@ -65,7 +65,7 @@ function nearFig() {
     + '<circle cx="160" cy="108" r="19" fill="#3f8f5f" stroke="#fff" stroke-width="4"/><path d="M150.5 110l9.5-8.5 9.5 8.5v8.5h-6.5v-5.5h-6v5.5h-6.5z" fill="#fff"/>'
     + '<g transform="translate(160 12)"><rect x="-30" y="-1" width="60" height="20" rx="10" fill="#3f8f5f"/><text x="0" y="13.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">1.6 km</text></g>';
   const fig = el('figure', { class: 'near-fig' },
-    el('div', { class: 'near-big' }, el('b', {}, '75%'), el('span', {}, t('spreadFigCap'))));
+    el('div', { class: 'near-big' }, el('b', {}, t('spreadFigB')), el('span', {}, t('spreadFigCap'))));
   fig.append(svg);
   return fig;
 }

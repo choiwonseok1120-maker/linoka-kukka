@@ -30,8 +30,13 @@
 </div>
 </section>
 
+<section class="lost-now">
+<h2 data-i18n="lnH"></h2>
+<p data-i18n="lnText"></p>
+<a class="btn primary lost-now-btn" href="/register?lost=1" data-i18n="lnBtn"></a>
+<a class="lost-now-tag" href="/mypage" data-i18n="lnTag"></a>
+</section>
 <section id="lost-list" class="lost-list" hidden></section>
-<section class="add-pet"><button type="button" class="btn primary add-pet-btn" aria-expanded="false" data-i18n="homeAddPet">🚨 迷子の子を登録する</button><div class="add-pet-choice" hidden></div></section>
 
 <section>
 <h2 data-i18n="storyH">もしもの時の、再会までの物語</h2>
@@ -46,15 +51,17 @@
 <section class="mode">
 <h2 data-i18n="modeH">迷子モード</h2>
 <p class="mode-lead" data-i18n="modeLead"></p>
-<ul class="mode-list">
-<li class="push-only alert-item" hidden><span><img class="ic3d" src="/img/ic/bell.webp?v=2" alt="" width="48" height="48" loading="lazy"></span><div><b data-i18n="m1T"></b><p data-i18n="m1"></p></div></li>
-<li><span><img class="ic3d" src="/img/ic/siren.webp?v=2" alt="" width="48" height="48" loading="lazy"></span><div><b data-i18n="m2T"></b><p data-i18n="m2"></p></div></li>
-<li><span><img class="ic3d" src="/img/ic/share.webp?v=2" alt="" width="48" height="48" loading="lazy"></span><div><b data-i18n="m3T"></b><p data-i18n="m3"></p></div></li>
-<li><span><img class="ic3d" src="/img/ic/poster.webp?v=2" alt="" width="48" height="48" loading="lazy"></span><div><b data-i18n="m4T"></b><p data-i18n="m4"></p></div></li>
-<li><span><img class="ic3d" src="/img/ic/town.webp?v=2" alt="" width="48" height="48" loading="lazy"></span><div><b data-i18n="m5T"></b><p data-i18n="m5"></p></div></li>
-<li><span><img class="ic3d" src="/img/ic/pin.webp?v=2" alt="" width="48" height="48" loading="lazy"></span><div><b data-i18n="m6T"></b><p data-i18n="m6"></p></div></li>
-<li><span><img class="ic3d" src="/img/ic/home.webp?v=2" alt="" width="48" height="48" loading="lazy"></span><div><b data-i18n="m7T"></b><p data-i18n="m7"></p></div></li>
-</ul>
+<div class="feats">
+<div class="feat push-only" hidden><img class="ic3d" src="/img/ic/bell.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="m1T"></b><p data-i18n="m1"></p></div>
+<div class="feat"><img class="ic3d" src="/img/ic/siren.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="m2T"></b><p data-i18n="m2"></p></div>
+<div class="feat"><img class="ic3d" src="/img/ic/share.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="m3T"></b><p data-i18n="m3"></p></div>
+<div class="feat"><img class="ic3d" src="/img/ic/poster.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="m4T"></b><p data-i18n="m4"></p></div>
+<div class="feat"><img class="ic3d" src="/img/ic/town.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="m5T"></b><p data-i18n="m5"></p></div>
+<div class="feat"><img class="ic3d" src="/img/ic/pin.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="m6T"></b><p data-i18n="m6"></p></div>
+<div class="feat"><img class="ic3d" src="/img/ic/camera.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="feat1T"></b><p data-i18n="feat1"></p></div>
+<div class="feat"><img class="ic3d" src="/img/ic/edit.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="feat3T"></b><p data-i18n="feat3"></p></div>
+<div class="feat"><img class="ic3d" src="/img/ic/home.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="m7T"></b><p data-i18n="m7"></p></div>
+</div>
 <div class="net">
 <b data-i18n="netT"></b>
 <p data-i18n="net"></p>
@@ -69,18 +76,12 @@
 <div class="facts">
 <h3 data-i18n="fcH"></h3>
 <div class="fact"><b>2<small data-i18n="fcDays"></small></b><div><p class="fact-punch" data-i18n="fc1P"></p><p data-i18n="fc1"></p><p class="fact-do" data-i18n="fc1d"></p></div></div>
-<div class="fact"><b>75%</b><div><p class="fact-punch" data-i18n="fc2P"></p><p data-i18n="fc2"></p><p class="fact-do" data-i18n="fc2d"></p></div></div>
-<div class="fact"><b>49%</b><div><p class="fact-punch" data-i18n="fc3P"></p><p data-i18n="fc3"></p><p class="fact-do" data-i18n="fc3d"></p></div></div>
+<div class="fact"><b>1.6<small>km</small></b><div><p class="fact-punch" data-i18n="fc2P"></p><p data-i18n="fc2"></p><p class="fact-do" data-i18n="fc2d"></p></div></div>
 <div class="fact"><b>×2.5</b><div><p class="fact-punch" data-i18n="fc4P"></p><p data-i18n="fc4"></p><p class="fact-do" data-i18n="fc4d"></p></div></div>
 <div class="fact-vis">
 <h4 data-i18n="fcVisH"></h4>
-<div class="vis-grid">
-<div class="vis-card"><svg viewBox="0 0 300 110" aria-hidden="true"><g fill="#d9cfbd"><ellipse cx="70" cy="62" rx="34" ry="18"/><circle cx="108" cy="44" r="14"/><ellipse cx="121" cy="49" rx="9" ry="6"/><path d="M99 35l-3-14 13 8z"/><rect x="44" y="70" width="7" height="26" rx="3"/><rect x="56" y="70" width="7" height="26" rx="3"/><rect x="80" y="70" width="7" height="26" rx="3"/><rect x="92" y="70" width="7" height="26" rx="3"/></g><path d="M37 56q-13-8-9-22" fill="none" stroke="#d9cfbd" stroke-width="6" stroke-linecap="round"/><circle cx="112" cy="41" r="2.2" fill="#2b2a28"/><circle cx="129" cy="48" r="2.4" fill="#2b2a28"/><rect x="84" y="49" width="15" height="10" rx="2" fill="#4a6b24"/><path d="M87 49v-3M91.5 49v-3M96 49v-3M87 59v3M91.5 59v3M96 59v3" stroke="#4a6b24" stroke-width="1.6"/><path d="M142 56h34" stroke="#2b2a28" stroke-width="3" stroke-linecap="round"/><path d="M169 49l8 7-8 7" fill="none" stroke="#2b2a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="186" y="20" width="102" height="72" rx="8" fill="#fff" stroke="#2b2a28" stroke-width="2.5"/><rect x="198" y="34" width="60" height="6" rx="3" fill="#eee9df"/><rect x="198" y="48" width="76" height="6" rx="3" fill="#eee9df"/><rect x="198" y="62" width="50" height="6" rx="3" fill="#eee9df"/><path d="M206 34l46 46M252 34l-46 46" stroke="#c0462b" stroke-width="6" stroke-linecap="round"/></svg><b data-i18n="fcVis1T"></b><span data-i18n="fcVis1"></span></div>
-<div class="vis-card"><svg viewBox="0 0 300 110" aria-hidden="true"><g fill="#d9cfbd"><ellipse cx="70" cy="62" rx="34" ry="18"/><circle cx="108" cy="44" r="14"/><ellipse cx="121" cy="49" rx="9" ry="6"/><path d="M99 35l-3-14 13 8z"/><rect x="44" y="70" width="7" height="26" rx="3"/><rect x="56" y="70" width="7" height="26" rx="3"/><rect x="80" y="70" width="7" height="26" rx="3"/><rect x="92" y="70" width="7" height="26" rx="3"/></g><path d="M37 56q-13-8-9-22" fill="none" stroke="#d9cfbd" stroke-width="6" stroke-linecap="round"/><circle cx="112" cy="41" r="2.2" fill="#2b2a28"/><circle cx="129" cy="48" r="2.4" fill="#2b2a28"/><rect x="84" y="49" width="15" height="10" rx="2" fill="#4a6b24"/><path d="M87 49v-3M91.5 49v-3M96 49v-3M87 59v3M91.5 59v3M96 59v3" stroke="#4a6b24" stroke-width="1.6"/><path d="M142 56h34" stroke="#2b2a28" stroke-width="3" stroke-linecap="round"/><path d="M169 49l8 7-8 7" fill="none" stroke="#2b2a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="186" y="20" width="102" height="72" rx="8" fill="#fff" stroke="#2b2a28" stroke-width="2.5"/><rect x="198" y="32" width="40" height="6" rx="3" fill="#cfc6b6"/><rect x="198" y="44" width="72" height="6" rx="3" fill="#cfc6b6"/><rect x="194" y="58" width="86" height="24" rx="12" fill="#fbe1dc"/><text x="237" y="74.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a8361f" data-i18n="devCardErr">住所エラー</text></svg><b data-i18n="fcVis2T"></b><span data-i18n="fcVis2"></span></div>
-<div class="vis-card"><svg viewBox="0 0 300 110" aria-hidden="true"><circle cx="45" cy="58" r="22" fill="#fff" stroke="#4a6b24" stroke-width="3"/><circle cx="45" cy="62" r="6" fill="#4a6b24"/><circle cx="37" cy="53" r="3" fill="#4a6b24"/><circle cx="45" cy="49" r="3" fill="#4a6b24"/><circle cx="53" cy="53" r="3" fill="#4a6b24"/><path d="M78 46 q8 12 0 24" fill="none" stroke="#9a9184" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/><path d="M88 42 q10 16 0 32" fill="none" stroke="#9a9184" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/><path d="M98 38 q12 20 0 40" fill="none" stroke="#9a9184" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/><rect x="128" y="29" width="34" height="58" rx="7" fill="#fff" stroke="#2b2a28" stroke-width="3"/><rect x="134" y="37" width="22" height="36" rx="2" fill="#e1ebf3"/><path d="M120 25l50 66M170 25l-50 66" stroke="#c0462b" stroke-width="5" stroke-linecap="round"/><rect x="205" y="22" width="56" height="70" rx="3" fill="#e6dfd0" stroke="#6b6257" stroke-width="2"/><rect x="214" y="32" width="9" height="10" fill="#fff"/><rect x="214" y="49" width="9" height="10" fill="#fff"/><rect x="214" y="66" width="9" height="10" fill="#fff"/><rect x="229" y="32" width="9" height="10" fill="#fff"/><rect x="229" y="49" width="9" height="10" fill="#fff"/><rect x="229" y="66" width="9" height="10" fill="#fff"/><rect x="244" y="32" width="9" height="10" fill="#fff"/><rect x="244" y="49" width="9" height="10" fill="#fff"/><rect x="244" y="66" width="9" height="10" fill="#fff"/></svg><b data-i18n="fcVis3T"></b><span data-i18n="fcVis3"></span></div>
-<div class="vis-card"><svg viewBox="0 0 300 110" aria-hidden="true"><circle cx="70" cy="58" r="22" fill="#fff" stroke="#4a6b24" stroke-width="3"/><circle cx="70" cy="62" r="6" fill="#4a6b24"/><circle cx="62" cy="53" r="3" fill="#4a6b24"/><circle cx="70" cy="49" r="3" fill="#4a6b24"/><circle cx="78" cy="53" r="3" fill="#4a6b24"/><rect x="150" y="38" width="82" height="42" rx="7" fill="#fff" stroke="#2b2a28" stroke-width="3"/><rect x="232" y="51" width="8" height="16" rx="2" fill="#2b2a28"/><rect x="157" y="45" width="14" height="28" rx="2" fill="#c0462b"/><path d="M196 46v14M196 68v2" stroke="#c0462b" stroke-width="5" stroke-linecap="round"/></svg><b data-i18n="fcVis4T"></b><span data-i18n="fcVis4"></span></div>
-</div>
-<p class="vis-stat"><b>72%</b><span data-i18n="fcVisStat"></span></p>
+<div class="vis-card"><div class="vis-pic"><img src="/img/home/panel-chip-v4.webp" alt="" width="640" height="640" loading="lazy"><div class="vis-cap"><b data-i18n="fcChipT"></b><p data-i18n="fcChip"></p></div><p class="vis-note" data-i18n="fcChipNote"></p></div></div>
+<div class="vis-card"><div class="vis-pic"><img src="/img/home/panel-tag-v4.webp" alt="" width="640" height="640" loading="lazy"><div class="vis-cap"><b data-i18n="fcTagT"></b><p data-i18n="fcTag"></p></div><p class="vis-note" data-i18n="fcTagNote"></p></div></div>
 <p class="fact-do" data-i18n="fcVisEnd"></p>
 </div>
 <p class="fact-net" data-i18n="fcNet"></p>
@@ -93,7 +94,6 @@
 <tr><th data-i18n="vs3T"></th><td class="old" data-i18n="vs3a"></td><td class="new" data-i18n="vs3b"></td></tr>
 <tr><th data-i18n="vs4T"></th><td class="old" data-i18n="vs4a"></td><td class="new" data-i18n="vs4b"></td></tr>
 <tr><th data-i18n="vs5T"></th><td class="old" data-i18n="vs5a"></td><td class="new" data-i18n="vs5b"></td></tr>
-<tr><th data-i18n="vs6T"></th><td class="old" data-i18n="vs6a"></td><td class="new" data-i18n="vs6b"></td></tr>
 <tr><th data-i18n="vs7T"></th><td class="old" data-i18n="vs7a"></td><td class="new" data-i18n="vs7b"></td></tr>
 </tbody>
 </table>
@@ -113,20 +113,10 @@
 <div class="mini-contact"><b><img class="ic3d sm" src="/img/ic/call.webp?v=2" alt="" width="20" height="20" loading="lazy"> <span data-i18n="contactDirect"></span></b>
 <span class="btn call mini-call"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-i18n="sampleCall">電話する</span></span>
 <span class="btn mini-sub">LINE</span><span class="btn mini-sub">✉️ Mail</span></div>
-<div class="mini-share"><b><img class="ic3d sm" src="/img/ic/megaphone.webp?v=2" alt="" width="20" height="20" loading="lazy"> <span data-i18n="spreadH"></span></b><span class="mini-near"><b>75%</b> <span data-i18n="sampleNear"></span></span></div>
+<div class="mini-share"><b><img class="ic3d sm" src="/img/ic/megaphone.webp?v=2" alt="" width="20" height="20" loading="lazy"> <span data-i18n="spreadH"></span></b><span class="mini-near"><b data-i18n="sampleNearB"></b> <span data-i18n="sampleNear"></span></span></div>
 </div>
 </div>
 <button type="button" class="link preview-tap" data-i18n="previewTap">タップで実際の画面を見る</button>
-</section>
-
-<section>
-<h2 data-i18n="featH">特徴</h2>
-<div class="feats">
-<div class="feat"><img class="ic3d" src="/img/ic/camera.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="feat1T"></b><p data-i18n="feat1"></p></div>
-<div class="feat"><img class="ic3d" src="/img/ic/siren.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="feat2T"></b><p data-i18n="feat2"></p></div>
-<div class="feat"><img class="ic3d" src="/img/ic/edit.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="feat3T"></b><p data-i18n="feat3"></p></div>
-<div class="feat"><img class="ic3d" src="/img/ic/sighting.webp?v=2" alt="" width="40" height="40" loading="lazy"><b data-i18n="feat6T"></b><p data-i18n="feat6"></p></div>
-</div>
 </section>
 
 <section class="walk">
