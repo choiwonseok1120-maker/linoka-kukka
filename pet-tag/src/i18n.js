@@ -1596,7 +1596,7 @@ const D = {
   m4T: ['チラシがすぐ完成', '전단지 바로 완성', 'Instant flyer'],
   m4: ['写真・QR入りの印刷ファイル(PDF)がすぐできます。', '사진·QR이 든 인쇄 파일(PDF)이 바로 나와요.', 'A print file (PDF) with photo and QR, ready at once.'],
   m5T: ['まちのみんなで探す', '동네가 함께 찾아요', 'Your town searches too'],
-  m5: ['迷子になった場所の近くの会員に表示。旅行先でも。', '잃어버린 곳 근처 회원 화면에 떠요. 여행지에서도요.', 'Shown to members near where they went missing, even on a trip.'],
+  m5: ['迷子になった場所の近くの会員の画面に出ます。', '잃어버린 곳 근처 회원 화면에 떠요.', 'Shown to members near where they went missing.'],
   m6T: ['「ここで見ました」地図', '「여기서 봤어요」 지도', '“Seen here” map'],
   m6: ['QRがなくても、誰でも見た場所を知らせられます。', 'QR이 없어도 누구나 본 곳을 알릴 수 있어요.', 'Anyone can share where they saw them, even without a QR.'],
   m7T: ['見つかったらお礼', '찾으면 고맙습니다', 'Say thank you'],
