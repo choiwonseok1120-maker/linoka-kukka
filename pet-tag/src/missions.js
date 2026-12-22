@@ -162,27 +162,23 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     return card(msIcon('checkin', 'big'), t('msCheckT'), '', null, done,
       el('div', {}, run.node, b,
         el('p', { class: 'fd-line' }, t('msFoodLine1'), el('br'), t('msFoodLine2'), el('br'), el('br'), t('msFoodLine3')),
-        foodBox(at)), el('span', { class: 'ms-pts ck-pts' }, '+10P'));
+        foodBox()), el('span', { class: 'ms-pts ck-pts' }, '+10P'));
   };
 
 
   // 선물 상자：내가 모은 사료（10칸）＋ 모두가 모은 사료 끼니 수 ＋ 포인트로 기부
-  const foodBox = (at) => {
-    const img = el('img', { class: 'fd-img', src: `/img/food/heart${at >= 8 ? 3 : at >= 4 ? 2 : at >= 1 ? 1 : 0}.webp`, alt: '', width: 96, height: 96 });
+  const foodBox = () => {
     const give = el('button', { type: 'button', class: 'fd-give', disabled: m.points < MEAL_PTS ? '' : null }, `🎁 ${t('msGive', { p: MEAL_PTS })}`);
     give.addEventListener('click', async () => {
       if (!confirm(t('msGiveAsk', { p: MEAL_PTS }))) return;
       give.disabled = true;
       try { await save({ gave: (m.gave || 0) + 1 }, -MEAL_PTS, { meal: GIVE_MEALS }); toast(t('msGiveDone')); } catch (e) { fail(give)(e); }
     });
-    // 윗줄엔 그림 + 제목 + 점만, 나머지는 카드 폭 전체로（좁은 오른쪽 칸에 몰려 그림 밑이 비던 문제）
+    // 2026-12-22 원님：「내 선물 상자 N/10」은 위 발자국（= 날 = 사료）과 같은 내용이라 뺐다.
+    // 초록 칸의 작은「기부한 아이들 보기」도 바로 아래 버튼과 같아서 뺐다（초록 칸은 숫자만）
     return el('div', { class: 'fd-box' },
-      el('div', { class: 'fd-top' }, img,
-        el('div', {},
-          el('b', {}, t('msBoxT', { n: at, d: DAYS })),
-          el('div', { class: 'fd-dots' }, Array.from({ length: DAYS }, (_, i) => el('i', { class: i < at ? 'on' : '' }))))),
       el('div', { class: 'fd-body' },
-        (() => { const a = el('button', { type: 'button', class: 'fd-total' }, t('msMeals', { n: food.meals || 0 }), el('small', {}, ` ${t('dnSee')} ›`)); a.addEventListener('click', () => donorList(food.meals || 0)); return a; })(),
+        el('div', { class: 'fd-total' }, t('msMeals', { n: food.meals || 0 })),
         (() => { const a = el('button', { type: 'button', class: 'fd-donors' }, `💝 ${t('dnBtn')}`); a.addEventListener('click', () => donorList(food.meals || 0)); return a; })(),
         give,
         m.points < MEAL_PTS ? el('div', { class: 'small' }, t('msGiveNeed', { n: MEAL_PTS - m.points })) : null,

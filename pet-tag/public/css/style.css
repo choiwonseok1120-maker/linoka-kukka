@@ -1100,7 +1100,7 @@ html.map-open,html.map-open body{overflow:hidden}
 .fd-dots{display:flex;gap:4px;margin:6px 0}
 .fd-dots i{width:12px;height:12px;border-radius:50%;background:#eee5d6}
 .fd-dots i.on{background:#a8682f}
-.fd-total{font-weight:700;color:#2f5b1e;margin-bottom:6px;display:block;width:100%;text-align:left;padding:6px 10px;border:1px solid #cfe3bf;border-radius:10px;background:#f4fbef;cursor:pointer}
+.fd-total{font-weight:700;color:#2f5b1e;margin-bottom:6px;display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid #cfe3bf;border-radius:10px;background:#f4fbef}
 .fd-total small{display:block;margin-top:2px;font-weight:600;color:#a0521b}
 .fd-give{display:block;width:100%;text-wrap:balance;font-size:15px;padding:9px 12px;border-radius:999px;border:1px solid #e3b98a;background:#fff;color:#a0521b}
 .fd-give:disabled{opacity:.5}
