@@ -163,7 +163,7 @@ function commentPanel(p, countEl, prefill = '') {
       el('div', { class: 'bd-c-act' }, rp, del), rbox);
   }
 
-  const text = el('textarea', { maxlength: 300, rows: 2, placeholder: t('bdCommentPh') });
+  const text = el('textarea', { maxlength: 300, rows: 2, placeholder: t(p.board === 'rainbow' ? 'bdWarmPh' : 'bdCommentPh') });
   if (prefill) { text.value = prefill; setTimeout(() => text.focus(), 50); }
   const send = el('button', { type: 'submit', class: 'primary' }, t('chSend'));
   const login = el('div');
@@ -233,7 +233,10 @@ function postCard(p, { onGone, focus } = {}) {
   }
 
   const count = el('span', { class: 'bd-cc' }, p.cc ? `${p.cc}` : '');
-  const cbtn = el('button', { type: 'button', class: 'bd-act' }, '💬 ', t('bdComments'), ' ', count);
+  // 무지개다리：「따뜻한 말 남기기」로 함께 기억한다
+  const cbtn = p.board === 'rainbow'
+    ? el('button', { type: 'button', class: 'bd-act bd-warm' }, '💐 ', t('bdWarmWords'), ' ', count)
+    : el('button', { type: 'button', class: 'bd-act' }, '💬 ', t('bdComments'), ' ', count);
   const cbox = el('div');
   cbtn.addEventListener('click', () => { if (cbox.firstChild) cbox.replaceChildren(); else cbox.replaceChildren(commentPanel(p, count)); });
 
