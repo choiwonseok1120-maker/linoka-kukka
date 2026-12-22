@@ -505,14 +505,16 @@ body.no-scroll{overflow:hidden}
 .fact .fact-do{color:#4a6b24;font-weight:600}
 .fact-src a{color:inherit}
 .fact-net{margin:12px 0 0;padding:12px;border-radius:14px;background:#eef4e2;font-weight:600;font-size:14px}
-.fact-tags{margin:12px 0 0;padding:14px;border-radius:14px;background:#fbf3e6}
-.fact-tags h4{margin:0 0 4px;font-size:17px;font-weight:800;color:#2b2620}
-.fact-tags>p{margin:0 0 10px;font-size:14px}
-.fact-tags ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
-.fact-tags li{position:relative;padding-left:16px;font-size:14px}
-.fact-tags li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:#c98a3a}
-.fact-tags li b{display:block;font-weight:700;color:#2b2620}
-.fact-tags .fact-do{margin:0;font-size:14px;color:#4a6b24;font-weight:600}
+.fact-vis{margin:12px 0 0;padding:14px;border-radius:14px;background:#fbf3e6}
+.fact-vis h4{margin:0 0 10px;font-size:17px;font-weight:800;color:#2b2620}
+.vis-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vis-card{background:#fff;border-radius:12px;padding:8px 10px 10px}
+.vis-card svg{display:block;width:100%;height:auto;margin:0 0 6px}
+.vis-card b{display:block;font-size:14px;line-height:1.35;color:#2b2620}
+.vis-card span{display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:#5a554c}
+.vis-stat{display:flex;align-items:baseline;gap:8px;margin:10px 0 0;font-size:13.5px;line-height:1.45}
+.vis-stat b{flex:none;font-size:22px;color:#2f6b47}
+.fact-vis .fact-do{margin:10px 0 0;font-size:14px;color:#4a6b24;font-weight:600}
 .lost.mini .mini-msg{font-size:11px;margin:4px 0 6px;color:#fff;opacity:.95}
 .mini-map svg{width:100%;height:auto;display:block;border-radius:10px}
 .mini-contact{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed #ddd3c2}
