@@ -1407,7 +1407,7 @@ const D = {
   msGiveAsk: ['{p}P を使って、保護施設の動物にフード10食を寄付しますか？', '{p}P를 써서 보호소 동물에게 사료 열 끼를 기부할까요?', 'Use {p}P to donate 10 meals to shelter animals?'],
   msGiveDone: ['ありがとう！フード10食が箱に入りました 🎁', '고마워요! 사료 열 끼가 상자에 담겼어요 🎁', 'Thank you! 10 meals went into the box 🎁'],
   msGiveNeed: ['あと {n}P で寄付できます', '{n}P 더 모으면 기부할 수 있어요', '{n}P more to donate'],
-  msStory: ['お金ではなく、ごはんを送る理由', '돈 대신 밥을 보내는 이유', 'Why we send meals, not money'],
+  msStory: ['わたしたちがこれを続ける理由', '우리가 이 일을 하는 이유', 'Why we do this'],
   fdSum: ['これまでにみんなで集めたフードは{n}食です。', '지금까지 모두가 모은 사료는 {n}끼예요.', 'So far, everyone has collected {n} meals.'],
   fdUse: ['集まったフードは、本当に必要としている子たちに寄付され、寄付の記録は公開されます。', '모인 사료는 실제로 필요한 아이들에게 기부되고, 기부 내역은 공개돼요.', 'The food goes to animals who truly need it, and every donation is made public.'],
   msFanT: ['10日完走！🎉', '10일 완주! 🎉', '10 days done! 🎉'],

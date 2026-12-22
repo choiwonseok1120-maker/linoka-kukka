@@ -1,12 +1,23 @@
-// 「돈 대신 밥을 보냅니다」기부 이야기（출석 카드의 선물 상자에서 연다）
+// 「우리가 이 일을 하는 이유」+「돈 대신 밥을 보냅니다」기부 이야기（출석 카드의 선물 상자에서 연다）
 import { el, t } from './app.js';
 import { L } from './quizdb.js';
 
+// 2026-12-22 원님：「왜 이 일을 하는지」를 맨 앞에（바쁜 일상·작은 실천·꾸준한 관심）. 예전 첫 문단과 맨 끝「할 일은 하나뿐」은 이 글과 겹쳐서 뺐다
 const S = [
-  ['h', { ja: '🐾 お金ではなく、ごはんを送ります', ko: '🐾 우리는 돈 대신, 밥을 보냅니다', en: '🐾 We send meals, not money' }],
-  ['p', { ja: '道で、保護施設で、きょうもおなかをすかせた子たちが待っています。Mung Cat は小さなサービスですが、その子たちにごはん1食でも届けたいと思いました。だから、出席ひとつ、クイズひとつが本物のフードになるしくみをつくりました。',
-    ko: '길에서, 보호소에서 오늘도 배고픈 아이들이 기다리고 있어요. Mung Cat은 작은 서비스지만, 그 아이들에게 밥 한 끼라도 보태고 싶었어요. 그래서 출석 체크 하나, 퀴즈 하나가 진짜 사료가 되는 방법을 만들었어요.',
-    en: 'On the streets and in shelters, hungry animals are waiting today. Mung Cat is small, but we wanted to add even one meal for them, so we made every check-in and every quiz turn into real food.' }],
+  ['h', { ja: '🐾 わたしたちがこれを続ける理由', ko: '🐾 우리가 이 일을 하는 이유', en: '🐾 Why we do this' }],
+  ['p', { ja: '忙しい毎日のなかで、寄付やボランティアの時間をつくるのは簡単ではありません。気持ちはあっても時間がなくて、何から始めればいいかわからず、つい後回しになってしまいますよね。',
+    ko: '바쁜 하루 속에서 기부나 봉사를 따로 챙기기는 쉽지 않아요. 마음은 있어도 시간이 없고, 어디서부터 해야 할지 몰라 자꾸 미루게 되죠.',
+    en: "In a busy day, it's hard to make time for donating or volunteering. The heart is there, but time isn't, and not knowing where to start, we keep putting it off." }],
+  ['p', { ja: 'だから Mung Cat は、いちばん小さな一歩を用意しました。1日1回、足あとをつけること。その小さな指先が集まると、おなかをすかせた子たちの空っぽのごはん皿が満たされます。',
+    ko: '그래서 멍캣은 가장 작은 실천을 준비했어요. 하루에 한 번, 발자국을 찍는 것. 그 작은 손짓이 모이면 불쌍한 아이들의 빈 밥그릇이 채워져요.',
+    en: 'So Mung Cat made the smallest step possible: leaving one paw print a day. When those small taps add up, empty bowls of animals in need get filled.' }],
+  ['p', { ja: '一度の大きな寄付よりも、毎日つづく小さな関心のほうが、子たちには大きな力になります。一度助けるのは簡単でも、ずっとそばにいつづけるのはむずかしいから。そのむずかしいことを、これからは1日1回の出席でいっしょに。',
+    ko: '한 번의 큰 기부보다, 매일 이어지는 작은 관심이 아이들에게는 더 큰 힘이 돼요. 한 번 돕는 건 쉽지만, 꾸준히 곁에 있어 주는 건 어렵거든요. 그 어려운 일을 이제 하루 한 번의 출석으로 함께해요.',
+    en: "Small care that continues every day means more to them than one big gift. Helping once is easy; staying by their side is hard. Now we can do that hard part together, one check-in a day." }],
+  ['p', { ja: 'みなさんの名前で、そしてみなさんの子の名前で。きょうつけた足あとひとつが、どこかで待っている子の1食になります。',
+    ko: '여러분의 이름으로, 그리고 여러분 아이의 이름으로. 오늘 찍은 발자국 하나가 어딘가에서 기다리는 아이의 한 끼가 됩니다.',
+    en: "In your name, and in your pet's name. One paw print today becomes a meal for an animal waiting somewhere." }],
+  ['q', { ja: 'Mung Cat といっしょに、きょうも一歩。🐾', ko: '멍캣과 함께, 오늘도 한 걸음. 🐾', en: 'With Mung Cat, one more step today. 🐾' }],
   ['b', { ja: 'なぜお金で寄付しないの？', ko: '왜 돈으로 기부하지 않을까요?', en: 'Why not donate money?' }],
   ['p', { ja: 'お金の寄付はいちばん手軽です。でも、途中でどう使われたか確かめにくく、善意で集めたお金がすべて動物に届かないこともあります。だから私たちは約束しました。',
     ko: '돈으로 기부하는 게 가장 쉬운 방법이에요. 하지만 돈은 중간에 어디로 쓰였는지 확인하기 어렵고, 좋은 마음으로 모은 돈이 동물에게 다 가지 못하는 일도 있어요. 그래서 저희는 약속했어요.',
@@ -30,9 +41,6 @@ const S = [
     { ja: 'ペットシーツ・猫砂・毛布などの生活用品', ko: '배변 패드, 모래, 담요 같은 생활용품', en: 'Pee pads, litter, blankets and other essentials' },
   ]],
   ['p', { ja: '施設ごとに必要な物はちがうので、送る前に聞いて、本当に必要な物だけを送ります。', ko: '보호소마다 필요한 게 달라서, 보내기 전에 먼저 물어보고 정말 필요한 것만 보내요.', en: 'Every shelter needs different things, so we ask first and send only what they really need.' }],
-  ['b', { ja: 'みなさんにお願いしたいのは、ひとつだけ', ko: '여러분이 할 일은 하나뿐이에요', en: "There's just one thing to do" }],
-  ['p', { ja: '毎日立ち寄って、出席チェックを1回。みなさんの1日1回が集まると、どこかの保護施設の子の夕ごはんになります。', ko: '매일 들러서 출석 체크 한 번. 여러분의 하루 한 번이 모이면, 어느 보호소 아이의 저녁 한 끼가 돼요.', en: 'Drop by and check in once a day. Your once a day adds up to dinner for an animal in a shelter.' }],
-  ['q', { ja: 'みなさんの出席ひとつひとつが、今夜だれかのごはん皿を満たします。🍚', ko: '여러분의 출석 하나하나가 오늘 밤 누군가의 밥그릇을 채웁니다. 🍚', en: 'Each check-in fills someone’s bowl tonight. 🍚' }],
 ];
 
 export function foodStory() {
