@@ -416,11 +416,13 @@ export function boardSection() {
   let token = 0;
 
   function paintChips() {
+    const x = chips.scrollLeft; // 고른 칸이 화면 밖으로 밀리지 않게 옆으로 넘긴 자리를 지킨다
     chips.replaceChildren(...BOARDS.map((b) => {
       const c = el('button', { type: 'button', class: 'chip', role: 'tab', 'aria-pressed': String(b.id === board), 'data-b': b.id }, `${b.ic} ${t(`bd_${b.id}`)}`);
       c.addEventListener('click', () => { board = b.id; part = ''; writeBox.replaceChildren(); paint(); });
       return c;
     }));
+    chips.scrollLeft = x;
     const b = boardOf(board);
     parts.hidden = !b.parts;
     if (b.parts) {
