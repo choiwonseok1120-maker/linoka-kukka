@@ -130,7 +130,7 @@ const D = {
   fcDays: ['日', '일', ' days'],
   fc1: ['見つかった子の半分は、いなくなって数日のうちに家に戻りました。', '다시 찾은 아이 절반은 사라지고 며칠 안에 집으로 돌아왔어요.', 'Half of the pets that were found got home within a few days.'],
   fc1d: ['→ ボタンひとつで、チラシ印刷とSNSシェアがすぐ始まります。', '→ 버튼 하나로 전단지 인쇄와 SNS 공유가 바로 시작돼요.', '→ One tap starts flyer printing and social sharing.'],
-  fc2: ['迷子の子の多くは、遠くへ行かず家の近くで見つかります。', '길 잃은 아이 대부분은 멀리 가지 않고 집 가까이에서 발견돼요.', 'Most lost pets don’t go far and are found close to home.'],
+  fc2: ['迷子の子の多くは、家の近くで見つかります。', '길 잃은 아이 대부분은 집 가까이에서 발견돼요.', 'Most lost pets are found close to home.'],
   fc2d: ['→ 家から1.6km以内の Mung Cat なかまに、まずお知らせが届きます。', '→ 집에서 1.6km 안 멍캣 친구들에게 먼저 알림이 가요.', '→ Mung Cat friends within 1.6 km of home get the first alert.'],
   fc4: ['保護施設に来た迷子の子のうち、マイクロチップがあった子は、家に帰れた割合が2.5倍以上でした。', '보호소에 온 길 잃은 아이 중, 마이크로칩이 있는 아이는 집으로 돌아간 비율이 2.5배 넘게 높았어요.', 'At shelters, lost pets with a microchip went home more than 2.5 times as often.'],
   fc4d: ['→ QRメダルは専用の読み取り機がなくても、スマホがあれば誰でもその場で読めます。', '→ QR 메달은 칩 리더기 없이, 휴대폰만 있으면 누구나 바로 읽어요.', '→ No chip scanner needed: anyone with a phone can read the QR medal on the spot.'],
