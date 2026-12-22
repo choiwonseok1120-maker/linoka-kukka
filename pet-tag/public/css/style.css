@@ -506,9 +506,9 @@ body.no-scroll{overflow:hidden}
 .fact .fact-do{color:#4a6b24;font-weight:600}
 .fact-src a{color:inherit}
 .fact-net{margin:12px 0 0;padding:12px;border-radius:14px;background:#eef4e2;font-weight:600;font-size:14px}
-.fact-vis{margin:12px 0 0;padding:14px;border-radius:14px;background:#fbf3e6}
+.fact-vis{margin:12px 0 0;padding:14px;border-radius:14px;background:#fafafa}
 .fact-vis h4{margin:0 0 10px;font-size:17px;font-weight:800;color:#2b2620}
-.vis-card{background:#fdf2e0;border-radius:16px;overflow:hidden;margin:0 0 10px}
+.vis-card{background:#f5f5f6;border-radius:16px;overflow:hidden;margin:0 0 10px}
 .vis-pic{position:relative}
 .vis-pic img{display:block;width:100%;height:auto}
 .vis-cap{margin-top:-14%;position:relative;padding:0 16px 14px}
