@@ -712,7 +712,7 @@ service cloud.firestore {
     }
 
     // ---------- 커뮤니티 게시판（2026-12-22, src/board.js） ----------
-    // posts/{id}              글（자랑・새 가족 찾기・주인 찾기・산책 친구・고민 상담・무지개다리・봉사 후기・업체 분양 홍보）
+    // posts/{id}              글（자랑・새 가족 찾기・산책 친구・고민 상담・무지개다리・봉사 후기・업체 분양 홍보, 그리고 /lost 의 떠도는 아이 목격 stray）
     // postPhotos/{글}_{0~2}   사진（JPEG・1장 200KB까지）. 글과 같은 번에만 만들 수 있다（따로 사진만 쌓을 수 없게）
     // postComments/{id}       댓글（300자）. 글의 댓글 수 cc 를 같은 번에 ±1
     // postReports/{열쇠}__{uid}・postFlags/{열쇠}  신고. 3명이면 화면에서 자동으로 숨김（운영자 승인 없음）. 열쇠：글 'p-{id}'・댓글 'c-{id}'
@@ -739,11 +739,15 @@ service cloud.firestore {
     }
     function postOk(d) {
       return d.keys().hasOnly(['board', 'part', 'uid', 'nick', 'text', 'photos', 'species', 'area', 'age', 'date', 'breed', 'birth',
-          'biz', 'office', 'bizAddr', 'regNo', 'regDate', 'regEnd', 'manager', 'contact', 'at'])
+          'biz', 'office', 'bizAddr', 'regNo', 'regDate', 'regEnd', 'manager', 'contact', 'lat', 'lng', 'at'])
         && d.keys().hasAll(['board', 'uid', 'text', 'at'])
         && d.uid == request.auth.uid
         && d.at == request.time
-        && d.board in ['brag', 'family', 'owner', 'walk', 'ask', 'rainbow', 'volunteer', 'breeder']
+        && d.board in ['brag', 'family', 'stray', 'walk', 'ask', 'rainbow', 'volunteer', 'breeder']
+        // 떠도는 아이 목격은 지도 핀（위도・경도）이 꼭 있어야 하고, 다른 게시판에는 없다
+        && (d.board == 'stray'
+          ? (d.get('lat', '') is number && d.get('lng', '') is number && d.lat >= -90 && d.lat <= 90 && d.lng >= -180 && d.lng <= 180)
+          : !d.keys().hasAny(['lat', 'lng']))
         && (d.board == 'brag' ? d.get('part', '') in ['pet', 'tattoo', 'baby'] : !('part' in d))
         && need(d, 'text', 1000)
         && optStr(d, 'nick', 20) && optStr(d, 'area', 40) && optStr(d, 'age', 20) && optStr(d, 'breed', 40)
@@ -761,7 +765,12 @@ service cloud.firestore {
         && postOk(request.resource.data)
         && getAfter(/databases/$(database)/documents/postQuota/$(request.auth.uid)).data.at == request.time;
       // 댓글 수만 바꿀 수 있다：댓글을 쓸 때 +1（last = 새 댓글）, 지울 때 -1（del = 지운 댓글）
+      // 떠도는 아이 글은 쓴 사람이 「안전해졌어요」（done = true）로만 바꿀 수 있다
       allow update: if signedIn() && (
+        (resource.data.board == 'stray' && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+          && request.resource.data.done == true)
+        ||
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cc', 'last'])
           && request.resource.data.cc == resource.data.get('cc', 0) + 1
           && request.resource.data.last is string

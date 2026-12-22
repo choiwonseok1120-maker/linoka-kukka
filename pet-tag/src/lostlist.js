@@ -11,7 +11,7 @@ let db;
 function init() {
   if (db) return;
   db = getFirestore(app);
-  if (LOCAL) connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  if (LOCAL) try { connectFirestoreEmulator(db, '127.0.0.1', 8080); } catch { /* 이미 연결됨 */ }
 }
 
 // プッシュ通知の準備ができていれば、説明に「近所へ自動でお知らせ」を出す

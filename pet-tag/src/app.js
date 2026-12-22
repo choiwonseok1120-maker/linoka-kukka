@@ -16,7 +16,8 @@ auth.languageCode = lang; // パスワード再設定メールなどの言語
 
 if (LOCAL) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  // 미아 목록（lostlist.js）이 먼저 연결해 두었을 수 있다
+  try { connectFirestoreEmulator(db, '127.0.0.1', 8080); } catch { /* 이미 연결됨 */ }
 }
 
 // 会員数を数えるため、ログインした人の「来た日」を1日1回だけ記録する（日付だけ・個人情報なし）

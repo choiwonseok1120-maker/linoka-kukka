@@ -770,6 +770,17 @@ test('게시판：글은 하루 횟수와 같은 번에만. 게시판・파트�
   await assertSucceeds(getDocs(query(collection(db(null), 'posts'), where('board', '==', 'family'))));
 });
 
+test('떠도는 아이 목격：지도 핀 필수, 다른 게시판엔 핀 없음, 「안전해졌어요」는 쓴 사람만', async () => {
+  await assertFails(writePost('alice', PID, { board: 'stray', text: '公園で見かけました' })); // 핀 없음
+  await assertFails(writePost('alice', PID, { board: 'stray', text: 'x', lat: '35.6', lng: 139.7 }));
+  await assertFails(writePost('alice', PID, { board: 'ask', text: 'x', lat: 35.6, lng: 139.7 }));
+  await assertFails(writePost('alice', PID, { board: 'owner', text: 'x' })); // 예전 「주인을 찾아요」는 없어짐
+  await assertSucceeds(writePost('alice', PID, { board: 'stray', text: '公園で見かけました', species: 'dog', area: '駒沢公園', date: dayStr(0), lat: 35.6251, lng: 139.6612 }));
+  await assertFails(updateDoc(doc(db('bob'), `posts/${PID}`), { done: true }));
+  await assertFails(updateDoc(doc(db('alice'), `posts/${PID}`), { done: true, text: 'changed' }));
+  await assertSucceeds(updateDoc(doc(db('alice'), `posts/${PID}`), { done: true }));
+});
+
 test('게시판：하루 5개까지', async () => {
   await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'postQuota/alice'), { n: 5, at: new Date() }));
   const d = db('alice');

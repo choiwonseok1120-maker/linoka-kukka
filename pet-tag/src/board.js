@@ -1,5 +1,5 @@
 // 커뮤니티 게시판（/community 의 「동네 이야기」 자리）. 2026-12-22
-// posts/{id}             글. board：brag（자랑：part pet・tattoo・baby）・family（새 가족 찾기, 무료）・owner（주인을 찾아요）
+// posts/{id}             글. board：brag（자랑：part pet・tattoo・baby）・family（새 가족 찾기, 무료）・stray（떠도는 아이 목격, /lost 에만）
 //                        ・walk（산책 친구）・ask（고민 상담）・rainbow（무지개다리）・volunteer（봉사 후기）・breeder（업체 분양 홍보）
 // postPhotos/{글}_{0~2}  사진（postphoto.js）
 // postComments/{id}      댓글. 글의 댓글 수 cc 를 같은 번에 ±1
@@ -13,17 +13,19 @@ import {
 import { db, el, t, lang, currentUser, requireLogin, showMessage, randomId, telHref } from './app.js';
 import { addPhotos, photoURL, removePhotos, MAX_PHOTOS } from './postphoto.js';
 import { shareLink, toast } from './share.js';
+import { placePicker, baseMap, clusterPins, fit, gmapUrl } from './geo.js';
 
 export const BOARDS = [
   { id: 'brag', ic: '🌟', parts: ['pet', 'tattoo', 'baby'] },
   { id: 'family', ic: '🏡', fields: ['species', 'area', 'age'], photo: true },
-  { id: 'owner', ic: '🔎', fields: ['species', 'area', 'date'], photo: true },
   { id: 'walk', ic: '🐾', fields: ['area'] },
   { id: 'ask', ic: '💭' },
   { id: 'rainbow', ic: '🌈' },
   { id: 'volunteer', ic: '🤝', fields: ['area'] },
   { id: 'breeder', ic: '🏪', fields: ['species', 'breed', 'birth', 'area'], photo: true },
 ];
+// 떠도는 아이 목격（미아・발견 화면）. 커뮤니티 게시판 칸에는 나오지 않는다. 지도 핀 필수
+export const STRAY = { id: 'stray', ic: '🐾', fields: ['species', 'date', 'area'], geo: true };
 const PART_IC = { pet: '🐶', tattoo: '🖋️', baby: '👶' };
 const BIZ = ['biz', 'office', 'bizAddr', 'regNo', 'regDate', 'regEnd', 'manager', 'contact'];
 const BIZ_MAX = { biz: 60, office: 60, bizAddr: 100, regNo: 40, manager: 40, contact: 120 };
@@ -32,7 +34,8 @@ export const HIDE_AT = 3;
 const PAGE = 10;
 const POSTS_PER_DAY = 5;
 const COMMENTS_PER_DAY = 30;
-const boardOf = (id) => BOARDS.find((b) => b.id === id) || BOARDS[0];
+const boardOf = (id) => (id === 'stray' ? STRAY : BOARDS.find((b) => b.id === id) || BOARDS[0]);
+export const STRAY_DAYS = 30;
 
 const NICK = 'boardNick';
 const savedNick = () => { try { return localStorage.getItem(NICK) || ''; } catch { return ''; } };
@@ -118,7 +121,7 @@ async function reportFlow(key, box, after) {
 }
 
 // 댓글
-function commentPanel(p, countEl) {
+function commentPanel(p, countEl, prefill = '') {
   const box = el('div', { class: 'bd-comments' });
   const list = el('div', { class: 'bd-clist' });
   const msg = el('div');
@@ -161,6 +164,7 @@ function commentPanel(p, countEl) {
   }
 
   const text = el('textarea', { maxlength: 300, rows: 2, placeholder: t('bdCommentPh') });
+  if (prefill) { text.value = prefill; setTimeout(() => text.focus(), 50); }
   const send = el('button', { type: 'submit', class: 'primary' }, t('chSend'));
   const login = el('div');
   const fmsg = el('div');
@@ -208,7 +212,7 @@ function postCard(p, { onGone, focus } = {}) {
   if (p.board === 'breeder' && ymd(p.birth)) info.push(t('bdAgeDays', { n: ageDays(p.birth) }));
   if (p.age) info.push(p.age);
   if (p.area) info.push(`📍 ${p.area}`);
-  if (p.date && ymd(p.date)) info.push(`${t('bdFoundOn')} ${dayText(p.date)}`);
+  if (p.date && ymd(p.date)) info.push(`${t(p.board === 'stray' ? 'stSeenOn' : 'bdFoundOn')} ${dayText(p.date)}`);
 
   const text = el('p', { class: 'bd-text' }, p.text);
   const more = el('button', { type: 'button', class: 'linkish small bd-more' }, t('bdMore'));
@@ -232,8 +236,36 @@ function postCard(p, { onGone, focus } = {}) {
   const cbtn = el('button', { type: 'button', class: 'bd-act' }, '💬 ', t('bdComments'), ' ', count);
   const cbox = el('div');
   cbtn.addEventListener('click', () => { if (cbox.firstChild) cbox.replaceChildren(); else cbox.replaceChildren(commentPanel(p, count)); });
+
+  // 떠도는 아이：지도 링크・「도울게요」「우리 아이 같아요」 한 번에 댓글로・글쓴이는 「안전해졌어요」
+  let stray = null;
+  if (p.board === 'stray') {
+    const quick = (key) => {
+      const b2 = el('button', { type: 'button', class: 'st-quick' }, t(key));
+      b2.addEventListener('click', () => cbox.replaceChildren(commentPanel(p, count, t(`${key}Text`))));
+      return b2;
+    };
+    const safe = el('button', { type: 'button', class: 'st-safe' }, `✅ ${t('stMarkSafe')}`);
+    safe.hidden = true;
+    if (!p.done) currentUser().then((u) => { if (u && u.uid === p.uid) safe.hidden = false; });
+    safe.addEventListener('click', async () => {
+      if (!confirm(t('stMarkSafeConfirm'))) return;
+      try {
+        const bt = writeBatch(db);
+        bt.update(doc(db, 'posts', p.id), { done: true });
+        await bt.commit();
+        p.done = true; safe.remove(); card.classList.add('is-done');
+        card.querySelector('.bd-top').prepend(el('span', { class: 'st-done' }, `✅ ${t('stDone')}`));
+      } catch (e) { alert(`${t('saveFailed')} (${e?.code || e})`); }
+    });
+    stray = el('div', { class: 'st-box' },
+      typeof p.lat === 'number' ? el('a', { class: 'st-map', href: gmapUrl(p.lat, p.lng), target: '_blank', rel: 'noopener' }, `🗺 ${t('stOpenMap')}`) : null,
+      p.done ? null : el('div', { class: 'st-quicks' }, quick('stHelp'), quick('stMine')),
+      safe);
+    if (p.done) card.classList.add('is-done');
+  }
   const share = el('button', { type: 'button', class: 'bd-act' }, `📤 ${t('bdShare')}`);
-  share.addEventListener('click', () => shareLink({ url: `${location.origin}/community?post=${p.id}`, title: 'Mung Cat', text: `${b.ic} ${p.text.slice(0, 60)}` }));
+  share.addEventListener('click', () => shareLink({ url: p.board === 'stray' ? `${location.origin}/lost#post-${p.id}` : `${location.origin}/community?post=${p.id}`, title: 'Mung Cat', text: `${b.ic} ${p.text.slice(0, 60)}` }));
   const rbox = el('div');
   const rp = el('button', { type: 'button', class: 'linkish small' }, `🚩 ${t('bdReport')}`);
   rp.addEventListener('click', () => (rbox.firstChild ? rbox.replaceChildren() : reportFlow(`p-${p.id}`, rbox, () => { card.remove(); onGone?.(); })));
@@ -253,10 +285,10 @@ function postCard(p, { onGone, focus } = {}) {
   });
 
   card.append(
-    el('div', { class: 'bd-top' }, el('span', { class: 'bd-tag' }, tag), el('b', { class: 'bd-nick' }, p.nick || t('bdAnon')), el('span', { class: 'small bd-when' }, whenOf(p))),
+    el('div', { class: 'bd-top' }, p.done ? el('span', { class: 'st-done' }, `✅ ${t('stDone')}`) : null, el('span', { class: 'bd-tag' }, tag), el('b', { class: 'bd-nick' }, p.nick || t('bdAnon')), el('span', { class: 'small bd-when' }, whenOf(p))),
     photoStrip(p.photos),
     info.length ? el('p', { class: 'bd-info' }, info.join(' · ')) : null,
-    text, more, biz,
+    text, more, biz, stray,
     el('div', { class: 'bd-acts' }, cbtn, share, el('span', { class: 'bd-sp' }), rp, del),
     rbox, cbox);
   return card;
@@ -335,14 +367,15 @@ function writeForm(board, part, done) {
       el('label', { class: 'check' }, agree, t('bdBizAgree')));
   }
 
-  const note = b.id === 'family' ? t('bdNote_family') : b.id === 'owner' ? t('bdNote_owner') : '';
+  const picker = b.geo ? placePicker({ help: 'stGeoHelp' }) : null;
+  const note = b.id === 'family' ? t('bdNote_family') : b.id === 'stray' ? t('stNote') : '';
   const nick = el('input', { maxlength: 20, placeholder: t('bdAnon'), value: savedNick() });
   const save = el('button', { type: 'submit', class: 'primary' }, t('bdPost'));
   const cancel = el('button', { type: 'button' }, t('cancel'));
   cancel.addEventListener('click', () => done(null));
   const form = el('form', { class: 'card bd-write' },
-    el('h3', {}, `✍️ ${b.ic} ${t(`bd_${b.id}`)}`),
-    partBox, prev, files, text, fieldBox, bizBox,
+    el('h3', {}, `✍️ ${b.ic} ${t(b.geo ? 'stWriteH' : `bd_${b.id}`)}`),
+    partBox, picker ? el('b', { class: 'st-pin-h' }, `📍 ${t('stPinH')}`) : null, picker?.box, prev, files, text, fieldBox, bizBox,
     el('label', {}, t('bdNick'), nick),
     note ? el('p', { class: 'small bd-hint' }, note) : null,
     el('div', { class: 'row' }, save, cancel), fmsg, login);
@@ -352,8 +385,11 @@ function writeForm(board, part, done) {
     const words = text.value.trim();
     if (!words) return showMessage(fmsg, t('bdNeedText'));
     if (b.photo && !picked.length) return showMessage(fmsg, t('bdNeedPhoto'));
+    const pos = picker?.value();
+    if (picker && !pos) return showMessage(fmsg, t('stNeedPin'));
     const data = { board: b.id, text: words };
     if (b.parts) data.part = pickedPart;
+    if (pos) Object.assign(data, { lat: pos.lat, lng: pos.lng });
     for (const k of [...(b.fields || []), ...(b.id === 'breeder' ? BIZ : [])]) {
       const v = (fields[k]?.value || '').trim();
       if (v) data[k] = v;
@@ -498,6 +534,7 @@ export function boardSection() {
     getDoc(doc(db, 'posts', focusId)).then(async (s) => {
       if (!s.exists() || (await hiddenKeys()).has(`p-${focusId}`)) return;
       const p = { id: s.id, ...s.data() };
+      if (p.board === 'stray') { location.replace(`/lost#post-${p.id}`); return; }
       if (board !== p.board) { board = p.board; part = ''; paintChips(); loadMore(true); }
       focusBox.replaceChildren(postCard(p, { focus: true }));
       sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -509,5 +546,69 @@ export function boardSection() {
     chips, parts, desc, writeBtn, writeBox, focusBox, list, moreBox);
   paintChips();
   loadMore(true);
+  return sec;
+}
+
+// 미아・발견 화면（/lost）：「떠도는 아이를 봤어요」. 지도 핀 + 사진 + 글 → 도울 사람・잃어버린 보호자가 댓글로
+// 최근 30일 글만. 「안전해졌어요」로 바꾼 글은 지도에서 빠진다. 동네 휴대폰 알림은 보내지 않는다（목격 글은 하루 5개 제한・신고 숨김으로 충분히 가볍게）
+export function straySection() {
+  const sec = el('section', { class: 'card st', id: 'stray' });
+  const mapBox = el('div', { class: 'geo-big st-mapbox' });
+  mapBox.hidden = true;
+  const writeBox = el('div');
+  const list = el('div', { class: 'bd-list' });
+  const btn = el('button', { type: 'button', class: 'primary st-writebtn' }, `📣 ${t('stWrite')}`);
+  let map = null;
+  let pins = null;
+  const open = () => {
+    writeBox.replaceChildren(writeForm('stray', '', (id) => {
+      writeBox.replaceChildren();
+      if (id) { toast(t('bdPosted')); load().then(() => document.getElementById(`post-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })); }
+    }));
+  };
+  btn.addEventListener('click', () => (writeBox.firstChild ? writeBox.replaceChildren() : open()));
+
+  async function load() {
+    list.replaceChildren(el('p', { class: 'loading' }, t('loading')));
+    let snap;
+    try {
+      snap = await getDocs(query(collection(db, 'posts'), where('board', '==', 'stray'), orderBy('at', 'desc'), limit(30)));
+    } catch (e) {
+      console.warn('stray', e);
+      snap = await getDocs(query(collection(db, 'posts'), where('board', '==', 'stray'), limit(50))).catch(() => ({ docs: [] }));
+    }
+    const hid = await hiddenKeys();
+    const since = Date.now() - STRAY_DAYS * 864e5;
+    const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .filter((p) => !hid.has(`p-${p.id}`) && (p.at?.toMillis?.() ?? Date.now()) >= since)
+      .sort((a, c) => (c.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
+    list.replaceChildren(...(rows.length ? rows.map((p) => postCard(p)) : [el('p', { class: 'small st-none' }, t('stNone'))]));
+    const live = rows.filter((p) => !p.done && typeof p.lat === 'number');
+    if (!live.length) { mapBox.hidden = true; return; }
+    mapBox.hidden = false;
+    map ??= await baseMap(mapBox, { zoom: 11 });
+    pins?.remove();
+    const items = live.map((p) => {
+      const img = el('img', { alt: '' });
+      if (p.photos?.[0]) photoURL(p.photos[0]).then((u) => { if (u) img.src = u; });
+      return {
+        at: [p.lat, p.lng],
+        node: () => el('div', { class: 'gp st-pin' }, p.photos?.[0] ? img : el('span', { class: 'st-pin-ic' }, '🐾')),
+        pop: () => el('div', { class: 'geo-pop' },
+          el('b', {}, [t(`bdSp_${p.species || 'other'}`), p.area].filter(Boolean).join(' · ')),
+          el('span', { class: 'small' }, p.text.slice(0, 60)),
+          el('a', { href: `#post-${p.id}` }, `${t('stSeePost')} →`)),
+      };
+    });
+    await fit(map, items.map((i) => i.at), 15);
+    pins = await clusterPins(map, items);
+  }
+
+  sec.append(el('h2', {}, `🐾 ${t('stH')}`), el('p', { class: 'small st-sub' }, t('stSub')), btn, writeBox, mapBox, list);
+  load().then(() => {
+    const m = location.hash.match(/^#post-([A-Za-z0-9]{20})$/);
+    const n = m && document.getElementById(`post-${m[1]}`);
+    if (n) { n.classList.add('is-focus'); n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  });
   return sec;
 }
