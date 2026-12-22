@@ -1665,7 +1665,6 @@ const D = {
   nearbyCount: ['{region}でいま {n} 匹を探しています', '{region}에서 지금 {n}마리를 찾고 있어요', '{n} pet(s) missing in {region} right now'],
   nearbyNone: ['{region}でいま探している子はいません。', '{region}에서 지금 찾고 있는 아이는 없어요.', 'No missing pets in {region} right now.'],
   lostWhere: ['迷子になった地域（同じ地域の利用者のマイページに表示されます）', '잃어버린 지역 (같은 지역 회원의 마이페이지에 표시돼요)', 'Region where they went missing (shown to members in that region)'],
-  lostRegionNow: ['{region}の利用者のマイページにも表示中', '{region} 회원들의 마이페이지에도 표시 중', 'Shown to members in {region}'],
   shareBtn: ['この子の情報をシェア', '이 아이 소식 공유하기', 'Share this pet'],
   // 미아 게시글 댓글・공유 수（2026-12-17）
   shareMeToo: ['わたしもシェアする', '나도 공유하기', 'Share it too'],
@@ -1913,7 +1912,6 @@ const D = {
   lostAlertConfirm: ['本当にいなくなりましたか？\nオンにすると5分後に、この周辺1.6km以内の会員にお知らせが届きます。その前に見つかったら取り消せます。\n（夜10時〜朝7時は送らず、朝7時に送ります）', '정말 잃어버렸나요?\n켜면 5분 뒤 이 주변 1.6km 안의 회원들에게 알림이 갑니다. 그 전에 찾으면 취소할 수 있어요.\n(밤 10시~아침 7시에는 보내지 않고 아침 7시에 보내요)', 'Is your pet really missing?\nIn 5 minutes, members within 1.6 km get an alert. If you find your pet before then, you can cancel.\n(No alerts 10 pm–7 am; they go out at 7 am.)'],
   lostAlertNoPhoto: ['写真がないため、近くへのお知らせは送られません（迷子のページには載ります）。このままオンにしますか？', '사진이 없어서 주변 알림은 가지 않아요 (미아 페이지에는 올라가요). 이대로 켤까요?', 'Without a photo, no nearby alert is sent (the post still appears on the lost-pet page). Turn on anyway?'],
   lostAlertNoPin: ['地図のピンがないため、近くへのお知らせは送られません（迷子のページには載ります）。このままオンにしますか？', '지도 핀이 없어서 주변 알림은 가지 않아요 (미아 페이지에는 올라가요). 이대로 켤까요?', 'Without a map pin, no nearby alert is sent (the post still appears on the lost-pet page). Turn on anyway?'],
-  lostAlertInfo: ['近くへのお知らせ：1日目 1.6km → 2日目 3km → 3日目 5km（夜10時〜朝7時は朝7時に）。見つかったら必ずオフにしてください。', '주변 알림: 첫째 날 1.6km → 둘째 날 3km → 셋째 날 5km (밤 10시~아침 7시는 아침 7시에). 찾으면 꼭 꺼 주세요.', 'Nearby alerts: day 1 1.6 km → day 2 3 km → day 3 5 km (10 pm–7 am waits until 7 am). Turn it off once found.'],
   reportAlertBtn: ['おかしなお知らせを報告', '이상한 알림 신고하기', 'Report a suspicious alert'],
   reportAlertAsk: ['このお知らせを「おかしい」と報告しますか？3人が報告すると、このお知らせは自動で止まります。', '이 알림을 「이상하다」고 신고할까요? 3명이 신고하면 이 알림은 자동으로 멈춰요.', 'Report this alert as suspicious? After 3 reports it stops automatically.'],
   reportAlertDone: ['報告しました。ありがとうございます。', '신고했어요. 고마워요.', 'Reported. Thank you.'],
@@ -1960,6 +1958,13 @@ const D = {
   lnText: ['迷子札がなくても、何日たっていても大丈夫。いま登録すれば、近所の人たちに知らせて、チラシもすぐにつくれます。', 'QR 이름표가 없어도, 며칠이 지났어도 괜찮아요. 지금 등록하면 동네 사람들에게 알리고, 전단지도 바로 만들어 드려요.', 'No QR tag? Days have passed? That’s okay. Register now and we’ll tell your neighbours and make a flyer right away.'],
   lnBtn: ['🚨 いますぐ登録する', '🚨 지금 바로 등록하기', '🚨 Register now'],
   lnTag: ['QR迷子札がある方は、マイページで迷子モードをオン →', 'QR 이름표가 있다면 마이페이지에서 미아 모드 켜기 →', 'Have a QR tag? Turn on lost mode on My page →'],
+  // 마이페이지 미아 카드: 주변 알림 3단계 칸 + 노출 한 줄（2026-12-22 사용자: 읽기 쉽게）
+  lostShownBoth: ['トップページと、{region}の利用者のマイページに掲載中', '첫 화면과 {region} 회원 마이페이지에 올라가 있어요', 'Listed on the home page and for members in {region}'],
+  amT: ['近くへのお知らせ', '주변 알림', 'Nearby alerts'],
+  amD1: ['1日目', '첫날', 'Day 1'],
+  amD2: ['2日目', '둘째 날', 'Day 2'],
+  amD3: ['3日目', '셋째 날', 'Day 3'],
+  amNight: ['夜10時〜朝7時は、「夜も受け取る」をオンにした人にだけ先に届きます。', '밤 10시~아침 7시에는 「밤에도 받기」를 켠 이웃에게만 먼저 가요.', 'From 10 pm to 7 am, only neighbours who chose “Also at night” get it first.'],
 };
 
 export function t(key, vars = {}) {
