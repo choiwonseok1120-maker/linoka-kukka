@@ -1959,18 +1959,15 @@ const D = {
   fc2P: ['遠くへは行っていません。', '멀리 가지 않았어요.', 'They haven’t gone far.'],
   fc3P: ['半分は、足でさがして見つかりました。', '절반은 발로 찾았어요.', 'Half were found on foot.'],
   fc4P: ['誰の子かわかれば、2.5倍。', '누구네 아이인지 알면, 2.5배.', 'If they know whose pet it is: 2.5×.'],
-  // 홈「다시 만나기 위해서」맨 아래: 칩·위치 태그가 못 데려오는 경우 그림 4칸（2026-12-22 사용자: 한눈에）
+  // 홈「다시 만나기 위해서」맨 아래: 칩·위치 태그가 못 데려오는 경우 2칸（2026-12-22 사용자: 두 개씩 묶고 짧게）
   fcVisH: ['チップもタグも、こんな時は連れて帰れません', '칩도 태그도, 이럴 땐 못 데려와요', 'When chips and tags can’t bring them home'],
-  fcVis1T: ['チップが未登録', '칩이 등록 안 됨', 'Chip not registered'],
-  fcVis1: ['読み取っても、誰の子かわかりません。', '칩을 읽어도 누구네 아이인지 몰라요.', 'Reading it can’t tell whose pet it is.'],
-  fcVis2T: ['連絡先が古いまま', '칩 연락처가 옛날 그대로', 'Old details on the chip'],
-  fcVis2: ['引っ越しや番号変更のあと、連絡が届きません。', '이사·번호 변경 뒤엔 연락이 안 닿아요.', 'After a move or new number, no one can reach you.'],
-  fcVis3T: ['近くにスマホがないと', '주변에 휴대폰이 없으면', 'No phones nearby'],
-  fcVis3: ['AirTag は夜や人の少ない場所では、居場所がほとんど届きません。', '에어태그는 밤이나 사람 드문 곳에선 위치가 거의 안 와요.', 'AirTags send almost nothing at night or in quiet places.'],
-  fcVis4T: ['電池が切れると', '배터리가 떨어지면', 'When the battery dies'],
-  fcVis4: ['GPS は長くても10日ほど。建物の中では居場所もつかみにくいです。', 'GPS는 길어야 열흘, 건물 안에선 위치도 잘 못 찾아요.', 'GPS lasts 10 days at most and struggles indoors.'],
-  fcVisStat: ['チップが入った迷子の犬のうち、連絡先がないか、まちがっていた割合', '칩이 있는 길 잃은 개 중, 연락처가 없거나 틀린 비율', 'of stray dogs with a chip had no contact details or wrong ones'],
-  fcVisEnd: ['→ QRメダルは電池も近くのスマホもいりません。情報はスマホですぐ直せます。', '→ QR 메달은 배터리도 주변 휴대폰도 필요 없고, 정보는 휴대폰에서 바로 고쳐요.', '→ The QR medal needs no battery or nearby phones, and you update it from your phone.'],
+  fcChipT: ['マイクロチップ', '마이크로칩', 'Microchips'],
+  fcChip: ['チップが登録されていなかったり、引っ越しや番号変更の前の古い情報のままだったりして、連絡がつかないことが多いです。', '칩이 등록 안 돼 있거나, 이사·번호 변경 전 옛날 정보라 연락이 안 되는 경우가 많아요.', 'Chips are often never registered, or still hold old details from before a move or new number, so no one can reach the owner.'],
+  fcChipNote: ['イギリスでは、チップが入った迷子の犬の10匹に7匹は、連絡先がないか、まちがっていました。', '영국에서는 칩이 있는 떠돌이 개 10마리 중 7마리가 연락처가 없거나 틀렸어요.', 'In the UK, 7 in 10 stray dogs with a chip had missing or wrong contact details.'],
+  fcTagT: ['スマートタグ・GPSタグ', '스마트 태그·GPS 태그', 'Smart tags & GPS tags'],
+  fcTag: ['近くにスマホがなかったり、電池が切れたりすると使えません。AirTag は近くの人のスマホを借りて居場所を知らせるので、スマホが少ない場所では遅れたり、ずれたりします。', '주변에 휴대폰이 없거나 배터리가 떨어지면 쓸 수 없어요. 에어태그는 근처 사람의 휴대폰을 빌려 위치를 알려서, 휴대폰이 드문 곳에선 위치가 늦거나 틀려요.', 'They stop working with no phones nearby or a dead battery. An AirTag borrows nearby people’s phones to report its location, so where phones are few it comes late or wrong.'],
+  fcTagNote: ['テストでは、GPSタグは建物の中でほとんど居場所をつかめず、AirTag のようなタグは深夜にはほとんど居場所が届きませんでした。', '시험해 보니 GPS 태그는 건물 안에서 위치를 거의 못 찾았고, 에어태그 같은 태그는 밤늦게 위치가 거의 오지 않았어요.', 'In tests, GPS tags rarely found a location indoors, and tags like AirTag sent almost nothing late at night.'],
+  fcVisEnd: ['→ QRメダルは電池も、近くのスマホもいりません。', '→ QR 메달은 배터리도, 주변 휴대폰도 필요 없어요.', '→ The QR medal needs no battery and no phones nearby.'],
 };
 
 export function t(key, vars = {}) {

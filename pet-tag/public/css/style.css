@@ -507,13 +507,11 @@ body.no-scroll{overflow:hidden}
 .fact-net{margin:12px 0 0;padding:12px;border-radius:14px;background:#eef4e2;font-weight:600;font-size:14px}
 .fact-vis{margin:12px 0 0;padding:14px;border-radius:14px;background:#fbf3e6}
 .fact-vis h4{margin:0 0 10px;font-size:17px;font-weight:800;color:#2b2620}
-.vis-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.vis-card{background:#fff;border-radius:12px;padding:8px 10px 10px}
-.vis-card svg{display:block;width:100%;height:auto;margin:0 0 6px}
-.vis-card b{display:block;font-size:14px;line-height:1.35;color:#2b2620}
-.vis-card span{display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:#5a554c}
-.vis-stat{display:flex;align-items:baseline;gap:8px;margin:10px 0 0;font-size:13.5px;line-height:1.45}
-.vis-stat b{flex:none;font-size:22px;color:#2f6b47}
+.vis-card{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin:0 0 8px}
+.vis-card img{flex:none;width:38%;max-width:150px;height:auto;border-radius:10px}
+.vis-card b{display:block;font-size:15px;line-height:1.35;color:#2b2620}
+.vis-card p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#3d3a34}
+.vis-card .vis-note{font-size:12.5px;color:#7a7368}
 .fact-vis .fact-do{margin:10px 0 0;font-size:14px;color:#4a6b24;font-weight:600}
 .lost.mini .mini-msg{font-size:11px;margin:4px 0 6px;color:#fff;opacity:.95}
 .mini-map svg{width:100%;height:auto;display:block;border-radius:10px}
