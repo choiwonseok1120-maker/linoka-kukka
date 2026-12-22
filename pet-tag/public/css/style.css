@@ -1100,7 +1100,10 @@ html.map-open,html.map-open body{overflow:hidden}
 .fd-dots{display:flex;gap:4px;margin:6px 0}
 .fd-dots i{width:12px;height:12px;border-radius:50%;background:#eee5d6}
 .fd-dots i.on{background:#a8682f}
-.fd-total{font-weight:700;color:#2f5b1e;margin-bottom:6px;display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid #cfe3bf;border-radius:10px;background:#f4fbef}
+.fd-total{color:#2f5b1e;margin-bottom:8px;display:block;width:100%;text-align:left;padding:10px 12px 12px;border:1px solid #cfe3bf;border-radius:14px;background:#f4fbef}
+.fd-total .fd-gather{display:block;width:min(100%,260px);height:auto;aspect-ratio:1;margin:0 auto 10px;border-radius:12px;background:#fbf6ec}
+.fd-total b{display:block;font-size:16px;font-weight:800;margin-bottom:4px}
+.fd-total span{display:block;font-size:14px;line-height:1.55;color:#4b6b3a}
 .fd-total small{display:block;margin-top:2px;font-weight:600;color:#a0521b}
 .fd-give{display:block;width:100%;text-wrap:balance;font-size:15px;padding:9px 12px;border-radius:999px;border:1px solid #e3b98a;background:#fff;color:#a0521b}
 .fd-give:disabled{opacity:.5}

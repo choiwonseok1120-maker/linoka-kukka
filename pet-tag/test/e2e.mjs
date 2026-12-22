@@ -480,7 +480,7 @@ await owner.locator('.tr-road .tr-gift', { hasText: 'フード' }).waitFor();
 assert.equal(await owner.locator('.tr-pal').count(), 0);
 await owner.getByText('出席チェックだけで、動物たちの助けになります。').waitFor();
 assert.equal(await owner.locator('.fd-top').count(), 0); // 위 발자국과 겹치던「プレゼント箱」칸은 없음
-await owner.getByText('みんなで集めたフード：0食').waitFor();
+await owner.getByText('これまでにみんなで集めたフードは0食です。').waitFor();
 assert.ok(await owner.locator('.fd-give').isDisabled());
 // 「기부한 아이들 보기」버튼 → 기부자 명단（아직 없음）
 await owner.locator('.fd-donors').click();
