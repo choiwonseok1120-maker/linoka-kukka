@@ -1964,9 +1964,9 @@ const D = {
   fcChip: ['登録されていなかったり、古い連絡先のままだったりして、連絡が届きません。', '등록이 안 됐거나, 옛날 연락처 그대로라 연락이 안 닿아요.', 'Never registered, or old contact details, so no one can reach you.'],
   fcChipNote: ['イギリスでは、チップが入った迷子の犬の10匹に7匹は、連絡先がないか、まちがっていました。', '영국에서는 칩이 있는 떠돌이 개 10마리 중 7마리가 연락처가 없거나 틀렸어요.', 'In the UK, 7 in 10 stray dogs with a chip had missing or wrong contact details.'],
   fcTagT: ['スマートタグ・GPSタグ', '스마트 태그·GPS 태그', 'Smart tags & GPS tags'],
-  fcTag: ['近くにスマホがなかったり、電池が切れたりすると、居場所が届きません。', '주변에 휴대폰이 없거나 배터리가 떨어지면 위치가 안 와요.', 'No phones nearby or a dead battery, and no location comes through.'],
-  fcTagNote: ['AirTag は近くの人のスマホを借りて居場所を知らせます。テストでは、GPSタグは建物の中で、AirTag のようなタグは深夜に、居場所がほとんど届きませんでした。', '에어태그는 근처 사람의 휴대폰을 빌려 위치를 알려요. 시험해 보니 GPS 태그는 건물 안에서, 에어태그 같은 태그는 밤늦게 위치가 거의 오지 않았어요.', 'An AirTag borrows nearby people’s phones to report its location. In tests, GPS tags rarely found a location indoors, and tags like AirTag sent almost nothing late at night.'],
-  fcVisEnd: ['→ QRメダルは電池も、近くのスマホもいりません。', '→ QR 메달은 배터리도, 주변 휴대폰도 필요 없어요.', '→ The QR medal needs no battery and no phones nearby.'],
+  fcTag: ['電池が切れたり、こわれたりすると使えません。', '배터리가 없거나 고장 나면 쓸 수 없어요.', 'A dead battery or a breakdown, and it stops working.'],
+  fcTagNote: ['GPSタグは飼い主が居場所を見るための道具なので、見つけた人がタグだけを見て連絡するのはむずかしいです。実際に、故障や電池切れで居場所が届かなかったこともありました。', 'GPS 태그는 보호자가 위치를 보는 도구라, 발견한 사람이 태그만 보고 연락하긴 어려워요. 실제로 고장이나 방전으로 위치가 안 온 경우도 있었어요.', 'A GPS tag is for the owner to see a location, so a finder can’t easily contact you from the tag alone. Some really did send no location because they broke or ran flat.'],
+  fcVisEnd: ['→ QRメダルは、誰もが持っているスマホのカメラで読み取るだけ。電池の心配もなく、情報もいつでもすぐ直せます。', '→ QR 메달은 누구나 가진 휴대폰 카메라로 찍기만 하면 돼요. 배터리 걱정 없고, 정보도 언제든 바로 고칠 수 있어요.', '→ A QR medal just needs the phone camera everyone already has. No battery worries, and you can update the details anytime.'],
   // 홈 맨 위: 지금 아이를 찾고 있는 분에게 바로 등록（2026-12-22 사용자）
   lnH: ['いま、うちの子をさがしていますか？', '지금 아이를 찾고 있나요?', 'Looking for your pet right now?'],
   lnText: ['迷子札がなくても、何日たっていても大丈夫。いま登録すれば、近所の人たちに知らせて、チラシもすぐにつくれます。', 'QR 이름표가 없어도, 며칠이 지났어도 괜찮아요. 지금 등록하면 동네 사람들에게 알리고, 전단지도 바로 만들어 드려요.', 'No QR tag? Days have passed? That’s okay. Register now and we’ll tell your neighbours and make a flyer right away.'],
