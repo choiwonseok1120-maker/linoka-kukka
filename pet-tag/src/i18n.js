@@ -2010,7 +2010,9 @@ const D = {
   fcChipNote: ['イギリスの調査では、チップがあっても10匹に7匹は連絡先がないか、まちがっていました。', '영국 조사에선 칩이 있어도 10마리 중 7마리가 연락처가 없거나 틀렸어요.', 'In a UK survey, 7 in 10 chipped strays had missing or wrong contact details.'],
   fcTagT: ['スマートタグ・GPSタグ', '스마트 태그·GPS 태그', 'Smart tags & GPS tags'],
   fcTag: ['電池が切れたり、こわれたりすると使えません。', '배터리가 없거나 고장 나면 쓸 수 없어요.', 'A dead battery or a breakdown, and it stops working.'],
-  fcTagNote: ['GPSタグは飼い主が居場所を見るための道具なので、見つけた人がタグだけを見て連絡するのはむずかしいです。実際に、故障や電池切れで居場所が届かなかったこともありました。', 'GPS 태그는 보호자가 위치를 보는 도구라, 발견한 사람이 태그만 보고 연락하긴 어려워요. 실제로 고장이나 방전으로 위치가 안 온 경우도 있었어요.', 'A GPS tag is for the owner to see a location, so a finder can’t easily contact you from the tag alone. Some really did send no location because they broke or ran flat.'],
+  fcTagL1: ['エアタグは充電式ではなくボタン電池なので、1年ほどで交換が必要です。', '에어태그는 충전식이 아니라 동전 전지라 1년쯤마다 갈아야 해요.', 'An AirTag runs on a coin battery, not a rechargeable one, so it needs a new one about once a year.'],
+  fcTagL2: ['見つけた人は、タグだけを見て飼い主に連絡するのがむずかしいです。', '발견한 사람은 태그만 보고 보호자에게 연락하기 어려워요.', 'A finder can’t easily reach you from the tag alone.'],
+  fcTagNote: ['Appleも、エアタグは物を探すためのもので、ペットや子ども用ではないと言っています。', '애플도 에어태그는 물건을 찾는 용도이지, 반려동물·아이용이 아니라고 말해요.', 'Even Apple says AirTag is made for finding things, not pets or children.'],
   fcVisEnd: ['→ QRメダルは、誰もが持っているスマホのカメラで読み取るだけ。電池の心配もなく、情報もいつでもすぐ直せます。', '→ QR 메달은 누구나 가진 휴대폰 카메라로 찍기만 하면 돼요. 배터리 걱정 없고, 정보도 언제든 바로 고칠 수 있어요.', '→ A QR medal just needs the phone camera everyone already has. No battery worries, and you can update the details anytime.'],
   // 홈 맨 위: 지금 아이를 찾고 있는 분에게 바로 등록（2026-12-22 사용자）
   lnH: ['いま、うちの子をさがしていますか？', '지금 아이를 찾고 있나요?', 'Looking for your pet right now?'],
