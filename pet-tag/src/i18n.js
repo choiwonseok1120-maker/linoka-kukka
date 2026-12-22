@@ -1599,7 +1599,7 @@ const D = {
   m5: ['迷子になった場所の近くの会員の画面に「いま探している子」として出ます。旅行先でも大丈夫。', '잃어버린 곳 근처 회원 화면에 「지금 찾고 있는 아이」로 떠요. 여행 가서 잃어버려도요.', 'Shows as “searching now” for members near where they went missing, even when you’re away from home.'],
   m6T: ['「ここで見ました」地図', '「여기서 봤어요」 지도', '“Seen here” map'],
   m6: ['QRが読めなくても、QRメダルがない子でも、見た場所を知らせられます。場所と時間が飼い主にたまります。', 'QR을 못 찍어도, QR 메달이 없는 아이라도 본 곳을 알릴 수 있어요. 위치·시간이 보호자에게 쌓여요.', 'Even without scanning a QR, or for a pet with no medal, anyone can share where they saw them. Places and times build up for the owner.'],
-  m7T: ['見つかったら「ありがとう」', '찾으면 고맙습니다', 'Say thank you'],
+  m7T: ['見つかったらお礼', '찾으면 고맙습니다', 'Say thank you'],
   m7: ['一緒に探してくれた方たちに、お礼の気持ちを伝えられます。', '함께 찾아 준 고마운 분들에게 감사 인사를 전할 수 있어요.', 'Thank everyone who helped you search.'],
   netT: ['一人の優しさが、誰かの家族を家に帰す', '한 사람의 마음이, 누군가의 가족을 집으로 데려와요', 'One person\'s kindness can bring someone\'s family home'],
   net: ['メダルをつけた子と、お知らせをオンにした人がふえるほど、まちの見守りの輪はあたたかく強くなります。今日あなたがオンにしたお知らせが、明日、誰かの大切な家族を見つけるかもしれません。', '메달을 단 아이와 알림을 켠 이웃이 늘어날수록, 우리 동네를 지키는 마음의 그물은 더 따뜻하고 촘촘해져요. 오늘 당신이 켠 알림 하나가, 내일 누군가의 소중한 가족을 찾아 줄지도 몰라요.', 'Every medal and every neighbour with alerts on makes the town\'s circle of care warmer and stronger. The alert you turn on today might bring someone\'s beloved family home tomorrow.'],
