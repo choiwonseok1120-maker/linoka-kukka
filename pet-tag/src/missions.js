@@ -25,7 +25,6 @@ const openRounds = () => {
   return openAll() || h < OPEN[0] ? ROUNDS : OPEN.filter((x) => h >= x).length;
 };
 const DAYS = 10; // 출석 코스 길이：하루 출석 = 선물 상자 한 칸, 10칸（10일 연속）→ 보호소에 사료 열 끼
-const MEET = 5; // 5일째에 길에서 친구를 만나 같이 걷는다
 const MEAL_PTS = 100; // 포인트 100P → 사료 열 끼 기부（2026-12-18 사용자 지시）
 const GIVE_MEALS = 10;
 const LAP_MEALS = 10; // 10일 연속 출석 → 보호소에 사료 열 끼（2026-12-18 사용자 지시）
@@ -136,8 +135,8 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     const next = m.lastCheck === yesterday ? m.streak + 1 : 1;
     const laps = m.laps || 0;
     const pet = PETS[(laps + start) % PETS.length];
-    const friend = PETS[(laps + start + 1) % PETS.length];
-    const run = track(n, pet, friend);
+    // 2026-12-22 원님：길 위 친구（고양이）는 크기가 안 맞아 뺐다. 내 아이 하나만 걷는다
+    const run = track(n, pet);
     const at = n ? ((n - 1) % DAYS) + 1 : 0;
     // 2026-12-21：원님이 고른「섞은 안 1」. 파스텔 카드 안에 발자국 10개（오늘 찍을 자리는 콩콩）＋ 하트 ＋「N번째 발자국 찍기」.
     // 출석한 뒤엔 같은 카드가 차분해지고「✓ 오늘 완료」. 위쪽「연속 N일」은 이 카드의「N일째 함께 걷는 중」으로 옮겼다
@@ -146,14 +145,15 @@ export async function missionBox(user, { member, afterScore, share: withShare = 
     const b = el('button', { type: 'button', class: `ck-mix${done ? ' done' : ''}`, disabled: done ? '' : null },
       el('span', { class: 'ck-top' }, el('b', {}, n ? t('ckWalk', { n }) : t('ckStart')), el('span', {}, t('ckNear'))),
       steps,
-      el('span', { class: 'ck-row' }, el('span', { class: 'ck-heart', 'aria-hidden': 'true' }, done ? '✓' : '💗'),
-        el('b', {}, done ? t('msDone') : t('ckStep', { k: filled + 1 })),
-        done ? null : el('span', { class: 'ck-go' }, '+10P ›')));
+      // 2026-12-22 원님：그냥 화면처럼 보여 지나쳤다 → 아랫줄을 볼록한 버튼으로（손가락이 콕콕, 누를 때까지 은은하게 반짝）
+      done
+        ? el('span', { class: 'ck-row' }, el('span', { class: 'ck-heart', 'aria-hidden': 'true' }, '✓'), el('b', {}, t('msDone')))
+        : el('span', { class: 'ck-press' }, el('span', { class: 'ck-finger', 'aria-hidden': 'true' }, '👆'),
+          el('b', {}, t('ckPress', { k: filled + 1 })), el('span', { class: 'ck-go' }, '+10P')));
     b.addEventListener('click', async () => {
       b.disabled = true;
       await run.hop(next);
       const lap = next % DAYS === 0;
-      if (next % DAYS === MEET) toast(t('msFriendJoin', { pet: friend.icon }));
       try {
         await save({ lastCheck: today, streak: next, ...(lap ? { laps: laps + 1 } : {}) }, 10, { meal: lap ? LAP_MEALS : 0 });
         if (lap) fanfare(food.meals);
@@ -352,12 +352,12 @@ function pawSvg(size = 22) {
   return n;
 }
 
-function track(n, pet = PETS[0], friend = PETS[1], ask = false) {
+function track(n, pet = PETS[0], ask = false) {
   const pos = (k) => (k <= 0 ? 0 : ((k - 1) % DAYS) + 1);
   const at = pos(n);
   const stops = Array.from({ length: DAYS }, (_, i) => {
-    if (i === DAYS - 1) return el('i', { class: `tr-gift${i + 1 <= at ? ' on' : ''}` }, '🎁');
-    if (i === MEET - 1) return el('i', { class: `tr-meet${i + 1 <= at ? ' on' : ''}` });
+    // 끝은 사료 선물 상자（크게,「사료」표시）
+    if (i === DAYS - 1) return el('i', { class: `tr-gift${i + 1 <= at ? ' on' : ''}` }, el('span', { class: 'tr-gift-ic' }, '🎁'), el('small', {}, t('ckFood')));
     return el('i', { class: `tr-kb${i + 1 <= at ? ' on' : ''}` });
   });
   const sticker = (p) => {
@@ -370,8 +370,6 @@ function track(n, pet = PETS[0], friend = PETS[1], ask = false) {
   };
   const me = sticker(pet);
   const dog = me.node;
-  const pal = sticker(friend);
-  pal.node.classList.add('tr-pal');
   const puff = (n = 3) => {
     for (let i = 0; i < n; i++) {
       const d = el('i', { class: 'tr-dust' });
@@ -383,12 +381,8 @@ function track(n, pet = PETS[0], friend = PETS[1], ask = false) {
   };
   dogToy(dog, me.move, me.body, puff, me.sprite); // 누르는 방법마다 다른 반응
   const left = (k) => (pos(k) ? `calc(${((pos(k) - 0.5) / DAYS) * 100}% - 33px)` : '-10px');
-  // 친구：5칸째에서 기다리다가, 만나면 강아지 바로 뒤를 따라 걷는다
-  const palAt = (k) => (pos(k) >= MEET ? `calc(${((pos(k) - 0.5) / DAYS) * 100}% - 60px)` : `calc(${((MEET - 0.5) / DAYS) * 100}% - 33px)`);
   dog.style.left = left(n);
-  pal.node.style.left = palAt(n);
-  pal.node.classList.toggle('wait', at < MEET);
-  const node = el('div', { class: `tr tr10${ask ? ' ask' : ''}` }, el('div', { class: 'tr-road' }, stops), pal.node, dog);
+  const node = el('div', { class: `tr tr10${ask ? ' ask' : ''}` }, el('div', { class: 'tr-road' }, stops), dog);
   // 아직 출석 전이면 내 아이가 말풍선으로 기다린다
   const bubble = ask ? el('span', { class: `tr-ask${at > DAYS / 2 ? ' r' : ''}` }, t('msAsk')) : null;
   if (bubble) dog.append(bubble);
@@ -401,20 +395,16 @@ function track(n, pet = PETS[0], friend = PETS[1], ask = false) {
       if (p === DAYS) node.append(el('b', { class: 'tr-plus big' }, '🎉'));
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fin(); ok(); return; }
-    if (p < at) { dog.style.left = left(0); pal.node.style.left = palAt(0); pal.node.classList.add('wait'); } // 10日を走りきったら、また最初から
+    if (p < at) { dog.style.left = left(0); } // 10日を走りきったら、また最初から
     requestAnimationFrame(() => {
       dog.classList.add('go');
       me.sprite.set('run');
       dog.style.left = left(k);
-      if (p >= MEET) {
-        setTimeout(() => { pal.node.classList.remove('wait'); pal.node.classList.add('go'); pal.sprite.set('run'); pal.node.style.left = palAt(k); }, p === MEET ? 900 : 150);
-        setTimeout(() => { pal.node.classList.remove('go'); pal.sprite.set('sit'); }, p === MEET ? 1900 : 1150);
-      }
       puff(4);
       setTimeout(() => { puff(3); }, 450);
       setTimeout(() => { dog.classList.remove('go'); me.sprite.set('sit'); }, 1000);
       fin();
-      setTimeout(ok, p === MEET ? 1900 : 1100);
+      setTimeout(ok, 1100);
     });
   });
   return { node, hop };

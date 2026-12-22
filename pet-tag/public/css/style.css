@@ -1084,11 +1084,9 @@ html.map-open,html.map-open body{overflow:hidden}
 .tr-road i.tr-kb{width:9px;height:8px;border-radius:50% 45% 50% 45%;background:#a8682f;opacity:.9;filter:none;box-shadow:inset -1px -1px 0 rgba(0,0,0,.18)}
 .tr-road i.tr-kb.on{background:none;box-shadow:none;opacity:1}
 .tr-road i.tr-kb.on::after{content:'🐾';font-size:11px;opacity:.45}
-.tr-road i.tr-meet{width:10px;height:10px}
-.tr-road i.tr-gift{font-size:17px;opacity:.55;filter:none}
-.tr-road i.tr-gift.on{opacity:1}
-.tr-dog.tr-pal{z-index:0;transition:left 1s cubic-bezier(.45,.05,.35,1)}
-.tr-dog.tr-pal.wait{opacity:.85;transform:scale(.78);transform-origin:50% 100%}
+.tr-road i.tr-gift{display:flex;flex-direction:column;align-items:center;line-height:1;opacity:1;filter:none;transform:translateY(-9px)}
+.tr-road i.tr-gift .tr-gift-ic{font-size:30px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.tr-road i.tr-gift small{margin-top:1px;padding:1px 6px;border-radius:99px;background:#a8682f;color:#fff;font-size:10px;font-weight:800;white-space:nowrap}
 .tr10 .tr-dog.sticker{width:54px;height:56px}
 .fd-line{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff6e8;color:#7a4a12;font-size:14px;line-height:1.55;text-align:center}
 .fd-box{margin-top:12px;padding:10px;border:1px solid #efe4d2;border-radius:14px}
@@ -1347,6 +1345,17 @@ input[type=radio],input[type=checkbox]{display:inline-block;width:auto;flex:none
 .ck-mix .ck-heart{flex:none;font-size:22px;line-height:1;animation:ckhb 1.1s ease-in-out infinite}
 @keyframes ckhb{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-4px) scale(1.12)}}
 .ck-mix .ck-row b{flex:1;font-size:18px;color:#c2453f}
+/* 2026-12-22：누르는 버튼으로 보이게. 볼록한 알약 + 아래 그림자 + 손가락 콕콕 + 은은한 반짝 */
+.ck-press{position:relative;display:flex;align-items:center;gap:7px;margin-top:2px;padding:13px 9px 13px 12px;border-radius:999px;background:linear-gradient(180deg,#f59a7c,#e8664f);color:#fff;box-shadow:0 5px 0 #c4493a,0 9px 16px rgba(200,80,60,.35);overflow:hidden;animation:ckglow 2.2s ease-in-out infinite}
+.ck-press b{flex:1;min-width:0;font-size:clamp(14px,4.2vw,16px);letter-spacing:-.01em;white-space:nowrap;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(150,40,30,.35)}
+.ck-mix .ck-press .ck-go{background:#fff;color:#e0583f;padding:4px 9px;font-size:14px}
+.ck-press .ck-finger{flex:none;font-size:21px;line-height:1;animation:cktap 1.1s ease-in-out infinite;transform-origin:50% 90%}
+.ck-press::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:ckshine 2.6s ease-in-out infinite}
+@keyframes cktap{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(4px) scale(.9)}}
+@keyframes ckglow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.07)}}
+@keyframes ckshine{0%,55%{left:-40%}100%{left:130%}}
+.ck-mix:active .ck-press{transform:translateY(4px);box-shadow:0 1px 0 #c4493a,0 3px 8px rgba(200,80,60,.3)}
+@media (prefers-reduced-motion:reduce){.ck-press,.ck-press .ck-finger,.ck-press::after{animation:none}.ck-press::after{display:none}}
 .ck-mix .ck-go{flex:none;padding:6px 12px;border-radius:999px;background:#ee7a5f;color:#fff;font-weight:800;font-size:15px}
 .ck-mix:active{transform:scale(.98)}
 .ck-mix:disabled{cursor:default;opacity:1}

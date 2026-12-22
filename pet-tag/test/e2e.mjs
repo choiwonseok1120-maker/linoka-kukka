@@ -467,19 +467,19 @@ await owner.locator('.tr .tr-dog:not(.tr-pal)').waitFor();
   await owner.mouse.up();
   await owner.waitForFunction(() => !document.getAnimations().some((x) => x.id === 'toy'), null, { timeout: 3000 });
 }
-await owner.getByRole('button', { name: '出席する' }).click();
+await owner.locator('.ck-press', { hasText: 'タップして1歩目の足あと' }).waitFor();
+await owner.locator('.ck-mix').click();
 await owner.locator('.tr-plus').waitFor();
 await shot(owner, '1f-checkin', false);
 await owner.getByText('10 P').waitFor();
-await owner.getByText('連続 1日').waitFor();
+await owner.getByText('1日目、いっしょに歩いてるよ').waitFor();
 assert.equal(await owner.locator('.tr-road i.on').count(), 1);
-// 10일 코스：길에 사료, 5칸째 친구, 10칸째 선물 상자. 아래에 기부 안내와 상자
+// 10일 코스：길에 사료, 10칸째 「사료」 선물 상자（친구 고양이는 2026-12-22 뺌）. 아래에 기부 안내와 상자
 assert.equal(await owner.locator('.tr-road > i').count(), 10);
-await owner.locator('.tr-road .tr-gift').waitFor();
-await owner.locator('.tr-pal.wait').waitFor();
-await owner.getByText('あと 4日 出席すると、道でお友だちに会えます').waitFor();
-await owner.getByText('出席チェックだけで、困っている動物たちの助けになります。').waitFor();
-await owner.getByText('わたしのプレゼント箱 1/10').waitFor();
+await owner.locator('.tr-road .tr-gift', { hasText: 'フード' }).waitFor();
+assert.equal(await owner.locator('.tr-pal').count(), 0);
+await owner.getByText('出席チェックだけで、動物たちの助けになります。').waitFor();
+await owner.getByText('10日あつめるとフード10食プレゼント・いま1日').waitFor();
 await owner.getByText('みんなで集めたフード：0食').waitFor();
 assert.ok(await owner.locator('.fd-give').isDisabled());
 // 사료 끼니 수를 누르면 기부자 명단（아직 없음）
