@@ -1320,6 +1320,7 @@ const D = {
   stWriteH: ['見かけた子を知らせる', '떠도는 아이 알리기', 'Report a wandering pet'],
   stPinH: ['見かけた場所（地図をタップ）', '본 곳(지도를 눌러 주세요)', 'Where you saw them (tap the map)'],
   stGeoHelp: ['できるだけ正確な場所にピンを置いてください。', '최대한 정확한 자리에 핀을 놓아 주세요.', 'Place the pin as exactly as you can.'],
+  stNoPin: ['まだピンがありません（地図をタップしてください）', '아직 핀이 없어요(지도를 눌러 주세요)', 'No pin yet (tap the map)'],
   stNeedPin: ['見かけた場所を地図で選んでください。', '본 곳을 지도에서 골라 주세요.', 'Please choose the place on the map.'],
   stNote: ['けがをしている、車道にいるなど危ないときは、まず警察や自治体の動物愛護センターに連絡してください。', '다쳤거나 찻길에 있는 등 위험할 때는 먼저 경찰이나 지역 동물보호센터에 연락해 주세요.', 'If the animal is hurt or on a road, please call the police or local animal centre first.'],
   bdPh_stray: ['いつ・どこで見かけたか、首輪や特徴、いまの様子。「この近くでなくした方いませんか？」', '언제·어디서 봤는지, 목걸이·특징, 지금 상태. "이 근처에서 잃어버린 분 계신가요?"', 'When and where, collar or features, how they seem. “Did anyone nearby lose this pet?”'],

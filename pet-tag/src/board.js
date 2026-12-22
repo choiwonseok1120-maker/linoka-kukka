@@ -370,7 +370,8 @@ function writeForm(board, part, done) {
       el('label', { class: 'check' }, agree, t('bdBizAgree')));
   }
 
-  const picker = b.geo ? placePicker({ help: 'stGeoHelp' }) : null;
+  const picker = b.geo ? placePicker({ help: 'stGeoHelp', none: 'stNoPin' }) : null;
+  if (b.geo && fields.date) fields.date.value = utcDate(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4));
   const note = b.id === 'family' ? t('bdNote_family') : b.id === 'stray' ? t('stNote') : '';
   const nick = el('input', { maxlength: 20, placeholder: t('bdAnon'), value: savedNick() });
   const save = el('button', { type: 'submit', class: 'primary' }, t('bdPost'));

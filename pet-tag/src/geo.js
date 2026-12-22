@@ -97,11 +97,11 @@ export async function searchPlace(q) {
 }
 
 // ピンを決める部品。value() → {lat,lng} か null。onName(name) は検索で選んだ場所の名前
-export function placePicker({ lat, lng, hint = '', onName, help = 'geoHelp' } = {}) {
+export function placePicker({ lat, lng, hint = '', onName, help = 'geoHelp', none = 'geoNone' } = {}) {
   let pos = typeof lat === 'number' ? { lat, lng } : null;
   let map, mk;
   const node = el('div', { class: 'geo-map' });
-  const status = el('p', { class: 'small geo-status' }, pos ? `✓ ${t('geoSet')}` : t('geoNone'));
+  const status = el('p', { class: 'small geo-status' }, pos ? `✓ ${t('geoSet')}` : t(none));
   const q = el('input', { type: 'search', maxlength: 100, placeholder: t('geoSearchPh'), enterkeyhint: 'search' });
   const go = el('button', { type: 'button' }, `🔍 ${t('geoSearch')}`);
   const here = el('button', { type: 'button' }, `🎯 ${t('geoHere')}`);
@@ -143,7 +143,7 @@ export function placePicker({ lat, lng, hint = '', onName, help = 'geoHelp' } = 
       () => { status.textContent = t('geoDenied'); here.disabled = false; }, { enableHighAccuracy: true, timeout: 15000 });
   });
   clear.hidden = !pos;
-  clear.addEventListener('click', () => { pos = null; mk?.remove(); mk = null; clear.hidden = true; status.textContent = t('geoNone'); });
+  clear.addEventListener('click', () => { pos = null; mk?.remove(); mk = null; clear.hidden = true; status.textContent = t(none); });
 
   (async () => {
     let center = pos ? [pos.lat, pos.lng] : null;
