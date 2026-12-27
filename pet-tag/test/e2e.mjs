@@ -262,17 +262,17 @@ assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) =
   await com.locator('.cs-count', { hasText: '1 / 12' }).waitFor();
   await com.locator('.cs-nav.next').click();
   await com.locator('.cs-count', { hasText: '2 / 12' }).waitFor();
-  await com.locator('.ep-n', { hasText: '1 / 35' }).waitFor();
+  await com.locator('.ep-n', { hasText: '1 / 37' }).waitFor();
   // 마지막 장까지 보면 기억 → 다음 접속은 다음 편부터
   await com.locator('.cs-strip').evaluate((s) => { s.scrollLeft = s.scrollWidth; });
-  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('ace'));
+  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('nino'));
   await com.locator('.ep-btn', { hasText: '次の事例' }).click();
-  await com.locator('.ep-n', { hasText: '2 / 35' }).waitFor();
-  await com.locator('.cs-head', { hasText: 'かみつき子犬・秋太郎、「最速犬」になるまで' }).waitFor();
-  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://sippo.asahi.com/article/15508139');
+  await com.locator('.ep-n', { hasText: '2 / 37' }).waitFor();
+  await com.locator('.cs-head', { hasText: '寝込んだ飼い主を2週間「看病」した猫・わたげ' }).waitFor();
+  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://maidonanews.jp/article/17090091');
   if (SHOTS) await com.screenshot({ path: `${SHOTS}/7-community.png` });
   await com.reload();
-  await com.locator('.ep-n', { hasText: '2 / 35' }).waitFor();
+  await com.locator('.ep-n', { hasText: '2 / 37' }).waitFor();
   // 이 이야기를 친구에게 → 받은 링크（?c=id）를 열면 그 편이 바로 나온다
   await com.locator('.com-share', { hasText: 'この話を友だちに送る' }).waitFor();
   await com.goto(`${BASE}/community?c=ito`);
