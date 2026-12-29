@@ -258,21 +258,21 @@ assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) =
   const com = await newPage();
   await com.goto(`${BASE}/community`);
   await com.locator('.cs-slide').first().waitFor();
-  assert.equal(await com.locator('.cs-slide').count(), 16);
-  await com.locator('.cs-count', { hasText: '1 / 16' }).waitFor();
+  assert.equal(await com.locator('.cs-slide').count(), 11);
+  await com.locator('.cs-count', { hasText: '1 / 11' }).waitFor();
   await com.locator('.cs-nav.next').click();
-  await com.locator('.cs-count', { hasText: '2 / 16' }).waitFor();
-  await com.locator('.ep-n', { hasText: '1 / 39' }).waitFor();
+  await com.locator('.cs-count', { hasText: '2 / 11' }).waitFor();
+  await com.locator('.ep-n', { hasText: '1 / 41' }).waitFor();
   // 마지막 장까지 보면 기억 → 다음 접속은 다음 편부터
   await com.locator('.cs-strip').evaluate((s) => { s.scrollLeft = s.scrollWidth; });
-  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('momo'));
+  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('kohaku'));
   await com.locator('.ep-btn', { hasText: '次の事例' }).click();
-  await com.locator('.ep-n', { hasText: '2 / 39' }).waitFor();
-  await com.locator('.cs-head', { hasText: '「そのままにしといて」道で動けない猫・みたらし、懸命に生きた4日間' }).waitFor();
-  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://maidonanews.jp/article/16744239');
+  await com.locator('.ep-n', { hasText: '2 / 41' }).waitFor();
+  await com.locator('.cs-head', { hasText: '妹猫を守って重傷を負った兄猫・のりしお、建設会社のみんなと起こした奇跡' }).waitFor();
+  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://sippo.asahi.com/article/15588545');
   if (SHOTS) await com.screenshot({ path: `${SHOTS}/7-community.png` });
   await com.reload();
-  await com.locator('.ep-n', { hasText: '2 / 39' }).waitFor();
+  await com.locator('.ep-n', { hasText: '2 / 41' }).waitFor();
   // 이 이야기를 친구에게 → 받은 링크（?c=id）를 열면 그 편이 바로 나온다
   await com.locator('.com-share', { hasText: 'この話を友だちに送る' }).waitFor();
   await com.goto(`${BASE}/community?c=ito`);
