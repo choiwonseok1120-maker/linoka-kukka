@@ -258,18 +258,18 @@ assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) =
   const com = await newPage();
   await com.goto(`${BASE}/community`);
   await com.locator('.cs-slide').first().waitFor();
-  assert.equal(await com.locator('.cs-slide').count(), 17);
-  await com.locator('.cs-count', { hasText: '1 / 17' }).waitFor();
+  assert.equal(await com.locator('.cs-slide').count(), 13);
+  await com.locator('.cs-count', { hasText: '1 / 13' }).waitFor();
   await com.locator('.cs-nav.next').click();
-  await com.locator('.cs-count', { hasText: '2 / 17' }).waitFor();
-  await com.locator('.ep-n', { hasText: '1 / 43' }).waitFor();
+  await com.locator('.cs-count', { hasText: '2 / 13' }).waitFor();
+  await com.locator('.ep-n', { hasText: '1 / 45' }).waitFor();
   // 마지막 장까지 보면 기억 → 다음 접속은 다음 편부터
   await com.locator('.cs-strip').evaluate((s) => { s.scrollLeft = s.scrollWidth; });
-  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('naruto'));
+  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('raiyo'));
   await com.locator('.ep-btn', { hasText: '次の事例' }).click();
-  await com.locator('.ep-n', { hasText: '2 / 43' }).waitFor();
-  await com.locator('.cs-head', { hasText: '雨の公園に捨てられた子猫5匹、チーターと名付けられた子の短い一生' }).waitFor();
-  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://maidonanews.jp/article/17123397');
+  await com.locator('.ep-n', { hasText: '2 / 45' }).waitFor();
+  await com.locator('.cs-head', { hasText: '「犬との暮らしは最高だよ」19歳半のトゥルーと過ごした最後の日々' }).waitFor();
+  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://sippo.asahi.com/article/15610936');
   if (SHOTS) await com.screenshot({ path: `${SHOTS}/7-community.png` });
   await com.reload();
   await com.locator('.ep-n', { hasText: '2 / 43' }).waitFor();
