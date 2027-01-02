@@ -258,18 +258,18 @@ assert.deepEqual(await owner.locator('.tabbar a').evaluateAll((a) => a.map((x) =
   const com = await newPage();
   await com.goto(`${BASE}/community`);
   await com.locator('.cs-slide').first().waitFor();
-  assert.equal(await com.locator('.cs-slide').count(), 16);
-  await com.locator('.cs-count', { hasText: '1 / 16' }).waitFor();
+  assert.equal(await com.locator('.cs-slide').count(), 15);
+  await com.locator('.cs-count', { hasText: '1 / 15' }).waitFor();
   await com.locator('.cs-nav.next').click();
-  await com.locator('.cs-count', { hasText: '2 / 16' }).waitFor();
-  await com.locator('.ep-n', { hasText: '1 / 47' }).waitFor();
+  await com.locator('.cs-count', { hasText: '2 / 15' }).waitFor();
+  await com.locator('.ep-n', { hasText: '1 / 49' }).waitFor();
   // 마지막 장까지 보면 기억 → 다음 접속은 다음 편부터
   await com.locator('.cs-strip').evaluate((s) => { s.scrollLeft = s.scrollWidth; });
-  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('joy'));
+  await com.waitForFunction(() => (localStorage.getItem('comicSeen') || '').includes('nana'));
   await com.locator('.ep-btn', { hasText: '次の事例' }).click();
-  await com.locator('.ep-n', { hasText: '2 / 47' }).waitFor();
-  await com.locator('.cs-head', { hasText: '床下で鳴いていた、後ろ脚が動かない黒い子猫ジジ「できないことなんて何もない」' }).waitFor();
-  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://maidonanews.jp/article/17142183');
+  await com.locator('.ep-n', { hasText: '2 / 49' }).waitFor();
+  await com.locator('.cs-head', { hasText: '「譲渡困難」と言われた13歳の大型雑種犬ラブ、今では「ハンサムねえ」とほめられる甘えん坊' }).waitFor();
+  assert.equal(await com.locator('.cs-src a').getAttribute('href'), 'https://sippo.asahi.com/article/15642618');
   if (SHOTS) await com.screenshot({ path: `${SHOTS}/7-community.png` });
   await com.reload();
   await com.locator('.ep-n', { hasText: '2 / 43' }).waitFor();
